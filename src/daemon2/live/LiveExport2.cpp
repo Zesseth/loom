@@ -148,6 +148,8 @@ bool httpGet(const std::string &url, const std::string &toFile, Bytes *toBuffer,
     std::string head, buf(65536, '\0');
     std::ofstream out;
     bool inBody = false, ok = true;
+    std::optional<int64_t> length;   // what the answer promises
+    int64_t got = 0;
     ssize_t r;
     while ((r = ::recv(fd, buf.data(), buf.size(), 0)) > 0) {
         std::string_view chunk(buf.data(), size_t(r));
@@ -163,6 +165,10 @@ bool httpGet(const std::string &url, const std::string &toFile, Bytes *toBuffer,
             }
             inBody = true;
             chunk = std::string_view(head).substr(sep + 4);
+            for (std::string_view line : loom::base::split(head.substr(0, sep), '\n'))
+                if (loom::base::toLowerAscii(std::string(line.substr(0, 15))) == "content-length:")
+                    length = loom::base::parseInt64(loom::base::trimmed(line.substr(15)));
+            got = int64_t(chunk.size());
             if (!toBuffer) {
                 out.open(toFile, std::ios::binary | std::ios::trunc);
                 if (!out) {
@@ -177,13 +183,16 @@ bool httpGet(const std::string &url, const std::string &toFile, Bytes *toBuffer,
                 out.write(chunk.data(), std::streamsize(chunk.size()));
             continue;
         }
+        got += int64_t(chunk.size());
         if (toBuffer)
             toBuffer->append(chunk);
         else
             out.write(chunk.data(), std::streamsize(chunk.size()));
     }
     ::close(fd);
-    if (!ok || !inBody || (out.is_open() && !out.good())) {
+    if (out.is_open())
+        out.close();   // the last of it is written here: a full disk may show only now
+    if (!ok || !inBody || out.fail() || (length && got != *length)) {
         status = "NotAvailable";
         return false;
     }
