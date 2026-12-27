@@ -136,9 +136,9 @@ void LiveSource2::loadHomeMore()
     const RoonObject *lib = g.first("Library");
     const uint64_t library = m_session->serviceOid("Library");
     const auto life = m_life.guard();
-    auto keep = [this, life](const std::string &section) {
-        return [this, life, section](const CallResult &r) {
-            if (!life || !r.success)
+    auto keep = [this, life, gen = m_homeGen](const std::string &section) {
+        return [this, life, gen, section](const CallResult &r) {
+            if (!life || gen != m_homeGen || !r.success)
                 return;
             const Value v = m_session->graph().decodeReturnValue(r.payload);
             if (!v.isRef())
@@ -177,6 +177,16 @@ void LiveSource2::loadHomeMore()
         });
         h.rollover->start(left * 1000);
     }
+}
+
+void LiveSource2::resetHomeMore()
+{
+    HomeMoreState &h = homeMore();
+    if (m_session)
+        for (const auto &[section, oid] : h.roots)
+            if (oid)
+                m_session->release(oid);
+    h.roots.clear();
 }
 
 // Added into the home prop by buildHome (same object, more keys): recents of every kind, the whole Daily Picks boxes, genres for

@@ -2721,5 +2721,6 @@ TEST_CASE(loomd2Batches7_11_13Pages)
 // parity round 2, agent F: the artist and composition pages' browsers, nugs shows, the album page's nugs boxes, disc versions
 #include "tst_live2_F.inc"
 #include "tst_live2_account.inc"
+#include "tst_live2_profile.inc"
 
 HARNESS_MAIN()

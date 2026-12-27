@@ -283,6 +283,12 @@ private:
     void loadHome();
     void loadHomeStats();
     void homeAnswer(const std::string &section, const CallResult &r);
+    void resetHome();            // another profile: nothing of the old one's Home stays, late answers included
+    int m_homeGen = 0;           // answers asked for before resetHome() are dropped
+    // The pages frontends have asked for ("openAlbum", "loadList:tags", ...) with their arguments, the last of each kind.
+    void rememberPage(const std::string &command, const Json &args);
+    void reloadPages();          // ask for all of them again (another profile)
+    std::map<std::string, std::pair<std::string, Json>> m_openPages;
     int m_statsSeq = 0;
     bool buildHome();
     ScopedConnection m_homeConn;
@@ -675,6 +681,7 @@ private:
     // ---- LiveHomeMore2.cpp: Home, Discover, Listen Later, History (parity batch 5) ----
     bool handleHomeMoreCommand(const std::string &command, const Json &args);
     void loadHomeMore();
+    void resetHomeMore();        // resetHome()'s part here: the answers kept in HomeMoreState
     void buildHomeMore(Json &home, bool *complete);
     struct HomeMoreState;
     std::shared_ptr<HomeMoreState> m_homeMore;

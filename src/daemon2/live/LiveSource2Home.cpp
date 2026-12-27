@@ -150,6 +150,28 @@ Json albumCard(const ObjectGraph &g, const RoonObject &a)
 } // namespace live
 
 
+void LiveSource2::resetHome()
+{
+    ++m_homeGen;
+    ++m_statsSeq;
+    m_homeConn.disconnect();
+    m_homeWatching = false;
+    m_homeTries = 0;
+    if (m_session) {
+        for (const auto &[section, oid] : m_homeRoots)
+            if (oid)
+                m_session->release(oid);
+        for (const auto &[section, v] : m_homeInline)
+            for (const auto &[key, val] : v.toMap())
+                if (val.isRef())
+                    m_session->release(val.refOid());
+    }
+    m_homeRoots.clear();
+    m_homeInline.clear();
+    resetHomeMore();
+    m_roon.setHome(Json::object());
+}
+
 // One Home section's answer: hold the returned object (or the objects an inline struct points
 // at) and rebuild once everything has landed.
 void LiveSource2::homeAnswer(const std::string &section, const CallResult &r)
@@ -557,9 +579,9 @@ void LiveSource2::loadHome()
     const std::string localTime = std::format("{:04}-{:02}-{:02}T{:02}:{:02}:{:02}", now.date.year, now.date.month, now.date.day,
                                               now.hour, now.minute, now.second);
     const auto life = m_life.guard();
-    auto keep = [this, life](const std::string &section) {
-        return [this, life, section](const CallResult &r) {
-            if (life)
+    auto keep = [this, life, gen = m_homeGen](const std::string &section) {
+        return [this, life, gen, section](const CallResult &r) {
+            if (life && gen == m_homeGen)
                 homeAnswer(section, r);
         };
     };

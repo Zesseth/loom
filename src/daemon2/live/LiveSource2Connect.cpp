@@ -155,6 +155,7 @@ void LiveSource2::connectTo(const roon2::CoreInfo &core)
         // A replaced session takes its objects along (see onClosed).
         m_folderOid = 0;
         m_listRoots.clear();
+        m_openPages.erase("openPlaylist");   // named by an object of that session
         resetGapState();
         dropZones();
     }

@@ -62,6 +62,44 @@ std::string withStatus(const std::string &text, const std::string &status)
 
 } // namespace
 
+void LiveSource2::rememberPage(const std::string &command, const Json &args)
+{
+    static const std::set<std::string> pages{"openAlbum", "openArtist", "openWork", "openGenre", "openPlaylist", "openTag", "openFolder",
+                                             "search", "genreAlbums", "genreArtists", "discoverLoad", "loadTags"};
+    using loom::base::jstr;
+    if (command == "discoverClear")
+        m_openPages.erase("discoverLoad");
+    else if (command == "loadList")
+        m_openPages[command + ":" + jstr(args, "name")] = {command, args};
+    else if (pages.contains(command))
+        m_openPages[command] = {command, args};
+}
+
+void LiveSource2::reloadPages()
+{
+    using loom::base::jstr;
+    if (!m_session || m_session->state() != Session::State::Ready)
+        return;   // onReady asks for the pages opened meanwhile
+    const auto open = m_openPages;   // each one is remembered again as it goes
+    for (const auto &[id, page] : open) {
+        Json args = page.second;
+        // Asked for by object: by its key now, for the object may be gone.
+        if (page.first == "openArtist" && jstr(args, "key").empty())
+            args = Json{{"key", jstr(m_roon.artist(), "key")}};
+        else if (page.first == "openGenre" && jstr(args, "name").empty())
+            args = Json{{"name", jstr(m_roon.genre(), "name")}};
+        else if (page.first == "openPlaylist" && m_playlistOid && jstr(args, "oid") != std::to_string(m_playlistOid))
+            continue;
+        if ((page.first == "openArtist" && jstr(args, "key").empty()) || (page.first == "openGenre" && jstr(args, "name").empty()))
+            continue;
+        if (page.first == "openGenre")
+            m_genreName.clear();   // its album or artist grid, asked for before it, has set the name: openGenre would take the page as loaded
+        handleCommand(page.first, args);
+    }
+    if (m_folderOid)
+        publishFolder();   // the same folder only runs its query again: its heart is the profile's too
+}
+
 void LiveSource2::handleCommand(const std::string &command, const Json &args)
 {
     using loom::base::jbool;
@@ -72,6 +110,7 @@ void LiveSource2::handleCommand(const std::string &command, const Json &args)
     using loom::base::jstrOr;
     using loom::base::trimmed;
 
+    rememberPage(command, args);
     // The editors of batch 8 / 14 (LiveEditors2.h): their own commands, and editLoad / editSave of artists, composers, works.
     if (EditorsImpl::handle(*this, command, args) || NpEssentialsImpl::handle(*this, command, args))
         return;
@@ -1752,13 +1791,24 @@ void LiveSource2::handleCommand(const std::string &command, const Json &args)
     }
     if (command == "profile") {
         const Bytes id = loom::base::fromHex(jstr(args, "id"));
+        const Bytes before = m_session->profileId();
         IniSettings(m_state.settingsFile()).setValue("core/profile", jstr(args, "id"));
         m_session->setProfileOverride(id);
         publishProfiles();
+        if (m_session->profileId() == before)
+            return;   // the profile in use, picked again: what is on show stays
         loadListenLaterPrefs();
-        m_genreName.clear();   // another profile gets other genre picks: ask again on the next open
+        m_genreName.clear();   // another profile gets other genre picks: the open genre is asked for again below
         restartLibrary();
         resetRecents();   // recents are per profile
+        // Everything on show follows at once, as in Roon (home_reload runs on a profile change): Home, the playlists, what plays
+        // (its heart), the scrobblers, and each page a frontend has open.
+        resetHome();
+        loadHome();
+        publishPlaylists();
+        followZone();
+        m_coreSettingsTimer.start();
+        reloadPages();
         return;
     }
     if (command == "addRecentSearch") {

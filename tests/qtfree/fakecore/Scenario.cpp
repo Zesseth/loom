@@ -574,7 +574,9 @@ static void addHome(FakeCore &core, const std::shared_ptr<Br> &b)
                                            {"TopAlbums", ObjRef{5469}}, {"MaxPerformerPlayTimeMinutes", 120}, {"MaxAlbumPlayTimeMinutes", 95}});
         return Br::answer(std::move(o), 5460);
     });
-    core.on("Library::GetOneBoxTopPerformers(", [b](const FakeCore::Call &) {
+    core.on("Library::GetOneBoxTopPerformers(", [b](const FakeCore::Call &c) {
+        if (c.args.find(kProfile2Id) != Bytes::npos)   // the second profile has played nothing
+            return FakeCore::Reply{"NotFound", {}, {}, {}};
         Bytes o;
         o += b->image(5472, "recent-artist");
         o += b->obj(5471, "PerformerLite", {{"PerformerId", Value(uint64_t(31))}, {"Name", "Marlow Quintet"}, {"Avatar", ObjRef{5472}}, {"AvatarCount", 1},
