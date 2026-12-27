@@ -33,6 +33,8 @@ public:
     using Failed = std::function<void()>;
     void load(const std::string &key, int size, const std::string &aspect, GObject *guard, Done done, Failed failed = {});
     void loadInto(GtkPicture *picture, const std::string &key, int size = 300, const std::string &aspect = "1by1");
+    // Now Playing's background: the blurred cover (Backdrop.h), made in a worker thread once per cover.
+    void loadBackdrop(GtkPicture *picture, const std::string &key);
 
 private:
     struct Request {

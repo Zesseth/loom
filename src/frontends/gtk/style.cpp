@@ -93,7 +93,7 @@ button.play-button { min-width: 40px; min-height: 40px; background-color: alpha(
 /* now playing */
 /* the Now Playing sheet (its backdrop overlay); a track row that is now playing has the same class name and keeps its list's background */
 .now-playing:not(.track-row) { background-color: @window_bg_color; }
-.np-backdrop { filter: blur(80px) saturate(1.3); opacity: 0.32; }
+.np-backdrop { opacity: 0.32; }   /* blurred once per cover (Backdrop.h), never by a filter here: that runs on every frame */
 .np-backdrop.np-bg-text { opacity: 0.14; }
 .np-backdrop.np-bg-clean { opacity: 0; }
 .np-title { font-size: 1.6em; }

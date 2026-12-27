@@ -1,5 +1,7 @@
 #include "ArtLoader.h"
 
+#include "Backdrop.h"
+
 #include <algorithm>
 
 namespace loom::gtk {
@@ -272,6 +274,76 @@ void ArtLoader::loadInto(GtkPicture *picture, const std::string &key, int size, 
         if (cur && want == cur)
             gtk_picture_set_paintable(picture, GDK_PAINTABLE(tex));
     });
+}
+
+void ArtLoader::loadBackdrop(GtkPicture *picture, const std::string &key)
+{
+    if (!picture)
+        return;
+    // The latest cover asked for wins; an answer for an earlier one is dropped.
+    const std::string want = key + "#backdrop";
+    const char *had = static_cast<const char *>(g_object_get_data(G_OBJECT(picture), "art-key"));
+    if (had && want == had)
+        return;   // shown, or on its way
+    g_object_set_data_full(G_OBJECT(picture), "art-key", g_strdup(want.c_str()), g_free);
+    if (key.empty()) {
+        gtk_picture_set_paintable(picture, nullptr);
+        return;
+    }
+    static auto show = +[](GtkPicture *p, const std::string &want, GdkTexture *tex) {
+        const char *cur = static_cast<const char *>(g_object_get_data(G_OBJECT(p), "art-key"));
+        if (cur && want == cur)
+            gtk_picture_set_paintable(p, GDK_PAINTABLE(tex));
+    };
+    if (const auto it = m_cache.find(want); it != m_cache.end()) {
+        show(picture, want, it->second);
+        return;
+    }
+    auto failed = [picture, want] {   // asked for again the next time
+        const char *cur = static_cast<const char *>(g_object_get_data(G_OBJECT(picture), "art-key"));
+        if (cur && want == cur)
+            g_object_set_data(G_OBJECT(picture), "art-key", nullptr);
+    };
+    load(key, 400, "1by1", G_OBJECT(picture), [this, picture, want](GdkTexture *cover) {
+        struct Job {
+            ArtLoader *self;
+            GWeakRef picture;
+            std::string want;
+        };
+        auto *job = new Job{this, {}, want};
+        g_weak_ref_init(&job->picture, picture);
+        GTask *task = g_task_new(nullptr, nullptr, +[](GObject *, GAsyncResult *r, gpointer ud) {
+            auto *j = static_cast<Job *>(ud);
+            auto *tex = static_cast<GdkTexture *>(g_task_propagate_pointer(G_TASK(r), nullptr));
+            auto *p = static_cast<GtkPicture *>(g_weak_ref_get(&j->picture));
+            if (tex) {
+                j->self->cache(j->want, tex);
+                if (p)
+                    show(p, j->want, tex);
+                g_object_unref(tex);
+            }
+            g_clear_object(&p);
+            g_weak_ref_clear(&j->picture);
+            delete j;
+        }, job);
+        g_task_set_task_data(task, g_object_ref(cover), g_object_unref);
+        g_task_run_in_thread(task, +[](GTask *t, gpointer, gpointer td, GCancellable *) {
+            auto *cover = GDK_TEXTURE(td);
+            const int w = gdk_texture_get_width(cover), h = gdk_texture_get_height(cover);
+            GdkTextureDownloader *dl = gdk_texture_downloader_new(cover);
+            gdk_texture_downloader_set_format(dl, GDK_MEMORY_R8G8B8A8_PREMULTIPLIED);
+            gsize stride = 0;
+            GBytes *data = gdk_texture_downloader_download_bytes(dl, &stride);
+            gdk_texture_downloader_free(dl);
+            const Pixels px = backdropPixels(static_cast<const uint8_t *>(g_bytes_get_data(data, nullptr)), w, h, stride);
+            g_bytes_unref(data);
+            GBytes *small = g_bytes_new(px.rgb.data(), px.rgb.size());
+            GdkTexture *tex = gdk_memory_texture_new(px.width, px.height, GDK_MEMORY_R8G8B8, small, gsize(px.width) * 3);
+            g_bytes_unref(small);
+            g_task_return_pointer(t, tex, g_object_unref);
+        });
+        g_object_unref(task);
+    }, failed);
 }
 
 } // namespace loom::gtk

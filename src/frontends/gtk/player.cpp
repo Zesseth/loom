@@ -1317,10 +1317,7 @@ Player::Player(App &a)
                 if (!photo.empty())
                     bg = photo;
             }
-        if (bg.empty())
-            gtk_picture_set_paintable(GTK_PICTURE(backdrop), nullptr);
-        else
-            app().art.loadInto(GTK_PICTURE(backdrop), bg, 400);
+        app().art.loadBackdrop(GTK_PICTURE(backdrop), bg);
     };
     s.watchMany(pcol, {"nowPlaying", "nowPlayingInfo", "composerCredits", "nowPlayingFormat", "nowPlayingPages", "nowPlayingArtist", "nowPlayingFile", "currentZone"}, updateNp);
     s.watch(pcol, "currentZone", [bigPlay, loop, shuffle, bigPrev, bigNext, bigStop] {
