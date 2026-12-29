@@ -209,7 +209,7 @@ Item {
                 spacing: Style.spacingXL
                 CoverArt {
                     id: headerArt
-                    width: 160; height: 160
+                    width: Ui.compact ? 96 : 160; height: width
                     radius: Style.cornerRadiusL
                     requestSize: 320
                     imageKey: root.showArt ? root.info.image || "" : ""
@@ -247,7 +247,8 @@ Item {
                                 : root.info.loading ? ""
                                 : [root.info.countText || "", root.info.subtitle || ""].filter(x => x).join("   ")
                     }
-                    Row {
+                    Flow {
+                        width: parent.width
                         visible: !root.info.error && !root.info.loading
                         spacing: Style.spacingS
                         LoomSplitButton {
@@ -263,7 +264,6 @@ Item {
                         }
                         // Bound to the folder's IsFavorite as the Core reports it: never a local toggle.
                         LoomIconButton {
-                            anchors.verticalCenter: parent.verticalCenter
                             iconName: "favorite"
                             variant: root.info.favorite === true ? "filled" : "tonal"
                             tooltipText: root.info.favorite === true ? "Remove from favorite folders" : "Add to favorite folders"

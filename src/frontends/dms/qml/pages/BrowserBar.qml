@@ -103,19 +103,17 @@ Column {
     }
     // Phone widths: the page's tools go under the chips and the filter field gets a row of its own.
     readonly property bool narrow: barWidth < 700
+    readonly property real toolsTop: chips.height > 0 ? chips.height + Style.spacingS : 0
     Item {
         id: toolbar
         width: root.barWidth
         visible: root.hasFocus || root.hasHeart || root.hasFilter || root.tools !== null
-        height: root.narrow ? chips.height + Style.spacingS + tools.height + (root.filtering ? Style.spacingS + Style.buttonHeightXS : 0)
+        height: root.narrow ? root.toolsTop + tools.height + (root.filtering ? Style.spacingS + Style.buttonHeightXS : 0)
                             : Math.max(Style.buttonHeightXS, chips.height)
         Flow {
             id: chips
-            anchors.left: parent.left
-            anchors.right: root.narrow ? parent.right : tools.left
-            anchors.rightMargin: root.narrow ? 0 : Style.spacingL
-            anchors.top: root.narrow ? parent.top : undefined
-            anchors.verticalCenter: root.narrow ? undefined : parent.verticalCenter
+            width: Math.max(0, root.narrow ? toolbar.width : toolbar.width - tools.width - Style.spacingL)
+            y: root.narrow ? 0 : Math.round((toolbar.height - height) / 2)
             spacing: Style.spacingS
             LoomButton {
                 visible: root.hasFocus
@@ -193,16 +191,14 @@ Column {
         Flow {
             id: tools
             Binding on width { when: root.narrow; value: toolbar.width }
-            anchors.right: root.narrow ? undefined : parent.right
-            anchors.left: root.narrow ? parent.left : undefined
-            anchors.top: root.narrow ? chips.bottom : parent.top
-            anchors.topMargin: root.narrow ? Style.spacingS : 0
+            x: root.narrow ? 0 : toolbar.width - width
+            y: root.narrow ? root.toolsTop : 0
             spacing: Style.spacingS
             FilterInput {
                 id: filterInput
                 parent: root.narrow ? toolbar : tools
                 x: 0
-                y: root.narrow ? chips.height + Style.spacingS + tools.height + Style.spacingS : 0
+                y: root.narrow ? root.toolsTop + tools.height + Style.spacingS : 0
                 visible: root.filtering
                 onVisibleChanged: if (visible) filterInput.forceActiveFocus()
                 width: root.narrow ? toolbar.width : 220

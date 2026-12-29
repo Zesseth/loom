@@ -2050,7 +2050,8 @@ ApplicationWindow {
     Snackbar {
         id: snackbar
         parent: Overlay.overlay
-        x: pane.x + (pane.width - width) / 2
+        maximumWidth: pane.width - Style.spacingL * 2
+        x: Math.round(pane.x + (pane.width - width) / 2)
         y: (win.nowPlayingOpen ? win.height - Style.spacingL : player.y - Style.spacingM) - height
         z: 1000
     }

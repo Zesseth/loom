@@ -137,11 +137,14 @@ Item {
                         }
                     }
                     Item {
+                        // The filter goes under the buttons where both don't fit on one line.
+                        readonly property bool oneLine: !filterTools.visible || heroButtons.width + Style.spacingL + filterTools.width <= width
                         width: parent.width
-                        height: 40
+                        height: oneLine ? 40 : 40 + Style.spacingS + filterTools.height
                         visible: root.current && root.info.state === "ready"
                         Row {
-                            anchors.verticalCenter: parent.verticalCenter
+                            id: heroButtons
+                            height: 40
                             spacing: Style.spacingS
                             LoomSplitButton {
                                 // Settings > Play actions, "Tags".
@@ -198,8 +201,9 @@ Item {
                             }
                         }
                         Row {
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
+                            id: filterTools
+                            x: parent.oneLine ? parent.width - width : 0
+                            y: parent.oneLine ? Math.round((parent.height - height) / 2) : parent.height - height
                             spacing: Style.spacingXS
                             visible: (root.info.count || 0) > 0
                             FilterInput {
