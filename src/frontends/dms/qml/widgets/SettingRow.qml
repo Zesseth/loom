@@ -19,7 +19,7 @@ SettingsRow {
 
     topRadius: first ? Style.groupedListOuterRadius : Style.groupedListInnerRadius
     bottomRadius: last ? Style.groupedListOuterRadius : Style.groupedListInnerRadius
-    rowColor: Style.cardSurface
+    rowColor: Style.hostChipSurface
     body: Loader {
         width: parent.width
         active: row.alertText !== ""

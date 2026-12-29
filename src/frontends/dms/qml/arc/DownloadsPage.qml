@@ -208,7 +208,7 @@ DListView {
                     width: parent.width
                     height: 4
                     radius: 2
-                    color: Style.chipSurface
+                    color: Style.chipSurfaceNested
                     Rectangle { height: parent.height; radius: 2; color: Style.primary; width: parent.width * Math.max(0, Math.min(1, d.r.progress || 0)) }
                 }
             }

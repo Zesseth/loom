@@ -43,7 +43,7 @@ LoomDialog {
         width: parent.width
         height: summary.height + Style.spacingL * 2
         radius: Style.cornerRadiusM
-        color: Style.cardSurface
+        color: Style.hostChipSurface
         Column {
             id: summary
             x: Style.spacingL; y: Style.spacingL

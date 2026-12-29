@@ -57,7 +57,7 @@ LoomPopup {
                         width: list.width
                         height: cardCol.height + Style.spacingL * 2
                         radius: Style.cornerRadiusM
-                        color: Style.chipSurface
+                        color: Style.chipSurfaceNested
                         Column {
                             id: cardCol
                             x: Style.spacingL; y: Style.spacingL

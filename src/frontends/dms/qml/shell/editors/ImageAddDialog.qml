@@ -51,7 +51,7 @@ LoomDialog {
         width: parent.width
         height: 120
         radius: Style.cornerRadiusL
-        color: drop.containsDrag ? Style.secondaryContainer : Style.cardSurface
+        color: drop.containsDrag ? Style.secondaryContainer : Style.hostChipSurface
         border.width: 1
         border.color: Style.outlineVariant
         LineText { anchors.centerIn: parent; text: "Drag in an image"; color: Style.onSurfaceVariant }

@@ -336,7 +336,7 @@ Column {
         parent: Overlay.overlay
         anchors.fill: parent
         visible: !!root.rest.text || !!root.rest.resultText || root.immediateRunning
-        color: Style.cardSurface
+        color: Style.hostChipSurface
         z: 1000
         MouseArea { anchors.fill: parent; hoverEnabled: true }
         Column {

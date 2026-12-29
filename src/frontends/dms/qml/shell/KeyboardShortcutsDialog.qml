@@ -38,7 +38,7 @@ LoomDialog {
                         width: Math.max(150, keys.implicitWidth + Style.spacingM * 2)
                         height: 28
                         radius: Style.cornerRadiusXS
-                        color: Style.chipSurface
+                        color: Style.chipSurfaceNested
                         LineText { id: keys; anchors.centerIn: parent; text: modelData[0]; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
                     }
                     LineText { width: parent.width - keyCap.width - Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData[1]; wrapMode: Text.WordWrap; elide: Text.ElideNone }

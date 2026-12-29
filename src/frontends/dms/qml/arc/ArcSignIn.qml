@@ -117,7 +117,7 @@ Popup {
                 Para { text: "Getting Loom ARC ready…"; color: Style.onSurface; font.weight: Style.fontWeightMedium }
                 Rectangle {
                     width: parent.width; height: 4; radius: 2
-                    color: Style.chipSurface
+                    color: Style.chipSurfaceNested
                     Rectangle { height: parent.height; radius: 2; color: Style.primary; width: parent.width * Math.min(1, (scr.keys.received || 0) / Math.max(1, scr.keys.total || 0)) }
                 }
                 Para {
@@ -169,7 +169,7 @@ Popup {
                     width: parent.width
                     height: Math.min(120, addressText.implicitHeight + Style.spacingM * 2)
                     radius: Style.cornerRadiusS
-                    color: Style.chipSurface
+                    color: Style.chipSurfaceNested
                     clip: true
                     TextEdit {
                         id: addressText

@@ -72,7 +72,7 @@ DFlickable {
             width: parent.width
             height: heroCol.height + Style.spacingXL * 2
             radius: Style.cornerRadiusXL
-            color: Style.cardSurface
+            color: Style.hostChipSurface
             Column {
                 id: heroCol
                 x: Style.spacingXL

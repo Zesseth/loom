@@ -279,7 +279,7 @@ Item {
                     width: badgeText.implicitWidth + Style.spacingS
                     height: 16
                     radius: Style.cornerRadiusXS
-                    color: Style.chipSurface
+                    color: Style.chipSurfaceNested
                     LineText {
                         id: badgeText
                         anchors.centerIn: parent
@@ -558,7 +558,7 @@ Item {
         width: root.width - root.margin * 2
         height: 56
         radius: height / 2
-        color: Style.chipSurface
+        color: Style.chipSurfaceNested
         DIcon { id: fieldIcon; size: Style.iconSize; color: Style.onSurfaceVariant; name: "search"; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter }
         TextInput {
             id: input
@@ -692,7 +692,7 @@ Item {
                                 visible: rec.modelData.kind === "query"
                                 width: 40; height: 40; radius: 20
                                 anchors.verticalCenter: parent.verticalCenter
-                                color: Style.chipSurface
+                                color: Style.chipSurfaceNested
                                 DIcon { color: Style.onSurfaceVariant; anchors.centerIn: parent; name: "search"; size: Style.iconSizeMedium }
                             }
                             CoverArt {
@@ -789,7 +789,7 @@ Item {
                 width: Math.min(parent.width, 520)
                 height: 160
                 radius: Style.cornerRadiusXL
-                color: Style.cardSurface
+                color: Style.hostChipSurface
                 readonly property bool round: root.topHit.kind === "artist" || root.topHit.kind === "composer"
                 readonly property bool live: root.canOpen(root.topHit)
                 CoverArt {
@@ -919,7 +919,7 @@ Item {
         width: field.width
         height: Math.min(sugCol.implicitHeight + Style.spacingS * 2, root.height - y - Style.spacingL)
         radius: Style.cornerRadiusXL
-        color: Style.chipSurface
+        color: Style.chipSurfaceNested
         border.width: 1
         border.color: Style.outlineVariant
         clip: true

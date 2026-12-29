@@ -106,7 +106,7 @@ LoomDialog {
             width: parent.width
             height: edRow.implicitHeight + Style.spacingM * 2
             radius: Style.cornerRadiusM
-            color: Style.cardSurface
+            color: Style.hostChipSurface
             Row {
                 id: edRow
                 x: Style.spacingL; y: Style.spacingM

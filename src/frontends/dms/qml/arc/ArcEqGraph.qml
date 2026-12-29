@@ -25,7 +25,7 @@ Rectangle {
     readonly property real plotH: height - padT - padB
     readonly property real logSpan: Math.log(EqMath.MAX_F / EqMath.MIN_F)
     implicitHeight: 240
-    color: Style.cardSurface
+    color: Style.hostChipSurface
 
     function fx(f) { return padL + plotW * Math.log(Math.max(EqMath.MIN_F, f) / EqMath.MIN_F) / logSpan; }
     function xf(x) { return EqMath.MIN_F * Math.exp(Math.max(0, Math.min(1, (x - padL) / plotW)) * logSpan); }
@@ -93,7 +93,7 @@ Rectangle {
             radius: width / 2
             x: root.fx(Math.min(EqMath.MAX_F, Number(b.frequency) || 1000)) - width / 2
             y: root.gy(Math.max(-root.range, Math.min(root.range, root.dotDb(b)))) - height / 2
-            color: b.enabled ? tint : Style.cardSurface
+            color: b.enabled ? tint : Style.hostChipSurface
             border.width: sel ? 3 : 2
             border.color: sel ? Style.onSurface : tint
             LineText { anchors.centerIn: parent; text: dot.index + 1; font.pixelSize: 11; font.weight: Style.fontWeightBold; color: dot.b.enabled ? "white" : Style.onSurface }

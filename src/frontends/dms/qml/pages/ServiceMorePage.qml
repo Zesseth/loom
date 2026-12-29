@@ -152,7 +152,7 @@ Item {
                 border.width: cell.ticked ? 3 : 0; border.color: Style.primary
                 Rectangle {
                     x: Style.spacingS; y: Style.spacingS; width: 24; height: 24; radius: 12
-                    color: cell.ticked ? Style.primary : Style.withAlpha(Style.chipSurface, 0.92)
+                    color: cell.ticked ? Style.primary : Style.withAlpha(Style.chipSurfaceNested, 0.92)
                     border.width: cell.ticked ? 0 : 2; border.color: Style.onSurfaceVariant
                     DIcon { anchors.centerIn: parent; visible: cell.ticked; name: "check"; size: Style.iconSizeSmall; color: Style.onPrimary }
                 }

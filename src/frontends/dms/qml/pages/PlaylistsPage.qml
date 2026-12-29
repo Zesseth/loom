@@ -229,7 +229,7 @@ DFlickable {
                         radius: Style.cornerRadiusM
                         // The icon by folderType (desktopplaylistbrowser.broo:148-217): Tidal, Qobuz, KKBox, Imported, iTunes, else a folder.
                         readonly property int ftype: frow.modelData.folderType !== undefined ? frow.modelData.folderType : (frow.modelData.tidal ? 5 : 0)
-                        color: ftype === 5 ? Style.chipSurface : Style.secondaryContainer
+                        color: ftype === 5 ? Style.chipSurfaceNested : Style.secondaryContainer
                         TidalMark { anchors.centerIn: parent; visible: ficon.ftype === 5; size: 22 }
                         DIcon {
                             size: Style.iconSize
@@ -367,7 +367,7 @@ DFlickable {
                             anchors.right: parent.right; anchors.bottom: parent.bottom
                             anchors.rightMargin: -4; anchors.bottomMargin: -4
                             width: 22; height: 22; radius: 11
-                            color: Style.chipSurface
+                            color: Style.chipSurfaceNested
                             DIcon { anchors.centerIn: parent; name: "public"; size: Style.iconSizeSmall - 2; color: Style.onSurfaceVariant }
                         }
                     }

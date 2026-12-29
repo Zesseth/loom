@@ -120,7 +120,7 @@ DFlickable {
             height: stacked ? heroText.y + heroText.height + Style.spacingL
                             : banner ? bannerHeight : portrait.height + Style.spacingL * 2
             radius: Style.cornerRadiusXL
-            color: Style.cardSurface
+            color: Style.hostChipSurface
             clip: true
 
             CoverArt {
@@ -589,7 +589,7 @@ DFlickable {
                         work: modelData
                         radius: index === 0 || index === (root.artist.works || []).length - 1 ? Style.cornerRadiusL : Style.cornerRadiusXS
                         onClicked: worksSel.active ? worksSel.toggle(String(modelData.oid || ""), { oid: String(modelData.oid || "") }) : root.openWork(modelData.key); menuKind: "work"; menuOid: modelData.oid || ""; menuHint: ({ title: modelData.title || "", subtitle: modelData.year || "" })
-                        color: worksSel.active && worksSel.ticked(String(modelData.oid || "")) ? Style.secondaryContainer : Style.cardSurface
+                        color: worksSel.active && worksSel.ticked(String(modelData.oid || "")) ? Style.secondaryContainer : Style.hostChipSurface
                     }
                 }
             }
@@ -653,7 +653,7 @@ DFlickable {
                     required property int index
                     width: 320; height: 92
                     radius: Style.cornerRadiusL
-                    color: Style.cardSurface
+                    color: Style.hostChipSurface
                     CoverArt {
                         id: ecover
                         x: Style.spacingM; anchors.verticalCenter: parent.verticalCenter
@@ -1054,7 +1054,7 @@ DFlickable {
                         width: (libWorks.width - libWorks.columnSpacing * (libWorks.columns - 1)) / libWorks.columns
                         work: modelData
                         onClicked: worksSel.active ? worksSel.toggle(String(modelData.oid || ""), { oid: String(modelData.oid || "") }) : root.openWork(modelData.key); menuKind: "work"; menuOid: modelData.oid || ""; menuHint: ({ title: modelData.title || "", subtitle: modelData.year || "" })
-                        color: worksSel.active && worksSel.ticked(String(modelData.oid || "")) ? Style.secondaryContainer : Style.cardSurface
+                        color: worksSel.active && worksSel.ticked(String(modelData.oid || "")) ? Style.secondaryContainer : Style.hostChipSurface
                     }
                 }
             }
@@ -1108,7 +1108,7 @@ DFlickable {
                 required property var modelData
                 width: 360; height: 168
                 radius: Style.cornerRadiusL
-                color: Style.cardSurface
+                color: Style.hostChipSurface
                 CoverArt {
                     id: rcardCover
                     anchors.right: parent.right; anchors.rightMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter

@@ -1,13 +1,13 @@
 import QtQuick
 import QtCore
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
-// Layout: M3 Expressive navigation rail on a tonal background, the page in a
-// rounded content pane, the queue as a docked side pane that pushes the page,
-// and the player as a rounded toolbar card along the bottom. Roon's
-// destinations, flows and shortcuts, arranged the DMS/M3E way.
+// Layout, after dux-music's window: a header with the search field, the navigation rail, the page in a rounded pane, the
+// queue as a second pane that pushes the page, and the player along the bottom. A compact window has a navigation bar at
+// the bottom and the rail as a drawer. Roon's destinations, flows and shortcuts.
 ApplicationWindow {
     id: win
     DuxBackends {}
@@ -18,9 +18,9 @@ ApplicationWindow {
     visible: true
     readonly property string appName: Roon.arcMode ? "Loom ARC" : "Loom"
     title: Roon.nowPlaying.title ? Roon.nowPlaying.title + " · " + appName : appName
-    color: Style.hostSurface
+    color: Ui.windowSurface
 
-    readonly property real inset: Style.spacingM   // DMS windowInset
+    readonly property real inset: Style.windowInset
 
     // Back/forward history (Roon's arrows, Ctrl+Left / Ctrl+Right).
     property var history: [{ page: "home", args: {} }]
@@ -1322,44 +1322,85 @@ ApplicationWindow {
         }
     }
 
+    WindowHeader {
+        id: topBar
+        anchors.left: parent.left
+        anchors.right: parent.right
+        z: 1
+        appName: win.appName
+        railWidth: rail.width
+        railExpansion: rail.expansion
+        onToggleRail: win.toggleRail()
+        searchShown: win.current.page !== "search"
+        onOpenSearch: t => { win.navigate("search", { terms: t }); if (t !== "") Roon.search(t); }
+        onOpenItem: it => win.openSearchItem(it)
+        onLeaveSearch: pageLoader.forceActiveFocus()
+        closeMode: win.nowPlayingOpen
+        onClose: win.closeNowPlaying()
+        bookmarks: win.bookmarks
+        onAddBookmark: { bookmarksDialog.mode = "add"; bookmarksDialog.suggestedName = win.bookmarkName(); bookmarksDialog.open(); }
+        onManageBookmarks: { bookmarksDialog.mode = "manage"; bookmarksDialog.open(); }
+        onOpenBookmark: i => shellA.openBookmark(i)
+        shareTarget: win.current.page === "album" && Roon.album.oid ? { kind: "album", oid: String(Roon.album.oid), title: Roon.album.title || "", subtitle: Roon.album.artist || "", image: Roon.album.image || "" }
+                   : win.current.page === "artist" && Roon.artist.oid && Roon.features.shareCards ? { kind: "artist", oid: String(Roon.artist.oid), title: Roon.artist.name || "", image: Roon.artist.image || "" } : null
+        onShare: shareDlg.openFor(shareTarget.kind, shareTarget.oid, shareTarget.title, shareTarget)
+        onOpenYearOnRecord: yorStory.begin()
+        onOpenSettingsTab: tab => win.navigate("settings", { tab: tab })
+        compact: win.compact
+        canBack: win.historyIndex > 0
+        canForward: win.historyIndex < win.history.length - 1
+        showRefresh: win.current.page.startsWith("service:") || win.current.page === "servicegenre" || win.current.page === "servicemore"
+        onBack: win.back()
+        onForward: win.forward()
+        onOpenSettings: win.navigate("settings")
+        onOpenAlerts: alertsDlg.open()
+        fullScreen: win.visibility === Window.FullScreen
+        onToggleFullScreen: win.toggleFullScreen()
+        onShowShortcuts: shortcutsDlg.open()
+        // Rebuild the page: it asks the Core for its data again (streaming shelves too).
+        onRefresh: { Roon.refreshShelves(); pageLoader.active = false; pageLoader.active = true; }
+    }
+    readonly property alias searchPopup: topBar.search
+
     NavRail {
         id: rail
         anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.bottom: player.top
-        // Compact windows: a modal navigation drawer over the page instead of a permanent rail.
+        anchors.top: win.compact ? parent.top : topBar.bottom
+        anchors.bottom: win.compact ? parent.bottom : player.top
         modal: win.compact
         z: win.compact ? 20 : 0
         anchors.leftMargin: win.compact && !win.drawerOpen ? -width : 0
-        Behavior on anchors.leftMargin { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
+        Behavior on anchors.leftMargin { NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
         visible: !win.compact || anchors.leftMargin > -width
         expanded: win.railExpanded
         currentPage: win.current.page
         onNavigateTo: page => { win.drawerOpen = false; win.navigate(page, {}); }
-        onSearch: { win.drawerOpen = false; win.openSearchPopup(); }
         onOpenPlaylist: oid => { win.drawerOpen = false; win.openPlaylist(oid); }
-        onToggle: win.toggleRail()
-        canForward: win.historyIndex < win.history.length - 1
-        onForward: win.forward()
-        onOpenSettings: { win.drawerOpen = false; win.navigate("settings"); }
-        onOpenAlerts: alertsDlg.open()
-        onOpenNotifications: topBar.openNotifications()
-        onShowMenu: (which, item) => topBar.showMenuAt(which, item)
         onNewPlaylist: playlistActions.newPlaylist()
         onNewSmartPlaylist: playlistActions.newSmartPlaylist()
         fullScreen: win.visibility === Window.FullScreen
         onExitFullScreen: win.toggleFullScreen()
     }
-
     // The drawer's scrim: a tap outside closes it.
-    Rectangle {
+    Scrim {
         anchors.fill: parent
         z: 19
-        color: Style.withAlpha(Theme.scrim, 0.32)
         opacity: win.compact && win.drawerOpen ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveFastEffects } }
         MouseArea { anchors.fill: parent; onClicked: win.drawerOpen = false }
+    }
+    // Compact windows: the main places one tap away, the rest of the rail behind More.
+    DNavigationBar {
+        id: bottomNav
+        visible: win.compact
+        height: visible ? implicitHeight : 0
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        readonly property var pages: ["home", "search", "albums", "playlists"]
+        model: [{ text: "Home", icon: "home" }, { text: "Search", icon: "search" }, { text: "Albums", icon: "album" }, { text: "Playlists", icon: "queue_music" }, { text: "More", icon: "menu", action: true }]
+        currentIndex: pages.indexOf(win.current.page)
+        onActivated: i => { if (i >= pages.length) win.drawerOpen = true; else if (pages[i] !== win.current.page) win.navigate(pages[i], pages[i] === "search" ? { terms: "" } : {}); }
     }
 
     Rectangle {
@@ -1367,13 +1408,12 @@ ApplicationWindow {
         anchors.left: win.compact ? parent.left : rail.right
         anchors.leftMargin: win.compact ? win.inset : 0
         anchors.right: win.compact ? parent.right : queuePane.left
-        anchors.rightMargin: win.compact ? win.inset : queuePane.width > 0 ? win.inset : 0
-        anchors.top: parent.top
-        anchors.topMargin: win.inset
+        anchors.rightMargin: win.compact || queuePane.width > 0 ? win.inset : 0
+        anchors.top: topBar.bottom
         anchors.bottom: player.top
         anchors.bottomMargin: win.inset
-        radius: Style.cornerRadiusXL
-        color: Style.hostSurface
+        radius: Style.cornerRadiusL
+        color: Ui.paneSurface
         clip: true
         // Keys nothing on the page took: Roon's type to jump on the browsers (shell/ShellA.qml).
         Keys.onPressed: ev => { if (shellA.typeKey(ev)) ev.accepted = true; }
@@ -1382,37 +1422,6 @@ ApplicationWindow {
             function onActiveFocusItemChanged() { if (!win.activeFocusItem || win.activeFocusItem === win.contentItem) pageLoader.forceActiveFocus(); }
         }
 
-        TopBar {
-            id: topBar
-            z: 1   // over full-bleed pages
-            width: parent.width
-            closeMode: win.nowPlayingOpen
-            onClose: win.closeNowPlaying()
-            bookmarks: win.bookmarks
-            onAddBookmark: { bookmarksDialog.mode = "add"; bookmarksDialog.suggestedName = win.bookmarkName(); bookmarksDialog.open(); }
-            onManageBookmarks: { bookmarksDialog.mode = "manage"; bookmarksDialog.open(); }
-            onOpenBookmark: i => shellA.openBookmark(i)
-            shareTarget: win.current.page === "album" && Roon.album.oid ? { kind: "album", oid: String(Roon.album.oid), title: Roon.album.title || "", subtitle: Roon.album.artist || "", image: Roon.album.image || "" }
-                       : win.current.page === "artist" && Roon.artist.oid && Roon.features.shareCards ? { kind: "artist", oid: String(Roon.artist.oid), title: Roon.artist.name || "", image: Roon.artist.image || "" } : null
-            onShare: shareDlg.openFor(shareTarget.kind, shareTarget.oid, shareTarget.title, shareTarget)
-            onOpenYearOnRecord: yorStory.begin()
-            onOpenSettingsTab: tab => win.navigate("settings", { tab: tab })
-            compact: win.compact
-            bottomBarShown: !win.compact && win.railExpanded
-            onOpenDrawer: win.drawerOpen = true
-            canBack: win.historyIndex > 0
-            canForward: win.historyIndex < win.history.length - 1
-            showRefresh: win.current.page.startsWith("service:") || win.current.page === "servicegenre" || win.current.page === "servicemore"
-            onBack: win.back()
-            onForward: win.forward()
-            onOpenSettings: win.navigate("settings")
-            onOpenAlerts: alertsDlg.open()
-            fullScreen: win.visibility === Window.FullScreen
-            onToggleFullScreen: win.toggleFullScreen()
-            onShowShortcuts: shortcutsDlg.open()
-            // Rebuild the page: it asks the Core for its data again (streaming shelves too).
-            onRefresh: { Roon.refreshShelves(); pageLoader.active = false; pageLoader.active = true; }
-        }
         // Roon-style fallback: after a few seconds of searching without finding a Core,
         // offer a manual IP/hostname entry (for Tailscale / routed networks).
         property bool showCoreFallback: false
@@ -1440,7 +1449,8 @@ ApplicationWindow {
             id: coreFallbackBanner
             show: pane.showCoreFallback && !Roon.mock && !Roon.arcMode   // Loom ARC: the alert strip says it is offline
             wasConnected: pane.wasConnected
-            anchors.top: topBar.bottom
+            anchors.top: parent.top
+            anchors.topMargin: visible ? Style.spacingM : 0
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.leftMargin: Style.spacingXL
@@ -1451,7 +1461,7 @@ ApplicationWindow {
         // loomd older than this app (shell/DaemonOutdatedBanner.qml).
         DaemonOutdatedBanner {
             id: daemonOutdatedBanner
-            anchors.top: coreFallbackBanner.visible ? coreFallbackBanner.bottom : topBar.bottom
+            anchors.top: coreFallbackBanner.visible ? coreFallbackBanner.bottom : parent.top
             anchors.topMargin: visible && coreFallbackBanner.visible ? Style.spacingS : 0
             anchors.left: parent.left
             anchors.right: parent.right
@@ -1460,10 +1470,11 @@ ApplicationWindow {
         }
         Loader {
             id: pageLoader
-            // Full-bleed pages (Now Playing) start under the top bar and leave it a topInset.
+            // Full-bleed pages (Now Playing) keep the pane's edge clear by themselves.
             anchors.top: item && item.fullBleed ? parent.top
                        : daemonOutdatedBanner.visible ? daemonOutdatedBanner.bottom
-                       : (coreFallbackBanner.visible ? coreFallbackBanner.bottom : topBar.bottom)
+                       : (coreFallbackBanner.visible ? coreFallbackBanner.bottom : parent.top)
+            anchors.topMargin: item && item.fullBleed ? 0 : Style.spacingL
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -1526,8 +1537,7 @@ ApplicationWindow {
         onOpenAlbum: key => win.openAlbum(key)
         anchors.right: parent.right
         anchors.rightMargin: win.inset
-        anchors.top: parent.top
-        anchors.topMargin: win.inset
+        anchors.top: topBar.bottom
         anchors.bottom: player.top
         anchors.bottomMargin: win.inset
         // M3 side sheet, up to 400; never below the 320 its header needs (compact tabs + 4 actions).
@@ -1565,8 +1575,9 @@ ApplicationWindow {
         snackbar: snackbar
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: parent.bottom
+        anchors.bottom: bottomNav.top
         anchors.margins: win.inset
+        anchors.bottomMargin: win.compact ? 0 : win.inset
         queueOpen: win.queueOpen && win.sideTab === "queue"
         // On Now Playing: lit while its Lyrics page is the one shown (not merely the remembered one).
         lyricsOpen: (win.queueOpen && win.sideTab === "lyrics") || (win.nowPlayingOpen && !!pageLoader.item && pageLoader.item.current === "Lyrics")
@@ -1596,14 +1607,8 @@ ApplicationWindow {
 
     function toggleFullScreen() { visibility = visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen; }
     KeyboardShortcutsDialog { id: shortcutsDlg }
-    // Roon's search popup (Ctrl+F, the Search button): autocomplete under the top bar. Phones keep the Search page.
-    SearchPopup {
-        id: searchPopup
-        parent: Overlay.overlay
-        onOpenSearch: t => { win.navigate("search", { terms: t }); Roon.search(t); }
-        onOpenItem: it => win.openSearchItem(it)
-    }
-    function openSearchPopup() { if (compact) navigate("search", { terms: "" }); else searchPopup.begin(); }
+    // Roon's search popup (Ctrl+F): the header's field. A window without room for it goes to the Search page.
+    function openSearchPopup() { if (searchPopup.visible) searchPopup.begin(); else if (current.page !== "search") navigate("search", { terms: "" }); else pageLoader.forceActiveFocus(); }
     function openSearchItem(item) {
         switch (item.kind) {
         case "artist": case "composer": openArtist(item.key); break;

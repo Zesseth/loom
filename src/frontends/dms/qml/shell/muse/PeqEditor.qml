@@ -84,7 +84,7 @@ Column {
             width: root.width
             height: cardCol.implicitHeight
             radius: Style.cornerRadiusL
-            color: Style.cardSurface
+            color: Style.hostChipSurface
             Column {
                 id: cardCol
                 width: parent.width

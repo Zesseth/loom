@@ -10,7 +10,7 @@ DListRow {
     property bool first: false
     property bool last: false
     property bool selected: false
-    property color restColor: Style.cardSurface
+    property color restColor: Style.hostChipSurface
     property bool interactive: true
     default property alias content: inner.data
     // Right-click / touch long-press asks for the row's menu at the pointer: contextRequested

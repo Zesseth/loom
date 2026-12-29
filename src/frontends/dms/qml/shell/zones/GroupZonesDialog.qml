@@ -79,7 +79,7 @@ LoomDialog {
             width: parent.width
             height: Math.max(52, curLines.implicitHeight + Style.spacingM * 2)
             radius: Style.cornerRadiusM
-            color: on ? Style.secondaryContainer : Style.chipSurface
+            color: on ? Style.secondaryContainer : Style.chipSurfaceNested
             StateLayer { id: cm; anchors.fill: parent; onClicked: root.toggle([cur.modelData.id]) }
             Row {
                 anchors.fill: parent
@@ -104,7 +104,7 @@ LoomDialog {
             width: parent.width
             height: candCol.implicitHeight + Style.spacingM * 2
             radius: Style.cornerRadiusM
-            color: on ? Style.secondaryContainer : Style.chipSurface
+            color: on ? Style.secondaryContainer : Style.chipSurfaceNested
             StateLayer { id: am; anchors.fill: parent; onClicked: root.toggle(cand.ids) }
             Row {
                 anchors.fill: parent

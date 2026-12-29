@@ -1357,7 +1357,7 @@ DFlickable {
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width; height: 4; radius: 2
-                    color: Style.chipSurface
+                    color: Style.chipSurfaceNested
                     Rectangle {
                         height: parent.height; radius: 2
                         color: Style.primary
@@ -1577,7 +1577,7 @@ DFlickable {
                     width: parent.width
                     height: reasonText.implicitHeight + Style.spacingM * 2
                     radius: Style.cornerRadiusS
-                    color: Style.chipSurface
+                    color: Style.chipSurfaceNested
                     LineText { id: reasonText; x: Style.spacingM; y: Style.spacingM; width: parent.width - Style.spacingM * 2; text: root.arc.reason || ""; font.family: "monospace"; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
                 }
                 // Listening port: Roon's "Port" field (error style on ManualPortInUse) and "Reset" (back to automatic).
@@ -1912,7 +1912,7 @@ DFlickable {
                                         height: 28
                                         width: loginText.implicitWidth + Style.spacingM * 2
                                         radius: Style.cornerRadiusS
-                                        color: loginRow.modelData.signedIn ? Style.secondaryContainer : loginRow.modelData.status === "LoginFailed" || loginRow.modelData.status === "Suspended" || loginRow.modelData.status === "AttemptExpired" || loginRow.modelData.status === "InvalidSubscription" ? Style.errorContainer : Style.chipSurface
+                                        color: loginRow.modelData.signedIn ? Style.secondaryContainer : loginRow.modelData.status === "LoginFailed" || loginRow.modelData.status === "Suspended" || loginRow.modelData.status === "AttemptExpired" || loginRow.modelData.status === "InvalidSubscription" ? Style.errorContainer : Style.chipSurfaceNested
                                         LineText {
                                             id: loginText
                                             anchors.centerIn: parent

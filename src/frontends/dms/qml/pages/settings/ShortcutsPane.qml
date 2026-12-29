@@ -34,7 +34,7 @@ Column {
                 height: 28
                 anchors.verticalCenter: parent.verticalCenter
                 radius: Style.cornerRadiusXS
-                color: Style.chipSurface
+                color: Style.chipSurfaceNested
                 LineText { id: keyText; anchors.centerIn: parent; text: modelData[0]; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
             }
             LineText { id: desc; anchors.left: key.right; anchors.leftMargin: Style.spacingL; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData[1]; wrapMode: Text.WordWrap; elide: Text.ElideNone }

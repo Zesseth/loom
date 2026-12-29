@@ -61,8 +61,8 @@ DFlickable {
                 LineText { visible: text !== ""; width: parent.width; text: [root.s.frequencyBand || "", root.s.location || ""].filter(x => x).join(" · "); color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge }
                 Row {
                     spacing: Style.spacingS
-                    Rectangle { visible: !!root.s.explicit; height: 24; width: ex.width + Style.spacingM * 2; radius: Style.cornerRadiusXS; color: Style.chipSurface; LineText { id: ex; anchors.centerIn: parent; text: "Explicit"; font.pixelSize: Style.fontSizeSmall } }
-                    Rectangle { visible: !!root.s.adFree; height: 24; width: af.width + Style.spacingM * 2; radius: Style.cornerRadiusXS; color: Style.chipSurface; LineText { id: af; anchors.centerIn: parent; text: "Ad-free"; font.pixelSize: Style.fontSizeSmall } }
+                    Rectangle { visible: !!root.s.explicit; height: 24; width: ex.width + Style.spacingM * 2; radius: Style.cornerRadiusXS; color: Style.chipSurfaceNested; LineText { id: ex; anchors.centerIn: parent; text: "Explicit"; font.pixelSize: Style.fontSizeSmall } }
+                    Rectangle { visible: !!root.s.adFree; height: 24; width: af.width + Style.spacingM * 2; radius: Style.cornerRadiusXS; color: Style.chipSurfaceNested; LineText { id: af; anchors.centerIn: parent; text: "Ad-free"; font.pixelSize: Style.fontSizeSmall } }
                 }
                 Row {
                     spacing: Style.spacingS

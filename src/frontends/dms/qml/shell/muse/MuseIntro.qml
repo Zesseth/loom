@@ -7,7 +7,7 @@ Rectangle {
     id: root
     implicitHeight: col.implicitHeight + Style.spacingXL * 2
     radius: Style.cornerRadiusL
-    color: Style.cardSurface
+    color: Style.hostChipSurface
     Column {
         id: col
         anchors.left: parent.left

@@ -67,7 +67,7 @@ LoomDialog {
                 height: root.works ? 88 : 72
                 first: index === 0
                 last: index === root.items.length - 1
-                restColor: Style.chipSurface
+                restColor: Style.chipSurfaceNested
                 onClicked: Roon.muse("mergeCommit", { primary: String(row.modelData.oid) })
                 CoverArt {
                     id: art

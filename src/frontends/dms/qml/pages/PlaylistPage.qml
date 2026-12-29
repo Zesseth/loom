@@ -213,7 +213,7 @@ LibraryListPage {
                         width: Math.max(28, badgeLbl.implicitWidth + 16)
                         height: 28
                         radius: 14
-                        color: modelData.count > 0 ? Style.primaryContainer : Style.chipSurface
+                        color: modelData.count > 0 ? Style.primaryContainer : Style.chipSurfaceNested
                         LineText {
                             id: badgeLbl
                             anchors.centerIn: parent

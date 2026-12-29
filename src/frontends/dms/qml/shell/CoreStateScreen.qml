@@ -143,7 +143,7 @@ Rectangle {
                         width: Ui.compact ? col.width : (col.width - Style.spacingM) / 2
                         height: devCol.height + Style.spacingL * 2
                         radius: Style.cornerRadiusL
-                        color: Style.cardSurface
+                        color: Style.hostChipSurface
                         Column {
                             id: devCol
                             x: Style.spacingL; y: Style.spacingL

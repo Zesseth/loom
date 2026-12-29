@@ -54,7 +54,7 @@ LoomDialog {
             width: parent.width
             height: Math.max(56, tzCol.implicitHeight + Style.spacingM * 2)
             radius: Style.cornerRadiusM
-            color: Style.chipSurface
+            color: Style.chipSurfaceNested
             enabled: !root.transferring
             StateLayer {
                 id: tm

@@ -24,7 +24,7 @@ Item {
         id: placeholder
         anchors.fill: parent
         radius: root.circle ? width / 2 : root.radius
-        color: Style.chipSurface
+        color: Ui.artSurface
         DIcon {
             anchors.centerIn: parent
             name: root.placeholderIcon

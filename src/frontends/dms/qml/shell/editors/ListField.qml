@@ -31,7 +31,7 @@ Rectangle {
     readonly property string pickKind: key === "genres" ? "genres" : key === "labels" ? "labels" : ""
     implicitHeight: col.implicitHeight + Style.spacingM * 2
     radius: Style.cornerRadiusM
-    color: Style.cardSurface
+    color: Style.hostChipSurface
     Column {
         id: col
         x: Style.spacingL; y: Style.spacingM; width: parent.width - Style.spacingL * 2

@@ -59,7 +59,7 @@ DFlickable {
             readonly property bool photo: !!root.genre.image
             height: photo ? Math.min(width * 7 / 16, 440) : heroText.height + Style.spacingL * 2
             radius: Style.cornerRadiusXL
-            color: Style.cardSurface
+            color: Style.hostChipSurface
             clip: true
 
             CoverArt {
@@ -156,7 +156,7 @@ DFlickable {
             width: parent.width
             height: descCol.height + Style.spacingL * 2
             radius: Style.cornerRadiusXL
-            color: Style.cardSurface
+            color: Style.hostChipSurface
             Column {
                 id: descCol
                 x: Style.spacingL; y: Style.spacingL
@@ -224,7 +224,7 @@ DFlickable {
                 width: 360
                 height: 168
                 radius: Style.cornerRadiusL
-                color: Style.cardSurface
+                color: Style.hostChipSurface
                 CoverArt {
                     id: cardCover
                     anchors.right: parent.right
@@ -455,7 +455,7 @@ DFlickable {
                         width: tiles.tileWidth
                         height: width * 7 / 16
                         radius: Style.cornerRadiusL
-                        color: Style.chipSurface
+                        color: Style.chipSurfaceNested
                         clip: true
                         CoverArt {
                             anchors.fill: parent

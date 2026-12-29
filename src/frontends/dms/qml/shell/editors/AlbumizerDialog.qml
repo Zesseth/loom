@@ -110,7 +110,7 @@ LoomDialog {
                     interactive: false
                     first: index === 0
                     last: index === (root.cur.tracks || []).length - 1
-                    restColor: modelData.duplicate ? Style.errorContainer : modelData.edited ? Style.secondaryContainer : Style.cardSurface
+                    restColor: modelData.duplicate ? Style.errorContainer : modelData.edited ? Style.secondaryContainer : Style.hostChipSurface
                     DCheck { id: tck; width: 32; anchors.verticalCenter: parent.verticalCenter; checked: root.pickedTracks.indexOf(tr.modelData.oid) >= 0; onToggled: root.pickedTracks = root.togglePick(root.pickedTracks, tr.modelData.oid) }
                     LoomTextField {
                         id: tnum

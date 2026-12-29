@@ -53,7 +53,7 @@ Rectangle {
     visible: filled
     height: row.height + Style.spacingL * 2
     radius: Style.cornerRadiusXL
-    color: Style.cardSurface
+    color: Style.hostChipSurface
     Behavior on height { NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
 
     Row {
@@ -104,8 +104,8 @@ Rectangle {
                     width: parent.width
                     height: 28
                     gradient: Gradient {
-                        GradientStop { position: 0; color: Style.withAlpha(Style.cardSurface, 0) }
-                        GradientStop { position: 1; color: Style.cardSurface }
+                        GradientStop { position: 0; color: Style.withAlpha(Style.hostChipSurface, 0) }
+                        GradientStop { position: 1; color: Style.hostChipSurface }
                     }
                 }
             }

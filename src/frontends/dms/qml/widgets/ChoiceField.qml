@@ -28,7 +28,7 @@ Item {
         anchors.fill: parent
         enabled: root.enabled
         radius: root.toolbarHeight > 0 ? Style.fullRadius(width, height) : Style.cornerRadiusXS
-        color: Style.chipSurface
+        color: Style.chipSurfaceNested
         border.width: visualFocus || menu.visible ? Style.outlineWidthFocused : Style.outlineWidth
         border.color: visualFocus || menu.visible ? Style.primary : Style.outlineVariant
         opacity: enabled ? 1 : 0.38

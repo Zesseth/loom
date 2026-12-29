@@ -136,7 +136,7 @@ Item {
                 width: parent.width
                 height: emptyCol.height + (Style.spacingXL + Style.spacingS) * 2
                 radius: Style.cornerRadiusXL
-                color: Style.cardSurface
+                color: Style.hostChipSurface
                 Column {
                     id: emptyCol
                     anchors.centerIn: parent

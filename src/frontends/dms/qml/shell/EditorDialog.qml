@@ -151,7 +151,7 @@ LoomDialog {
                         readonly property int addedN: vals ? vals.length - (baseN - removedN) : 0
                         implicitHeight: crCol.implicitHeight + Style.spacingM * 2
                         radius: Style.cornerRadiusM
-                        color: Style.cardSurface
+                        color: Style.hostChipSurface
                         Column {
                             id: crCol
                             x: Style.spacingL; y: Style.spacingM; width: parent.width - Style.spacingL * 2
@@ -172,7 +172,7 @@ LoomDialog {
             implicitHeight: dmCol.implicitHeight + Style.spacingM * 2
             height: implicitHeight
             radius: Style.cornerRadiusM
-            color: Style.cardSurface
+            color: Style.hostChipSurface
             Column {
                 id: dmCol
                 x: Style.spacingL; y: Style.spacingM; width: parent.width - Style.spacingL * 2

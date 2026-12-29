@@ -75,7 +75,7 @@ LoomDialog {
                 width: (grid.width - (grid.columns - 1) * grid.spacing) / grid.columns
                 height: 104
                 radius: Style.cornerRadiusM
-                color: Style.cardSurface
+                color: Style.hostChipSurface
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.name || ""

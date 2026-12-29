@@ -146,7 +146,7 @@ DFlickable {
                         width: (col.width - Style.spacingM * (statGrid.columns - 1)) / statGrid.columns
                         height: 96
                         radius: Style.cornerRadiusL
-                        color: Style.cardSurface
+                        color: Style.hostChipSurface
                         Row {
                             anchors.verticalCenter: parent.verticalCenter
                             x: Style.spacingL
@@ -176,7 +176,7 @@ DFlickable {
             width: parent.width
             height: visible ? emptyCol.height + Style.spacingXL * 2 : 0
             radius: Style.cornerRadiusXL
-            color: Style.cardSurface
+            color: Style.hostChipSurface
             Column {
                 id: emptyCol
                 x: Style.spacingXL; y: Style.spacingXL
@@ -198,7 +198,7 @@ DFlickable {
                             width: Ui.compact ? emptyCol.width : (emptyCol.width - Style.spacingM * 2) / 3
                             height: tileCol.height + Style.spacingL * 2
                             radius: Style.cornerRadiusL
-                            color: Style.chipSurface
+                            color: Style.chipSurfaceNested
                             Column {
                                 id: tileCol
                                 x: Style.spacingL; y: Style.spacingL
@@ -323,7 +323,7 @@ DFlickable {
                 width: parent.width
                 height: llEmpty.height + Style.spacingXL * 2
                 radius: Style.cornerRadiusXL
-                color: Style.cardSurface
+                color: Style.hostChipSurface
                 Column {
                     id: llEmpty
                     anchors.centerIn: parent
@@ -473,7 +473,7 @@ DFlickable {
                 width: 360
                 height: 168
                 radius: Style.cornerRadiusL
-                color: Style.cardSurface
+                color: Style.hostChipSurface
                 CoverArt {
                     id: nrCover
                     anchors.right: parent.right
@@ -620,7 +620,7 @@ DFlickable {
             width: parent.width
             height: listenFlow.height + Style.spacingXL * 2
             radius: Style.cornerRadiusXL
-            color: Style.cardSurface
+            color: Style.hostChipSurface
             Flow {
                 id: listenFlow
                 x: Style.spacingXL
@@ -766,7 +766,7 @@ DFlickable {
                     width: parent.cardWidth
                     height: 360
                     radius: Style.cornerRadiusL
-                    color: Style.cardSurface
+                    color: Style.hostChipSurface
                     readonly property var genres: root.h.stats7 ? (root.h.stats7.genresDonut || root.h.stats7.genres || []) : []
                     // Distinct hues for the slices (Roon's graph palette is a set of separate colours): the accent turned round the colour wheel.
                     readonly property var colors: [0, 0.16, 0.33, 0.5, 0.66, 0.83].map(d => Qt.hsla((Style.primary.hslHue + d) % 1, Math.max(0.45, Style.primary.hslSaturation), Style.isLightMode ? 0.45 : 0.65, 1))
@@ -842,7 +842,7 @@ DFlickable {
                         width: genreCard.parent.cardWidth
                         height: 360
                         radius: Style.cornerRadiusL
-                        color: Style.cardSurface
+                        color: Style.hostChipSurface
                         LoomButton {
                             anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM
                             variant: "text"; buttonHeight: Style.buttonHeightXS; text: "More"

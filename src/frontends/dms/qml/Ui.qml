@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import QtCore
 import Loom
+import "../../qs/DCommon/Common/Tonal.js" as Tonal
 import qs.DCommon.Common
 
 // What the whole UI shares besides design tokens (those are the library's Style): client preferences, requests between
@@ -49,6 +50,18 @@ QtObject {
     // Window size class (M3): compact is under 600 dp wide. The shell drops the permanent rail for a drawer,
     // stacks the player bar and shows the queue as a full-width sheet; pages read this to reflow.
     property bool compact: false
+    // Motion dux-music has beyond the library's, for what moves across the window: panes, the player, the full view.
+    readonly property var curves: ({ emphasized: [0.05, 0, 2 / 15, 0.06, 1 / 6, 0.4, 5 / 24, 0.82, 0.25, 1, 1, 1], accel: [0.3, 0, 0.8, 0.15, 1, 1], decel: [0.05, 0.7, 0.1, 1, 1, 1], standard: [0.2, 0, 0, 1, 1, 1] })
+    readonly property int moveNormal: Style.expressiveDurations.expressiveDefaultSpatial * 0.8
+    readonly property int moveLarge: Style.expressiveDurations.expressiveDefaultSpatial * 1.2
+    // The window's surfaces, as dux-music steps them: the page and the side panel are panes on a window that is a step
+    // darker in light, and the pane is the card's step in dark, where the window is the darkest.
+    readonly property color windowSurface: Style.lightSurfaces ? Tonal.dropTone(Style.hostSurface, Tonal.LIGHT_RECESS_DROP) : Style.hostSurface
+    readonly property color paneSurface: Style.lightSurfaces ? Style.hostSurface : Style.cardSurface
+    // Behind a missing cover, on a pane as on a card.
+    readonly property color artSurface: Style.lightSurfaces ? windowSurface : Style.chipSurfaceNested
+    readonly property color windowText: Style.lightSurfaces ? Style.surfaceText : Style.surfaceVariantText
+    readonly property color windowSelected: Style.lightSurfaces ? Tonal.standApart(Style.selectedContainer, [windowSurface], 1.25) : Style.selectedContainer
     // Layout.
     readonly property real sidebarWidth: 248
     readonly property real footerHeight: 88

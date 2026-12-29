@@ -173,7 +173,7 @@ LoomDialog {
             width: parent.width
             height: 180
             radius: Style.cornerRadiusXS
-            color: Style.chipSurface
+            color: Style.chipSurfaceNested
             border.width: descField.activeFocus ? 2 : 0
             border.color: Style.primary
             DFlickable {

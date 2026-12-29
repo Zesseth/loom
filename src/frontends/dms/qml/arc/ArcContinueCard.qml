@@ -17,7 +17,7 @@ Rectangle {
     visible: Roon.arcMode && ArcApi.continueListening !== null
     height: 104
     radius: Style.cornerRadiusL
-    color: Style.cardSurface
+    color: Style.hostChipSurface
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: "Continue listening to " + (cl.title || "")

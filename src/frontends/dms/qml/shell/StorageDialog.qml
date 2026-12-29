@@ -126,7 +126,7 @@ LoomDialog {
         width: parent.width
         height: 56
         radius: Style.cornerRadiusXS
-        color: Style.chipSurface
+        color: Style.chipSurfaceNested
         LineText {
             anchors.left: parent.left
             anchors.leftMargin: Style.spacingL

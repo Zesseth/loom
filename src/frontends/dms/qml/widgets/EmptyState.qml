@@ -18,7 +18,7 @@ Rectangle {
 
     implicitHeight: content.implicitHeight + (compact ? Style.spacingL : (Style.spacingXL + Style.spacingS)) * 2
     radius: Style.cornerRadiusXL
-    color: compact ? "transparent" : Style.cardSurface
+    color: compact ? "transparent" : Style.hostChipSurface
 
     Column {
         id: content

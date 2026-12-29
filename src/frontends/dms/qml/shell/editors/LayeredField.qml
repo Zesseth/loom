@@ -54,7 +54,7 @@ Rectangle {
 
     implicitHeight: col.implicitHeight + Style.spacingM * 2
     radius: Style.cornerRadiusM
-    color: Style.cardSurface
+    color: Style.hostChipSurface
     Column {
         id: col
         x: Style.spacingL

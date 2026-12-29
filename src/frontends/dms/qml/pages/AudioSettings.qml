@@ -148,7 +148,7 @@ Column {
                 width: parent.width
                 height: 64
                 radius: Style.cornerRadiusL
-                color: Style.cardSurface
+                color: Style.hostChipSurface
                 LineText { anchors.fill: parent; anchors.margins: Style.spacingL; verticalAlignment: Text.AlignVCenter; text: "No commonly used devices found. Click to see all available Audio devices."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 StateLayer { id: nm; anchors.fill: parent; onClicked: root.toggleAll(srv.modelData.oid) }
             }
@@ -244,7 +244,7 @@ Column {
         width: root.tileWidth
         height: tileCol.implicitHeight + Style.spacingL * 2
         radius: Style.cornerRadiusL
-        color: on ? Style.chipSurface : Style.cardSurface
+        color: on ? Style.chipSurfaceNested : Style.hostChipSurface
         ContextTap { onRequested: (x, y) => { if (tile.on) { tileMenu.x = x; tileMenu.y = y; tileMenu.open(); } } }
         Column {
             id: tileCol

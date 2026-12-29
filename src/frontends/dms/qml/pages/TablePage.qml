@@ -277,7 +277,7 @@ Item {
                                 anchors.topMargin: 2
                                 anchors.bottomMargin: 2
                                 radius: height / 2
-                                color: Style.chipSurface
+                                color: Style.chipSurfaceNested
                                 DIcon { id: fIcon; x: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: Style.iconSizeSmall; color: Style.primary }
                                 TextInput {
                                     id: fInput

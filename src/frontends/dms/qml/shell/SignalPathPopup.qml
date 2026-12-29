@@ -230,9 +230,9 @@ LoomPopup {
                                         width: formatBubble ? Math.max(28, fmt.implicitWidth + Style.spacingS * 2) : 28
                                         height: 28; radius: 14
                                         anchors.verticalCenter: undefined
-                                        color: bubble !== "" ? Style.primaryContainer : st.index === 0 ? Style.secondaryContainer : Style.chipSurface
+                                        color: bubble !== "" ? Style.primaryContainer : st.index === 0 ? Style.secondaryContainer : Style.chipSurfaceNested
                                         border.width: 2
-                                        border.color: Style.chipSurface
+                                        border.color: Style.chipSurfaceNested
                                         LineText {
                                             id: fmt
                                             visible: parent.formatBubble
@@ -297,7 +297,7 @@ LoomPopup {
                                     width: parent.width - 52 - Style.spacingS
                                     height: learnText.implicitHeight + Style.spacingM * 2
                                     radius: Style.cornerRadiusM
-                                    color: Style.chipSurface
+                                    color: Style.chipSurfaceNested
                                     LineText {
                                         id: learnText
                                         anchors.fill: parent

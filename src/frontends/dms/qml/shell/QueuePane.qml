@@ -119,8 +119,8 @@ Rectangle {
         return d === 1 ? "yesterday" : d + " days ago";
     }
 
-    radius: Style.cornerRadiusXL
-    color: Style.hostSurface
+    radius: Style.cornerRadiusL
+    color: Ui.paneSurface
     clip: true
     // The width the pane opens to (Main animates `width` between 0 and this). The content is always laid out at
     // this width and slides in with the pane's edge: rows, header and lyrics never re-lay out on each frame of the
@@ -595,7 +595,7 @@ Rectangle {
                     readonly property bool held: list.dragFrom === cell.index
                     readonly property bool picked: !!root.picked[cell.id]
                     opacity: held ? 1 : cell.kind === "skipped" ? 0.45 : cell.played ? 0.6 : 1
-                    restColor: held ? Style.chipSurface : picked ? Style.tertiaryContainer : Style.cardSurface
+                    restColor: held ? Style.chipSurfaceNested : picked ? Style.tertiaryContainer : Style.hostChipSurface
                     // With a selection going, a click picks or unpicks (as on a phone); otherwise it opens Roon's row menu
                     // (menu_queue_row): Play this now, Play from here, Remove.
                     onClicked: { if (root.pickedCount > 0) root.togglePick(cell.id); else rowMenu.openFor(cell.id, cell.current); }
@@ -972,7 +972,7 @@ Rectangle {
                     width: parent.width
                     height: 64
                     radius: Style.cornerRadiusM
-                    color: Style.chipSurface
+                    color: Style.chipSurfaceNested
                     CoverArt {
                         id: recCover
                         x: Style.spacingS

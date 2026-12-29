@@ -49,7 +49,7 @@ LoomDialog {
             width: parent.width
             height: epCol.implicitHeight + Style.spacingL * 2
             radius: Style.cornerRadiusL
-            color: Style.chipSurface
+            color: Style.chipSurfaceNested
             opacity: modelData.available === false ? 0.5 : 1
             Column {
                 id: epCol

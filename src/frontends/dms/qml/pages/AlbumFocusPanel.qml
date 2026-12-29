@@ -20,7 +20,7 @@ Rectangle {
 
     implicitHeight: 296
     radius: Style.cornerRadiusL
-    color: Style.cardSurface
+    color: Style.hostChipSurface
 
     // Pinned columns stay at the left, in the order they were pinned (remembered).
     Settings { id: pins; category: "focus"; property string pinned: "[]" }

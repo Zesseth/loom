@@ -174,7 +174,7 @@ LoomDialog {
         LineText { text: "Preview image"; font.weight: Style.fontWeightMedium }
         Rectangle {
             width: parent.width; height: 320
-            radius: Style.cornerRadiusM; color: Style.cardSurface
+            radius: Style.cornerRadiusM; color: Style.hostChipSurface
             Image { id: preview; anchors.fill: parent; anchors.margins: Style.spacingS; fillMode: Image.PreserveAspectFit; source: root.sc.imageUrl || ""; asynchronous: true }
             LineText { anchors.centerIn: parent; visible: preview.status !== Image.Ready; text: root.sc.generating ? "Generating" : root.sc.error ? "Failed to share image" : "Preview image"; color: Style.onSurfaceVariant }
         }

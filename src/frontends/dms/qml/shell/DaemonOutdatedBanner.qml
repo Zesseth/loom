@@ -12,7 +12,7 @@ Rectangle {
     visible: info.outdated === true
     height: visible ? text.implicitHeight + Style.spacingM * 2 : 0
     radius: Style.cornerRadiusL
-    color: Style.chipSurface
+    color: Style.chipSurfaceNested
 
     DIcon {
         id: icon

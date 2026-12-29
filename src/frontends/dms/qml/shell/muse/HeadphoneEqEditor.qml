@@ -125,7 +125,7 @@ Column {
                 width: vendorFlow.cell
                 height: 112
                 radius: Style.cornerRadiusM
-                color: Style.cardSurface
+                color: Style.hostChipSurface
                 StateLayer { id: vMouse; anchors.fill: parent; onClicked: root.openVendor(vc.modelData.oid, vc.modelData.name) }
                 Image {
                     id: logo

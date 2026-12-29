@@ -120,7 +120,7 @@ Column {
     Card {
         visible: root.showBar
         height: 64
-        color: Style.chipSurface
+        color: Style.chipSurfaceNested
         Row {
             anchors.fill: parent
             anchors.margins: Style.spacingS
@@ -142,7 +142,7 @@ Column {
     Card {
         visible: root.showBar && (root.popups.count || 0) >= 3 && !root.popups.hideDisablePopup
         height: disCol.implicitHeight + Style.spacingM * 2
-        color: Style.chipSurface
+        color: Style.chipSurfaceNested
         Column {
             id: disCol
             anchors.fill: parent

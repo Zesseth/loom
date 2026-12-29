@@ -1,13 +1,19 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Common
 import qs.DCommon.Widgets
 import Loom
-import qs.DCommon.Common
 
-// Top of the content pane: back/forward (Roon's history arrows) on the left,
-// bookmarks and the profile on the right. Search lives on the rail's FAB.
+// The window's header, after dux-music's: the rail's menu button and the app's name over the rail, Roon's history arrows
+// over the page, the search field in the middle of the window, and the top bar's buttons at the end. The compositor draws
+// the window's own frame; the header's free room moves the window.
 Item {
     id: root
+    // The rail's width now and how far it is open (0 to 1), 0 wide on a compact window.
+    property real railWidth: 0
+    property real railExpansion: 0
+    property string appName: "Loom"
+    property alias search: search
     property var bookmarks: []
     signal addBookmark
     signal manageBookmarks
@@ -16,35 +22,25 @@ Item {
     property bool canBack: false
     property bool canForward: false
     property bool showRefresh: false
-    // Now Playing (Roon's Ctrl+S overlay): ✕ closes it, and the page puts its own switcher
-    // where bookmarks and the profile sit.
+    // Now Playing (Roon's Ctrl+S overlay): ✕ closes it.
     property bool closeMode: false
-    // Compact windows: the navigation drawer's button leads the bar.
     property bool compact: false
-    // The sidebar's bottom bar (Forward, background work, notifications, bookmarks, settings, profile, more) is on
-    // screen. Roon draws those only there, and in the top bar only while the bar isn't showing (a collapsed
-    // sidebar, a phone), never both (topbar.broo:574-685 / home.broo:4842-4930).
-    property bool bottomBarShown: false
-    signal openDrawer
+    // The Search page has a field of its own.
+    property bool searchShown: true
+    signal toggleRail
     signal back
     signal close
     signal forward
     signal openSettings
     signal refresh
+    signal openSearch(string terms)
+    signal openItem(var item)
+    signal leaveSearch
     // The overflow menu (Roon's ⋯ next to the gear).
     property bool fullScreen: false
     signal toggleFullScreen
     signal showShortcuts
     signal openAlerts
-    // The sidebar bottom bar opens these menus from its own buttons, upward.
-    function showMenuAt(which, item) {
-        const m = which === "bookmarks" ? bookmarkMenu : which === "more" ? moreMenu : profileMenu;
-        m.parent = item;
-        const h = m.height > 0 ? m.height : m.implicitHeight;
-        m.x = which === "profile" ? 0 : -(m.width > 0 ? m.width : m.implicitWidth) / 2;
-        m.y = -h - Style.spacingS;
-        m.open();
-    }
     function openProfileMenu() { profileMenu.open(); }
     function openMoreMenu() { moreMenu.open(); }
     function openNotifications() { notifications.open(); }
@@ -62,59 +58,101 @@ Item {
     readonly property bool completed: alertItems.some(a => a.complete)
     readonly property bool unreadMessages: !!Roon.coreMessages.unread
 
-    height: 64
+    height: Math.max(Style.windowChromeHeight, Style.buttonHeightM)
 
-    Row {
-        anchors.left: parent.left
-        anchors.leftMargin: Style.spacingM
+    component HeaderButton: LoomIconButton {
+        buttonSize: Style.buttonHeightS
+        iconSize: Style.iconSizeMedium
+        iconColor: Ui.windowText
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        onPressed: { forceActiveFocus(Qt.MouseFocusReason); if (Window.window) Window.window.startSystemMove(); }
+        onDoubleClicked: { const w = Window.window; if (w) w.visibility = w.visibility === Window.Maximized ? Window.Windowed : Window.Maximized; }
+    }
+
+    // Over the rail: the menu button on its icons' centre line.
+    HeaderButton {
+        id: menuButton
+        visible: !root.compact
+        x: (Style.navigationRailWidth - width) / 2
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Style.spacingS
-        // The drawer's button; a dot while Roon's hamburger has one (alerts, work, unread messages).
-        Item {
-            visible: root.compact && !root.closeMode
-            width: visible ? 40 : 0; height: 40
-            anchors.verticalCenter: parent.verticalCenter
-            LoomIconButton { anchors.centerIn: parent; iconName: "menu"; tooltipText: "Navigation"; onClicked: root.openDrawer() }
-            Rectangle {
-                visible: (Roon.alerts.count || 0) > 0 || root.working || root.unreadMessages
-                x: parent.width - 12; y: 6
-                width: 8; height: 8; radius: 4
-                color: Style.error
-            }
-        }
-        LoomIconButton {
+        iconName: root.railExpansion >= 0.5 ? "menu_open" : "menu"
+        tooltipText: "Navigation (Ctrl+\\)"
+        onClicked: root.toggleRail()
+    }
+    LineText {
+        visible: !root.compact && root.railExpansion > 0
+        opacity: root.railExpansion
+        anchors.left: menuButton.right
+        anchors.leftMargin: Style.spacingXS
+        anchors.verticalCenter: parent.verticalCenter
+        // Uncovered by the rail's edge, like the labels under it.
+        width: Math.max(0, root.railWidth - x)
+        clip: true
+        elide: Text.ElideNone
+        text: root.appName
+        font.family: Style.displayFontFamily
+        font.pixelSize: Style.fontSizeXLarge
+        renderType: Text.QtRendering
+    }
+    Row {
+        id: left
+        x: root.compact ? Style.spacingM : root.railWidth
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Style.spacingXS
+        HeaderButton {
             iconName: root.closeMode ? "close" : "arrow_back"
-            variant: "tonal"
             enabled: root.closeMode || root.canBack
             tooltipText: root.closeMode ? "Close (Ctrl+S)" : "Back (Ctrl+Left)"
             onClicked: root.closeMode ? root.close() : root.back()
         }
-        LoomIconButton {
-            visible: !root.closeMode && !root.compact && !root.bottomBarShown
+        HeaderButton {
+            visible: !root.compact
             iconName: "arrow_forward"
-            variant: "tonal"
             enabled: root.canForward
             tooltipText: "Forward (Ctrl+Right)"
             onClicked: root.forward()
         }
         // Roon shows Refresh on streaming service pages only.
-        LoomIconButton { visible: root.showRefresh && !root.closeMode; iconName: "refresh"; variant: "tonal"; tooltipText: "Refresh (Ctrl+R)"; onClicked: root.refresh() }
+        HeaderButton { visible: root.showRefresh && !root.closeMode; iconName: "refresh"; tooltipText: "Refresh (Ctrl+R)"; onClicked: root.refresh() }
+    }
+
+    // In the window's middle, narrower where the buttons beside it need the room.
+    SearchPopup {
+        id: search
+        readonly property real room: 2 * (Math.min(root.width / 2 - left.x - left.width, right.x - root.width / 2) - Style.spacingM)
+        visible: !root.compact && root.searchShown && room >= 160
+        width: Math.min(420, room)
+        x: (root.width - width) / 2
+        anchors.verticalCenter: parent.verticalCenter
+        onOpenSearch: t => root.openSearch(t)
+        onOpenItem: it => root.openItem(it)
+        onLeave: root.leaveSearch()
     }
     Row {
+        id: right
         anchors.right: parent.right
         anchors.rightMargin: Style.spacingM
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Style.spacingXS
-        visible: !root.closeMode
+        spacing: Style.spacingXXS
+        HeaderButton {
+            visible: !root.compact && root.searchShown && !search.visible
+            anchors.verticalCenter: parent.verticalCenter
+            iconName: "search"
+            tooltipText: "Search (Ctrl+F)"
+            onClicked: root.openSearch("")
+        }
         // Roon's share button on album and artist pages (opens the share dialog).
-        LoomIconButton {
+        HeaderButton {
             visible: !!root.shareTarget && Roon.shareSupport.linkSharing !== false
             anchors.verticalCenter: parent.verticalCenter
             iconName: "share"
             tooltipText: "Share"
             onClicked: root.share()
         }
-        LoomIconButton {
+        HeaderButton {
             visible: root.yearOnRecord && !root.compact
             anchors.verticalCenter: parent.verticalCenter
             iconName: "featured_seasonal_and_gifts"
@@ -124,11 +162,11 @@ Item {
         // Roon's notifications bell (topbar.notifications): Core messages, a dot while one is unread.
         Item {
             id: bell
-            visible: !!Roon.coreMessages.hasMessages && !root.bottomBarShown
+            visible: !!Roon.coreMessages.hasMessages
             width: visible ? Style.buttonHeightS : 0
             height: Style.buttonHeightS
             anchors.verticalCenter: parent.verticalCenter
-            LoomIconButton { anchors.centerIn: parent; iconName: "notifications"; tooltipText: "Notifications"; onClicked: notifications.opened ? notifications.close() : notifications.open() }
+            HeaderButton { anchors.centerIn: parent; iconName: "notifications"; tooltipText: "Notifications"; onClicked: notifications.opened ? notifications.close() : notifications.open() }
             Rectangle { visible: root.unreadMessages; x: parent.width - 12; y: 6; width: 8; height: 8; radius: 4; color: Style.error }
             NotificationsPopup { id: notifications; anchorItem: bell }
         }
@@ -136,12 +174,12 @@ Item {
         // something needs attention (badge: how many), the blue Completed when finished work waits.
         Item {
             id: alertButton
-            visible: ((Roon.alerts.total || 0) > 0 || root.working || root.completed) && !root.bottomBarShown
+            visible: ((Roon.alerts.total || 0) > 0 || root.working || root.completed)
             width: visible ? Style.buttonHeightS : 0
             height: Style.buttonHeightS
             anchors.verticalCenter: parent.verticalCenter
             readonly property int attention: Roon.alerts.count || 0
-            LoomIconButton {
+            HeaderButton {
                 anchors.centerIn: parent
                 iconName: alertButton.attention > 0 ? "warning" : root.working ? "" : root.completed ? "task_alt" : "sync"
                 iconFilled: alertButton.attention > 0
@@ -167,10 +205,9 @@ Item {
             }
         }
         // Roon's ⋯: About, Keyboard shortcuts, Enter / Exit full screen.
-        LoomIconButton {
+        HeaderButton {
             id: moreButton
             anchors.verticalCenter: parent.verticalCenter
-            visible: !root.bottomBarShown
             iconName: "more_horiz"
             tooltipText: "More"
             onClicked: moreMenu.opened ? moreMenu.close() : moreMenu.open()
@@ -193,10 +230,10 @@ Item {
             }
         }
         // Roon's bookmarks: Add bookmark…, the saved ones (open that page), Manage bookmarks.
-        LoomIconButton {
+        HeaderButton {
             id: bookmarkButton
             anchors.verticalCenter: parent.verticalCenter
-            visible: !root.bottomBarShown && Roon.features.bookmarks
+            visible: Roon.features.bookmarks
             iconName: "bookmark"
             tooltipText: "Bookmarks (Ctrl+B)"
             onClicked: bookmarkMenu.opened ? bookmarkMenu.close() : bookmarkMenu.open()
@@ -216,9 +253,8 @@ Item {
             }
         }
         // The profile: the profile's picture in an icon button's box, on the row's centre line like the buttons beside it.
-        LoomIconButton {
+        HeaderButton {
             id: avatar
-            visible: !root.bottomBarShown
             anchors.verticalCenter: parent.verticalCenter
             readonly property var me: (Roon.profiles || []).find(p => p.id === Roon.profileId) || null
             placeholderIcon: "account_circle"

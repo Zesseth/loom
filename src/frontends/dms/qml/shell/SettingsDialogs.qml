@@ -74,7 +74,7 @@ Item {
                     width: 208
                     height: previewCell.implicitHeight + Style.spacingL * 2
                     radius: Style.cornerRadiusXL   // M3E optical nested roundness: 28 - 16 padding = 12 (CoverArt m)
-                    color: Style.cardSurface
+                    color: Style.hostChipSurface
                     // top-aligned with the switches (centred, it sat half a dialog down beside a scrolling list)
                     AlbumCell {
                         id: previewCell

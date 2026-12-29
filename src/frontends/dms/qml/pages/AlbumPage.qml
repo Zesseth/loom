@@ -166,7 +166,7 @@ DFlickable {
             height: Ui.compact ? cover.height + Style.spacingL * 3 + heroText.height
                                : Math.max(cover.height, heroText.height) + Style.spacingL * 2
             radius: Style.cornerRadiusXL
-            color: Style.cardSurface
+            color: Style.hostChipSurface
 
             CoverArt {
                 id: cover
@@ -806,7 +806,7 @@ DFlickable {
             width: parent.width
             height: 120
             radius: Style.cornerRadiusXL
-            color: Style.cardSurface
+            color: Style.hostChipSurface
             Column {
                 anchors.centerIn: parent
                 spacing: Style.spacingS
@@ -1267,7 +1267,7 @@ DFlickable {
                 width: lbl.implicitWidth + Style.spacingS * 2
                 height: 22
                 radius: 11
-                color: current ? Style.secondaryContainer : Style.withAlpha(Style.chipSurface, 0.9)
+                color: current ? Style.secondaryContainer : Style.withAlpha(Style.chipSurfaceNested, 0.9)
                 LineText { id: lbl; anchors.centerIn: parent; text: "Disc " + modelData; font.pixelSize: Style.fontSizeSmall; font.weight: parent.current ? Style.fontWeightBold : Style.fontWeight }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (parent.head) root.contentY = Math.max(0, Math.min(root.contentHeight - root.height, parent.headY - Style.spacingS)) }
             }

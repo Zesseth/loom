@@ -30,10 +30,10 @@ toggles never flip themselves. A DSlider writes its own `value`, so that is set 
 
 | Loom | pattern |
 |---|---|
-| Main, ShellA | MainWindow, PageHost, SidePanelHost |
+| Main, ShellA | window, page pane and side pane as in MainWindow: `Ui.windowSurface`, `Ui.paneSurface` |
 | page components in Main and ShellA | done: one file per page in `qml/routes/`, loaded by name. Main's static object tree must stay well under 524,288 objects, or Qt 6.8 crashes at startup |
-| TopBar, SearchPopup | window header with centred search, SearchPopup |
-| NavRail, RailItem | NavRail / DExpandedRail with every Roon destination, playlists, sort and new menu; phone: DFlexibleNavigationBar with Home, Search, Albums, Playlists, More |
+| TopBar, SearchPopup | done: `WindowHeader` with the search field in the middle and Roon's popup under it; every top bar button is there, whatever the rail shows; the compositor keeps drawing the frame |
+| NavRail, RailItem | done: DExpandedRail's look and motion with every Roon destination, section, playlist, sort and new menu, Settings apart at the bottom; phone: the library's DNavigationBar with Home, Search, Albums, Playlists, More (the rail as a drawer) |
 | PlayerBar, VolumePopup, ZonePicker, SignalPathPopup | FloatingPlayer (default) or NowPlayingBar card (setting), plus zone, volume and signal path |
 | QueuePane | SidePanel + QueueList |
 | ProfileMenu, NotificationsPopup, AlertBar, ConnectionBanner, DaemonOutdatedBanner, VolumeOsd, VolumeFeedback, TrayIcon, ScrollBubble, JumpPanel | Loom's, on library surfaces |

@@ -255,7 +255,7 @@ DialogFrame {
             anchors.bottomMargin: header.hPad
             height: 64
             radius: Style.cornerRadiusL
-            color: Style.cardSurface
+            color: Style.hostChipSurface
             readonly property var ep: {
                 const l = (root.sp.endpoints || []).filter(e => e.available !== false);
                 return l.length ? l[0] : null;

@@ -179,7 +179,7 @@ Column {
         width: parent.width
         height: 240
         radius: Style.cornerRadiusL
-        color: Style.cardSurface
+        color: Style.hostChipSurface
         readonly property real padL: 44
         readonly property real padR: 14
         readonly property real padT: 14
@@ -265,7 +265,7 @@ Column {
                 color: root.bandColors[index % root.bandColors.length]
                 opacity: b.enabled ? 1 : 0.4
                 border.width: 2
-                border.color: picked ? Style.onSurface : Style.cardSurface
+                border.color: picked ? Style.onSurface : Style.hostChipSurface
                 Accessible.role: Accessible.Slider
                 Accessible.name: "Band " + (index + 1)
                 LineText {

@@ -41,7 +41,7 @@ DFlickable {
             width: parent.width
             height: Ui.compact ? hc.height + head.height + Style.spacingL * 3 : Math.max(hc.height, head.height) + Style.spacingL * 2
             radius: Style.cornerRadiusXL
-            color: Style.cardSurface
+            color: Style.hostChipSurface
             CoverArt {
                 id: hc
                 x: Style.spacingL; y: Style.spacingL

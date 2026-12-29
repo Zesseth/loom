@@ -78,7 +78,7 @@ Rectangle {
     readonly property bool compact: Ui.compact
     height: compact ? 156 : 96
     radius: Style.cornerRadiusXL
-    color: Style.chipSurface
+    color: Style.chipSurfaceNested
 
     // --- left: art + title/artist (click opens Now Playing) ---------------------------
     Item {

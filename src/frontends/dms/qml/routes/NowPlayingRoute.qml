@@ -5,7 +5,6 @@ import Loom
 import qs.DCommon.Common
 
 NowPlayingPage {
-    topInset: topBar.height
     page: win.npPage
     onPageChosen: p => win.npPage = p
     onOpenAlbum: key => win.openAlbum(key)

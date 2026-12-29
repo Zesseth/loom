@@ -71,7 +71,7 @@ LoomDialog {
                 width: slot.width
                 height: slot.height
                 radius: Style.cornerRadiusM
-                color: handle.drag.active ? Style.chipSurface : "transparent"
+                color: handle.drag.active ? Style.chipSurfaceNested : "transparent"
                 Drag.active: handle.drag.active
                 Drag.source: row
                 Drag.hotSpot.x: 24

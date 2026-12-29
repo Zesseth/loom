@@ -133,7 +133,7 @@ Item {
         Rectangle {
             anchors.left: parent.left; anchors.top: parent.top; anchors.margins: Style.spacingS + 3
             width: 28; height: 28; radius: 14
-            color: root.ticked ? Style.primary : Style.withAlpha(Style.chipSurface, 0.92)
+            color: root.ticked ? Style.primary : Style.withAlpha(Style.chipSurfaceNested, 0.92)
             border.width: root.ticked ? 0 : 2; border.color: Style.onSurfaceVariant
             DIcon { anchors.centerIn: parent; visible: root.ticked; name: "check"; size: Style.iconSizeSmall; weight: 600; color: Style.onPrimary }
         }
@@ -151,7 +151,7 @@ Item {
         anchors.top: cover.top
         anchors.margins: Style.spacingS
         width: 28; height: 28; radius: 14
-        color: Style.withAlpha(Style.chipSurface, 0.92)
+        color: Style.withAlpha(Style.chipSurfaceNested, 0.92)
         Accessible.name: "Pick"
         DIcon { anchors.centerIn: parent; name: "workspace_premium"; filled: true; size: Style.iconSizeSmall; color: Style.tertiary }
     }

@@ -230,7 +230,7 @@ LoomDialog {
                 width: parent.width
                 height: prodRow.implicitHeight + Style.spacingL * 2
                 radius: Style.cornerRadiusL
-                color: Style.chipSurface
+                color: Style.chipSurfaceNested
                 Row {
                     id: prodRow
                     anchors.fill: parent

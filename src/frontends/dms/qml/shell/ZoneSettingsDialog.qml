@@ -214,7 +214,7 @@ LoomDialog {
                 width: settingsSection.width
                 height: devCol.implicitHeight + Style.spacingL * 2
                 radius: Style.cornerRadiusL
-                color: Style.chipSurface
+                color: Style.chipSurfaceNested
                 Column {
                     id: devCol
                     anchors.fill: parent
@@ -391,7 +391,7 @@ LoomDialog {
                     readonly property bool current: modelData[0] === root.zoneIconKey || (modelData[0] === "default" && root.zoneIconKey === "")
                     width: (iconGrid.width - (iconGrid.cols - 1) * Style.spacingS) / iconGrid.cols
                     height: 64; radius: Style.cornerRadiusL
-                    color: current ? Style.secondaryContainer : Style.chipSurface
+                    color: current ? Style.secondaryContainer : Style.chipSurfaceNested
                     Column {
                         anchors.centerIn: parent
                         width: parent.width - Style.spacingXS * 2

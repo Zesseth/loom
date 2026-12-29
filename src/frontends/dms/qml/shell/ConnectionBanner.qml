@@ -24,7 +24,7 @@ Rectangle {
     visible: show && Roon.internalLink !== "connected" && !Roon.coreVersionMismatch.active
     height: visible ? content.height + Style.spacingM * 2 : 0
     radius: Style.cornerRadiusL
-    color: Style.chipSurface
+    color: Style.chipSurfaceNested
 
     DIcon {
         id: icon

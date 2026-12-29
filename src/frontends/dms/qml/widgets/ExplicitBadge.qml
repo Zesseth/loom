@@ -7,7 +7,7 @@ Rectangle {
     implicitWidth: 16
     implicitHeight: 16
     radius: Style.cornerRadiusXS
-    color: Style.chipSurface
+    color: Style.chipSurfaceNested
     LineText {
         anchors.centerIn: parent
         text: "E"

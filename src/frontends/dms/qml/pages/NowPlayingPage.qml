@@ -240,7 +240,7 @@ Item {
                 required property var modelData
                 required property int index
                 width: 48; height: 48; radius: Style.cornerRadiusS
-                color: Style.chipSurface
+                color: Style.chipSurfaceNested
                 border.width: root.galleryIndex === root.stripTop + index ? 2 : 0
                 border.color: Style.primary
                 Image { anchors.fill: parent; anchors.margins: 2; source: modelData.url ? modelData.url + (modelData.url.indexOf("?") < 0 ? "?scale=96sq" : "") : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true }
@@ -408,7 +408,7 @@ Item {
                         required property int index
                         readonly property bool on: index + 1 === parent.parent.part
                         width: 28; height: 28; radius: 14
-                        color: on ? Style.primary : Style.chipSurface
+                        color: on ? Style.primary : Style.chipSurfaceNested
                         LineText { anchors.centerIn: parent; text: String(index + 1); color: parent.on ? Style.onPrimary : Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.viewParts(root.currentRow.id) }
                     }

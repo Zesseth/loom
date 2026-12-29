@@ -22,7 +22,7 @@ Rectangle {
     opacity: shown ? 1 : 0
     Behavior on y { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
     Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
-    color: Style.cardSurface
+    color: Ui.paneSurface
     Row {
         anchors.verticalCenter: parent.verticalCenter
         x: Style.spacingXL

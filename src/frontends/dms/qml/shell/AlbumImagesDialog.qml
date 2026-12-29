@@ -44,7 +44,7 @@ LoomDialog {
         width: parent.width
         height: Math.min(parent.width * 0.62, 320)
         radius: Style.cornerRadiusM
-        color: Style.chipSurface
+        color: Style.chipSurfaceNested
         clip: true
         Image {
             anchors.fill: parent
@@ -103,7 +103,7 @@ LoomDialog {
                 width: 72
                 height: 72
                 radius: Style.cornerRadiusS
-                color: Style.chipSurface
+                color: Style.chipSurfaceNested
                 border.width: abs === root.picked ? 2 : 0
                 border.color: Style.primary
                 clip: true

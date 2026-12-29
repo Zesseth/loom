@@ -109,7 +109,7 @@ LoomDialog {
                 width: Ui.compact ? parent.width : (parent.width - Style.spacingS) / 2
                 height: 64
                 radius: Style.cornerRadiusL
-                color: current ? Style.secondaryContainer : Style.chipSurface
+                color: current ? Style.secondaryContainer : Style.chipSurfaceNested
                 Row {
                     anchors.fill: parent
                     anchors.margins: Style.spacingM
@@ -131,7 +131,7 @@ LoomDialog {
             width: Ui.compact ? parent.width : (parent.width - Style.spacingS) / 2
             height: 64
             radius: Style.cornerRadiusL
-            color: Style.chipSurface
+            color: Style.chipSurfaceNested
             LineText { anchors.centerIn: parent; text: "My device isn't here"; color: Style.primary; font.weight: Style.fontWeightMedium }
             StateLayer { id: nm; anchors.fill: parent; onClicked: root.choose(null) }
         }
@@ -148,7 +148,7 @@ LoomDialog {
                 width: 112
                 height: 72
                 radius: Style.cornerRadiusL
-                color: Style.chipSurface
+                color: Style.chipSurfaceNested
                 Column {
                     anchors.centerIn: parent
                     width: parent.width - Style.spacingS * 2

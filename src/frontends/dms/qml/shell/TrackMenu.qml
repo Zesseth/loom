@@ -460,7 +460,7 @@ LoomMenu {
                 bottomLeftRadius: topLeftRadius
                 topRightRadius: index === root.quick.length - 1 ? Style.cornerRadiusM : Style.cornerRadiusXS
                 bottomRightRadius: topRightRadius
-                color: on ? Style.secondaryContainer : Style.chipSurface
+                color: on ? Style.secondaryContainer : Style.chipSurfaceNested
                 enabled: !!modelData.enabled
                 text: modelData.label
                 Accessible.checked: on

@@ -547,8 +547,7 @@ Item {
         id: coreScreen
         parent: root.pane
         z: 4
-        y: root.topBar ? root.topBar.height : 0
-        height: parent ? parent.height - y : 0
+        height: parent ? parent.height : 0
         anchors.left: parent ? parent.left : undefined
         anchors.right: parent ? parent.right : undefined
         onChooseCore: root.chooseCore()

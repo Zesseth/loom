@@ -132,7 +132,7 @@ qt_add_qml_module(loom-dms
         qml/routes/WorksRoute.qml
         qml/shell/NavRail.qml
         qml/shell/RailItem.qml
-        qml/shell/TopBar.qml
+        qml/shell/WindowHeader.qml
         qml/shell/ProfileMenu.qml
         qml/shell/TrackMenu.qml
         qml/shell/TrackSheet.qml
