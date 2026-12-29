@@ -68,7 +68,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             Image { anchors.fill: parent; source: who.o && who.o.image ? Ui.imageSource(Roon.artUrl(who.o.image, 80)) : ""; fillMode: Image.PreserveAspectCrop; visible: status === Image.Ready }
         }
-        StyledText { width: who.nameWidth; anchors.verticalCenter: parent.verticalCenter; text: who.o ? who.o.name || "" : "" }
+        LineText { width: who.nameWidth; anchors.verticalCenter: parent.verticalCenter; text: who.o ? who.o.name || "" : "" }
     }
     // --- Un-merge artists / compositions --------------------------------------------------------
     DDialog {
@@ -120,8 +120,8 @@ Item {
         Row {
             width: parent.width
             topPadding: Ui.spacingS
-            StyledText { width: parent.width / 2; text: "Genres from your files"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-            StyledText { width: parent.width / 2; text: "Genres in Loom"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width / 2; text: "Genres from your files"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width / 2; text: "Genres in Loom"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
         }
         LoadingState { compact: true; visible: !!root.lm.loading; width: parent.width }
         Repeater {
@@ -135,9 +135,9 @@ Item {
                 first: index === 0
                 last: index === genres.rows.length - 1
                 onClicked: editMapping.begin(gr.modelData)
-                StyledText { width: parent.width / 2 - 20; anchors.verticalCenter: parent.verticalCenter; text: gr.modelData.fileGenre; color: gr.modelData.edited ? Theme.primary : Theme.onSurface }
+                LineText { width: parent.width / 2 - 20; anchors.verticalCenter: parent.verticalCenter; text: gr.modelData.fileGenre; color: gr.modelData.edited ? Theme.primary : Theme.onSurface }
                 DIcon { x: parent.width / 2 - 28; anchors.verticalCenter: parent.verticalCenter; name: "arrow_forward"; size: Ui.iconSizeSmall; color: Theme.onSurfaceVariant }
-                StyledText { x: parent.width / 2; width: parent.width / 2 - 80; anchors.verticalCenter: parent.verticalCenter
+                LineText { x: parent.width / 2; width: parent.width / 2 - 80; anchors.verticalCenter: parent.verticalCenter
                     text: gr.modelData.hidden ? "Hidden" : (gr.modelData.genre && (gr.modelData.genre.name || gr.modelData.genre)) || ""
                     color: gr.modelData.edited ? Theme.primary : gr.modelData.hidden ? Theme.onSurfaceVariant : Theme.onSurface }
                 DButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: "Edit"; buttonHeight: Ui.buttonHeightXS; onClicked: editMapping.begin(gr.modelData) }
@@ -149,9 +149,9 @@ Item {
     DDialog {
         id: genreHelp
         heading: "Genre mapping"
-        StyledText { width: parent.width; text: "Genre mappings let you customize Roon's handling of the genre tags embedded in your files. This ensures everything is organized properly."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        StyledText { width: parent.width; textFormat: Text.StyledText; text: "These mappings only affect how your genres are displayed in Loom, and <b>Your files are not modified.</b>"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        StyledText { width: parent.width; text: "Note that to see mapped Genres in Loom, you will need to choose \"Show Genres From File tags\" in Import settings."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Genre mappings let you customize Roon's handling of the genre tags embedded in your files. This ensures everything is organized properly."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; textFormat: Text.StyledText; text: "These mappings only affect how your genres are displayed in Loom, and <b>Your files are not modified.</b>"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Note that to see mapped Genres in Loom, you will need to choose \"Show Genres From File tags\" in Import settings."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ DButton { variant: "text"; text: "Close"; onClicked: genreHelp.close() } ]
     }
     // dialog_edit_genre_mapping: Hide, Set to default, the Roon genre tree with a filter, Save / Cancel.
@@ -186,11 +186,11 @@ Item {
                     first: index === 0
                     last: index === editMapping.tree.length - 1
                     onClicked: editMapping.chosen = modelData
-                    StyledText { x: (modelData.level || 0) * Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || "Genre" }
+                    LineText { x: (modelData.level || 0) * Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || "Genre" }
                 }
             }
         }
-        StyledText { width: parent.width; text: editMapping.chosen ? editMapping.chosen.name : "Select genre above"; color: editMapping.chosen ? Theme.onSurface : Theme.onSurfaceVariant; font.weight: Ui.fontWeightMedium }
+        LineText { width: parent.width; text: editMapping.chosen ? editMapping.chosen.name : "Select genre above"; color: editMapping.chosen ? Theme.onSurface : Theme.onSurfaceVariant; font.weight: Ui.fontWeightMedium }
         buttons: [
             DButton { variant: "text"; text: "Cancel"; onClicked: editMapping.close() },
             DButton { variant: "filled"; text: "Save"; enabled: !!editMapping.chosen; onClicked: { Roon.muse("genreMappingSet", { fileGenre: editMapping.row.fileGenre, genre: editMapping.chosen.oid }); editMapping.close(); } }
@@ -219,7 +219,7 @@ Item {
         property string pick: "Scheduled"
         property string speed: "Normal"
         heading: "Background audio analysis"
-        StyledText { width: parent.width; text: "Music files in your library are analyzed to enable volume leveling, crossfade, and waveform displays."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Music files in your library are analyzed to enable volume leveling, crossfade, and waveform displays."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         component Box: ListRow {
             id: box
             property string value
@@ -237,8 +237,8 @@ Item {
                 id: boxCol
                 anchors.left: radio.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                 spacing: Ui.spacingXS
-                StyledText { width: parent.width; text: box.title; font.pixelSize: Ui.fontSizeLarge }
-                StyledText { width: parent.width; text: box.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                LineText { width: parent.width; text: box.title; font.pixelSize: Ui.fontSizeLarge }
+                LineText { width: parent.width; text: box.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 LinkText { visible: box.withSchedule; text: root.scheduleText(); color: Theme.primary; onActivated: root.openSchedule() }
                 ChoiceField { visible: box.withSpeed; fieldWidth: 200; options: root.speedOptions; value: mode.speed === "Fast" ? "Fast:" + (root.an.parallel || 1) : mode.speed; onChoose: v => mode.speed = v }
             }
@@ -266,14 +266,14 @@ Item {
         function seed() { startH = Math.floor((root.an.scheduleStart || 0) / 3600) % 24; endH = Math.floor((root.an.scheduleEnd || 0) / 3600) % 24; disabled = !!root.an.scheduleDisabled; error = ""; }
         function span() { return ((endH - startH) + 24) % 24; }
         readonly property var hours: Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: String(i + 1) }))
-        StyledText { width: parent.width; textFormat: Text.StyledText; linkColor: Theme.primary; onLinkActivated: l => Ui.openWebLink(l); wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant
+        LineText { width: parent.width; textFormat: Text.StyledText; linkColor: Theme.primary; onLinkActivated: l => Ui.openWebLink(l); wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant
             text: 'Configure when your server can run background metadata updates and maintenance processes.' }
-        StyledText { text: "Start time"; font.weight: Ui.fontWeightMedium; opacity: work.disabled ? 0.38 : 1 }
+        LineText { text: "Start time"; font.weight: Ui.fontWeightMedium; opacity: work.disabled ? 0.38 : 1 }
         HourPick { enabled: !work.disabled; opacity: enabled ? 1 : 0.38; h24: work.startH; onPicked: h => { work.startH = h; work.error = ""; } }
-        StyledText { text: "To"; color: Theme.onSurfaceVariant; opacity: work.disabled ? 0.38 : 1 }
-        StyledText { text: "End time"; font.weight: Ui.fontWeightMedium; opacity: work.disabled ? 0.38 : 1 }
+        LineText { text: "To"; color: Theme.onSurfaceVariant; opacity: work.disabled ? 0.38 : 1 }
+        LineText { text: "End time"; font.weight: Ui.fontWeightMedium; opacity: work.disabled ? 0.38 : 1 }
         HourPick { enabled: !work.disabled; opacity: enabled ? 1 : 0.38; h24: work.endH; onPicked: h => { work.endH = h; work.error = ""; } }
-        StyledText { visible: work.error !== ""; text: work.error; color: Theme.error }
+        LineText { visible: work.error !== ""; text: work.error; color: Theme.error }
         DCheck { width: parent.width; text: "Disable schedule (run continuously)"; checked: work.disabled; onToggled: on => work.disabled = on }
         LinkText { text: "Reset to defaults"; color: Theme.primary; onActivated: { work.startH = 1; work.endH = 5; work.disabled = false; work.error = ""; } }
         buttons: [

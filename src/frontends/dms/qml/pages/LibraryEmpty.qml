@@ -14,7 +14,7 @@ Column {
     visible: empty
     spacing: Ui.spacingS
     function go() { const w = Window.window; if (w && w.navigate) w.navigate("settings", { tab: "storage" }); }
-    StyledText {
+    LineText {
         visible: root.offline
         width: parent.width
         wrapMode: Text.WordWrap
@@ -23,7 +23,7 @@ Column {
         color: Theme.onSurfaceVariant
     }
     DButton { visible: root.offline && Roon.features.coreAdmin; variant: "tonal"; buttonHeight: Ui.buttonHeightXS; iconName: "storage"; text: "Storage"; onClicked: root.go() }
-    StyledText {
+    LineText {
         visible: !root.offline && !root.narrowed
         text: "You don't have any " + root.noun + " in your library"
         font.pixelSize: Ui.fontSizeXLarge

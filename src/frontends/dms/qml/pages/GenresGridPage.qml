@@ -98,7 +98,7 @@ Item {
                     gradient: cell.model.image ? scrim : null
                     Gradient { id: scrim; GradientStop { position: 0.35; color: "transparent" } GradientStop { position: 1.0; color: Theme.withAlpha("#000000", 0.6) } }
                 }
-                StyledText {
+                LineText {
                     anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: Ui.spacingL
                     text: cell.model.title || ""
                     color: cell.model.image ? "#ffffff" : Theme.onPrimaryContainer

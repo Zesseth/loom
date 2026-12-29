@@ -56,7 +56,7 @@ DDialog {
 
     DButton { visible: !root.top; variant: "text"; buttonHeight: Ui.buttonHeightXS; iconName: "arrow_back"; text: root.product && root.vendor ? root.vendor.name : "All headphones"; onClicked: root.back() }
     DTextField { id: search; visible: root.top; width: parent.width; toolbar: true; placeholder: "Model or manufacturer"; onAccepted: root.find() }
-    StyledText { visible: root.error !== ""; width: parent.width; text: root.error; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: root.error !== ""; width: parent.width; text: root.error; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     LoadingState { visible: root.loading; compact: true; width: parent.width; running: visible && root.opened }
 
     Grid {
@@ -81,7 +81,7 @@ DDialog {
                 StateLayer { radius: v.radius; hovered: vMouse.containsMouse || v.activeFocus; pressed: vMouse.pressed }
                 MouseArea { id: vMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.openVendor(v.modelData) }
                 Picture { x: Ui.spacingM; y: Ui.spacingM; width: parent.width - x * 2; height: 48; source: v.modelData.logo || "" }
-                StyledText { x: Ui.spacingS; width: parent.width - x * 2; anchors.bottom: parent.bottom; anchors.bottomMargin: Ui.spacingS; horizontalAlignment: Text.AlignHCenter; text: v.modelData.name || "" }
+                LineText { x: Ui.spacingS; width: parent.width - x * 2; anchors.bottom: parent.bottom; anchors.bottomMargin: Ui.spacingS; horizontalAlignment: Text.AlignHCenter; text: v.modelData.name || "" }
             }
         }
     }
@@ -120,7 +120,7 @@ DDialog {
             }
         }
     }
-    StyledText {
+    LineText {
         visible: !root.loading && root.error === "" && text !== ""
         width: parent.width
         horizontalAlignment: Text.AlignHCenter

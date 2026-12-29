@@ -87,14 +87,14 @@ Popup {
         Row {
             width: parent.width
             spacing: Ui.spacingXS
-            StyledText {
+            LineText {
                 id: titleStatic
                 text: "Signal path" + (root.sp.label ? ": " : "")
                 font.pixelSize: Ui.fontSizeLarge
                 font.weight: Ui.fontWeightMedium
                 anchors.verticalCenter: parent.verticalCenter
             }
-            StyledText {
+            LineText {
                 id: titleLabel
                 visible: !!root.sp.label
                 text: root.sp.label || ""
@@ -106,7 +106,7 @@ Popup {
                 anchors.baseline: titleStatic.baseline
             }
         }
-        StyledText {
+        LineText {
             width: parent.width
             text: "Click on any stage of the path to Learn more"
             font.pixelSize: Ui.fontSizeSmall
@@ -164,7 +164,7 @@ Popup {
                                     Row {
                                         width: parent.width
                                         spacing: Ui.spacingS
-                                        StyledText {
+                                        LineText {
                                             id: epName
                                             width: Math.min(implicitWidth, parent.width - (epClip.visible ? epClip.width + Ui.spacingS : 0))
                                             text: ep.modelData.name || "Unnamed"
@@ -172,7 +172,7 @@ Popup {
                                             font.weight: Ui.fontWeightMedium
                                             color: ep.multi ? Theme.primary : Theme.onSurface
                                         }
-                                        StyledText {
+                                        LineText {
                                             id: epClip
                                             visible: !!ep.modelData.clipping
                                             text: "Clipping"
@@ -182,7 +182,7 @@ Popup {
                                             anchors.verticalCenter: parent.verticalCenter
                                         }
                                     }
-                                    StyledText {
+                                    LineText {
                                         visible: ep.modelData.processingSpeed !== null && ep.modelData.processingSpeed !== undefined && ep.modelData.processingSpeed < 100
                                         width: parent.width
                                         text: root.speedText(ep.modelData.processingSpeed || 0)
@@ -251,7 +251,7 @@ Popup {
                                         color: bubble !== "" ? Theme.primaryContainer : st.index === 0 ? Theme.secondaryContainer : Theme.surfaceContainerHigh
                                         border.width: 2
                                         border.color: Theme.surfaceContainerHighest
-                                        StyledText {
+                                        LineText {
                                             id: fmt
                                             visible: parent.formatBubble
                                             anchors.centerIn: parent
@@ -275,8 +275,8 @@ Popup {
                                         anchors.right: stageDot.left
                                         anchors.rightMargin: Ui.spacingS
                                         anchors.verticalCenter: parent.verticalCenter
-                                        StyledText { width: parent.width; text: st.modelData.title || ""; font.weight: Ui.fontWeightMedium }
-                                        StyledText {
+                                        LineText { width: parent.width; text: st.modelData.title || ""; font.weight: Ui.fontWeightMedium }
+                                        LineText {
                                             width: parent.width
                                             visible: text !== ""
                                             text: st.modelData.subtitle || ""
@@ -316,7 +316,7 @@ Popup {
                                     height: learnText.implicitHeight + Ui.spacingM * 2
                                     radius: Theme.radius("m")
                                     color: Theme.surfaceContainerHigh
-                                    StyledText {
+                                    LineText {
                                         id: learnText
                                         anchors.fill: parent
                                         anchors.margins: Ui.spacingM

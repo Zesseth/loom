@@ -94,7 +94,7 @@ DDialog {
     closePolicy: step === "confirm" && waiting ? Popup.NoAutoClose : Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     // --- summary --------------------------------------------------------------------------------
-    StyledText {
+    LineText {
         visible: root.step === "summary" && !!root.p.title
         width: parent.width
         text: root.p.title || ""
@@ -108,7 +108,7 @@ DDialog {
         spacing: Ui.spacingS
         Repeater {
             model: root.step === "summary" ? root.lines : []
-            delegate: StyledText {
+            delegate: LineText {
                 required property string modelData
                 width: parent.width
                 textFormat: Text.RichText
@@ -118,7 +118,7 @@ DDialog {
                 font.pixelSize: Ui.fontSizeLarge
             }
         }
-        StyledText {
+        LineText {
             visible: root.lines.length === 0
             width: parent.width
             text: "No items selected. View items to view unselected items."
@@ -153,9 +153,9 @@ DDialog {
         width: parent.width
         height: hdrTitle.implicitHeight
         readonly property real cw: width - Ui.spacingL * 2 - 40 - 40 - Ui.spacingS - 70
-        StyledText { id: hdrTitle; x: Ui.spacingL + 40; width: (parent.cw - Ui.spacingS) * 0.55; text: "Title"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-        StyledText { x: Ui.spacingL + 40 + (parent.cw - Ui.spacingS) * 0.55 + Ui.spacingS; width: (parent.cw - Ui.spacingS) * 0.45; text: "Artist"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-        StyledText { x: parent.width - Ui.spacingL - Ui.spacingS - 70; width: 70; text: "Source"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+        LineText { id: hdrTitle; x: Ui.spacingL + 40; width: (parent.cw - Ui.spacingS) * 0.55; text: "Title"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+        LineText { x: Ui.spacingL + 40 + (parent.cw - Ui.spacingS) * 0.55 + Ui.spacingS; width: (parent.cw - Ui.spacingS) * 0.45; text: "Artist"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+        LineText { x: parent.width - Ui.spacingL - Ui.spacingS - 70; width: 70; text: "Source"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
     }
     Column {
         visible: root.step === "items"
@@ -192,7 +192,7 @@ DDialog {
                     tooltip: "File info"
                     onClicked: Roon.muse("itemAction", { kind: "track", oids: [ir.modelData.trackOid], action: "fileInfo" })
                 }
-                StyledText {
+                LineText {
                     id: srcText
                     anchors.right: parent.right
                     anchors.rightMargin: Ui.spacingS
@@ -210,11 +210,11 @@ DDialog {
                     Row {
                         width: parent.width
                         spacing: Ui.spacingS
-                        StyledText { width: (parent.width - Ui.spacingS) * 0.55; text: ir.modelData.title || "" }
-                        StyledText { width: (parent.width - Ui.spacingS) * 0.45; text: ir.modelData.artist || ""; color: Theme.onSurfaceVariant }
+                        LineText { width: (parent.width - Ui.spacingS) * 0.55; text: ir.modelData.title || "" }
+                        LineText { width: (parent.width - Ui.spacingS) * 0.45; text: ir.modelData.artist || ""; color: Theme.onSurfaceVariant }
                     }
-                    StyledText { width: parent.width; visible: !!ir.modelData.kindLabel; text: ir.modelData.kindLabel || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-                    StyledText {
+                    LineText { width: parent.width; visible: !!ir.modelData.kindLabel; text: ir.modelData.kindLabel || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText {
                         width: parent.width
                         text: ir.modelData.selectable ? (ir.modelData.album || "") : [ir.modelData.reason, ir.modelData.album].filter(x => !!x).join(" · ")
                         color: ir.modelData.selectable ? Theme.onSurfaceVariant : Theme.error
@@ -249,7 +249,7 @@ DDialog {
                     enabled: !root.waiting
                     onToggled: on => { const o = Object.assign({}, root.kindsOk); o[modelData.k] = on; root.kindsOk = o; }
                 }
-                StyledText { width: parent.width; leftPadding: 40; text: modelData.tail; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                LineText { width: parent.width; leftPadding: 40; text: modelData.tail; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             }
         }
         DCheck {
@@ -259,7 +259,7 @@ DDialog {
             enabled: !root.waiting
             onToggled: on => { root.understood = on; }
         }
-        StyledText {
+        LineText {
             visible: root.showError && !root.allUnderstood
             width: parent.width
             text: "Please confirm that you understand this action."
@@ -273,15 +273,15 @@ DDialog {
         width: parent.width
         spacing: 2
         // Roon's win_delete_results: iTunes-only tracks first, then the sentence and the table.
-        StyledText { visible: !!root.result.itunes; width: parent.width; text: root.result.itunes ? root.result.itunes.text || "" : ""; font.weight: Ui.fontWeightMedium; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        StyledText { visible: !!root.result.itunes; width: parent.width; text: root.result.itunes ? root.result.itunes.hint || "" : ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Ui.spacingS }
-        StyledText { visible: root.failed.length > 0 && !!root.result.text; width: parent.width; text: root.result.text || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Ui.spacingS }
+        LineText { visible: !!root.result.itunes; width: parent.width; text: root.result.itunes ? root.result.itunes.text || "" : ""; font.weight: Ui.fontWeightMedium; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: !!root.result.itunes; width: parent.width; text: root.result.itunes ? root.result.itunes.hint || "" : ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Ui.spacingS }
+        LineText { visible: root.failed.length > 0 && !!root.result.text; width: parent.width; text: root.result.text || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Ui.spacingS }
         Row {
             visible: root.failed.length > 0
             width: parent.width
             Repeater {
                 model: root.result.columns || ["Track name", "Artist", "Error"]
-                delegate: StyledText { required property string modelData; width: parent.width / 3; text: modelData; font.weight: Ui.fontWeightMedium; leftPadding: Ui.spacingL }
+                delegate: LineText { required property string modelData; width: parent.width / 3; text: modelData; font.weight: Ui.fontWeightMedium; leftPadding: Ui.spacingL }
             }
         }
         Repeater {
@@ -299,9 +299,9 @@ DDialog {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText { width: parent.width / 3; text: modelData.title || "" }
-                    StyledText { width: parent.width / 3; text: modelData.artist || ""; color: Theme.onSurfaceVariant }
-                    StyledText { width: parent.width / 3; text: root.reasonText(modelData); color: Theme.error }
+                    LineText { width: parent.width / 3; text: modelData.title || "" }
+                    LineText { width: parent.width / 3; text: modelData.artist || ""; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.width / 3; text: root.reasonText(modelData); color: Theme.error }
                 }
             }
         }

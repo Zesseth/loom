@@ -29,7 +29,7 @@ Item {
         property string original: ""
         width: parent ? parent.width : 0
         spacing: 2
-        StyledText { id: lab; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { id: lab; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
         Row {
             width: parent.width
             spacing: Ui.spacingXS
@@ -79,7 +79,7 @@ Item {
                 first: index === 0; last: index === 1
                 onClicked: { chooser.close(); if (modelData.act === "browse") root.browse(); else root.addByUrl(); }
                 DIcon { id: ci; anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; color: Theme.primary }
-                StyledText { anchors.left: ci.right; anchors.leftMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.pixelSize: Ui.fontSizeLarge }
+                LineText { anchors.left: ci.right; anchors.leftMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.pixelSize: Ui.fontSizeLarge }
             }
         }
         buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: chooser.close() } ]
@@ -96,7 +96,7 @@ Item {
             root.expectEditor = true;
             Roon.muse("liveRadioStationAdd", { url: urlField.text.trim() });
         }
-        StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "Enter the URL of any internet radio stream in MP3, AAC, or FLAC format. You can also enter links to TuneIn stations" }
+        LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "Enter the URL of any internet radio stream in MP3, AAC, or FLAC format. You can also enter links to TuneIn stations" }
         DTextField { id: urlField; width: parent.width; label: "URL"; placeholder: "https://"; onAccepted: urlDlg.submit() }
         DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; iconName: "content_paste"; text: "Paste from clipboard"; onClicked: { urlField.inputItem.selectAll(); urlField.inputItem.paste(); } }
         // Roon's closable error banner.
@@ -106,7 +106,7 @@ Item {
             height: visible ? errText.height + Ui.spacingM * 2 : 0
             radius: Theme.radius("m")
             color: Theme.errorContainer
-            StyledText { id: errText; x: Ui.spacingM; y: Ui.spacingM; width: parent.width - Ui.spacingM * 2 - 40; text: (root.lr.addError || {}).text || ""; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { id: errText; x: Ui.spacingM; y: Ui.spacingM; width: parent.width - Ui.spacingM * 2 - 40; text: (root.lr.addError || {}).text || ""; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             DIconButton { anchors.right: parent.right; anchors.top: parent.top; buttonSize: 36; icon: "close"; tooltip: "Close"; onClicked: Roon.muse("liveRadioAddErrorClear", {}) }
         }
         BusyIndicator { visible: !!root.lr.adding; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
@@ -151,7 +151,7 @@ Item {
         Column {
             width: parent.width
             spacing: 2
-            StyledText { text: "Stream URL"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { text: "Stream URL"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
             Row {
                 width: parent.width
                 spacing: Ui.spacingXS
@@ -167,7 +167,7 @@ Item {
             CoverArt { width: 72; height: 72; radius: Theme.radius("m"); placeholderIcon: "radio"; imageKey: editor.removeImage ? "" : editor.imageFile !== "" ? "file://" + editor.imageFile : (root.se.image || "") }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
-                StyledText { text: "Image"; font.weight: Ui.fontWeightMedium }
+                LineText { text: "Image"; font.weight: Ui.fontWeightMedium }
                 Row {
                     spacing: Ui.spacingXS
                     DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Add image"; onClicked: { if (Ui.sandboxed) console.log("loom: file picker (sandboxed)"); else imagePicker.open(); } }
@@ -175,7 +175,7 @@ Item {
                 }
             }
         }
-        StyledText { visible: !!(root.se.error || {}).text; width: parent.width; text: (root.se.error || {}).text || ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: !!(root.se.error || {}).text; width: parent.width; text: (root.se.error || {}).text || ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
             DButton { variant: "text"; text: "Cancel"; onClicked: editor.close() },
             DButton { variant: "filled"; text: root.se.saveLabel || "Save"; enabled: !root.se.saving; onClicked: editor.save() }

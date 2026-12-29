@@ -460,7 +460,7 @@ Item {
         contentItem: Row {
             spacing: Ui.spacingL
             BusyIndicator { running: busyWindow.visible; anchors.verticalCenter: parent.verticalCenter; width: 40; height: 40 }
-            StyledText { anchors.verticalCenter: parent.verticalCenter; text: busyWindow.text; font.pixelSize: Ui.fontSizeLarge }
+            LineText { anchors.verticalCenter: parent.verticalCenter; text: busyWindow.text; font.pixelSize: Ui.fontSizeLarge }
         }
         onOpened: busyGuard.restart()
         onClosed: busyGuard.stop()
@@ -604,7 +604,7 @@ Item {
         readonly property bool wanted: !!s.failed || !!err.title
         onWantedChanged: if (wanted) open()
         heading: err.title || "Can't Access this Content"
-        StyledText { width: parent.width; text: shareError.err.text || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant }
+        LineText { width: parent.width; text: shareError.err.text || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant }
         buttons: [ DButton { variant: "text"; text: "OK"; onClicked: shareError.close() } ]
     }
 
@@ -637,7 +637,7 @@ Item {
     DDialog {
         id: cannotJumpDlg
         property string message
-        StyledText { width: parent.width; text: cannotJumpDlg.message; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: cannotJumpDlg.message; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ DButton { variant: "text"; text: "OK"; onClicked: cannotJumpDlg.close() } ]
     }
     ScrollBubble {

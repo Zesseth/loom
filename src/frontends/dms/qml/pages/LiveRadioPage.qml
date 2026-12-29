@@ -94,7 +94,7 @@ Flickable {
                             spacing: Ui.spacingS
                             Item {
                                 width: parent.width; height: Ui.buttonHeightXS
-                                StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Languages"; font.weight: Ui.fontWeightMedium }
+                                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Languages"; font.weight: Ui.fontWeightMedium }
                                 DButton { anchors.right: parent.right; variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Reset"; enabled: root.langs.length > 0; onClicked: { root.langs = []; root.loadAllLists(); } }
                             }
                             Flow {
@@ -127,15 +127,15 @@ Flickable {
             width: parent.width
             spacing: Ui.spacingS
             DIcon { name: "cloud_off"; size: Ui.iconSizeLarge; color: Theme.onSurfaceVariant }
-            StyledText { text: "Network error: Please check your internet connection."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { text: "Network error: Please check your internet connection."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
-        StyledText {
+        LineText {
             visible: !root.networkError && root.allEmpty && root.filterText !== ""
             text: "No stations match \"" + root.filterText + "\"."
             color: Theme.onSurfaceVariant
             font.pixelSize: Ui.fontSizeLarge
         }
-        StyledText {
+        LineText {
             visible: !root.networkError && root.allEmpty && root.filterText === "" && root.langs.length > 0
             text: "No stations match the current focus"
             color: Theme.onSurfaceVariant

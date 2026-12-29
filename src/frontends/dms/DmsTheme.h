@@ -78,9 +78,33 @@ class DmsTheme : public QObject {
 
     Q_PROPERTY(qreal shapeScale READ shapeScale NOTIFY shapeChanged)
     Q_PROPERTY(qreal fixedRadius READ fixedRadius NOTIFY shapeChanged)
-    Q_PROPERTY(qreal popupTransparency READ popupTransparency NOTIFY shapeChanged)
     // The shell's Theme.reduceMotion: settings.json reduceMotion, or motion turned off (motionDuration < 0).
     Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY shapeChanged)
+
+
+    // As dux-qml-common's Style reads its theme (DuxBackends.qml hands it this object): DMS's names for three roles, the
+    // type scale, and springs. Whatever isn't here, Style derives from the roles. Its popupTransparency is left out on
+    // purpose: the shell's see-through popups count on the compositor's blur, and a menu inside a window has none.
+    Q_PROPERTY(bool isLightMode READ isLight NOTIFY paletteChanged)
+    Q_PROPERTY(QColor primaryText READ onPrimary NOTIFY paletteChanged)
+    Q_PROPERTY(QColor surfaceText READ onSurface NOTIFY paletteChanged)
+    Q_PROPERTY(QColor surfaceVariantText READ onSurfaceVariant NOTIFY paletteChanged)
+    Q_PROPERTY(QColor scrimColor READ scrim NOTIFY paletteChanged)
+    Q_PROPERTY(bool blurLayersActive READ no CONSTANT)
+    Q_PROPERTY(bool connectedSurfaceBlurEnabled READ no CONSTANT)
+    Q_PROPERTY(qreal fontSizeXSmall READ fontSizeXSmall NOTIFY typographyChanged)
+    Q_PROPERTY(qreal fontSizeSmall READ fontSizeSmall NOTIFY typographyChanged)
+    Q_PROPERTY(qreal fontSizeMedium READ fontSizeMedium NOTIFY typographyChanged)
+    Q_PROPERTY(qreal fontSizeLarge READ fontSizeLarge NOTIFY typographyChanged)
+    Q_PROPERTY(qreal fontSizeXLarge READ fontSizeXLarge NOTIFY typographyChanged)
+    Q_PROPERTY(qreal fontSizeXXLarge READ fontSizeXXLarge NOTIFY typographyChanged)
+    Q_PROPERTY(qreal fontSizeDisplay READ fontSizeDisplay NOTIFY typographyChanged)
+    Q_PROPERTY(qreal fontSizeDisplayLarge READ fontSizeDisplayLarge NOTIFY typographyChanged)
+    // Loom's own preferences, set by DuxBackends.qml: Settings > General "Text size" and Settings > Appearance "Tooltips".
+    Q_PROPERTY(qreal textScale READ textScale WRITE setTextScale NOTIFY typographyChanged)
+    Q_PROPERTY(int tooltipDelay READ tooltipDelay WRITE setTooltipDelay NOTIFY tooltipDelayChanged)
+    // The shell's settings.json, only the keys Style reads that mean something inside a window.
+    Q_PROPERTY(QVariantMap shellSettings READ shellSettings NOTIFY shapeChanged)
 
 public:
     explicit DmsTheme(QObject *parent = nullptr);
@@ -135,8 +159,22 @@ public:
     int fontWeight() const { return m_fontWeight; }
     qreal shapeScale() const { return m_shapeScale; }
     qreal fixedRadius() const { return m_fixedRadius; }
-    qreal popupTransparency() const { return m_popupTransparency; }
     bool reduceMotion() const { return m_reduceMotion; }
+    bool no() const { return false; }
+    qreal fontSizeXSmall() const { return scaled(10); }
+    qreal fontSizeSmall() const { return scaled(12); }
+    qreal fontSizeMedium() const { return scaled(14); }
+    qreal fontSizeLarge() const { return scaled(16); }
+    qreal fontSizeXLarge() const { return scaled(20); }
+    qreal fontSizeXXLarge() const { return scaled(28); }
+    qreal fontSizeDisplay() const { return scaled(36); }
+    qreal fontSizeDisplayLarge() const { return scaled(57); }
+    qreal textScale() const { return m_textScale; }
+    void setTextScale(qreal scale);
+    int tooltipDelay() const { return m_tooltipDelay; }
+    void setTooltipDelay(int ms);
+    QVariantMap shellSettings() const { return m_shellSettings; }
+    Q_INVOKABLE QVariantMap springPreset(const QString &name) const;
 
     // Shape.js radius(token): xxs 2, xs 4, s 8, m 12, l 16, lIncreased 20, xl 28, xlIncreased 32, xxl 48.
     Q_INVOKABLE qreal radius(const QString &token) const;
@@ -156,6 +194,7 @@ signals:
     void paletteChanged();
     void typographyChanged();
     void shapeChanged();
+    void tooltipDelayChanged();
 
 private:
     void watch();
@@ -180,7 +219,10 @@ private:
     int m_fontWeight = 400;
     qreal m_shapeScale = 1.0;
     qreal m_fixedRadius = -1;
-    qreal m_popupTransparency = 1.0;
+    qreal scaled(qreal px) const { return qRound(px * m_fontScale * m_textScale); }
+    qreal m_textScale = 1;
+    int m_tooltipDelay = 400;
+    QVariantMap m_shellSettings;
     bool m_reduceMotion = false;
 };
 

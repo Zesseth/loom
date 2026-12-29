@@ -157,8 +157,44 @@ void DmsTheme::loadShape()
     m_fixedRadius = s.value(QStringLiteral("fixedRadius")).toDouble(-1);
     const qreal strength = qBound(0.0, s.value(QStringLiteral("radiusStrength")).toDouble(50), 100.0);
     m_shapeScale = m_fixedRadius >= 0 ? m_fixedRadius / 12.0 : qRound(strength) / 50.0;
-    m_popupTransparency = s.value(QStringLiteral("popupTransparency")).toDouble(1.0);
     m_reduceMotion = s.value(QStringLiteral("reduceMotion")).toBool(false) || s.value(QStringLiteral("motionDuration")).toDouble(0) < 0;
+
+    m_shellSettings.clear();
+    for (const char *key : {"enableRippleEffects", "scrollbarsEnabled", "scrollShadowsEnabled", "sectionDividerOpacity", "springBounce",
+                            "switchStateIcons", "textRenderType", "textRenderQuality"})
+        if (const QJsonValue v = s.value(QLatin1String(key)); !v.isUndefined())
+            m_shellSettings.insert(QLatin1String(key), v.toVariant());
+}
+
+void DmsTheme::setTextScale(qreal scale)
+{
+    if (qFuzzyCompare(scale, m_textScale))
+        return;
+    m_textScale = scale;
+    emit typographyChanged();
+}
+
+void DmsTheme::setTooltipDelay(int ms)
+{
+    if (ms == m_tooltipDelay)
+        return;
+    m_tooltipDelay = ms;
+    emit tooltipDelayChanged();
+}
+
+// Style.qml's springSpecs and springDampingScales: a Style with a theme asks the theme for its springs.
+QVariantMap DmsTheme::springPreset(const QString &name) const
+{
+    static const QHash<QString, QPair<qreal, qreal>> specs = {
+        {QStringLiteral("fastSpatial"), {800, 33.9}},   {QStringLiteral("defaultSpatial"), {380, 31.2}},
+        {QStringLiteral("slowSpatial"), {200, 22.6}},   {QStringLiteral("fastEffects"), {3800, 123.3}},
+        {QStringLiteral("defaultEffects"), {1600, 80}}, {QStringLiteral("slowEffects"), {800, 56.6}},
+    };
+    static const qreal scales[] = {1.22, 1.0, 0.82};
+    const auto [stiffness, damping] = specs.value(name, {380, 31.2});
+    const int bounce = m_shellSettings.value(QStringLiteral("springBounce"), 1).toInt();
+    const qreal scale = name.endsWith(QLatin1String("Spatial")) && bounce >= 0 && bounce < 3 ? scales[bounce] : 1.0;
+    return {{QStringLiteral("stiffness"), stiffness}, {QStringLiteral("damping"), damping * scale}, {QStringLiteral("mass"), 1}};
 }
 
 QColor DmsTheme::color(const QString &role) const

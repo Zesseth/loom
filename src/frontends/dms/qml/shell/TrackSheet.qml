@@ -60,7 +60,7 @@ Popup {
             Item {
                 width: parent.width
                 height: Math.max(closeButton.height, sheetTitle.height)
-                StyledText {
+                LineText {
                     id: sheetTitle
                     width: parent.width - closeButton.width - Ui.spacingS
                     topPadding: Math.max(0, (closeButton.height - titleMetrics.height) / 2)
@@ -80,7 +80,7 @@ Popup {
                 options: [{ value: "normal", label: "Normal text size" }, { value: "medium", label: "Large text size" }, { value: "big", label: "Extra-large text size" }]
                 onChoose: v => root.lyricsSize = v
             }
-            StyledText {
+            LineText {
                 width: parent.width
                 visible: root.s.kind === "lyrics"
                 text: root.s.text || ""
@@ -90,13 +90,13 @@ Popup {
                 font.pixelSize: root.lyricsSize === "big" ? Ui.fontSizeXXLarge : root.lyricsSize === "medium" ? Ui.fontSizeXLarge : Ui.fontSizeLarge
                 lineHeight: 1.3
             }
-            StyledText {
+            LineText {
                 width: parent.width
                 visible: root.s.kind === "lyrics" && !!(root.s.byline || root.s.footer)
                 text: root.s.byline || ("Lyrics by " + (root.s.footer || ""))
                 color: Theme.onSurfaceVariant
             }
-            StyledText { visible: root.s.kind === "lyrics" && !!root.s.licensedBy; text: root.s.licensedBy || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { visible: root.s.kind === "lyrics" && !!root.s.licensedBy; text: root.s.licensedBy || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
             LinkText { visible: root.s.kind === "lyrics" && !!root.s.licensedBy; text: root.s.licenseUrl || "http://www.lyricfind.com"; color: Theme.primary; font.pixelSize: Ui.fontSizeSmall; onActivated: Ui.openWeb(root.s.licenseUrl || "http://www.lyricfind.com") }
             // File info: Roon's label / value pairs, each value selectable (paths get copied).
             Column {
@@ -111,14 +111,14 @@ Popup {
                         required property var modelData
                         width: parent.width
                         spacing: Ui.spacingS
-                        StyledText { width: parent.width; text: grp.modelData.title; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                        LineText { width: parent.width; text: grp.modelData.title; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
                         Repeater {
                             model: grp.modelData.rows
                             delegate: Column {
                                 required property var modelData
                                 width: parent.width
                                 spacing: 2
-                                StyledText { text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                                 TextEdit {
                                     width: parent.width
                                     text: modelData.value
@@ -140,7 +140,7 @@ Popup {
                         required property var modelData
                         width: parent.width
                         spacing: 2
-                        StyledText { text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                        LineText { text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                         TextEdit {
                             width: parent.width
                             text: modelData.value
@@ -186,7 +186,7 @@ Popup {
                     spacing: Ui.spacingS
                     topPadding: Ui.spacingS
                     bottomPadding: Ui.spacingS
-                    StyledText { text: "Sort by"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { text: "Sort by"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     ChoiceField { fieldWidth: 140; value: root.creditSort; options: [{ value: "name", label: "Name" }, { value: "role", label: "Role" }]; onChoose: v => root.creditSort = v }
                 }
                 Repeater {
@@ -195,7 +195,7 @@ Popup {
                         required property var modelData
                         width: parent.width
                         spacing: 2
-                        StyledText { text: modelData.title; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+                        LineText { text: modelData.title; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
                         Repeater {
                             model: modelData.rows
                             delegate: ListRow {
@@ -209,22 +209,22 @@ Popup {
                                 Column {
                                     width: parent.width
                                     anchors.verticalCenter: parent.verticalCenter
-                                    StyledText { width: parent.width; text: modelData.name; font.pixelSize: Ui.fontSizeLarge }
-                                    StyledText { width: parent.width; text: modelData.role; color: Theme.onSurfaceVariant; visible: text !== "" }
+                                    LineText { width: parent.width; text: modelData.name; font.pixelSize: Ui.fontSizeLarge }
+                                    LineText { width: parent.width; text: modelData.role; color: Theme.onSurfaceVariant; visible: text !== "" }
                                 }
                             }
                         }
                     }
                 }
                 // "Release information": a Label row opens the album browser on that label.
-                StyledText { visible: (root.s.releaseInformation || []).length > 0; text: "Release information"; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+                LineText { visible: (root.s.releaseInformation || []).length > 0; text: "Release information"; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
                 Repeater {
                     model: root.s.kind === "credits" ? root.s.releaseInformation || [] : []
                     delegate: Row {
                         required property var modelData
                         width: parent.width
                         spacing: Ui.spacingM
-                        StyledText { width: 110; text: modelData.role || ""; color: Theme.onSurfaceVariant }
+                        LineText { width: 110; text: modelData.role || ""; color: Theme.onSurfaceVariant }
                         LinkText {
                             text: modelData.name || ""
                             linkEnabled: !!modelData.label
@@ -252,8 +252,8 @@ Popup {
                         Column {
                             width: parent.width
                             anchors.verticalCenter: parent.verticalCenter
-                            StyledText { width: parent.width; text: modelData.name; font.pixelSize: Ui.fontSizeLarge }
-                            StyledText { width: parent.width; text: modelData.role; color: Theme.onSurfaceVariant; visible: text !== "" }
+                            LineText { width: parent.width; text: modelData.name; font.pixelSize: Ui.fontSizeLarge }
+                            LineText { width: parent.width; text: modelData.role; color: Theme.onSurfaceVariant; visible: text !== "" }
                         }
                     }
                 }
@@ -271,8 +271,8 @@ Popup {
                 required property var modelData
                 width: parent.width
                 spacing: Ui.spacingM
-                StyledText { width: 140; text: modelData.key || ""; color: Theme.onSurfaceVariant }
-                StyledText { width: parent.width - 140 - Ui.spacingM; text: modelData.value || ""; wrapMode: Text.WrapAnywhere }
+                LineText { width: 140; text: modelData.key || ""; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width - 140 - Ui.spacingM; text: modelData.value || ""; wrapMode: Text.WrapAnywhere }
             }
         }
         buttons: [ DButton { variant: "text"; text: "Close"; onClicked: fileTags.close() } ]

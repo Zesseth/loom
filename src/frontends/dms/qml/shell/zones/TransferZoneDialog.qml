@@ -35,14 +35,14 @@ DDialog {
         Column {
             width: parent.width - 44 - Ui.spacingM
             anchors.verticalCenter: parent.verticalCenter
-            StyledText { width: parent.width; text: root.zone.name || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+            LineText { width: parent.width; text: root.zone.name || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
             Repeater {
                 model: root.zone.outputs || []
                 delegate: EndpointLines { required property var modelData; width: parent.width; output: modelData }
             }
         }
     }
-    StyledText { text: "Transfer to"; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+    LineText { text: "Transfer to"; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
     Repeater {
         model: root.others
         delegate: Rectangle {
@@ -71,9 +71,9 @@ DDialog {
                     id: tzCol
                     width: parent.width - 24 - tzPlay.width - Ui.spacingM * 2
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText { width: parent.width; text: tz.modelData.name; font.weight: Ui.fontWeightMedium }
-                    StyledText { width: parent.width; text: tz.np.title || "Nothing playing"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                    StyledText { width: parent.width; visible: text !== ""; text: tz.np.title ? tz.np.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; text: tz.modelData.name; font.weight: Ui.fontWeightMedium }
+                    LineText { width: parent.width; text: tz.np.title || "Nothing playing"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; visible: text !== ""; text: tz.np.title ? tz.np.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 }
                 DIconButton {
                     id: tzPlay
@@ -86,7 +86,7 @@ DDialog {
             }
         }
     }
-    StyledText {
+    LineText {
         visible: root.failed
         width: parent.width
         text: "Error: " + (root.op.error || "the zone could not be transferred.")
@@ -96,7 +96,7 @@ DDialog {
     }
     buttons: [
         BusyIndicator { visible: root.transferring; running: visible; width: 32; height: 32 },
-        StyledText { visible: root.transferring; text: "Transferring..."; color: Theme.onSurfaceVariant },
+        LineText { visible: root.transferring; text: "Transferring..."; color: Theme.onSurfaceVariant },
         DButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
     ]
 }

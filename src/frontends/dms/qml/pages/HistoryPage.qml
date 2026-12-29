@@ -90,7 +90,7 @@ LibraryListPage {
         property string chosen: ""
         heading: "History editor"
         dialogWidth: 480
-        StyledText {
+        LineText {
             width: parent.width
             text: root.editCount === 1 ? "Editing 1 play" : "Editing " + root.editCount + " plays"
             color: Theme.onSurfaceVariant
@@ -104,7 +104,7 @@ LibraryListPage {
                 enabled: root.editCount > 0 && root.otherProfiles.length > 0
                 onClicked: { editDlg.close(); moveDlg.open(); }
             }
-            StyledText {
+            LineText {
                 width: parent.width
                 visible: root.otherProfiles.length === 0
                 text: "There is no other profile."
@@ -119,7 +119,7 @@ LibraryListPage {
                 enabled: root.editCount > 0
                 onClicked: deleteDlg.open()
             }
-            StyledText {
+            LineText {
                 width: parent.width
                 text: "Remove plays from your history."
                 color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall
@@ -148,7 +148,7 @@ LibraryListPage {
                     root.closeSelection();
                 }
                 CoverArt { id: pav; width: 40; height: 40; circle: true; anchors.verticalCenter: parent.verticalCenter; imageKey: modelData.image || ""; placeholderText: Ui.initials(modelData.name || ""); requestSize: 80 }
-                StyledText { anchors.left: pav.right; anchors.leftMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""; font.pixelSize: Ui.fontSizeLarge }
+                LineText { anchors.left: pav.right; anchors.leftMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""; font.pixelSize: Ui.fontSizeLarge }
             }
         }
         buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: { moveDlg.close(); editDlg.open(); } } ]

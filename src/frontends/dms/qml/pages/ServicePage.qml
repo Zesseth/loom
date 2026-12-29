@@ -200,7 +200,7 @@ Flickable {
             Row {
                 visible: root.accountText !== ""
                 spacing: Ui.spacingM
-                StyledText { anchors.verticalCenter: parent.verticalCenter; text: root.accountText; color: Theme.onSurfaceVariant }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: root.accountText; color: Theme.onSurfaceVariant }
                 DButton { variant: "tonal"; text: "Settings"; onClicked: root.openPage("settings", { tab: "services" }) }
             }
             // On a phone the tabs wrap onto a second line (no chip is ever cut off); wider windows keep the connected group.

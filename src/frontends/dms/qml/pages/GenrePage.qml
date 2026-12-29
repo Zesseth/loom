@@ -93,7 +93,7 @@ Flickable {
                 Row {
                     visible: !!root.genre.parent
                     spacing: Ui.spacingXS
-                    StyledText { text: "Subgenre of"; color: heroText.fgDim }
+                    LineText { text: "Subgenre of"; color: heroText.fgDim }
                     LinkText {
                         text: root.genre.parent || ""
                         font.weight: Ui.fontWeightMedium
@@ -101,7 +101,7 @@ Flickable {
                         onActivated: root.openGenre(root.genre.parent)
                     }
                 }
-                StyledText {
+                LineText {
                     width: parent.width
                     text: root.name
                     font.family: Ui.displayFamily(text)
@@ -113,7 +113,7 @@ Flickable {
                     maximumLineCount: 2
                     elide: Text.ElideRight
                 }
-                StyledText {
+                LineText {
                     visible: text !== ""
                     text: root.genre.loading || root.genre.missing ? ""
                         : [root.genre.albumCount ? root.genre.albumCount + (root.genre.albumCount === 1 ? " album" : " albums") : "",
@@ -163,7 +163,7 @@ Flickable {
                 x: Ui.spacingL; y: Ui.spacingL
                 width: parent.width - Ui.spacingL * 2
                 spacing: Ui.spacingXS
-                StyledText {
+                LineText {
                     id: desc
                     width: parent.width
                     text: root.genre.description || ""
@@ -243,9 +243,9 @@ Flickable {
                     anchors.rightMargin: Ui.spacingL
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
-                    StyledText { width: parent.width; text: card.modelData.artist || ""; font.family: Ui.displayFamily(text); font.weight: Ui.displayWeight(text); font.pixelSize: Ui.fontSizeXLarge; renderType: Text.QtRendering }
-                    StyledText { width: parent.width; text: card.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge }
-                    StyledText { width: parent.width; text: card.modelData.date || ""; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.width; text: card.modelData.artist || ""; font.family: Ui.displayFamily(text); font.weight: Ui.displayWeight(text); font.pixelSize: Ui.fontSizeXLarge; renderType: Text.QtRendering }
+                    LineText { width: parent.width; text: card.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge }
+                    LineText { width: parent.width; text: card.modelData.date || ""; color: Theme.onSurfaceVariant }
                     // Roon's source badge (TIDAL / Qobuz) on streaming releases.
                     Rectangle {
                         visible: card.modelData.source === "tidal" || card.modelData.source === "qobuz"
@@ -253,7 +253,7 @@ Flickable {
                         height: badge.implicitHeight + 4
                         radius: height / 2
                         color: Theme.secondaryContainer
-                        StyledText {
+                        LineText {
                             id: badge
                             anchors.centerIn: parent
                             text: card.modelData.source === "qobuz" ? "Qobuz" : "TIDAL"
@@ -262,7 +262,7 @@ Flickable {
                             color: Theme.onSecondaryContainer
                         }
                     }
-                    StyledText {
+                    LineText {
                         width: parent.width
                         visible: !!card.modelData.review
                         text: card.modelData.review || ""
@@ -303,8 +303,8 @@ Flickable {
                         anchors.left: tIcon.right; anchors.leftMargin: Ui.spacingM
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        StyledText { width: parent.width; text: tile.modelData.text; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
-                        StyledText { visible: tile.modelData.n > 0; width: parent.width; text: Ui.countOf(tile.modelData.n, tile.modelData.page); color: Theme.onSecondaryContainer }
+                        LineText { width: parent.width; text: tile.modelData.text; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
+                        LineText { visible: tile.modelData.n > 0; width: parent.width; text: Ui.countOf(tile.modelData.n, tile.modelData.page); color: Theme.onSecondaryContainer }
                     }
                 }
             }
@@ -380,7 +380,7 @@ Flickable {
             visible: (root.genre.stations || []).length > 0
             width: parent.width
             spacing: Ui.spacingM
-            StyledText { text: "Popular stations"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
+            LineText { text: "Popular stations"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
             Flow {
                 width: parent.width
                 spacing: Ui.spacingM
@@ -396,8 +396,8 @@ Flickable {
                         CoverArt { id: gsc; width: 64; height: 64; anchors.verticalCenter: parent.verticalCenter; imageKey: modelData.image || ""; radius: Theme.radius("m"); placeholderIcon: "radio"; requestSize: 128 }
                         Column {
                             anchors.left: gsc.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                            StyledText { width: parent.width; text: modelData.title; font.weight: Ui.fontWeightMedium }
-                            StyledText { width: parent.width; text: modelData.subtitle || ""; color: Theme.onSurfaceVariant }
+                            LineText { width: parent.width; text: modelData.title; font.weight: Ui.fontWeightMedium }
+                            LineText { width: parent.width; text: modelData.subtitle || ""; color: Theme.onSurfaceVariant }
                         }
                     }
                 }
@@ -413,7 +413,7 @@ Flickable {
             Item {
                 width: parent.width
                 height: sortButton.height
-                StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Subgenres"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Subgenres"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
                 DButton {
                     id: sortButton
                     objectName: "subgenreSort"
@@ -481,7 +481,7 @@ Flickable {
                             anchors.right: parent.right
                             anchors.bottom: parent.bottom
                             anchors.margins: Ui.spacingM
-                            StyledText {
+                            LineText {
                                 width: parent.width
                                 text: tile.modelData.name
                                 font.family: Ui.displayFamily(text)
@@ -490,7 +490,7 @@ Flickable {
                                 renderType: Text.QtRendering
                                 color: "#ffffff"
                             }
-                            StyledText {
+                            LineText {
                                 text: tile.modelData.albums + (tile.modelData.albums === 1 ? " album" : " albums")
                                 font.pixelSize: Ui.fontSizeSmall
                                 color: Theme.withAlpha("#ffffff", 0.82)
@@ -504,14 +504,14 @@ Flickable {
             }
         }
 
-        StyledText {
+        LineText {
             visible: !!root.genre.missing
             width: parent.width
             wrapMode: Text.WordWrap
             text: "The genre \"" + root.name + "\" was not found in your library."
             color: Theme.onSurfaceVariant
         }
-        StyledText {
+        LineText {
             visible: !!root.genre.missing
             width: parent.width
             wrapMode: Text.WordWrap

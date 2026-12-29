@@ -1,8 +1,10 @@
+#include "DmsTheme.h"
 #include "duxfonts.h"
 
 #include <QDirIterator>
 #include <QFontDatabase>
 #include <QQmlComponent>
+#include <QQmlContext>
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickView>
@@ -48,6 +50,8 @@ private slots:
         loom::DuxFontUrls fonts;
         QQmlEngine engine;
         engine.addUrlInterceptor(&fonts);
+        loom::DmsTheme theme;
+        engine.rootContext()->setContextProperty(QStringLiteral("loomTheme"), &theme);
         QQuickView view(&engine, nullptr);
         view.setSource(QUrl(QStringLiteral("qrc:/tst/Gallery.qml")));
         const bool ready = view.status() == QQuickView::Ready;
@@ -62,6 +66,12 @@ private slots:
             view.grabWindow().save(shot);
         qInstallMessageHandler(old);
         QVERIFY2(ready, qPrintable(s_warnings.join(QLatin1Char('\n'))));
+        // A label's script never changes a control's height.
+        QVariant uneven;
+        QMetaObject::invokeMethod(view.rootObject(), "unevenHeights", Q_RETURN_ARG(QVariant, uneven));
+        if (QFontDatabase::families(QFontDatabase::Korean).isEmpty())
+            QWARN("no Korean font here: the label heights say nothing");
+        QCOMPARE(uneven.toString(), QString());
         QVERIFY(QFontDatabase::families().contains(QStringLiteral("Google Sans Flex")));
         QVERIFY2(ok.toBool(), "the dropdown's menu didn't open");
         QVERIFY2(s_warnings.isEmpty(), qPrintable(s_warnings.join(QLatin1Char('\n'))));

@@ -68,8 +68,8 @@ Rectangle {
         spacing: Ui.spacingM
         Column {
             width: Math.min(flow.width, Math.max(240, flow.width - btns.width - Ui.spacingM))
-            StyledText { width: parent.width; text: root.it ? root.it.title : ""; font.weight: Ui.fontWeightMedium; color: root.ink }
-            StyledText { width: parent.width; visible: text !== ""; text: root.it ? root.it.text : ""; color: root.ink; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: root.it ? root.it.title : ""; font.weight: Ui.fontWeightMedium; color: root.ink }
+            LineText { width: parent.width; visible: text !== ""; text: root.it ? root.it.text : ""; color: root.ink; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
         Row {
             id: btns

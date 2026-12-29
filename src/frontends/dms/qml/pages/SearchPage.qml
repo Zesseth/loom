@@ -247,7 +247,7 @@ Item {
     Timer { id: debounce; interval: 250; onTriggered: if (root.suggesting && input.text.trim() !== "") Roon.muse("searchSuggest", { terms: input.text.trim() }) }
 
     // A baseline-anchored text line: siblings line up whatever font the glyphs fall back to.
-    component Line: StyledText {
+    component Line: LineText {
         property real base: 16
         anchors.baseline: parent.top
         anchors.baselineOffset: base
@@ -257,7 +257,7 @@ Item {
         default property alias extra: right.data
         width: parent ? parent.width : 0
         height: 40
-        StyledText { id: label; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
+        LineText { id: label; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
         Row { id: right; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: Ui.spacingS }
     }
     // Where a result comes from: the library icon, or the service's name.
@@ -278,7 +278,7 @@ Item {
                     height: 16
                     radius: Theme.radius("xs")
                     color: Theme.surfaceContainerHighest
-                    StyledText {
+                    LineText {
                         id: badgeText
                         anchors.centerIn: parent
                         text: root.sourceLabel(parent.parent.modelData)
@@ -358,7 +358,7 @@ Item {
                 width: parent.width
                 spacing: Ui.spacingS
                 SourceBadges { sources: rr.item.sources || []; anchors.verticalCenter: parent.verticalCenter }
-                StyledText {
+                LineText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: rr.item.format || ""
                     visible: text !== ""
@@ -589,7 +589,7 @@ Item {
             }
             Keys.onEscapePressed: event => { if (root.suggesting) { root.closeSuggest(); event.accepted = true; } else event.accepted = false; }
             Keys.onDownPressed: if (root.suggesting) sugList.forceActiveFocus()
-            StyledText {
+            LineText {
                 anchors.fill: parent
                 text: "Artists, albums, tracks, composers…"
                 color: Theme.onSurfaceVariant
@@ -715,8 +715,8 @@ Item {
                                 anchors.right: recRemove.left
                                 anchors.rightMargin: Ui.spacingS
                                 anchors.verticalCenter: parent.verticalCenter
-                                StyledText { width: parent.width; text: rec.modelData.title || "" }
-                                StyledText {
+                                LineText { width: parent.width; text: rec.modelData.title || "" }
+                                LineText {
                                     visible: text !== ""
                                     width: parent.width
                                     font.pixelSize: Ui.fontSizeSmall
@@ -742,7 +742,7 @@ Item {
                     topPadding: Ui.spacingXXL * 2
                     spacing: Ui.spacingM
                     DIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "search"; size: 48; color: Theme.withAlpha(Theme.onSurfaceVariant, 0.6) }
-                    StyledText {
+                    LineText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "Search your library and streaming services."
                         color: Theme.onSurfaceVariant
@@ -752,7 +752,7 @@ Item {
             }
 
             // --- Results ------------------------------------------------------------------------
-            StyledText {
+            LineText {
                 visible: root.typed
                 width: parent.width
                 text: root.sectionInfo ? "All " + root.sectionInfo.noun + " search results for “" + input.text.trim() + "”"
@@ -782,7 +782,7 @@ Item {
                     x: Ui.spacingL
                     spacing: Ui.spacingM
                     DIcon { name: "cloud_off"; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
-                    StyledText { text: "Can't connect to Roon Search. Library results only."; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { text: "Can't connect to Roon Search. Library results only."; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
             // Top result: the one the Core picked (its library pick with Library only on).
@@ -830,7 +830,7 @@ Item {
                         height: 28
                         radius: Theme.radius("s")
                         color: Theme.secondaryContainer
-                        StyledText {
+                        LineText {
                             id: kindText
                             anchors.centerIn: parent
                             text: [root.topHit.label, root.topHit.kind === "artist" || root.topHit.kind === "composer" ? "" : root.topHit.subtitle].filter(s => !!s).join(" · ")
@@ -860,7 +860,7 @@ Item {
                     Row {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Ui.spacingL
-                        StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Shows"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
+                        LineText { anchors.verticalCenter: parent.verticalCenter; text: "Shows"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
                         ConnectedButtonGroup {
                             buttonHeight: Ui.buttonHeightXS
                             value: root.nugsTab
@@ -896,7 +896,7 @@ Item {
                         : root.libraryOnly && root.anyUnfiltered ? "No search results match “" + input.text.trim() + "” in your library"
                         : "No results found for “" + input.text.trim() + "”"
                 }
-                StyledText {
+                LineText {
                     visible: root.view.state === "done" && root.view.terms === input.text && !(root.libraryOnly && root.anyUnfiltered)
                     width: parent.width
                     wrapMode: Text.Wrap
@@ -939,7 +939,7 @@ Item {
             Column {
                 id: sugCol
                 width: sugFlick.width
-                StyledText {
+                LineText {
                     visible: !!root.sug.notice
                     width: parent.width
                     padding: Ui.spacingM
@@ -996,8 +996,8 @@ Item {
                             anchors.right: parent.right
                             anchors.rightMargin: Ui.spacingM
                             anchors.verticalCenter: parent.verticalCenter
-                            StyledText { width: parent.width; text: sr.modelData.title || "" }
-                            StyledText { width: parent.width; visible: text !== ""; text: sr.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                            LineText { width: parent.width; text: sr.modelData.title || "" }
+                            LineText { width: parent.width; visible: text !== ""; text: sr.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                         }
                         MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.pickSuggestion(sr.modelData) }
                     }
@@ -1007,7 +1007,7 @@ Item {
                     height: 48
                     Rectangle { anchors.fill: parent; radius: Theme.radius("m"); color: "transparent" }
                     StateLayer { radius: Theme.radius("m"); hovered: allMouse.containsMouse; pressed: allMouse.pressed }
-                    StyledText { anchors.centerIn: parent; text: "See all results"; color: Theme.primary; font.weight: Ui.fontWeightMedium }
+                    LineText { anchors.centerIn: parent; text: "See all results"; color: Theme.primary; font.weight: Ui.fontWeightMedium }
                     MouseArea { id: allMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.submit() }
                 }
             }

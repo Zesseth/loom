@@ -48,7 +48,7 @@ Popup {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         spacing: Ui.spacingL
-        StyledText { text: root.mode === "add" ? "Add bookmark" : "Bookmarks"; font.pixelSize: Ui.fontSizeXXLarge }
+        LineText { text: root.mode === "add" ? "Add bookmark" : "Bookmarks"; font.pixelSize: Ui.fontSizeXXLarge }
 
         DTextField {
             id: nameField
@@ -59,7 +59,7 @@ Popup {
             onEdited: root.addError = false
             onAccepted: root.save()
         }
-        StyledText {
+        LineText {
             visible: root.mode === "add" && root.addError
             text: "Enter a name for your bookmark"
             color: Theme.error
@@ -73,7 +73,7 @@ Popup {
             height: 48
             radius: Theme.fullRadius(width, height)
             color: Theme.secondaryContainer
-            StyledText { anchors.left: parent.left; anchors.leftMargin: Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; text: root.pickedIds.length + " selected"; color: Theme.onSecondaryContainer }
+            LineText { anchors.left: parent.left; anchors.leftMargin: Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; text: root.pickedIds.length + " selected"; color: Theme.onSecondaryContainer }
             Row {
                 anchors.right: parent.right; anchors.rightMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter
                 DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Delete"; iconName: "delete"; onClicked: { root.removed(root.pickedIds); root.picked = ({}); } }
@@ -106,7 +106,7 @@ Popup {
                         z: handle.drag.active ? 10 : 0
                         onClicked: { const p = Object.assign({}, root.picked); p[modelData.id] = !row.on; root.picked = p; }
                         DIcon { id: tick; anchors.verticalCenter: parent.verticalCenter; name: row.on ? "check_box" : "check_box_outline_blank"; filled: row.on; color: row.on ? Theme.primary : Theme.onSurfaceVariant }
-                        StyledText {
+                        LineText {
                             anchors.left: tick.right; anchors.leftMargin: Ui.spacingM
                             anchors.right: renameBtn.left; anchors.rightMargin: Ui.spacingS
                             anchors.verticalCenter: parent.verticalCenter
@@ -168,7 +168,7 @@ Popup {
             close();
         }
         DTextField { id: renameField; width: parent.width; label: "Bookmark name"; error: renameDlg.err; onEdited: renameDlg.err = false; onAccepted: renameDlg.save() }
-        StyledText { visible: renameDlg.err; text: "Enter a name for your bookmark"; color: Theme.error }
+        LineText { visible: renameDlg.err; text: "Enter a name for your bookmark"; color: Theme.error }
         buttons: [
             DButton { variant: "text"; text: "Cancel"; onClicked: renameDlg.close() },
             DButton { variant: "filled"; text: "Save"; onClicked: renameDlg.save() }

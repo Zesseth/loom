@@ -47,7 +47,7 @@ Popup {
             height: closeBtn.height
             DIconButton { id: closeBtn; anchors.right: parent.right; icon: "close"; tooltip: "Close"; onClicked: root.dismiss() }
         }
-        StyledText {
+        LineText {
             width: parent.width
             text: root.h.title || ""
             font.family: Ui.displayFamily(text)
@@ -57,7 +57,7 @@ Popup {
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
         }
-        StyledText { width: parent.width; text: root.h.body || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: root.h.body || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         DButton {
             visible: !!root.h.actionLabel
             variant: "filled"

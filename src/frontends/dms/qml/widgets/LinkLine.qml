@@ -8,7 +8,7 @@ import Loom
 // Qt does not elide rich text (elide and maximumLineCount are ignored and the text runs past its
 // width), so with elide set the line keeps as many whole links as fit in maximumLineCount lines
 // (one line when it doesn't wrap) and ends in "…"; a first link too long on its own is cut.
-StyledText {
+LineText {
     id: root
     property string label
     property var links: []

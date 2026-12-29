@@ -30,7 +30,7 @@ Item {
             color: Theme.withAlpha(Theme.onSurfaceVariant, 0.5)
             visible: img.status !== Image.Ready && root.placeholderText === ""
         }
-        StyledText {
+        LineText {
             anchors.centerIn: parent
             visible: img.status !== Image.Ready && root.placeholderText !== ""
             text: root.placeholderText

@@ -50,7 +50,7 @@ Popup {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         spacing: 2
-        StyledText {
+        LineText {
             leftPadding: Ui.spacingM
             topPadding: Ui.spacingS
             bottomPadding: Ui.spacingS
@@ -59,7 +59,7 @@ Popup {
             font.weight: Ui.fontWeightMedium
         }
         // Roon's empty picker: the link goes to Settings > Audio.
-        StyledText {
+        LineText {
             visible: (Roon.zones || []).length === 0
             width: root.availableWidth
             leftPadding: Ui.spacingM
@@ -107,13 +107,13 @@ Popup {
                         id: zoneCol
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 2
-                        StyledText {
+                        LineText {
                             text: zoneRow.modelData.name
                             width: zoneRow.textWidth
                             font.weight: zoneRow.current ? Ui.fontWeightBold : Ui.fontWeightMedium
                             color: zoneRow.current ? Theme.onSecondaryContainer : Theme.onSurface
                         }
-                        StyledText {
+                        LineText {
                             text: zoneRow.modelData.nowPlaying && zoneRow.modelData.nowPlaying.title ? zoneRow.modelData.nowPlaying.title + " · " + zoneRow.modelData.nowPlaying.artist
                                                                : root.stateText(zoneRow.modelData.state)
                             width: zoneRow.textWidth
@@ -185,12 +185,12 @@ Popup {
                 Column {
                     width: parent.width - 24 - Ui.spacingM
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText {
+                    LineText {
                         width: parent.width
                         text: "This device (RAAT)"
                         font.weight: Ui.fontWeightMedium
                     }
-                    StyledText {
+                    LineText {
                         width: parent.width
                         text: Roon.raatEndpoint.running ? "Active · " + (Roon.raatEndpoint.backend || "pipewire") : "Off"
                         font.pixelSize: Ui.fontSizeSmall

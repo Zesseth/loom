@@ -31,14 +31,14 @@ Rectangle {
     Accessible.role: Accessible.EditableText
     Accessible.name: label || placeholder
 
-    StyledText {
+    LineText {
         visible: root.label !== "" && input.text === ""
         anchors.fill: input
         text: root.label || root.placeholder
         color: Theme.onSurfaceVariant
         font.pixelSize: Ui.fontSizeLarge
     }
-    StyledText {
+    LineText {
         visible: root.label === "" && root.placeholder !== "" && input.text === ""
         anchors.fill: input
         text: root.placeholder

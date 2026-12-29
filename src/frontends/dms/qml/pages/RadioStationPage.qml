@@ -46,7 +46,7 @@ Flickable {
             Column {
                 width: Ui.compact ? parent.width : parent.width - 220 - Ui.spacingXL
                 spacing: Ui.spacingS
-                StyledText {
+                LineText {
                     id: nameText
                     width: parent.width
                     text: root.s.name || ""
@@ -59,11 +59,11 @@ Flickable {
                     // Roon: a long press on the name copies it.
                     TapHandler { onLongPressed: { clip.copy(root.s.name || ""); root.toast("Copied to clipboard"); } }
                 }
-                StyledText { visible: text !== ""; width: parent.width; text: [root.s.frequencyBand || "", root.s.location || ""].filter(x => x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge }
+                LineText { visible: text !== ""; width: parent.width; text: [root.s.frequencyBand || "", root.s.location || ""].filter(x => x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge }
                 Row {
                     spacing: Ui.spacingS
-                    Rectangle { visible: !!root.s.explicit; height: 24; width: ex.width + Ui.spacingM * 2; radius: Theme.radius("xs"); color: Theme.surfaceContainerHighest; StyledText { id: ex; anchors.centerIn: parent; text: "Explicit"; font.pixelSize: Ui.fontSizeSmall } }
-                    Rectangle { visible: !!root.s.adFree; height: 24; width: af.width + Ui.spacingM * 2; radius: Theme.radius("xs"); color: Theme.surfaceContainerHighest; StyledText { id: af; anchors.centerIn: parent; text: "Ad-free"; font.pixelSize: Ui.fontSizeSmall } }
+                    Rectangle { visible: !!root.s.explicit; height: 24; width: ex.width + Ui.spacingM * 2; radius: Theme.radius("xs"); color: Theme.surfaceContainerHighest; LineText { id: ex; anchors.centerIn: parent; text: "Explicit"; font.pixelSize: Ui.fontSizeSmall } }
+                    Rectangle { visible: !!root.s.adFree; height: 24; width: af.width + Ui.spacingM * 2; radius: Theme.radius("xs"); color: Theme.surfaceContainerHighest; LineText { id: af; anchors.centerIn: parent; text: "Ad-free"; font.pixelSize: Ui.fontSizeSmall } }
                 }
                 Row {
                     spacing: Ui.spacingS
@@ -100,28 +100,28 @@ Flickable {
             visible: !root.failed && !!root.s.website
             width: parent.width
             spacing: Ui.spacingXS
-            StyledText { text: "Website"; font.weight: Ui.fontWeightMedium }
+            LineText { text: "Website"; font.weight: Ui.fontWeightMedium }
             LinkText { text: root.s.website || ""; color: Theme.primary; onActivated: Ui.openExternal(root.s.website) }
         }
         Column {
             visible: !root.failed && (root.s.keywords || []).length > 0
             width: parent.width
             spacing: Ui.spacingXS
-            StyledText { text: "Keywords"; font.weight: Ui.fontWeightMedium }
-            StyledText { width: parent.width; text: (root.s.keywords || []).join(", "); color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { text: "Keywords"; font.weight: Ui.fontWeightMedium }
+            LineText { width: parent.width; text: (root.s.keywords || []).join(", "); color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
         Column {
             visible: !root.failed && !!root.s.description
             width: parent.width
             spacing: Ui.spacingXS
-            StyledText { text: "Description"; font.weight: Ui.fontWeightMedium }
-            StyledText { width: parent.width; text: root.s.description || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { text: "Description"; font.weight: Ui.fontWeightMedium }
+            LineText { width: parent.width; text: root.s.description || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
         Column {
             visible: !root.failed && (root.s.streams || []).length > 0
             width: parent.width
             spacing: 2
-            StyledText { text: "Streams"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium; bottomPadding: Ui.spacingS }
+            LineText { text: "Streams"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium; bottomPadding: Ui.spacingS }
             Repeater {
                 model: root.s.streams || []
                 delegate: ListRow {
@@ -147,9 +147,9 @@ Flickable {
                         anchors.left: stPlay.right; anchors.leftMargin: Ui.spacingM
                         anchors.right: stDefault.left; anchors.rightMargin: Ui.spacingM
                         anchors.verticalCenter: parent.verticalCenter
-                        StyledText { width: parent.width; text: st.modelData.format || ""; font.weight: Ui.fontWeightBold; color: Theme.primary }
-                        StyledText { width: parent.width; text: st.modelData.url || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; elide: Text.ElideMiddle }
-                        StyledText { visible: st.modelData.available === false; width: parent.width; text: st.modelData.unavailableText || "This stream is unavailable in your country"; color: Theme.error; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                        LineText { width: parent.width; text: st.modelData.format || ""; font.weight: Ui.fontWeightBold; color: Theme.primary }
+                        LineText { width: parent.width; text: st.modelData.url || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; elide: Text.ElideMiddle }
+                        LineText { visible: st.modelData.available === false; width: parent.width; text: st.modelData.unavailableText || "This stream is unavailable in your country"; color: Theme.error; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     }
                     Item {
                         id: stDefault
@@ -157,7 +157,7 @@ Flickable {
                         anchors.verticalCenter: parent.verticalCenter
                         width: st.modelData.default ? defText.width : makeDef.width
                         height: Ui.buttonHeightXS
-                        StyledText { id: defText; visible: !!st.modelData.default; anchors.verticalCenter: parent.verticalCenter; text: "Default stream"; color: Theme.onSurfaceVariant }
+                        LineText { id: defText; visible: !!st.modelData.default; anchors.verticalCenter: parent.verticalCenter; text: "Default stream"; color: Theme.onSurfaceVariant }
                         DButton { id: makeDef; visible: !st.modelData.default; variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Make default"; enabled: st.modelData.available !== false; onClicked: Roon.muse("radioStreamDefault", { oid: String(st.modelData.oid) }) }
                     }
                 }

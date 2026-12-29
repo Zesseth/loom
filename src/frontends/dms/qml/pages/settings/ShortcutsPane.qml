@@ -16,7 +16,7 @@ Column {
         ["/ (slash)", "Filter (on music browsers)"], ["Ctrl+G", "Toggle focus (on music browsers)"],
         ["Ctrl+\\", "Show or hide the sidebar"], ["F1", "Keyboard shortcuts"]
     ].filter(r => r[0] === "Ctrl+Y" ? Roon.features.history : r[0] === "Ctrl+B" ? Roon.features.bookmarks : r[0] === "Ctrl+I" ? Roon.features.metadataEdit : true)
-    StyledText { width: parent.width; topPadding: Ui.spacingL; bottomPadding: Ui.spacingS; text: "Keyboard shortcuts"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+    LineText { width: parent.width; topPadding: Ui.spacingL; bottomPadding: Ui.spacingS; text: "Keyboard shortcuts"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium; color: Theme.primary }
     Repeater {
         model: root.rows
         delegate: ListRow {
@@ -34,9 +34,9 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 radius: Theme.radius("xs")
                 color: Theme.surfaceContainerHighest
-                StyledText { id: keyText; anchors.centerIn: parent; text: modelData[0]; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
+                LineText { id: keyText; anchors.centerIn: parent; text: modelData[0]; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
             }
-            StyledText { id: desc; anchors.left: key.right; anchors.leftMargin: Ui.spacingL; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData[1]; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { id: desc; anchors.left: key.right; anchors.leftMargin: Ui.spacingL; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData[1]; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
     }
 }

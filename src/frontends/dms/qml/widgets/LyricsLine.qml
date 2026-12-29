@@ -233,7 +233,7 @@ Item {
             width: parent.width
             active: root.isPlain
 
-            sourceComponent: StyledText {
+            sourceComponent: LineText {
                 text: root.item.text || " "
                 color: Theme.onSurfaceVariant
                 font.pixelSize: root.leadFontSize
@@ -319,7 +319,7 @@ Item {
                 width: modelData.width
                 height: lyricsPart.layout.rowHeight
 
-                StyledText {
+                LineText {
                     id: glyphs
                     width: row.width
                     height: row.height

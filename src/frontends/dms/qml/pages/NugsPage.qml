@@ -36,7 +36,7 @@ Flickable {
         // The label sits on the title (the display face's tall line box already holds it off), not a section gap above it.
         Column {
             spacing: Ui.spacingS
-            StyledText { visible: root.mode !== "year"; text: root.mode === "song" ? "SONG" : "LOCATION"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.primary; font.letterSpacing: 1; topPadding: Ui.spacingM }
+            LineText { visible: root.mode !== "year"; text: root.mode === "song" ? "SONG" : "LOCATION"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.primary; font.letterSpacing: 1; topPadding: Ui.spacingM }
             PageHeader {
                 title: root.mode === "year" ? String(root.args.year || "") : root.mode === "song" ? (root.args.song || "") : (root.args.name || "")
                 subtitle: root.mode === "year" ? "" : !root.shelf ? "" : root.shelf.total === 1 ? "1 show" : root.shelf.total + " shows"
@@ -45,7 +45,7 @@ Flickable {
         Row {
             visible: root.mode !== "year"
             spacing: Ui.spacingM
-            StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Live shows"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
+            LineText { anchors.verticalCenter: parent.verticalCenter; text: "Live shows"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
             FilterField { id: ff; anchors.verticalCenter: parent.verticalCenter; text: root.filter; onChanged: t => root.filter = t }
         }
         EmptyState {
@@ -54,7 +54,7 @@ Flickable {
             icon: "event"
             text: root.mode === "year" ? "No artists available" : root.mode === "song" ? "No releases found for this song" : "No releases found for this location"
         }
-        StyledText {
+        LineText {
             visible: root.filter !== "" && rows.rows.length === 0 && !!root.shelf && root.shelf.count > 0
             text: "No matches for \"" + root.filter + "\""
             color: Theme.onSurfaceVariant

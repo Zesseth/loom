@@ -39,7 +39,7 @@ Rectangle {
         spacing: Ui.spacingM
         Column {
             width: Math.min(content.width, Math.max(260, content.width - buttons.width - Ui.spacingM))
-            StyledText {
+            LineText {
                 width: parent.width
                 text: !root.wasConnected ? "Looking for your Roon Server"
                     : root.timedOut ? "Uh oh, something’s not right" : "Waiting for your Roon Server"
@@ -47,7 +47,7 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
             }
-            StyledText {
+            LineText {
                 width: parent.width
                 font.pixelSize: Ui.fontSizeSmall
                 color: Theme.onSurfaceVariant
@@ -87,7 +87,7 @@ Rectangle {
                     width: 280
                     padding: Ui.spacingM
                     background: Rectangle { color: Theme.inverseSurface; radius: Theme.radius("s") }
-                    contentItem: StyledText {
+                    contentItem: LineText {
                         text: "Loom will resume automatically as soon as your Roon Server is available."
                         color: Theme.inverseOnSurface
                         wrapMode: Text.WordWrap

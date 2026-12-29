@@ -36,7 +36,7 @@ Item {
             tone: root.tone
             size: 20
         }
-        StyledText {
+        LineText {
             id: label
             visible: !root.dotOnly && root.caption !== ""
             anchors.left: dot.right

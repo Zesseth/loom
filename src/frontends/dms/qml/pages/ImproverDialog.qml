@@ -35,8 +35,8 @@ DDialog {
                 DIcon { name: root.off[modelData.id] ? "check_box_outline_blank" : "check_box"; filled: !root.off[modelData.id]; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText { text: (modelData.new && modelData.new.title) || (modelData.old && modelData.old.title) || ""; font.weight: Ui.fontWeightMedium }
-                    StyledText { text: modelData.label || ""; color: Theme.primary; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { text: (modelData.new && modelData.new.title) || (modelData.old && modelData.old.title) || ""; font.weight: Ui.fontWeightMedium }
+                    LineText { text: modelData.label || ""; color: Theme.primary; font.pixelSize: Ui.fontSizeSmall }
                 }
             }
         }

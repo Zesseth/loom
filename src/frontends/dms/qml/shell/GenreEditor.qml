@@ -33,7 +33,7 @@ Popup {
         descField.text = ed.descriptionCustom ? (ed.descriptionEdit || "") : (ed.descriptionMeta || "");
     }
 
-    component Label: StyledText { color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+    component Label: LineText { color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
 
     // dialog_edit_parent_genre: "Filter Roon genres", the genre tree, a tap picks the parent; "Make top-level genre".
     DDialog {
@@ -62,7 +62,7 @@ Popup {
                 first: index === 0
                 last: index === parentPicker.items.length - 1
                 onClicked: { if (parentPicker.invalid(modelData)) { badParent.open(); return; } root.parentOid = modelData.oid; root.parentName = modelData.name; parentPicker.close(); }
-                StyledText { x: (modelData.level || 0) * Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
+                LineText { x: (modelData.level || 0) * Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
             }
         }
         buttons: [
@@ -74,7 +74,7 @@ Popup {
     DDialog {
         id: badParent
         heading: "Error"
-        StyledText { width: parent.width; text: "A genre's parent can not be set to itself or one of its subgenres."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "A genre's parent can not be set to itself or one of its subgenres."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ DButton { variant: "text"; text: "OK"; onClicked: badParent.close() } ]
     }
     DDialog { id: copiedTip; heading: "Copied to clipboard"; buttons: [ DButton { variant: "text"; text: "OK"; onClicked: copiedTip.close() } ] }
@@ -87,10 +87,10 @@ Popup {
         Column {
             width: parent.width
             spacing: 2
-            StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Genres editor"; font.pixelSize: Ui.fontSizeXXLarge }
-            StyledText { text: root.genre; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Genres editor"; font.pixelSize: Ui.fontSizeXXLarge }
+            LineText { text: root.genre; color: Theme.onSurfaceVariant }
         }
-        StyledText {
+        LineText {
             visible: !root.ready
             text: root.ed.failed ? "Your Roon Server didn't send this genre's details." : "Loading…"
             color: Theme.onSurfaceVariant
@@ -109,7 +109,7 @@ Popup {
                 options: [{ text: "Prefer Roon?", value: "meta" }, { text: "Edit", value: "custom" }]
                 onSelected: v => root.parentCustom = v === "custom"
             }
-            StyledText {
+            LineText {
                 visible: !root.parentCustom
                 text: root.ed.parentMeta || "Top-level genre"
                 color: root.ed.parentMeta ? Theme.onSurface : Theme.onSurfaceVariant
@@ -150,7 +150,7 @@ Popup {
                 options: [{ text: "Prefer Roon?", value: "meta" }, { text: "Edit", value: "custom" }]
                 onSelected: v => root.descriptionCustom = v === "custom"
             }
-            StyledText {
+            LineText {
                 visible: !root.descriptionCustom
                 width: parent.width
                 text: root.ed.descriptionMeta || "No value"
@@ -160,7 +160,7 @@ Popup {
                 elide: Text.ElideRight
             }
             // Roon's description row: the text shortened with " (...)", "Copy", and "Edit" (dialog_texteditor).
-            StyledText {
+            LineText {
                 visible: root.descriptionCustom
                 width: parent.width
                 text: descField.text === "" ? "No value" : descField.text.length > 240 ? descField.text.slice(0, 240) + " (...)" : descField.text

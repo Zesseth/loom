@@ -52,7 +52,7 @@ Item {
     onCurrentPageChanged: Qt.callLater(revealActive)
     onExpandedChanged: Qt.callLater(revealActive)
 
-    component SectionLabel: StyledText {
+    component SectionLabel: LineText {
         visible: root.expanded
         height: visible ? implicitHeight : 0
         leftPadding: Ui.spacingL
@@ -97,7 +97,7 @@ Item {
                 tooltip: "Navigation\tCtrl+\\"
                 onClicked: root.toggle()
             }
-            StyledText {
+            LineText {
                 visible: root.expanded
                 anchors.left: menuButton.right
                 anchors.leftMargin: Ui.spacingXS
@@ -128,7 +128,7 @@ Item {
                 anchors.centerIn: parent
                 spacing: Ui.spacingS
                 DIcon { name: "search"; color: Theme.onPrimaryContainer; anchors.verticalCenter: parent.verticalCenter }
-                StyledText {
+                LineText {
                     visible: root.expanded
                     text: "Search"
                     font.weight: Ui.fontWeightMedium
@@ -214,7 +214,7 @@ Item {
                             id: plLinkRow
                             height: parent.height
                             leftPadding: Ui.spacingL
-                            StyledText {
+                            LineText {
                                 id: plLabel
                                 height: parent.height
                                 verticalAlignment: Text.AlignVCenter

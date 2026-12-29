@@ -66,7 +66,7 @@ Item {
         y: Ui.spacingL
         spacing: Ui.spacingS
         TidalMark { visible: root.tidal; size: 15; color: "white"; anchors.verticalCenter: parent.verticalCenter }
-        StyledText {
+        LineText {
             text: "PLAYLIST"
             color: "white"
             font.pixelSize: Ui.fontSizeSmall
@@ -75,7 +75,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
         }
     }
-    StyledText {
+    LineText {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: Ui.spacingL

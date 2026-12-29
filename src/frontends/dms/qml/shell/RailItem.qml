@@ -62,7 +62,7 @@ Item {
             color: root.fg
         }
     }
-    StyledText {
+    LineText {
         visible: root.expanded
         x: 16 + Ui.iconSize + Ui.spacingS
         width: root.width - x - Ui.spacingL - (root.smart ? 20 : 0)
@@ -80,7 +80,7 @@ Item {
         name: "auto_awesome"
         size: Ui.iconSizeSmall
     }
-    StyledText {
+    LineText {
         visible: !root.expanded
         anchors.top: indicator.bottom
         anchors.topMargin: 4

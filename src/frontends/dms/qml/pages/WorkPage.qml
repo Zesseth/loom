@@ -80,14 +80,14 @@ Flickable {
                 y: Ui.spacingXL
                 width: parent.width - Ui.spacingXL * 2
                 spacing: Ui.spacingS
-                StyledText {
+                LineText {
                     visible: text !== ""
                     text: root.work.compositionDates || root.work.year || ""
                     color: Theme.onSurfaceVariant
                     font.pixelSize: Ui.fontSizeMedium
                     font.weight: Ui.fontWeightMedium
                 }
-                StyledText {
+                LineText {
                     width: parent.width
                     text: root.work.title || (root.work.error || "")
                     font.family: Ui.displayFamily(text)
@@ -102,7 +102,7 @@ Flickable {
                     ClipboardHelper { id: workClip }
                 }
                 // Roon's load states (work.statusText): loading, not found, network error, deleted.
-                StyledText {
+                LineText {
                     visible: !!root.work.status && root.work.status !== "Loaded" && !!root.work.statusText
                     width: parent.width
                     text: root.work.statusText || ""
@@ -136,7 +136,7 @@ Flickable {
                     }
                 }
                 // Roon's grey facts line: period, instrumentation, form, length.
-                StyledText {
+                LineText {
                     width: parent.width
                     visible: text !== ""
                     text: [root.work.period || "", root.work.instrumentation || "", root.work.form || "",
@@ -194,7 +194,7 @@ Flickable {
             visible: mentions.length > 0
             width: parent.width
             spacing: Ui.spacingS
-            StyledText { text: "Mentioned in this description"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+            LineText { text: "Mentioned in this description"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
             Flow {
                 width: parent.width
                 spacing: Ui.spacingS
@@ -218,22 +218,22 @@ Flickable {
             visible: parts.length > 0
             width: parent.width
             spacing: Ui.spacingXS
-            StyledText { text: "Parts"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
+            LineText { text: "Parts"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
             Repeater {
                 model: partsCol.expanded ? partsCol.parts : partsCol.parts.slice(0, 8)
                 delegate: Column {
                     required property var modelData
                     required property int index
                     width: partsCol.width
-                    StyledText {
+                    LineText {
                         visible: !!modelData.section && (index === 0 || (partsCol.parts[index - 1] || {}).section !== modelData.section)
                         text: modelData.section || ""
                         color: Theme.primary
                         font.weight: Ui.fontWeightMedium
                         topPadding: Ui.spacingS
                     }
-                    StyledText { width: parent.width; text: modelData.title || ""; wrapMode: Text.WordWrap }
-                    StyledText { width: parent.width; visible: text !== ""; text: [modelData.role || "", modelData.firstLine ? "“" + modelData.firstLine + "”" : ""].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap }
+                    LineText { width: parent.width; text: modelData.title || ""; wrapMode: Text.WordWrap }
+                    LineText { width: parent.width; visible: text !== ""; text: [modelData.role || "", modelData.firstLine ? "“" + modelData.firstLine + "”" : ""].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap }
                 }
             }
             DButton { visible: partsCol.parts.length > 8; variant: "text"; text: partsCol.expanded ? "Show less" : "Show more"; onClicked: partsCol.expanded = !partsCol.expanded }
@@ -293,7 +293,7 @@ Flickable {
         }
 
         // All recordings.
-        StyledText {
+        LineText {
             id: recordingsAnchor
             width: parent.width
             topPadding: Ui.spacingL
@@ -419,16 +419,16 @@ Flickable {
                         y: Ui.spacingM
                         width: recs.lead
                         spacing: 2
-                        StyledText { width: parent.width; visible: text !== ""; text: rr.modelData.released || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                        StyledText { width: parent.width; text: rr.modelData.title || ""; font.weight: Ui.fontWeightMedium; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight }
-                        StyledText {
+                        LineText { width: parent.width; visible: text !== ""; text: rr.modelData.released || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                        LineText { width: parent.width; text: rr.modelData.title || ""; font.weight: Ui.fontWeightMedium; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight }
+                        LineText {
                             visible: !rr.modelData.complete
                             text: "Partial recording"
                             color: Theme.onSurfaceVariant
                             font.pixelSize: Ui.fontSizeSmall
                         }
                     }
-                    component Label: StyledText { font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; font.letterSpacing: 0.5; color: Theme.onSurfaceVariant }
+                    component Label: LineText { font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; font.letterSpacing: 0.5; color: Theme.onSurfaceVariant }
                     Column {
                         id: perfCol
                         x: titleCol.x + titleCol.width + Ui.spacingL
@@ -444,7 +444,7 @@ Flickable {
                             maximumLineCount: 3
                             onOpenArtist: key => root.openArtist(key)
                         }
-                        StyledText {
+                        LineText {
                             width: parent.width
                             visible: (rr.modelData.performerLinks || []).length === 0
                             text: rr.modelData.performers || ""
@@ -478,14 +478,14 @@ Flickable {
                         spacing: 2
                         visible: (rr.modelData.performed || "") !== ""
                         Label { text: "PERFORMED" }
-                        StyledText { width: parent.width; text: rr.modelData.performed || ""; wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight }
+                        LineText { width: parent.width; text: rr.modelData.performed || ""; wrapMode: Text.WordWrap; maximumLineCount: 3; elide: Text.ElideRight }
                     }
                     Row {
                         id: tail
                         anchors.right: parent.right
                         y: Ui.spacingM + (56 - height) / 2
                         spacing: Ui.spacingS
-                        StyledText { anchors.verticalCenter: parent.verticalCenter; text: Ui.formatTime(rr.modelData.length); color: Theme.onSurfaceVariant; font.features: { "tnum": 1 } }
+                        LineText { anchors.verticalCenter: parent.verticalCenter; text: Ui.formatTime(rr.modelData.length); color: Theme.onSurfaceVariant; font.features: { "tnum": 1 } }
                         DIconButton {
                             id: moreButton
                             anchors.verticalCenter: parent.verticalCenter

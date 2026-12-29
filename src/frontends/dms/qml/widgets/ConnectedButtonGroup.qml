@@ -58,7 +58,7 @@ Row {
                     color: seg.isSelected ? Theme.onSecondary : Theme.onSecondaryContainer
                     anchors.verticalCenter: parent.verticalCenter
                 }
-                StyledText {
+                LineText {
                     visible: seg.showText
                     text: seg.modelData.text || ""
                     font.weight: Ui.fontWeightMedium

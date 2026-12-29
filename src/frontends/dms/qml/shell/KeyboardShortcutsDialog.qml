@@ -25,7 +25,7 @@ DDialog {
             required property var modelData
             width: parent.width
             spacing: Ui.spacingXS
-            StyledText { text: grp.modelData.title; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+            LineText { text: grp.modelData.title; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
             Repeater {
                 model: grp.modelData.rows.filter(root.wired)
                 delegate: Row {
@@ -38,9 +38,9 @@ DDialog {
                         height: 28
                         radius: Theme.radius("xs")
                         color: Theme.surfaceContainerHighest
-                        StyledText { id: keys; anchors.centerIn: parent; text: modelData[0]; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
+                        LineText { id: keys; anchors.centerIn: parent; text: modelData[0]; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
                     }
-                    StyledText { width: parent.width - keyCap.width - Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData[1]; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width - keyCap.width - Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData[1]; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
             }
         }

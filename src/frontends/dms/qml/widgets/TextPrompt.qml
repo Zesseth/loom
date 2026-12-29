@@ -30,7 +30,7 @@ DDialog {
     }
     onOpened: field.focusAndSelect()
 
-    StyledText {
+    LineText {
         visible: root.message !== ""
         width: parent.width
         text: root.message
@@ -46,7 +46,7 @@ DDialog {
         onAccepted: root.submit()
         onEdited: root.errorText = ""
     }
-    StyledText {
+    LineText {
         visible: root.errorText !== ""
         width: parent.width
         text: root.errorText

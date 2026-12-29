@@ -7,7 +7,7 @@ Rectangle {
     implicitHeight: 16
     radius: Theme.radius("xs")
     color: Theme.surfaceContainerHighest
-    StyledText {
+    LineText {
         anchors.centerIn: parent
         text: "E"
         font.pixelSize: 10

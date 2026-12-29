@@ -97,7 +97,7 @@ Popup {
                     width: parent.width - cover.width - Ui.spacingL
                     anchors.verticalCenter: cover.verticalCenter
                     spacing: 2
-                    StyledText {
+                    LineText {
                         width: parent.width
                         text: root.mine && root.q.title ? root.q.title : "Parts"
                         font.pixelSize: Ui.fontSizeXLarge
@@ -176,7 +176,7 @@ Popup {
                             width: 32; height: 32
                             anchors.verticalCenter: parent.verticalCenter
                             NowPlayingBars { anchors.centerIn: parent; visible: !!prow.modelData.playing; color: Theme.onSecondaryContainer }
-                            StyledText {
+                            LineText {
                                 anchors.centerIn: parent
                                 visible: !prow.modelData.playing
                                 text: prow.index + 1
@@ -191,7 +191,7 @@ Popup {
                             anchors.right: plen.left
                             anchors.rightMargin: Ui.spacingM
                             anchors.verticalCenter: parent.verticalCenter
-                            StyledText {
+                            LineText {
                                 width: parent.width
                                 text: prow.modelData.title || ""
                                 font.pixelSize: Ui.fontSizeLarge
@@ -199,7 +199,7 @@ Popup {
                                 maximumLineCount: 2
                                 wrapMode: Text.Wrap
                             }
-                            StyledText {
+                            LineText {
                                 width: parent.width
                                 visible: text !== ""
                                 readonly property var names: (prow.modelData.mainPerformers || []).map(p => p.name).filter(n => !!n)
@@ -207,7 +207,7 @@ Popup {
                                 color: Theme.onSurfaceVariant
                                 font.pixelSize: Ui.fontSizeSmall
                             }
-                            StyledText {
+                            LineText {
                                 width: parent.width
                                 visible: prow.dead
                                 text: prow.modelData.available === false ? "Unavailable" : "Corrupt"
@@ -216,7 +216,7 @@ Popup {
                                 font.weight: Ui.fontWeightMedium
                             }
                         }
-                        StyledText {
+                        LineText {
                             id: plen
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter

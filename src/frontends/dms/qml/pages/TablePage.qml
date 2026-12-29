@@ -322,7 +322,7 @@ Item {
                                 visible: !head.searching
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: Ui.spacingXS
-                                StyledText {
+                                LineText {
                                     text: head.modelData.title
                                     anchors.verticalCenter: parent.verticalCenter
                                     font.pixelSize: Ui.fontSizeSmall
@@ -469,7 +469,7 @@ Item {
                                 Column {
                                     width: cell.width - 44 - Ui.spacingM - (heartLoader.item ? heartLoader.item.width + Ui.spacingXS : 0)
                                     anchors.verticalCenter: parent.verticalCenter
-                                    StyledText {
+                                    LineText {
                                         width: parent.width
                                         text: root.cellText(row.model, cell.modelData)
                                         font.pixelSize: Ui.fontSizeLarge
@@ -479,7 +479,7 @@ Item {
                                     }
                                     // Roon's marks on a track row: red "Unavailable" / "Corrupt" / "Live", the lyrics marks, and the
                                     // source ("Local" or the streaming service).
-                                    StyledText {
+                                    LineText {
                                         readonly property var r: row.rowData
                                         readonly property var marks: [].concat(r.available === false ? ["Unavailable"] : [], r.corrupt ? ["Corrupt"] : [], r.isLive ? ["Live"] : [])
                                         readonly property var info: [].concat(r.hasLrc ? ["LRC"] : r.hasLyrics ? ["Lyrics"] : [], r.service !== undefined ? [r.service || "Local"] : [])
@@ -540,7 +540,7 @@ Item {
                         Component {
                             id: textCell
                             Item {
-                                StyledText {
+                                LineText {
                                     width: parent.width
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: root.cellText(row.model, cell.modelData)
@@ -571,8 +571,8 @@ Item {
         property string location: ""
         heading: "File location"
         dialogWidth: 520
-        StyledText { visible: pathPopup.location !== ""; width: parent.width; text: "Storage location: " + pathPopup.location; color: Theme.onSurfaceVariant; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
-        StyledText { width: parent.width; text: pathPopup.path; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+        LineText { visible: pathPopup.location !== ""; width: parent.width; text: "Storage location: " + pathPopup.location; color: Theme.onSurfaceVariant; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+        LineText { width: parent.width; text: pathPopup.path; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
         buttons: [
             DButton { variant: "text"; text: "Copy path"; onClicked: { clip.copy(pathPopup.path); pathPopup.close(); } },
             DButton { text: "Done"; onClicked: pathPopup.close() }

@@ -2,7 +2,7 @@ import QtQuick
 import Loom
 
 // The text under a section title or between settings rows.
-StyledText {
+LineText {
     width: parent ? parent.width : 0
     rightPadding: Ui.spacingS
     bottomPadding: Ui.spacingS

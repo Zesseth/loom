@@ -62,7 +62,7 @@ Rectangle {
                 color: Theme.errorContainer
                 DIcon { anchors.centerIn: parent; name: "sentiment_dissatisfied"; size: 48; color: Theme.onErrorContainer }
             }
-            StyledText {
+            LineText {
                 visible: !root.mismatch && text !== ""
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
@@ -101,7 +101,7 @@ Rectangle {
             }
 
             // --- The Core refuses this version -------------------------------------------------
-            StyledText {
+            LineText {
                 visible: root.mismatch
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
@@ -113,7 +113,7 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
             }
-            StyledText {
+            LineText {
                 visible: root.mismatch && text !== ""
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
@@ -149,10 +149,10 @@ Rectangle {
                             width: parent.width - Ui.spacingL * 2
                             spacing: Ui.spacingXS
                             DIcon { name: dev.modelData.icon; color: Theme.primary }
-                            StyledText { width: parent.width; text: dev.modelData.name; font.weight: Ui.fontWeightMedium }
-                            StyledText { width: parent.width; visible: text !== ""; text: dev.modelData.version; color: Theme.onSurfaceVariant }
-                            StyledText { width: parent.width; visible: text !== ""; text: dev.modelData.branch; color: Theme.onSurfaceVariant }
-                            StyledText { width: parent.width; visible: text !== ""; text: dev.modelData.status; color: Theme.primary; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                            LineText { width: parent.width; text: dev.modelData.name; font.weight: Ui.fontWeightMedium }
+                            LineText { width: parent.width; visible: text !== ""; text: dev.modelData.version; color: Theme.onSurfaceVariant }
+                            LineText { width: parent.width; visible: text !== ""; text: dev.modelData.branch; color: Theme.onSurfaceVariant }
+                            LineText { width: parent.width; visible: text !== ""; text: dev.modelData.status; color: Theme.primary; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                             Row {
                                 visible: dev.modelData.server
                                 spacing: Ui.spacingS

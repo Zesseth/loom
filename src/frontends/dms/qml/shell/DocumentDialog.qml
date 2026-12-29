@@ -19,8 +19,8 @@ DDialog {
             Column {
                 width: parent.width - 24 - openBtn.width - Ui.spacingM * 2
                 anchors.verticalCenter: parent.verticalCenter
-                StyledText { width: parent.width; text: modelData.fileName || modelData.title || "" }
-                StyledText { width: parent.width; visible: text !== ""; text: modelData.relativePath || modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { width: parent.width; text: modelData.fileName || modelData.title || "" }
+                LineText { width: parent.width; visible: text !== ""; text: modelData.relativePath || modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
             }
             DButton { id: openBtn; variant: "tonal"; buttonHeight: Ui.buttonHeightXS; text: "Open file"; enabled: !!modelData.url; anchors.verticalCenter: parent.verticalCenter; onClicked: Ui.openWeb(modelData.url) }
         }

@@ -59,20 +59,20 @@ DDialog {
     Row {
         visible: !!root.current
         spacing: Ui.spacingL
-        StyledText { text: root.images.length === 1 ? "1 of 1 image" : (root.picked + 1) + " of " + root.images.length + " images"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+        LineText { text: root.images.length === 1 ? "1 of 1 image" : (root.picked + 1) + " of " + root.images.length + " images"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
         LinkText { text: "Image info"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter; onActivated: imageInfo.open() }
     }
     // albumdetails.broo:1577: the front cover (or the only image) over 16 MB.
-    StyledText { visible: !!root.current && root.current.tooLarge === true; width: parent.width; text: "This image is too large to use as a cover"; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: !!root.current && root.current.tooLarge === true; width: parent.width; text: "This image is too large to use as a cover"; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     Column {
         visible: !!root.current
         width: parent.width
-        StyledText {
+        LineText {
             width: parent.width
             text: root.current ? (root.current.title || "Image") : ""
             font.weight: Ui.fontWeightMedium
         }
-        StyledText {
+        LineText {
             width: parent.width
             visible: text !== ""
             text: root.current ? [root.current.subtitle, root.current.width && root.current.height ? root.current.width + " × " + root.current.height : ""].filter(x => !!x).join(" · ") : ""
@@ -84,7 +84,7 @@ DDialog {
         visible: root.pages > 1
         spacing: Ui.spacingS
         DIconButton { icon: "chevron_left"; tooltip: "Previous page"; enabled: root.page > 0; onClicked: root.page-- }
-        StyledText { text: (root.page + 1) + " / " + root.pages; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
+        LineText { text: (root.page + 1) + " / " + root.pages; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
         DIconButton { icon: "chevron_right"; tooltip: "Next page"; enabled: root.page < root.pages - 1; onClicked: root.page++ }
     }
     Flow {
@@ -140,9 +140,9 @@ DDialog {
         id: imageInfo
         heading: "Image info"
         dialogWidth: 400
-        StyledText { width: parent.width; text: root.current ? root.current.subtitle || root.current.title || "" : ""; wrapMode: Text.WrapAnywhere }
-        StyledText { text: root.current && root.current.width ? [root.current.format || "", root.current.width + " x " + root.current.height, root.current.bpp ? root.current.bpp + "bpp" : "", root.current.fileSize >= 0 ? root.sizeText(root.current.fileSize) : ""].filter(x => !!x).join(" · ") : ""; color: Theme.onSurfaceVariant }
-        StyledText { visible: !!root.current && root.current.tooLarge === true; width: parent.width; text: "This image is too large to use as a cover"; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: root.current ? root.current.subtitle || root.current.title || "" : ""; wrapMode: Text.WrapAnywhere }
+        LineText { text: root.current && root.current.width ? [root.current.format || "", root.current.width + " x " + root.current.height, root.current.bpp ? root.current.bpp + "bpp" : "", root.current.fileSize >= 0 ? root.sizeText(root.current.fileSize) : ""].filter(x => !!x).join(" · ") : ""; color: Theme.onSurfaceVariant }
+        LineText { visible: !!root.current && root.current.tooLarge === true; width: parent.width; text: "This image is too large to use as a cover"; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
             DButton { variant: "text"; text: "Close"; onClicked: imageInfo.close() },
             DButton { visible: !!root.g.supportsSetMain; enabled: !(root.current && root.current.tooLarge === true); variant: "tonal"; text: "Set as album cover"; onClicked: { imageInfo.close(); coverConfirm.open(); } }

@@ -269,13 +269,13 @@ Item {
                     Item {
                         width: parent.width
                         height: 40
-                        StyledText {
+                        LineText {
                             anchors.verticalCenter: parent.verticalCenter
                             text: section.modelData.title
                             font.pixelSize: Ui.fontSizeXLarge
                             font.weight: Ui.fontWeightMedium
                         }
-                        StyledText {
+                        LineText {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             text: section.modelData.rows.length
@@ -373,8 +373,8 @@ Item {
                                     Column {
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: parent.width - 44 - Ui.spacingL
-                                        StyledText { width: parent.width; text: row.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge }
-                                        StyledText {
+                                        LineText { width: parent.width; text: row.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge }
+                                        LineText {
                                             width: parent.width
                                             visible: text !== ""
                                             text: [row.modelData.subtitle || "", row.modelData.detail || ""].filter(s => s !== "").join(" · ")
@@ -387,7 +387,7 @@ Item {
                                     anchors.right: parent.right
                                     anchors.verticalCenter: parent.verticalCenter
                                     spacing: Ui.spacingS
-                                    StyledText {
+                                    LineText {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: row.modelData.trailing || ""
                                         color: Theme.onSurfaceVariant

@@ -68,7 +68,7 @@ Rectangle {
         spacing: Ui.spacingS
         Row {
             spacing: 2
-            StyledText { text: root.text; font.pixelSize: Ui.fontSizeXXLarge; font.weight: Ui.fontWeightMedium; color: Theme.inverseOnSurface }
+            LineText { text: root.text; font.pixelSize: Ui.fontSizeXXLarge; font.weight: Ui.fontWeightMedium; color: Theme.inverseOnSurface }
             Rectangle {
                 width: 2; height: Ui.fontSizeXXLarge * 1.2
                 color: Theme.inversePrimary
@@ -94,11 +94,11 @@ Rectangle {
                     width: Math.max(28, ch.implicitWidth + Ui.spacingS * 2); height: 28
                     radius: Theme.radius("xs")
                     color: Theme.withAlpha(Theme.inverseOnSurface, chArea.containsMouse ? 0.24 : 0.12)
-                    StyledText { id: ch; anchors.centerIn: parent; text: String(modelData.char || "").toUpperCase(); color: Theme.inverseOnSurface }
+                    LineText { id: ch; anchors.centerIn: parent; text: String(modelData.char || "").toUpperCase(); color: Theme.inverseOnSurface }
                     MouseArea { id: chArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.type(String(modelData.char || "")) }
                 }
             }
-            StyledText { visible: !!root.nav.empty; text: root.nav.empty || ""; color: Theme.inverseOnSurface; font.pixelSize: Ui.fontSizeSmall }
+            LineText { visible: !!root.nav.empty; text: root.nav.empty || ""; color: Theme.inverseOnSurface; font.pixelSize: Ui.fontSizeSmall }
         }
     }
 }

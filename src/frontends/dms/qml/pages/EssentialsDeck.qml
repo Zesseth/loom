@@ -55,7 +55,7 @@ Popup {
         Rectangle { visible: root.sheet; width: 32; height: 4; radius: 2; color: Theme.onSurfaceVariant; opacity: 0.4; anchors.horizontalCenter: parent.horizontalCenter }
         Row {
             width: parent.width
-            StyledText { width: parent.width - 40 * 3; text: "Essentials"; font.pixelSize: Ui.fontSizeXLarge; anchors.verticalCenter: parent.verticalCenter }
+            LineText { width: parent.width - 40 * 3; text: "Essentials"; font.pixelSize: Ui.fontSizeXLarge; anchors.verticalCenter: parent.verticalCenter }
             DIconButton { icon: "chevron_left"; tooltip: "Previous"; enabled: root.focusIndex > 0; onClicked: root.step(-1) }
             DIconButton { icon: "chevron_right"; tooltip: "Next"; enabled: root.focusIndex < root.cards.length - 1; onClicked: root.step(1) }
             DIconButton { icon: "close"; tooltip: "Close"; onClicked: root.close() }
@@ -82,8 +82,8 @@ Popup {
                     anchors.centerIn: parent
                     width: parent.width - Ui.spacingXL * 2
                     spacing: Ui.spacingS
-                    StyledText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Your device is muted"; color: "white"; font.pixelSize: Ui.fontSizeLarge }
-                    StyledText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Unmute your device to play Essentials"; color: "white" }
+                    LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Your device is muted"; color: "white"; font.pixelSize: Ui.fontSizeLarge }
+                    LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Unmute your device to play Essentials"; color: "white" }
                     DButton { anchors.horizontalCenter: parent.horizontalCenter; variant: "tonal"; text: "Close"; onClicked: root.mutedNoticeClosed = true }
                 }
             }
@@ -96,7 +96,7 @@ Popup {
                 Column {
                     anchors.centerIn: parent
                     spacing: Ui.spacingS
-                    StyledText { anchors.horizontalCenter: parent.horizontalCenter; text: root.retrying ? "Trying again…" : "Couldn't play this drop"; color: "white" }
+                    LineText { anchors.horizontalCenter: parent.horizontalCenter; text: root.retrying ? "Trying again…" : "Couldn't play this drop"; color: "white" }
                     DIconButton {
                         visible: !root.card.failure && !root.retrying
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -119,7 +119,7 @@ Popup {
                     linkEnabled: !!root.card.albumKey
                     onActivated: { root.close(); root.openAlbum(root.card.albumKey); }
                 }
-                StyledText { width: parent.width; visible: text !== ""; text: root.card.subtitle || ""; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; visible: text !== ""; text: root.card.subtitle || ""; color: Theme.onSurfaceVariant }
                 LinkText { visible: !!root.card.sharedBy; text: root.card.sharedBy || ""; color: Theme.primary; font.pixelSize: Ui.fontSizeSmall; onActivated: dropsInfo.open() }
             }
             DIconButton {
@@ -150,7 +150,7 @@ Popup {
             DIconButton { icon: root.muted ? "volume_off" : "volume_up"; tooltip: root.muted ? "Unmute" : "Mute"; onClicked: { root.muted = !root.muted; root.mutedNoticeClosed = false; } }
             DSlider { width: parent.width - 40 - Ui.spacingS; from: 0; to: 1; value: root.volume; anchors.verticalCenter: parent.verticalCenter; onMoved: v => root.volume = v }
         }
-        StyledText { width: parent.width; text: "Drops play on this device, not through your Roon zone."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap }
+        LineText { width: parent.width; text: "Drops play on this device, not through your Roon zone."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap }
     }
     DropsInfoDialog { id: dropsInfo }
 }

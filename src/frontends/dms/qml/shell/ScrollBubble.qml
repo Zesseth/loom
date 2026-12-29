@@ -36,7 +36,7 @@ Rectangle {
     radius: Theme.radius("l")
     color: Theme.primaryContainer
     y: !flick ? 0 : Math.max(0, Math.min(parent.height - height, (flick.contentY - flick.originY) / Math.max(1, flick.contentHeight - flick.height) * (parent.height - height)))
-    StyledText {
+    LineText {
         id: txt
         anchors.centerIn: parent
         text: root.label

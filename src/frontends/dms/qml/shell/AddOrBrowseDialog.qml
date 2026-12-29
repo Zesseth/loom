@@ -21,8 +21,8 @@ DDialog {
         Column {
             id: chCol
             anchors.left: chIcon.right; anchors.leftMargin: Ui.spacingL; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-            StyledText { width: parent.width; text: ch.title; font.pixelSize: Ui.fontSizeLarge }
-            StyledText { width: parent.width; text: ch.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: ch.title; font.pixelSize: Ui.fontSizeLarge }
+            LineText { width: parent.width; text: ch.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
     }
     Choice { first: true; icon: "radio"; title: "Live Radio browser"; text: "Browse hundreds of stations in the Live Radio browser."; onPicked: root.browse() }

@@ -19,7 +19,8 @@ qt_add_qml_module(loom-dms
     QML_FILES
         qml/Main.qml
         qml/Ui.qml
-        qml/widgets/StyledText.qml
+        qml/DuxBackends.qml
+        qml/widgets/LineText.qml
         qml/widgets/DIcon.qml
         qml/widgets/StateLayer.qml
         qml/widgets/DIconButton.qml

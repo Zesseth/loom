@@ -12,7 +12,7 @@ Column {
     function shotMenu() { if (rep.itemAt(0)) rep.itemAt(0).openModeMenu(); }
     function shotRename() { if (rep.itemAt(0)) { rename.oid = rep.itemAt(0).d.oid; rename.ask(rep.itemAt(0).d.name); } }
 
-    StyledText {
+    LineText {
         visible: (Roon.displays || []).length === 0
         width: parent.width
         wrapMode: Text.WordWrap
@@ -57,14 +57,14 @@ Column {
                         anchors.right: onLabel.left
                         anchors.rightMargin: Ui.spacingM
                         anchors.verticalCenter: parent.verticalCenter
-                        StyledText {
+                        LineText {
                             width: parent.width
                             text: dr.d.name
                             font.pixelSize: Ui.fontSizeLarge
                             font.weight: Ui.fontWeightMedium
                             color: dr.selected ? Theme.onSecondaryContainer : Theme.onSurface
                         }
-                        StyledText {
+                        LineText {
                             width: parent.width
                             text: dr.d.activeOnCurrent ? "Showing now · " + dr.d.type
                                 : dr.d.activeZoneName ? "Showing " + dr.d.activeZoneName + " · " + dr.d.type
@@ -74,7 +74,7 @@ Column {
                         }
                     }
                     // Display now / Stop display, for the selected zone.
-                    StyledText { id: onLabel; anchors.right: onSwitch.left; anchors.rightMargin: Ui.spacingXS; anchors.verticalCenter: parent.verticalCenter; text: "Display on"; font.pixelSize: Ui.fontSizeSmall; color: dr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
+                    LineText { id: onLabel; anchors.right: onSwitch.left; anchors.rightMargin: Ui.spacingXS; anchors.verticalCenter: parent.verticalCenter; text: "Display on"; font.pixelSize: Ui.fontSizeSmall; color: dr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
                     DToggle {
                         id: onSwitch
                         anchors.right: parent.right

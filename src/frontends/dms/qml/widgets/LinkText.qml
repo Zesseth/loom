@@ -2,7 +2,7 @@ import QtQuick
 import Loom
 
 // Text that is a link: primary color + underline on hover, pointing hand.
-StyledText {
+LineText {
     id: root
     property bool linkEnabled: true
     signal activated

@@ -19,7 +19,7 @@ Rectangle {
         name: "warning"
         color: Theme.error
     }
-    StyledText {
+    LineText {
         id: text
         x: icon.x + icon.width + Ui.spacingM
         y: Ui.spacingM

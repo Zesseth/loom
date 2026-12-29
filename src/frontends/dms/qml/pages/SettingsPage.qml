@@ -245,7 +245,7 @@ Flickable {
             Row {
                 width: parent.width
                 spacing: Ui.spacingS
-                StyledText {
+                LineText {
                     width: parent.width
                     text: "When you add a folder, Roon tries to import any supported audio or image file that it finds there. Files that Roon was unable to import are listed below, along with the reason for the failure. Note that this list does not include Unsupported file formats, or files that Roon wasn’t able to read due to the name of the file or the folder it’s stored in."
                     color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
@@ -283,7 +283,7 @@ Flickable {
             Row {
                 visible: Ui.compact
                 spacing: Ui.spacingS
-                StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Sort by"; color: Theme.onSurfaceVariant }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Sort by"; color: Theme.onSurfaceVariant }
                 DButton {
                     variant: "tonal"
                     text: { const c = skipHead.cols.find(c => c.key === skippedDlg.sortKey); return c ? c.text : ""; }
@@ -323,9 +323,9 @@ Flickable {
                             anchors.rightMargin: Ui.spacingS
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: Ui.spacingXXS
-                            StyledText { width: parent.width; text: skr.modelData.fullPath || skr.modelData.path || ""; wrapMode: Text.Wrap; elide: Text.ElideNone }
-                            StyledText { width: parent.width; text: skr.modelData.reason || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                            StyledText {
+                            LineText { width: parent.width; text: skr.modelData.fullPath || skr.modelData.path || ""; wrapMode: Text.Wrap; elide: Text.ElideNone }
+                            LineText { width: parent.width; text: skr.modelData.reason || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                            LineText {
                                 readonly property string created: skippedDlg.day(skr.modelData.createdMs)
                                 readonly property string modified: skippedDlg.day(skr.modelData.modifiedMs)
                                 width: parent.width
@@ -356,10 +356,10 @@ Flickable {
                     id: sk
                     required property var modelData
                     width: skipHead.width
-                    StyledText { width: skipHead.width * 0.18 - 4; text: sk.modelData.reason || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                    StyledText { width: skipHead.width * 0.1 - 4; text: sk.modelData.sizeText || skippedDlg.size(sk.modelData.size) }
-                    StyledText { width: skipHead.width * 0.12 - 4; text: skippedDlg.day(sk.modelData.createdMs) }
-                    StyledText { width: skipHead.width * 0.12 - 4; text: skippedDlg.day(sk.modelData.modifiedMs) }
+                    LineText { width: skipHead.width * 0.18 - 4; text: sk.modelData.reason || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: skipHead.width * 0.1 - 4; text: sk.modelData.sizeText || skippedDlg.size(sk.modelData.size) }
+                    LineText { width: skipHead.width * 0.12 - 4; text: skippedDlg.day(sk.modelData.createdMs) }
+                    LineText { width: skipHead.width * 0.12 - 4; text: skippedDlg.day(sk.modelData.modifiedMs) }
                     LinkText {
                         width: skipHead.width * 0.48 - 40
                         text: sk.modelData.fullPath || sk.modelData.path || ""
@@ -384,12 +384,12 @@ Flickable {
                 id: skipPath
                 property var row: null
                 heading: "Path to file"
-                StyledText { text: "Storage location"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-                StyledText { width: parent.width; text: skipPath.row ? skipPath.row.storageLocation || skipPath.row.storage || "" : ""; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
-                StyledText { text: "Path to file"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant; topPadding: Ui.spacingS }
+                LineText { text: "Storage location"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; text: skipPath.row ? skipPath.row.storageLocation || skipPath.row.storage || "" : ""; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+                LineText { text: "Path to file"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant; topPadding: Ui.spacingS }
                 Repeater {
                     model: skipPath.row ? String(skipPath.row.path || "").split(/[\/\\]/).filter(x => x !== "") : []
-                    delegate: StyledText { required property string modelData; required property int index; width: parent.width; leftPadding: index * Ui.spacingM; text: modelData; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+                    delegate: LineText { required property string modelData; required property int index; width: parent.width; leftPadding: index * Ui.spacingM; text: modelData; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
                 }
                 buttons: [ DButton { variant: "text"; text: "Close"; onClicked: skipPath.close() } ]
             }
@@ -453,7 +453,7 @@ Flickable {
         width: stateText.implicitWidth + Ui.spacingM * 2
         radius: Theme.radius("s")
         color: state === "connected" ? Theme.secondaryContainer : state === "pairing" ? Theme.tertiaryContainer : Theme.errorContainer
-        StyledText {
+        LineText {
             id: stateText
             anchors.centerIn: parent
             font.pixelSize: Ui.fontSizeSmall
@@ -837,9 +837,9 @@ Flickable {
                 property var target: null
                 property bool ticked: false
                 heading: "Remove iTunes library"
-                StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
+                LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
                     text: "Roon has a new and improved way to import your iTunes library and playlists." }
-                StyledText { width: parent.width; textFormat: Text.StyledText; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
+                LineText { width: parent.width; textFormat: Text.StyledText; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
                     text: "You can continue to use Roon's previous iTunes integration for now, but this functionality is no longer available to new users and may eventually be phased out. Finally, because our older iTunes functionality has been replaced, <b>removing this iTunes library from Roon cannot be undone.</b>" }
                 DCheck { width: parent.width; text: "I understand that I will not be able to undo this"; checked: itunesRemove.ticked; onToggled: on => itunesRemove.ticked = on }
                 buttons: [
@@ -896,7 +896,7 @@ Flickable {
             DDialog {
                 id: hiddenHelp
                 heading: "Show hidden tracks and albums"
-                StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "Tracks and albums may be hidden manually or because they have been automatically flagged as duplicates. By default, Loom does not display these items. Setting this option to \"Yes\" will cause hidden tracks and albums to be shown." }
+                LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "Tracks and albums may be hidden manually or because they have been automatically flagged as duplicates. By default, Loom does not display these items. Setting this option to \"Yes\" will cause hidden tracks and albums to be shown." }
                 buttons: [ DButton { variant: "text"; text: "Close"; onClicked: hiddenHelp.close() } ]
             }
             ToggleRow {
@@ -1111,7 +1111,7 @@ Flickable {
             DDialog {
                 id: clearCacheAsk
                 heading: "Clear local cache"
-                StyledText { width: parent.width; text: "Loom must restart in order to clear the local cache."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                LineText { width: parent.width; text: "Loom must restart in order to clear the local cache."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 buttons: [
                     DButton { variant: "text"; text: "Restart later"; onClicked: { Tools.clearImageCache(); clearCacheAsk.close(); } },
                     DButton { variant: "filled"; text: "Restart now"; onClicked: { Tools.clearImageCache(); clearCacheAsk.close(); Tools.restart(); } }
@@ -1378,7 +1378,7 @@ Flickable {
                     readonly property bool on: root.setup.update.mode === modelData.value
                     onClicked: Roon.muse("coreSetUpdateMode", { mode: modelData.value })
                     DIcon { id: radio; anchors.verticalCenter: parent.verticalCenter; name: parent.on ? "radio_button_checked" : "radio_button_unchecked"; color: parent.on ? Theme.primary : Theme.onSurfaceVariant }
-                    StyledText { id: updLabel; anchors.left: radio.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.pixelSize: Ui.fontSizeLarge; wrapMode: Text.WordWrap; maximumLineCount: 2 }
+                    LineText { id: updLabel; anchors.left: radio.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.pixelSize: Ui.fontSizeLarge; wrapMode: Text.WordWrap; maximumLineCount: 2 }
                 }
             }
             DDialog {
@@ -1386,7 +1386,7 @@ Flickable {
                 dialogWidth: 560
                 readonly property string log: serverCard.up.changeLog || ""
                 LoadingState { compact: true; visible: changeLogDlg.log === ""; width: parent.width }
-                StyledText {
+                LineText {
                     visible: changeLogDlg.log !== ""
                     width: parent.width
                     text: changeLogDlg.log
@@ -1575,14 +1575,14 @@ Flickable {
                     height: reasonText.implicitHeight + Ui.spacingM * 2
                     radius: Theme.radius("s")
                     color: Theme.surfaceContainerHighest
-                    StyledText { id: reasonText; x: Ui.spacingM; y: Ui.spacingM; width: parent.width - Ui.spacingM * 2; text: root.arc.reason || ""; font.family: "monospace"; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+                    LineText { id: reasonText; x: Ui.spacingM; y: Ui.spacingM; width: parent.width - Ui.spacingM * 2; text: root.arc.reason || ""; font.family: "monospace"; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
                 }
                 // Listening port: Roon's "Port" field (error style on ManualPortInUse) and "Reset" (back to automatic).
                 SettingRow {
                     title: "Listening port"
                     detail: "Set the local port your Roon Server will listen on. This port is used for a secure connection between Roon ARC and your Roon Server."
                     trailing: [
-                        StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Port"; color: Theme.onSurfaceVariant },
+                        LineText { anchors.verticalCenter: parent.verticalCenter; text: "Port"; color: Theme.onSurfaceVariant },
                         DTextField {
                             id: portField
                             anchors.verticalCenter: parent.verticalCenter
@@ -1630,7 +1630,7 @@ Flickable {
                 DDialog {
                     id: arcCopied
                     heading: "Diagnostics data"
-                    StyledText { text: "Copied to clipboard" }
+                    LineText { text: "Copied to clipboard" }
                     buttons: [ DButton { variant: "text"; text: "OK"; onClicked: arcCopied.close() } ]
                 }
             }
@@ -1714,7 +1714,7 @@ Flickable {
                     detail: "Music files in your library are analyzed to generate the data that drives volume leveling, crossfade, and waveform displays."
                     onClicked: libDlgs.openMode()
                     trailing: [
-                        StyledText { anchors.verticalCenter: parent.verticalCenter; text: root.analysis.speed === "Scheduled" ? "Scheduled" : "Unscheduled"; color: Theme.onSurfaceVariant },
+                        LineText { anchors.verticalCenter: parent.verticalCenter; text: root.analysis.speed === "Scheduled" ? "Scheduled" : "Unscheduled"; color: Theme.onSurfaceVariant },
                         DButton { anchors.verticalCenter: parent.verticalCenter; buttonHeight: Ui.buttonHeightXS; variant: "tonal"; text: "Change"; onClicked: libDlgs.openMode() }
                     ]
                 }
@@ -1811,7 +1811,7 @@ Flickable {
                 SettingsNote { text: "Send now playing from " + (Roon.currentZone.name || "the selected zone") + " to a display." }
                 // Roon's Settings > Displays rows, each with menu_display_settings: "Rename display", "Disable display" /
                 // "Enable display", "Enable lyrics" (checked while lyrics are on).
-                StyledText { visible: (Roon.displays || []).length === 0; width: parent.width; text: "No available displays."; color: Theme.onSurfaceVariant }
+                LineText { visible: (Roon.displays || []).length === 0; width: parent.width; text: "No available displays."; color: Theme.onSurfaceVariant }
                 Repeater {
                     id: dispRep
                     model: Roon.displays || []
@@ -1863,7 +1863,7 @@ Flickable {
                 DDialog {
                     id: webCopied
                     heading: "URL"
-                    StyledText { text: "Copied to clipboard" }
+                    LineText { text: "Copied to clipboard" }
                     buttons: [ DButton { variant: "text"; text: "OK"; onClicked: webCopied.close() } ]
                 }
             }
@@ -1910,7 +1910,7 @@ Flickable {
                                         width: loginText.implicitWidth + Ui.spacingM * 2
                                         radius: Theme.radius("s")
                                         color: loginRow.modelData.signedIn ? Theme.secondaryContainer : loginRow.modelData.status === "LoginFailed" || loginRow.modelData.status === "Suspended" || loginRow.modelData.status === "AttemptExpired" || loginRow.modelData.status === "InvalidSubscription" ? Theme.errorContainer : Theme.surfaceContainerHighest
-                                        StyledText {
+                                        LineText {
                                             id: loginText
                                             anchors.centerIn: parent
                                             font.pixelSize: Ui.fontSizeSmall
@@ -1935,21 +1935,21 @@ Flickable {
                     readonly property var sync: s.librarySync || ({})
                     function openFor(id) { sid = id; open(); }
                     heading: s.name || ""
-                    StyledText { visible: !!serviceDlg.s.username; text: serviceDlg.s.username || ""; color: Theme.onSurfaceVariant }
+                    LineText { visible: !!serviceDlg.s.username; text: serviceDlg.s.username || ""; color: Theme.onSurfaceVariant }
                     Column {
                         visible: !!serviceDlg.sync.supported
                         width: parent.width
                         spacing: Ui.spacingXS
-                        StyledText { text: "Last library sync"; font.weight: Ui.fontWeightMedium }
-                        StyledText { text: serviceDlg.sync.syncing ? "Syncing library now" : serviceDlg.sync.lastSyncMs > 0 ? new Date(serviceDlg.sync.lastSyncMs).toLocaleString(Qt.locale(), Locale.ShortFormat) : (serviceDlg.sync.text || ""); color: Theme.onSurfaceVariant }
+                        LineText { text: "Last library sync"; font.weight: Ui.fontWeightMedium }
+                        LineText { text: serviceDlg.sync.syncing ? "Syncing library now" : serviceDlg.sync.lastSyncMs > 0 ? new Date(serviceDlg.sync.lastSyncMs).toLocaleString(Qt.locale(), Locale.ShortFormat) : (serviceDlg.sync.text || ""); color: Theme.onSurfaceVariant }
                         LinkText { visible: !serviceDlg.sync.syncing; text: "Sync library now"; color: Theme.primary; onActivated: Roon.muse("serviceSyncLibrary", { id: serviceDlg.sid }) }
                     }
                     Column {
                         visible: !!serviceDlg.q.supported && serviceDlg.s.id !== "lastfm" && serviceDlg.s.id !== "listenbrainz"
                         width: parent.width
                         spacing: Ui.spacingXS
-                        StyledText { text: "Streaming quality"; font.weight: Ui.fontWeightMedium }
-                        StyledText { visible: (serviceDlg.q.options || []).length === 0; text: serviceDlg.q.emptyText || "No stream formats available"; color: Theme.onSurfaceVariant }
+                        LineText { text: "Streaming quality"; font.weight: Ui.fontWeightMedium }
+                        LineText { visible: (serviceDlg.q.options || []).length === 0; text: serviceDlg.q.emptyText || "No stream formats available"; color: Theme.onSurfaceVariant }
                         ChoiceField { visible: (serviceDlg.q.options || []).length > 0; fieldWidth: Math.min(320, parent.width); options: serviceDlg.q.options || []; value: serviceDlg.q.value; onChoose: v => Roon.muse("serviceSetStreamQuality", { id: serviceDlg.sid, value: v }) }
                     }
                     DCheck {

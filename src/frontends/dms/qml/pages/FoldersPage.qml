@@ -24,7 +24,7 @@ Flickable {
     readonly property string link: Roon.internalLink
     onLinkChanged: if (link === "connected") Roon.loadList("folders")
 
-    component Section: StyledText {
+    component Section: LineText {
         topPadding: Ui.spacingL
         bottomPadding: Ui.spacingS
         leftPadding: Ui.spacingS
@@ -59,10 +59,10 @@ Flickable {
             anchors.right: trailing.left
             anchors.rightMargin: Ui.spacingL
             anchors.verticalCenter: parent.verticalCenter
-            StyledText { width: parent.width; text: row.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge }
-            StyledText { width: parent.width; visible: text !== ""; text: row.modelData.subtitle || ""; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; text: row.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge }
+            LineText { width: parent.width; visible: text !== ""; text: row.modelData.subtitle || ""; color: Theme.onSurfaceVariant }
         }
-        StyledText {
+        LineText {
             id: trailing
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
@@ -89,7 +89,7 @@ Flickable {
             visible: root.favorites.count === 0
             width: parent.width; height: Math.max(56, hint.implicitHeight + Ui.spacingM * 2); first: true; last: true
             enabled: false
-            StyledText {
+            LineText {
                 id: hint
                 width: parent.width
                 anchors.verticalCenter: parent.verticalCenter

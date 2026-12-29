@@ -20,6 +20,7 @@
 
 #include <QCommandLineParser>
 #include <QDir>
+#include <QDirIterator>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
@@ -38,6 +39,7 @@
 #include <QNetworkReply>
 #include <QProcess>
 #include <QQmlApplicationEngine>
+#include <QQmlComponent>
 #include <QQmlNetworkAccessManagerFactory>
 #include <QQuickStyle>
 #include <QQuickItem>
@@ -267,6 +269,7 @@ int main(int argc, char **argv)
     p.addOption({QStringLiteral("shot-focus"), QStringLiteral("Screenshot hook: Focus values to apply."), QStringLiteral("list")});
     p.addOption({QStringLiteral("delay"), QStringLiteral("Milliseconds to wait before the screenshot."), QStringLiteral("ms"), QStringLiteral("2500")});
     p.addOption({QStringLiteral("size"), QStringLiteral("Window size for screenshots."), QStringLiteral("WxH"), QStringLiteral("1440x900")});
+    p.addOption({QStringLiteral("check-qml"), QStringLiteral("Test hook: compile every QML file of Loom, print what fails and exit.")});
     p.addOption({QStringLiteral("dry-run"), QStringLiteral("Test hook: pass --dry-run when spawning loomd.")});
     p.addOption({QStringLiteral("scroll"), QStringLiteral("Screenshot hook: scroll page to <y> 1 s before grab."), QStringLiteral("y")});
     p.addOption({QStringLiteral("hover"), QStringLiteral("Screenshot hook: move pointer to X,Y."), QStringLiteral("x,y")});
@@ -402,6 +405,21 @@ int main(int argc, char **argv)
     engine.setNetworkAccessManagerFactory(new ArtNamFactory);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); },
                      Qt::QueuedConnection);
+    // Pages and dialogs load when they are first opened, so a wrong property name in one would only show then.
+    if (p.isSet(QStringLiteral("check-qml"))) {
+        int failed = 0, files = 0;
+        QDirIterator it(QStringLiteral(":/qt/qml/Loom/qml"), {QStringLiteral("*.qml")}, QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            QQmlComponent c(&engine, QUrl(QStringLiteral("qrc") + it.next()));
+            ++files;
+            if (!c.isError())
+                continue;
+            ++failed;
+            fprintf(stderr, "%s", qPrintable(c.errorString()));
+        }
+        fprintf(stderr, "%d QML files, %d failed\n", files, failed);
+        return failed || !files ? 1 : 0;
+    }
     engine.loadFromModule("Loom", "Main");
     if (engine.rootObjects().isEmpty())
         return 1;

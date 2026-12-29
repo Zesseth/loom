@@ -42,7 +42,7 @@ DDialog {
             font.pixelSize: Ui.fontSizeLarge
             color: Theme.onSurface
             onAccepted: { nf.submitted(text.trim()); focus = false; }
-            StyledText { visible: input.text === ""; anchors.verticalCenter: parent.verticalCenter; text: nf.placeholder; color: Theme.onSurfaceVariant }
+            LineText { visible: input.text === ""; anchors.verticalCenter: parent.verticalCenter; text: nf.placeholder; color: Theme.onSurfaceVariant }
         }
     }
 
@@ -50,14 +50,14 @@ DDialog {
         visible: root.outs.length > 1
         width: parent.width
         spacing: Ui.spacingXS
-        StyledText { text: "Grouped zone name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { text: "Grouped zone name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
         NameField {
             placeholder: root.defaultName()
             initial: root.zone.name !== root.defaultName() ? (root.zone.name || "") : ""
             onSubmitted: t => Roon.renameAudioZone(root.zone.zoneOid || "", t)
         }
     }
-    StyledText { text: "Zones"; color: Theme.primary; font.weight: Ui.fontWeightMedium }
+    LineText { text: "Zones"; color: Theme.primary; font.weight: Ui.fontWeightMedium }
     Repeater {
         model: root.outs
         delegate: Rectangle {
@@ -73,10 +73,10 @@ DDialog {
                 anchors.fill: parent
                 anchors.margins: Ui.spacingL
                 spacing: Ui.spacingXS
-                StyledText { width: parent.width; text: epCard.modelData.typeText || "Networked Audio device"; font.weight: Ui.fontWeightMedium }
-                StyledText { width: parent.width; visible: text !== ""; text: epCard.modelData.device || ""; color: Theme.onSurfaceVariant }
-                StyledText { width: parent.width; visible: text !== ""; text: epCard.modelData.deviceInfo || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                StyledText { text: "Zone name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; topPadding: Ui.spacingXS }
+                LineText { width: parent.width; text: epCard.modelData.typeText || "Networked Audio device"; font.weight: Ui.fontWeightMedium }
+                LineText { width: parent.width; visible: text !== ""; text: epCard.modelData.device || ""; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; visible: text !== ""; text: epCard.modelData.deviceInfo || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { text: "Zone name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; topPadding: Ui.spacingXS }
                 NameField {
                     placeholder: "Unnamed"
                     initial: epCard.modelData.endpointName !== undefined ? epCard.modelData.endpointName : (epCard.modelData.name || "")

@@ -25,8 +25,8 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         x: Ui.spacingXL
         spacing: Ui.spacingS
-        StyledText { visible: root.overline !== ""; text: root.overline.toUpperCase(); font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-        StyledText { text: root.title; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+        LineText { visible: root.overline !== ""; text: root.overline.toUpperCase(); font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+        LineText { text: root.title; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
     }
     StateLayer { hovered: tap.containsMouse; pressed: tap.pressed }
     NumberAnimation { id: up; target: root.flick; property: "contentY"; to: 0; duration: Ui.defaultSpatial; easing.type: Easing.OutCubic }

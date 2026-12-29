@@ -35,7 +35,7 @@ Rectangle {
             color: root.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
             anchors.verticalCenter: parent.verticalCenter
         }
-        StyledText {
+        LineText {
             visible: root.text !== ""
             text: root.text
             font.weight: Ui.fontWeightMedium

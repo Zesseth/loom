@@ -78,7 +78,7 @@ Column {
         Column {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Ui.spacingXS
-            StyledText {
+            LineText {
                 text: [(root.info.tracks === 1 ? "1 Track" : (root.info.tracks || 0) + " Tracks"), root.info.length ? root.lengthText(root.info.length) : "", root.serviceName].filter(x => !!x).join(" / ")
                 color: Theme.onSurfaceVariant
             }
@@ -89,8 +89,8 @@ Column {
                 color: Theme.primary
                 onActivated: { const id = String(root.ex.folder.id || ""); Window.window.navigate("playlists", {}); Roon.playlistFolderId = id; }
             }
-            StyledText { visible: root.mine && !!root.ex.readOnlyNote; width: 480; text: root.ex.readOnlyNote || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap }
-            StyledText { visible: !!root.ex.coverError; text: root.ex.coverError || ""; color: Theme.error; font.pixelSize: Ui.fontSizeSmall }
+            LineText { visible: root.mine && !!root.ex.readOnlyNote; width: 480; text: root.ex.readOnlyNote || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap }
+            LineText { visible: !!root.ex.coverError; text: root.ex.coverError || ""; color: Theme.error; font.pixelSize: Ui.fontSizeSmall }
         }
     }
     // An editorial (Roon curated) playlist: its description (expandable), "more info" and the genres.
@@ -98,7 +98,7 @@ Column {
         visible: root.mine && !!root.ex.editorial
         width: Math.min(760, parent ? parent.width : 760)
         spacing: Ui.spacingXS
-        StyledText { width: parent.width; text: root.ex.description || ""; wrapMode: Text.WordWrap; maximumLineCount: root.descOpen ? 1000 : 3; elide: Text.ElideRight }
+        LineText { width: parent.width; text: root.ex.description || ""; wrapMode: Text.WordWrap; maximumLineCount: root.descOpen ? 1000 : 3; elide: Text.ElideRight }
         Row {
             spacing: Ui.spacingL
             LinkText { visible: (root.ex.description || "").length > 200; text: root.descOpen ? "Show less" : "Read more"; color: Theme.primary; onActivated: root.descOpen = !root.descOpen }
@@ -115,7 +115,7 @@ Column {
         visible: !!root.info.smart
         width: parent ? parent.width : 0
         spacing: Ui.spacingS
-        StyledText { text: root.sf.kind === "album" ? "Albums" : "Tracks"; font.weight: Ui.fontWeightMedium; height: 32; verticalAlignment: Text.AlignVCenter }
+        LineText { text: root.sf.kind === "album" ? "Albums" : "Tracks"; font.weight: Ui.fontWeightMedium; height: 32; verticalAlignment: Text.AlignVCenter }
         Repeater {
             model: Array.prototype.slice.call(root.sf.criteria || [])
             delegate: DChip { required property var modelData; enabled: false; text: (modelData.exclude ? "Not " : "") + (modelData.text || modelData.label || modelData.value || String(modelData)) }

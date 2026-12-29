@@ -10,7 +10,7 @@ DDialog {
     property bool destructive: false
     signal confirmed
 
-    StyledText {
+    LineText {
         width: parent.width
         text: root.message
         color: Theme.onSurfaceVariant

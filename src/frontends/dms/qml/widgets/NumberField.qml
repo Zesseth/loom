@@ -75,7 +75,7 @@ Rectangle {
             onAccepted: { root.submit(parseFloat(text.replace(",", "."))); focus = false; }
             onActiveFocusChanged: if (!activeFocus) { const v = parseFloat(text.replace(",", ".")); if (isFinite(v) && Math.abs(v - root.value) > 1e-9) root.submit(v); else text = root.fmt(root.value); }
         }
-        StyledText {
+        LineText {
             visible: root.unit !== ""
             text: root.unit
             color: Theme.onSurfaceVariant

@@ -256,12 +256,12 @@ Column {
         }
     }
     // The empty states Roon words for a narrowed browser (docs: Browser views): the title, then the hint.
-    StyledText {
+    LineText {
         visible: root.empty && !!root.view.filter
         text: root.noun !== "" ? "No " + root.noun + " match \"" + root.view.filter + "\"" : "No matches for \"" + root.view.filter + "\""
         font.pixelSize: Ui.fontSizeLarge
     }
-    StyledText {
+    LineText {
         visible: root.narrowed && root.emptyHint !== ""
         text: root.emptyHint
         color: Theme.onSurfaceVariant

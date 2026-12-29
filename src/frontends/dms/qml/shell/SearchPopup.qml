@@ -86,14 +86,14 @@ Popup {
                 onClicked: { field.text = ""; list.currentIndex = -1; Roon.muse("searchSuggestClear"); field.focusAndSelect(); }
             }
         }
-        StyledText {
+        LineText {
             visible: root.typed !== "" && !!root.sug.notice
             width: parent.width; padding: Ui.spacingM
             text: root.sug.notice || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
         }
         LoadingState { compact: true; visible: root.typed !== "" && root.rows.length === 0 && (!!root.sug.loading || root.sug.terms !== root.typed); width: parent.width; text: "Searching…" }
         EmptyState { compact: true; visible: root.typed !== "" && root.rows.length === 0 && !root.sug.loading && root.sug.terms === root.typed; width: parent.width; icon: "search_off"; text: "No results found" }
-        StyledText {
+        LineText {
             visible: root.typed === "" && root.rows.length > 0
             width: parent.width; leftPadding: Ui.spacingM; topPadding: Ui.spacingXS
             text: "Recent searches"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall
@@ -134,8 +134,8 @@ Popup {
                     anchors.left: lead.right; anchors.leftMargin: Ui.spacingM
                     anchors.right: parent.right; anchors.rightMargin: Ui.spacingM
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText { width: parent.width; text: sr.modelData.title || "" }
-                    StyledText { width: parent.width; visible: text !== ""; text: sr.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; text: sr.modelData.title || "" }
+                    LineText { width: parent.width; visible: text !== ""; text: sr.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 }
                 MouseArea { id: rowMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.pick(sr.modelData) }
             }
@@ -144,7 +144,7 @@ Popup {
             visible: root.typed !== ""
             width: parent.width; height: 48
             StateLayer { radius: Theme.radius("m"); hovered: allMouse.containsMouse; pressed: allMouse.pressed }
-            StyledText { anchors.centerIn: parent; text: "See all results"; color: Theme.primary; font.weight: Ui.fontWeightMedium }
+            LineText { anchors.centerIn: parent; text: "See all results"; color: Theme.primary; font.weight: Ui.fontWeightMedium }
             MouseArea { id: allMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.submit() }
         }
     }

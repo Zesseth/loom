@@ -59,13 +59,13 @@ DDialog {
     function listOf(v) { return v && typeof v === "object" && v.length !== undefined ? Array.prototype.slice.call(v) : []; }
     function setField(key, value) { Roon.muse("zoneSetupSet", { field: key, value: value }); }
     function setLimits(min, max, soft) { Roon.muse("zoneSetupVolumeLimits", { hardMin: min, hardMax: max, soft: soft }); }
-    component Head: StyledText { font.weight: Ui.fontWeightMedium }
-    component Help: StyledText { width: parent ? parent.width : 0; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    component Head: LineText { font.weight: Ui.fontWeightMedium }
+    component Help: LineText { width: parent ? parent.width : 0; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
 
     DevicePickerDialog { id: picker }
 
     // ---- shared: the device this is for ---------------------------------------------------------
-    StyledText {
+    LineText {
         width: parent.width
         visible: root.kind !== "device" && root.kind !== "volumeLimits" && root.ep.name !== undefined
         text: root.ep.name || ""
@@ -73,7 +73,7 @@ DDialog {
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
-    StyledText {
+    LineText {
         width: parent.width
         visible: !!setup.error
         text: "Loom couldn't open the device settings."
@@ -113,7 +113,7 @@ DDialog {
         Row {
             width: parent.width
             spacing: Ui.spacingS
-            StyledText {
+            LineText {
                 width: parent.width - resetLink.width - Ui.spacingS
                 textFormat: Text.StyledText
                 text: "Set volume limits for safe and comfortable listening."
@@ -130,7 +130,7 @@ DDialog {
         Row {
             spacing: Ui.spacingM
             DIcon { name: "speaker"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-            StyledText { text: root.ep.name || ""; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+            LineText { text: root.ep.name || ""; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
         }
         Head { text: "Comfort limit" }
         Help { text: "Set a limit here to ensure the volume slider can't be raised above a comfortable level. Only the + and - buttons can be used above this limit." }
@@ -165,9 +165,9 @@ DDialog {
         }
         Row {
             width: parent.width
-            StyledText { width: parent.width / 3; text: root.limitText(limitSlider.lo); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            StyledText { width: parent.width / 3; horizontalAlignment: Text.AlignHCenter; text: root.limitText(limitSlider.shown); font.weight: Ui.fontWeightMedium }
-            StyledText { width: parent.width / 3; horizontalAlignment: Text.AlignRight; text: root.limitText(limitSlider.hi); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { width: parent.width / 3; text: root.limitText(limitSlider.lo); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { width: parent.width / 3; horizontalAlignment: Text.AlignHCenter; text: root.limitText(limitSlider.shown); font.weight: Ui.fontWeightMedium }
+            LineText { width: parent.width / 3; horizontalAlignment: Text.AlignRight; text: root.limitText(limitSlider.hi); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
         }
         Head { text: "Safety limits"; topPadding: Ui.spacingS }
         Help { text: "Set limits for minimum and maximum volume that reflect the usable volume range for this device." }
@@ -175,7 +175,7 @@ DDialog {
             spacing: Ui.spacingM
             Column {
                 spacing: Ui.spacingXS
-                StyledText { text: "Min"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { text: "Min"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 NumberField {
                     from: root.ep.minVolume !== undefined ? root.ep.minVolume : 0
                     to: root.limits.hardMax !== undefined ? root.limits.hardMax : 100
@@ -186,7 +186,7 @@ DDialog {
             }
             Column {
                 spacing: Ui.spacingXS
-                StyledText { text: "Max"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { text: "Max"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 NumberField {
                     from: root.limits.hardMin !== undefined ? root.limits.hardMin : 0
                     to: root.ep.maxVolume !== undefined ? root.ep.maxVolume : 100
@@ -201,12 +201,12 @@ DDialog {
         Row {
             spacing: Ui.spacingXXL
             Column {
-                StyledText { text: "Min"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                StyledText { text: root.limitText(root.ep.minVolume || 0); font.pixelSize: Ui.fontSizeXLarge }
+                LineText { text: "Min"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { text: root.limitText(root.ep.minVolume || 0); font.pixelSize: Ui.fontSizeXLarge }
             }
             Column {
-                StyledText { text: "Max"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                StyledText { text: root.limitText(root.ep.maxVolume || 0); font.pixelSize: Ui.fontSizeXLarge }
+                LineText { text: "Max"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { text: root.limitText(root.ep.maxVolume || 0); font.pixelSize: Ui.fontSizeXLarge }
             }
         }
     }
@@ -238,9 +238,9 @@ DDialog {
                     Column {
                         width: parent.width - 56 - Ui.spacingM
                         anchors.verticalCenter: parent.verticalCenter
-                        StyledText { text: prod.isBridged || (!prod.isBridged && root.device.supportsBridgedProduct) ? (prod.isBridged ? "Audio device" : "Bridge device") : "Audio device"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                        StyledText { width: parent.width; text: prod.product.name || "Unidentified device"; font.weight: Ui.fontWeightMedium }
-                        StyledText { width: parent.width; visible: text !== ""; text: (prod.isBridged ? root.device.bridgedDeviceName : root.device.deviceName) || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                        LineText { text: prod.isBridged || (!prod.isBridged && root.device.supportsBridgedProduct) ? (prod.isBridged ? "Audio device" : "Bridge device") : "Audio device"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                        LineText { width: parent.width; text: prod.product.name || "Unidentified device"; font.weight: Ui.fontWeightMedium }
+                        LineText { width: parent.width; visible: text !== ""; text: (prod.isBridged ? root.device.bridgedDeviceName : root.device.deviceName) || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                         LinkText {
                             visible: prod.canIdentify
                             text: prod.product.name ? "Not your device?" : "Identify this device"
@@ -279,7 +279,7 @@ DDialog {
         Row {
             width: parent.width
             spacing: Ui.spacingM
-            StyledText {
+            LineText {
                 width: parent.width - ctrl.width - Ui.spacingM
                 text: fr.field.label || ""
                 wrapMode: Text.WordWrap
@@ -332,7 +332,7 @@ DDialog {
                     width: parent.width
                     spacing: Ui.spacingS
                     readonly property var opt: (fr.field.options || []).find(o => o.value === modelData) || ({ label: String(modelData) })
-                    StyledText { width: parent.width - 40 - Ui.spacingS; text: opt.label; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { width: parent.width - 40 - Ui.spacingS; text: opt.label; anchors.verticalCenter: parent.verticalCenter }
                     DIconButton { icon: "close"; tooltip: "Remove"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setField(fr.field.key, root.listOf(fr.field.value).filter(v => v !== modelData)) }
                 }
             }

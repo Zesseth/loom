@@ -40,7 +40,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Ui.spacingS
             DIcon { name: root.iconName; size: Ui.iconSizeMedium; filled: true; color: Theme.onPrimary; anchors.verticalCenter: parent.verticalCenter }
-            StyledText { visible: root.showLabel && root.text !== ""; text: root.text; color: Theme.onPrimary; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+            LineText { visible: root.showLabel && root.text !== ""; text: root.text; color: Theme.onPrimary; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
         }
         StateLayer { stateColor: Theme.onPrimary; hovered: leadMouse.containsMouse; pressed: leadMouse.pressed }
         MouseArea { id: leadMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }

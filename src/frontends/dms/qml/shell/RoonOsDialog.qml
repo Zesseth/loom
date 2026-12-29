@@ -11,7 +11,7 @@ DDialog {
     heading: "Roon OS Devices"
     bodySpacing: 2
     LoadingState { compact: true; visible: !!root.ro.searching || (root.ro.items || []).length === 0; width: parent.width; text: "Searching for Roon OS Server…" }
-    StyledText { visible: (root.ro.items || []).length === 0; width: parent.width; text: "Make sure your Nucleus or Roon OS Server is turned on and connected to your network."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: (root.ro.items || []).length === 0; width: parent.width; text: "Make sure your Nucleus or Roon OS Server is turned on and connected to your network."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     Repeater {
         model: root.ro.items || []
         delegate: ListRow {
@@ -25,10 +25,10 @@ DDialog {
             Column {
                 id: osCol
                 anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                StyledText { width: parent.width; text: [modelData.vendor, modelData.model].filter(x => !!x).join(" ") || "Roon OS"; font.pixelSize: Ui.fontSizeLarge }
-                StyledText { width: parent.width; text: modelData.ip || ""; color: Theme.primary }
-                StyledText { width: parent.width; visible: !!modelData.version; text: "Version: " + (modelData.version || ""); color: Theme.onSurfaceVariant }
-                StyledText { width: parent.width; visible: !!modelData.serial; text: "Serial: " + (modelData.serial || ""); color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; text: [modelData.vendor, modelData.model].filter(x => !!x).join(" ") || "Roon OS"; font.pixelSize: Ui.fontSizeLarge }
+                LineText { width: parent.width; text: modelData.ip || ""; color: Theme.primary }
+                LineText { width: parent.width; visible: !!modelData.version; text: "Version: " + (modelData.version || ""); color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; visible: !!modelData.serial; text: "Serial: " + (modelData.serial || ""); color: Theme.onSurfaceVariant }
             }
         }
     }

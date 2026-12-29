@@ -27,7 +27,7 @@ Item {
         id: head
         width: parent.width
         height: root.stacked ? 40 + 44 : 40
-        StyledText {
+        LineText {
             id: titleText
             text: root.title
             font.pixelSize: Ui.fontSizeXLarge

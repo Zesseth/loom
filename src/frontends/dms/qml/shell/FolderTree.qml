@@ -57,7 +57,7 @@ Column {
                 name: modelData.id === "" ? "queue_music" : "folder"
                 color: Theme.onSurfaceVariant
             }
-            StyledText {
+            LineText {
                 anchors.left: ficon.right; anchors.leftMargin: Ui.spacingM
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter

@@ -139,7 +139,7 @@ Popup {
                         color: row.isChecked ? Theme.onTertiaryContainer : Theme.onSurfaceVariant
                         anchors.verticalCenter: parent.verticalCenter
                     }
-                    StyledText {
+                    LineText {
                         text: row.modelData.text || ""
                         anchors.verticalCenter: parent.verticalCenter
                         font.pixelSize: row.isHeader ? Ui.fontSizeSmall : Ui.fontSizeMedium

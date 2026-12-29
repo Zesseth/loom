@@ -41,7 +41,7 @@ DDialog {
         }
         }
     LoadingState { compact: true; visible: root.mine && !!root.info.loading; width: parent.width }
-    StyledText {
+    LineText {
         visible: root.mine && !root.info.loading && root.rows.length === 0
         text: root.info.failed ? "Loom couldn't load this list." : "Nothing played in that time."
         color: Theme.onSurfaceVariant
@@ -71,7 +71,7 @@ DDialog {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Ui.spacingM
-                StyledText { width: 28; anchors.verticalCenter: parent.verticalCenter; text: String(row.index + 1); horizontalAlignment: Text.AlignRight; color: Theme.onSurfaceVariant; font.features: { "tnum": 1 } }
+                LineText { width: 28; anchors.verticalCenter: parent.verticalCenter; text: String(row.index + 1); horizontalAlignment: Text.AlignRight; color: Theme.onSurfaceVariant; font.features: { "tnum": 1 } }
                 CoverArt {
                     width: 44; height: 44
                     anchors.verticalCenter: parent.verticalCenter
@@ -86,8 +86,8 @@ DDialog {
                     width: parent.width - 28 - 44 - Ui.spacingM * 2
                     Item {
                         width: parent.width; height: Math.max(nameT.height, timeT.height)
-                        StyledText { id: nameT; width: parent.width - timeT.width - Ui.spacingS; text: row.modelData.title || row.modelData.name || ""; font.weight: Ui.fontWeightMedium }
-                        StyledText { id: timeT; anchors.right: parent.right; text: root.hm(row.modelData.minutes); font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                        LineText { id: nameT; width: parent.width - timeT.width - Ui.spacingS; text: row.modelData.title || row.modelData.name || ""; font.weight: Ui.fontWeightMedium }
+                        LineText { id: timeT; anchors.right: parent.right; text: root.hm(row.modelData.minutes); font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
                     }
                     Rectangle {
                         width: parent.width; height: 6; radius: 3; color: Theme.secondaryContainer

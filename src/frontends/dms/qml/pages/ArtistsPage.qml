@@ -137,8 +137,8 @@ Item {
                     visible: root.toggleText !== ""
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Ui.spacingS
-                    StyledText { text: root.countText; color: Theme.onSurfaceVariant }
-                    StyledText { text: "·"; color: Theme.onSurfaceVariant }
+                    LineText { text: root.countText; color: Theme.onSurfaceVariant }
+                    LineText { text: "·"; color: Theme.onSurfaceVariant }
                     LinkText {
                         objectName: "composersToggle"
                         text: root.toggleText
@@ -154,7 +154,7 @@ Item {
                 visible: root.emptyText !== "" && root.artists.count === 0 && !root.artists.loading && !bar.narrowed
                 topPadding: Ui.spacingXL
                 spacing: Ui.spacingM
-                StyledText { text: root.emptyText; font.pixelSize: Ui.fontSizeLarge; color: Theme.onSurfaceVariant }
+                LineText { text: root.emptyText; font.pixelSize: Ui.fontSizeLarge; color: Theme.onSurfaceVariant }
                 DButton { visible: root.toggleText !== ""; variant: "tonal"; text: root.toggleText; onClicked: root.toggled() }
             }
         }

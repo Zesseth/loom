@@ -28,7 +28,7 @@ Rectangle {
             height: width
             running: root.visible && root.running
         }
-        StyledText {
+        LineText {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: root.text

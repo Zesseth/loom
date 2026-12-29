@@ -28,7 +28,7 @@ Column {
         height: 56
         first: true; last: true
         onClicked: root.showInfo(root.coreRows())
-        StyledText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Device info"; font.pixelSize: Ui.fontSizeLarge }
+        LineText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Device info"; font.pixelSize: Ui.fontSizeLarge }
         DIcon { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "info"; color: Theme.onSurfaceVariant }
     }
     function coreRows() {
@@ -59,10 +59,10 @@ Column {
             Column {
                 id: brCol
                 anchors.left: parent.left; anchors.right: brInfo.left; anchors.rightMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter
-                StyledText { width: parent.width; text: "Roon Bridge"; font.pixelSize: Ui.fontSizeLarge }
-                StyledText { width: parent.width; text: (br.modelData.machineName || "") + (br.modelData.ipAddress ? " (" + br.modelData.ipAddress + ")" : ""); color: Theme.onSurfaceVariant }
-                StyledText { width: parent.width; text: "Version " + ((br.up.currentVersion || ({})).displayValue || ""); color: Theme.onSurfaceVariant }
-                StyledText { width: parent.width; visible: text !== ""; text: root.statusText(br.up); color: br.up.status === "error" ? Theme.error : Theme.onSurfaceVariant }
+                LineText { width: parent.width; text: "Roon Bridge"; font.pixelSize: Ui.fontSizeLarge }
+                LineText { width: parent.width; text: (br.modelData.machineName || "") + (br.modelData.ipAddress ? " (" + br.modelData.ipAddress + ")" : ""); color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; text: "Version " + ((br.up.currentVersion || ({})).displayValue || ""); color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; visible: text !== ""; text: root.statusText(br.up); color: br.up.status === "error" ? Theme.error : Theme.onSurfaceVariant }
                 LinkText { visible: !!br.up.installVisible; text: "Click here to install"; color: Theme.primary; onActivated: Roon.muse("roonBridgeUpdate", { uniqueId: br.modelData.uniqueId, action: "install" }) }
                 LinkText { visible: !!br.up.relaunchVisible; text: "Click here to relaunch"; color: Theme.primary; onActivated: Roon.muse("roonBridgeUpdate", { uniqueId: br.modelData.uniqueId, action: "relaunch" }) }
             }
@@ -83,7 +83,7 @@ Column {
         bodySpacing: Ui.spacingXS
         Repeater {
             model: info.rows
-            delegate: StyledText { required property var modelData; width: parent.width; text: modelData[0] + "  -  " + modelData[1]; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+            delegate: LineText { required property var modelData; width: parent.width; text: modelData[0] + "  -  " + modelData[1]; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
         }
         buttons: [ DButton { variant: "text"; text: "Close"; onClicked: info.close() } ]
     }

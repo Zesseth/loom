@@ -73,7 +73,7 @@ Flow {
                     anchors.fill: parent
                     spacing: Ui.spacingM
                     DIcon { name: root.has(picker.column.id, modelData.id) ? "check_box" : "check_box_outline_blank"; filled: root.has(picker.column.id, modelData.id); color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-                    StyledText { text: modelData.text + " (" + modelData.count + ")"; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { text: modelData.text + " (" + modelData.count + ")"; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
         }

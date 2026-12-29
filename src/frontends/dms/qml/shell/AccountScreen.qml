@@ -38,7 +38,7 @@ Popup {
     closePolicy: Popup.NoAutoClose
     background: Rectangle { color: Theme.surface }
 
-    component Para: StyledText {
+    component Para: LineText {
         width: parent ? parent.width : 0
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
@@ -52,7 +52,7 @@ Popup {
         height: errorText.implicitHeight + Ui.spacingM * 2
         radius: Theme.radius("l")
         color: Theme.errorContainer
-        StyledText { id: errorText; text: parent.text; x: Ui.spacingL; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { id: errorText; text: parent.text; x: Ui.spacingL; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     }
 
     contentItem: Flickable {

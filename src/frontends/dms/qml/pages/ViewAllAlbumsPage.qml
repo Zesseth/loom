@@ -73,7 +73,7 @@ Item {
                         x: index * grid.cellWidth
                         width: grid.cellWidth
                         height: line.height
-                        StyledText {
+                        LineText {
                             visible: root.byYear && (cell.album.yearLabel || "") !== ""
                             x: grid.gap / 2
                             height: grid.yearRow
@@ -117,14 +117,14 @@ Item {
             leftPadding: grid.gap / 2
             bottomPadding: Ui.spacingXL
             spacing: Ui.spacingM
-            StyledText { visible: root.header !== ""; text: root.header.toUpperCase(); font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.primary; font.letterSpacing: 1 }
+            LineText { visible: root.header !== ""; text: root.header.toUpperCase(); font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.primary; font.letterSpacing: 1 }
             PageHeader { title: root.title; subtitle: root.subtitle }
             FilterField {
                 id: filterField
                 text: root.filter
                 onChanged: t => root.filter = t
             }
-            StyledText {
+            LineText {
                 visible: root.filter !== "" && root.shown.length === 0
                 text: "No albums match \"" + root.filter + "\""
                 color: Theme.onSurfaceVariant

@@ -31,14 +31,14 @@ Rectangle {
             color: Theme.secondaryContainer
             DIcon { anchors.centerIn: parent; name: root.icon; size: root.compact ? Ui.iconSize : Ui.iconSizeLarge; color: Theme.onSecondaryContainer }
         }
-        StyledText {
+        LineText {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: root.text
             font.pixelSize: root.compact ? Ui.fontSizeLarge : Ui.fontSizeXLarge
             wrapMode: Text.Wrap
         }
-        StyledText {
+        LineText {
             visible: root.hint !== ""
             width: parent.width
             horizontalAlignment: Text.AlignHCenter

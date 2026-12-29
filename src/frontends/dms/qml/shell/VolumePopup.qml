@@ -86,7 +86,7 @@ Popup {
         spacing: Ui.spacingM
         Row {
             width: parent.width
-            StyledText {
+            LineText {
                 width: parent.width - buttons.width
                 text: root.zone.name || ""
                 font.pixelSize: Ui.fontSizeLarge
@@ -154,7 +154,7 @@ Popup {
                         color: Theme.onSurfaceVariant
                         Component.onCompleted: text = out.o.endpointName !== undefined ? out.o.endpointName : (out.o.name || "")
                         onAccepted: { Roon.muse("outputRename", { output: out.o.id, name: text.trim() }); focus = false; }
-                        StyledText { visible: nameIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "Unnamed"; color: Theme.onSurfaceVariant }
+                        LineText { visible: nameIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "Unnamed"; color: Theme.onSurfaceVariant }
                     }
                 }
                 // Fixed, none, unavailable.
@@ -162,7 +162,7 @@ Popup {
                     visible: !out.slider && !out.incremental
                     spacing: Ui.spacingS
                     DIcon { name: "volume_up"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                    StyledText {
+                    LineText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: out.o.available === false ? "Audio device is unavailable" : out.type === "TemporarilyUnavailable" ? "Volume control is unavailable" : "Volume control is fixed"
                         color: Theme.onSurfaceVariant
@@ -174,7 +174,7 @@ Popup {
                     width: parent.width
                     spacing: Ui.spacingS
                     DIconButton { icon: out.o.muted ? "volume_off" : "volume_up"; tooltip: "Mute"; anchors.verticalCenter: parent.verticalCenter; onClicked: { Roon.toggleMute(out.o.id); out.flash("Toggle mute"); } }
-                    StyledText { width: parent.width - 40 * 3 - Ui.spacingS * 3; text: out.hint; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { width: parent.width - 40 * 3 - Ui.spacingS * 3; text: out.hint; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     StepButton { output: out.o; dir: "down"; anchors.verticalCenter: parent.verticalCenter; onStepped: out.flash("Volume down") }
                     StepButton { output: out.o; dir: "up"; anchors.verticalCenter: parent.verticalCenter; onStepped: out.flash("Volume up") }
                 }
@@ -211,11 +211,11 @@ Popup {
                             opacity: out.o.muted ? 0.45 : 1
                             onMoved: v => Roon.muse("volume", { output: out.o.id, value: Math.min(v > out.soft && (out.o.volume || 0) <= out.soft ? out.soft : v, out.o.max) })
                         }
-                        StyledText { anchors.left: parent.left; anchors.bottom: parent.bottom; text: root.levelText(out.o, out.o.min); font.pixelSize: 10; color: Theme.onSurfaceVariant }
-                        StyledText { anchors.right: parent.right; anchors.bottom: parent.bottom; text: root.levelText(out.o, out.o.max); font.pixelSize: 10; color: Theme.onSurfaceVariant }
+                        LineText { anchors.left: parent.left; anchors.bottom: parent.bottom; text: root.levelText(out.o, out.o.min); font.pixelSize: 10; color: Theme.onSurfaceVariant }
+                        LineText { anchors.right: parent.right; anchors.bottom: parent.bottom; text: root.levelText(out.o, out.o.max); font.pixelSize: 10; color: Theme.onSurfaceVariant }
                     }
                     StepButton { output: out.o; dir: "up"; anchors.verticalCenter: parent.verticalCenter }
-                    StyledText {
+                    LineText {
                         width: 56
                         text: root.levelText(out.o, out.o.volume || 0)
                         horizontalAlignment: Text.AlignRight
@@ -239,7 +239,7 @@ Popup {
             visible: root.suggestLimits
             width: parent.width
             spacing: Ui.spacingM
-            StyledText {
+            LineText {
                 width: parent.width - limitsBtn.width - Ui.spacingM
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Volume limits ensure your music doesn't get too loud."

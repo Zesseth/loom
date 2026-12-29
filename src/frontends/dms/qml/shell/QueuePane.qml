@@ -191,7 +191,7 @@ Rectangle {
             Row {
                 width: parent.width - Ui.spacingS
                 spacing: Ui.spacingS
-                StyledText {
+                LineText {
                     width: parent.width - sizeChoice.width - parent.spacing
                     text: "Lyrics for " + (Roon.nowPlaying.title || "")
                     font.pixelSize: Ui.fontSizeLarge
@@ -246,13 +246,13 @@ Rectangle {
             leftPadding: Ui.spacingS
             spacing: 2
             readonly property var credit: Roon.lyricsCredit || ({})
-            StyledText {
+            LineText {
                 visible: !!lyricsFoot.credit.author
                 text: " - " + (lyricsFoot.credit.author || "") + (lyricsFoot.credit.publisher ? " (" + lyricsFoot.credit.publisher + ")" : "")
                 color: Theme.onSurfaceVariant
                 font.pixelSize: Ui.fontSizeSmall
             }
-            StyledText {
+            LineText {
                 visible: !!lyricsFoot.credit.author || !!lyricsFoot.credit.trackOid
                 text: "Lyrics Licensed & Provided by LyricFind"
                 color: Theme.onSurfaceVariant
@@ -277,7 +277,7 @@ Rectangle {
             anchors.topMargin: Ui.spacingXS
             width: parent.width
             height: shown ? 40 : 0
-            StyledText {
+            LineText {
                 anchors.left: parent.left
                 anchors.leftMargin: Ui.spacingS
                 anchors.right: root.qi.clearLabel ? clearLink.left : parent.right
@@ -289,7 +289,7 @@ Rectangle {
                 font.pixelSize: Ui.fontSizeXLarge
             }
             // Click and long press both do what Roon's "auto" clear does; the Core decides what to drop.
-            StyledText {
+            LineText {
                 id: clearLink
                 visible: !!root.qi.clearLabel
                 anchors.right: parent.right
@@ -329,7 +329,7 @@ Rectangle {
                 Row {
                     spacing: Ui.spacingS
                     DIconButton { icon: "close"; tooltip: "Clear selection"; buttonSize: 36; iconColor: Theme.onTertiaryContainer; anchors.verticalCenter: parent.verticalCenter; onClicked: root.clearPicks() }
-                    StyledText { text: root.pickedCount + " selected"; color: Theme.onTertiaryContainer; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { text: root.pickedCount + " selected"; color: Theme.onTertiaryContainer; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
                     // Roon's queue_menu_selection.
                     DIconButton {
                         id: selMore
@@ -544,7 +544,7 @@ Rectangle {
                 function shotAction(a) { rowMenu.itemId = cell.id; rowMenu.triggered(a); }
 
                 // The block's heading (Played / Now playing / Upcoming).
-                StyledText {
+                LineText {
                     visible: cell.blockFirst
                     width: parent.width
                     height: cell.blockFirst ? 36 : 0
@@ -567,7 +567,7 @@ Rectangle {
                     restColor: Theme.surfaceContainerLow
                     onClicked: { const e = Object.assign({}, root.expanded); if (e[cell.grp.key]) delete e[cell.grp.key]; else e[cell.grp.key] = true; root.expanded = e; }
                     DIcon { id: skIcon; anchors.verticalCenter: parent.verticalCenter; name: "skip_next" }
-                    StyledText {
+                    LineText {
                         anchors.left: skIcon.right
                         anchors.leftMargin: Ui.spacingM
                         anchors.right: skToggle.left
@@ -575,7 +575,7 @@ Rectangle {
                         text: cell.grp ? (cell.grp.count === 1 ? "1 skipped item" : cell.grp.count + " skipped items") : ""
                         color: Theme.onSurfaceVariant
                     }
-                    StyledText {
+                    LineText {
                         id: skToggle
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
@@ -646,7 +646,7 @@ Rectangle {
                         height: 22
                         radius: 11
                         color: Theme.primary
-                        StyledText { id: pillText; anchors.centerIn: parent; text: root.pickedCount + " selected"; color: Theme.onPrimary; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
+                        LineText { id: pillText; anchors.centerIn: parent; text: root.pickedCount + " selected"; color: Theme.onPrimary; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
                     }
                     DIcon {
                         id: pickMark
@@ -680,8 +680,8 @@ Rectangle {
                         Row {
                             width: parent.width
                             spacing: Ui.spacingXS
-                            StyledText { width: Math.min(implicitWidth, parent.width - (flag.text !== "" ? flag.implicitWidth + Ui.spacingXS : 0)); text: cell.title; font.weight: Ui.fontWeightMedium; color: cell.current ? Theme.onSecondaryContainer : row.picked ? Theme.onTertiaryContainer : Theme.onSurface }
-                            StyledText {
+                            LineText { width: Math.min(implicitWidth, parent.width - (flag.text !== "" ? flag.implicitWidth + Ui.spacingXS : 0)); text: cell.title; font.weight: Ui.fontWeightMedium; color: cell.current ? Theme.onSecondaryContainer : row.picked ? Theme.onTertiaryContainer : Theme.onSurface }
+                            LineText {
                                 id: flag
                                 visible: text !== ""
                                 text: cell.rowData.available === false ? "Unavailable" : cell.rowData.corrupt ? "Corrupt" : ""
@@ -690,7 +690,7 @@ Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                         }
-                        StyledText {
+                        LineText {
                             width: parent.width
                             readonly property string who: cell.fromRadio ? "Roon Radio" : (cell.addedBy && cell.addedBy !== root.me ? "Added by " + cell.addedBy : "")
                             readonly property string baseSub: cell.current ? "Now playing · " + cell.artist : cell.artist
@@ -698,7 +698,7 @@ Rectangle {
                             font.pixelSize: Ui.fontSizeSmall
                             color: cell.current ? Theme.onSecondaryContainer : row.picked ? Theme.onTertiaryContainer : Theme.onSurfaceVariant
                         }
-                        StyledText {
+                        LineText {
                             width: parent.width
                             visible: text !== ""
                             text: (cell.rowData.playedPercent || 0) > 0 && cell.rowData.playedBy
@@ -759,7 +759,7 @@ Rectangle {
                         tooltip: cell.thumbed ? "Remove thumbs up" : "Thumbs up"
                         onClicked: Roon.muse("radioThumb", { id: cell.id, up: !cell.thumbed })
                     }
-                    StyledText {
+                    LineText {
                         id: len
                         anchors.right: rowMore.left
                         anchors.rightMargin: Ui.spacingXS
@@ -878,7 +878,7 @@ Rectangle {
                     width: parent.width
                     height: 40
                     DIcon { id: radioIcon; anchors.verticalCenter: parent.verticalCenter; name: "radio" }
-                    StyledText {
+                    LineText {
                         anchors.left: radioIcon.right
                         anchors.leftMargin: Ui.spacingM
                         anchors.right: busy.loading ? busy.left : radioMore.left
@@ -929,7 +929,7 @@ Rectangle {
                     }
                 }
                 // Idle
-                StyledText {
+                LineText {
                     visible: !root.radio.running
                     width: parent.width
                     text: root.radio.paused ? "Paused when loop is on" : "Automatically pick music based on your queue"
@@ -947,20 +947,20 @@ Rectangle {
                         checked: !!root.radio.auto
                         onToggled: on => Roon.setRadio(on)
                     }
-                    StyledText { anchors.verticalCenter: parent.verticalCenter; text: root.radio.auto ? "Yes" : "No" }
+                    LineText { anchors.verticalCenter: parent.verticalCenter; text: root.radio.auto ? "Yes" : "No" }
                 }
                 // Running
                 Item {
                     visible: !!root.radio.running && !!root.radio.supportsLibraryOnly
                     width: parent.width
                     height: 48
-                    StyledText { anchors.left: parent.left; anchors.right: libSw.left; anchors.rightMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; text: "Limit Roon Radio to library"; elide: Text.ElideRight }
+                    LineText { anchors.left: parent.left; anchors.right: libSw.left; anchors.rightMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; text: "Limit Roon Radio to library"; elide: Text.ElideRight }
                     Row {
                         id: libSw
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Ui.spacingS
-                        StyledText { anchors.verticalCenter: parent.verticalCenter; text: root.radio.libraryOnly ? "Yes" : "No" }
+                        LineText { anchors.verticalCenter: parent.verticalCenter; text: root.radio.libraryOnly ? "Yes" : "No" }
                         DToggle { checked: !!root.radio.libraryOnly; onToggled: on => Roon.muse("setRadioLibraryOnly", { on: on }) }
                     }
                 }
@@ -988,8 +988,8 @@ Rectangle {
                         anchors.right: recUp.left
                         anchors.rightMargin: Ui.spacingS
                         anchors.verticalCenter: parent.verticalCenter
-                        StyledText { width: parent.width; text: parent.parent.it ? (parent.parent.it.workTitle || parent.parent.it.title) : ""; font.weight: Ui.fontWeightBold }
-                        StyledText { width: parent.width; text: parent.parent.it ? parent.parent.it.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                        LineText { width: parent.width; text: parent.parent.it ? (parent.parent.it.workTitle || parent.parent.it.title) : ""; font.weight: Ui.fontWeightBold }
+                        LineText { width: parent.width; text: parent.parent.it ? parent.parent.it.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                     }
                     DIconButton {
                         id: recUp

@@ -21,7 +21,7 @@ Column {
             interactive: false
             first: index === 0
             restColor: Theme.surfaceContainerLow
-            StyledText {
+            LineText {
                 id: nm
                 anchors.top: parent.top
                 anchors.topMargin: Ui.spacingM
@@ -29,7 +29,7 @@ Column {
                 font.pixelSize: Ui.fontSizeLarge
                 font.weight: Ui.fontWeightMedium
             }
-            StyledText {
+            LineText {
                 anchors.right: parent.right
                 anchors.verticalCenter: nm.verticalCenter
                 text: root.num(row.modelData.delayMs).toFixed(2) + " ms delay"
@@ -45,7 +45,7 @@ Column {
                 spacing: Ui.spacingM
                 Column {
                     spacing: 2
-                    StyledText { text: "Distance (cm)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { text: "Distance (cm)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                     NumberField {
                         from: 0; to: 3000; step: 1; decimals: 0
                         value: root.num(row.modelData.distanceCm)
@@ -54,7 +54,7 @@ Column {
                 }
                 Column {
                     spacing: 2
-                    StyledText { text: "Gain (dB)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { text: "Gain (dB)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                     NumberField {
                         from: -30; to: 12; step: 0.5; decimals: 1
                         value: root.num(row.modelData.gainDb)

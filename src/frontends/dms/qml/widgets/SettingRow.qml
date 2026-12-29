@@ -29,9 +29,9 @@ ListRow {
         x: lead.visible ? lead.width + Ui.spacingL : 0
         width: stacked ? parent.width - x : parent.width - x - (trail.width > 0 ? trail.width + Ui.spacingL : 0)
         y: stacked ? Ui.spacingM : (parent.height - height) / 2
-        StyledText { id: t; width: parent.width; font.pixelSize: Ui.fontSizeLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        StyledText { id: d; width: parent.width; visible: text !== ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        StyledText { width: parent.width; visible: text !== ""; text: alertText; textFormat: Text.StyledText; color: Theme.error; linkColor: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone; onLinkActivated: l => alertLink(l) }
+        LineText { id: t; width: parent.width; font.pixelSize: Ui.fontSizeLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { id: d; width: parent.width; visible: text !== ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; visible: text !== ""; text: alertText; textFormat: Text.StyledText; color: Theme.error; linkColor: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone; onLinkActivated: l => alertLink(l) }
     }
     Row {
         id: trail

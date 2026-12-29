@@ -37,8 +37,8 @@ Item {
         anchors.left: layer.right
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        StyledText { width: parent.width; text: root.text; visible: text !== "" }
-        StyledText { width: parent.width; text: root.detail; visible: text !== ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { width: parent.width; text: root.text; visible: text !== "" }
+        LineText { width: parent.width; text: root.detail; visible: text !== ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
     }
     MouseArea {
         id: mouse

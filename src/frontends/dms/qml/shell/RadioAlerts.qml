@@ -70,7 +70,7 @@ Column {
             spacing: 2
             Row {
                 width: parent.width
-                StyledText {
+                LineText {
                     width: parent.width - 32
                     textFormat: Text.StyledText
                     text: "Skipped <b>" + ((root.skipped && (root.skipped.workTitle || root.skipped.title)) || "") + "</b>. Tell us why:"
@@ -109,8 +109,8 @@ Column {
             Column {
                 width: parent.width - 24 - 40 - Ui.spacingM * 2
                 anchors.verticalCenter: parent.verticalCenter
-                StyledText { text: "ADDED TO QUEUE"; color: Theme.inverseOnSurface; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
-                StyledText { width: parent.width; text: root.added; color: Theme.inverseOnSurface }
+                LineText { text: "ADDED TO QUEUE"; color: Theme.inverseOnSurface; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
+                LineText { width: parent.width; text: root.added; color: Theme.inverseOnSurface }
             }
             DIconButton { icon: "arrow_forward"; iconColor: Theme.inverseOnSurface; tooltip: "Queue"; anchors.verticalCenter: parent.verticalCenter; onClicked: { root.added = ""; root.openQueue(); } }
         }
@@ -127,9 +127,9 @@ Column {
             Column {
                 width: parent.width - 48 - 32 * 3 - Ui.spacingM * 4
                 anchors.verticalCenter: parent.verticalCenter
-                StyledText { text: "Coming up in " + root.secondsLeft + " seconds"; color: Theme.primary; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
-                StyledText { width: parent.width; text: root.item ? (root.item.workTitle || root.item.title) : ""; font.weight: Ui.fontWeightBold }
-                StyledText { width: parent.width; text: root.item ? root.item.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { text: "Coming up in " + root.secondsLeft + " seconds"; color: Theme.primary; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
+                LineText { width: parent.width; text: root.item ? (root.item.workTitle || root.item.title) : ""; font.weight: Ui.fontWeightBold }
+                LineText { width: parent.width; text: root.item ? root.item.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
             }
             DIconButton { icon: "thumb_up"; buttonSize: 32; tooltip: "Add to queue"; anchors.verticalCenter: parent.verticalCenter; onClicked: { const t = root.item.workTitle || root.item.title; Roon.muse("radioAddToQueue", { id: root.item.id }); root.addedToQueue(t); } }
             DIconButton { icon: "thumb_down"; buttonSize: 32; tooltip: "Pick another"; anchors.verticalCenter: parent.verticalCenter; onClicked: { const it = root.item; Roon.muse("radioPickAnother", { id: it.id }); root.thumbDown(it); } }
@@ -148,7 +148,7 @@ Column {
             spacing: Ui.spacingXS
             Row {
                 width: parent.width
-                StyledText { width: parent.width - 32; text: "Disable Roon Radio notifications? You can turn them back on in Settings > Setup."; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
+                LineText { width: parent.width - 32; text: "Disable Roon Radio notifications? You can turn them back on in Settings > Setup."; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
                 DIconButton { icon: "close"; buttonSize: 32; tooltip: "Dismiss"; onClicked: root.setPopups({ hideDisablePopup: true }) }
             }
             LinkText { text: "Disable Roon Radio notifications"; color: Theme.primary; onActivated: root.setPopups({ hideRadioPopup: true }) }

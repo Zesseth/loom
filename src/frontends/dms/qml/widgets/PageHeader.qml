@@ -15,7 +15,7 @@ Column {
     // from its children would loop.
     readonly property real maxTitleWidth: Window.width > 0 ? Window.width - 72 : 10000
 
-    StyledText {
+    LineText {
         id: titleText
         width: Ui.compact ? parent.maxTitleWidth : implicitWidth
         wrapMode: Ui.compact ? Text.WordWrap : Text.NoWrap
@@ -27,7 +27,7 @@ Column {
         color: Theme.onSurface
         renderType: Text.QtRendering
     }
-    StyledText {
+    LineText {
         id: subtitleText
         visible: text !== ""
         color: Theme.onSurfaceVariant

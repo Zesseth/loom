@@ -29,7 +29,7 @@ Rectangle {
         y: Ui.spacingL
         width: parent.width - Ui.spacingL * 2
         spacing: Ui.spacingXS
-        StyledText {
+        LineText {
             width: parent.width
             text: root.work.title || ""
             font.pixelSize: Ui.fontSizeLarge
@@ -38,20 +38,20 @@ Rectangle {
             maximumLineCount: 2
             elide: Text.ElideRight
         }
-        StyledText {
+        LineText {
             width: parent.width
             visible: root.detailed && text !== ""
             text: root.work.form || ""
             color: Theme.onSurfaceVariant
         }
-        StyledText {
+        LineText {
             width: parent.width
             visible: text !== ""
             text: root.work.composed || ""
             color: Theme.onSurfaceVariant
             font.pixelSize: Ui.fontSizeSmall
         }
-        StyledText {
+        LineText {
             width: parent.width
             visible: root.detailed && text !== ""
             topPadding: Ui.spacingXS

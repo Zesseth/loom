@@ -25,7 +25,7 @@ Item {
         radius: root.toolbarHeight > 0 ? height / 2 : Theme.radius("xs")
         color: Theme.surfaceContainerHighest
         StateLayer { hovered: mouse.containsMouse; pressed: mouse.pressed }
-        StyledText {
+        LineText {
             anchors.left: parent.left
             anchors.leftMargin: root.toolbarHeight > 0 ? Ui.spacingL : Ui.spacingM
             anchors.right: arrow.left

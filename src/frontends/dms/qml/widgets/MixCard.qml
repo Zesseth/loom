@@ -63,8 +63,8 @@ Item {
         anchors.top: cover.bottom
         anchors.topMargin: Ui.spacingS
         width: parent.width
-        StyledText { width: parent.width; text: root.title; font.weight: Ui.fontWeightMedium }
-        StyledText {
+        LineText { width: parent.width; text: root.title; font.weight: Ui.fontWeightMedium }
+        LineText {
             width: parent.width
             visible: text !== ""
             text: root.subtitle

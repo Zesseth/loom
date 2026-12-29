@@ -14,8 +14,8 @@ DDialog {
     dialogWidth: 680
     onAboutToShow: Roon.muse("importSettingsLoad")
     function set(k, v) { const c = {}; c[k] = v; Roon.muse("importSettingsSet", { changes: c }); }
-    component Section: StyledText { width: parent ? parent.width : 0; topPadding: Ui.spacingM; font.weight: Ui.fontWeightMedium; color: Theme.primary }
-    component Note: StyledText { width: parent ? parent.width : 0; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    component Section: LineText { width: parent ? parent.width : 0; topPadding: Ui.spacingM; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+    component Note: LineText { width: parent ? parent.width : 0; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     component Switch: Item {
         id: sw
         property string key
@@ -23,7 +23,7 @@ DDialog {
         visible: root.imp[key] !== undefined
         width: parent ? parent.width : 0
         height: visible ? Math.max(44, swText.implicitHeight + Ui.spacingS) : 0
-        StyledText { id: swText; anchors.left: parent.left; anchors.right: t.left; anchors.rightMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: sw.text; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { id: swText; anchors.left: parent.left; anchors.right: t.left; anchors.rightMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: sw.text; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         DToggle { id: t; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; checked: !!root.imp[sw.key]; onToggled: on => root.set(sw.key, on) }
     }
     // A "Prefer Roon metadata" / "Prefer file" pair (bool members: true is the file).
@@ -35,7 +35,7 @@ DDialog {
         width: parent ? parent.width : 0
         readonly property bool stacked: width < 420
         height: visible ? (stacked ? pfText.implicitHeight + g.implicitHeight + Ui.spacingS : Math.max(44, pfText.implicitHeight + Ui.spacingS)) : 0
-        StyledText {
+        LineText {
             id: pfText
             anchors.left: parent.left
             anchors.right: pf.stacked ? parent.right : g.left
@@ -68,7 +68,7 @@ DDialog {
         width: parent ? parent.width : 0
         readonly property bool stacked: width < 420
         height: visible ? (stacked ? pkText.implicitHeight + c.implicitHeight + Ui.spacingS : Math.max(48, pkText.implicitHeight + Ui.spacingS)) : 0
-        StyledText {
+        LineText {
             id: pkText
             anchors.left: parent.left
             anchors.right: pk.stacked ? parent.right : c.left

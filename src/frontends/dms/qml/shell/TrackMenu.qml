@@ -446,7 +446,7 @@ Popup {
             opacity: 0.6
         }
         StateLayer { visible: row.usable; radius: row.radius; hovered: area.containsMouse; pressed: area.pressed; focused: row.activeFocus }
-        StyledText {
+        LineText {
             visible: row.entry.kind === "header"
             x: root.inset
             anchors.verticalCenter: parent.verticalCenter
@@ -473,7 +473,7 @@ Popup {
                     placeholderIcon: row.entry.icon || "album"
                 }
             }
-            StyledText {
+            LineText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: row.entry.text || ""
                 width: row.width - root.inset * 2 - 24 - Ui.spacingM
@@ -528,8 +528,8 @@ Popup {
                     anchors.right: heart.visible ? heart.left : parent.right
                     anchors.rightMargin: Ui.spacingS
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText { width: parent.width; text: root.head.title || root.t.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
-                    StyledText {
+                    LineText { width: parent.width; text: root.head.title || root.t.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                    LineText {
                         width: parent.width
                         visible: text !== ""
                         text: root.head.subtitle || root.t.subtitle || ""
@@ -599,7 +599,7 @@ Popup {
                                       : q.modelData.id === "playlist" ? "playlist_add" : q.modelData.id === "tag" ? "sell" : (q.on ? "event_available" : "schedule")
                                 color: q.on ? Theme.onSecondaryContainer : Theme.onSurface
                             }
-                            StyledText {
+                            LineText {
                                 width: parent.width
                                 horizontalAlignment: Text.AlignHCenter
                                 text: q.modelData.label
@@ -636,7 +636,7 @@ Popup {
                 width: parent.width
                 height: visible ? 56 : 0
                 BusyIndicator { anchors.centerIn: parent; width: 32; height: 32; visible: !root.gaveUp; running: visible }
-                StyledText { anchors.centerIn: parent; visible: root.gaveUp; text: "Your Roon Server didn't send this menu."; color: Theme.onSurfaceVariant }
+                LineText { anchors.centerIn: parent; visible: root.gaveUp; text: "Your Roon Server didn't send this menu."; color: Theme.onSurfaceVariant }
             }
         }
     }

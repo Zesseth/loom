@@ -14,7 +14,7 @@ DDialog {
     dialogWidth: 560
     onOpened: Roon.muse("radioRecommendation", { on: true })
 
-    StyledText {
+    LineText {
         width: parent.width
         text: "Music Similar to " + (Roon.radioInfo.seed || "")
         color: Theme.onSurfaceVariant
@@ -31,7 +31,7 @@ DDialog {
                 required property var modelData
                 required property int index
                 spacing: Ui.spacingM
-                StyledText {
+                LineText {
                     visible: index === 1
                     text: "VS"
                     font.pixelSize: Ui.fontSizeXLarge
@@ -53,8 +53,8 @@ DDialog {
                             onClicked: { root.close(); root.openAlbum(modelData.albumKey); }
                         }
                     }
-                    StyledText { width: parent.width; text: modelData.workTitle || modelData.title || ""; font.weight: Ui.fontWeightBold }
-                    StyledText { width: parent.width; text: modelData.artist || ""; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.width; text: modelData.workTitle || modelData.title || ""; font.weight: Ui.fontWeightBold }
+                    LineText { width: parent.width; text: modelData.artist || ""; color: Theme.onSurfaceVariant }
                     DButton { variant: "tonal"; iconName: "add"; text: "Add to queue"; buttonHeight: Ui.buttonHeightXS; onClicked: Roon.muse("radioAddToQueue", { id: modelData.id }) }
                 }
             }

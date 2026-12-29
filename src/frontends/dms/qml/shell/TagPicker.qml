@@ -33,7 +33,7 @@ Popup {
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         id: content
         spacing: Ui.spacingS
-        StyledText { leftPadding: Ui.spacingS; topPadding: Ui.spacingXS; text: "Manage tags"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+        LineText { leftPadding: Ui.spacingS; topPadding: Ui.spacingXS; text: "Manage tags"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
         // popup_tag_picker's profile drop-down: your tags, "Shared Tags" and other profiles' tags (tag rows carry
         // profile, profileName, shared, mine).
         ChoiceField {
@@ -62,7 +62,7 @@ Popup {
                 color: Theme.onSurface
                 clip: true
                 onAccepted: addButton.clicked()
-                StyledText {
+                LineText {
                     visible: !newTag.text && !newTag.activeFocus
                     text: "New tag"
                     color: Theme.onSurfaceVariant
@@ -109,14 +109,14 @@ Popup {
                     filled: tagRow.on || some
                     color: tagRow.on || some ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
                 }
-                StyledText {
+                LineText {
                     anchors.left: check.right
                     anchors.leftMargin: Ui.spacingM
                     anchors.right: count.left
                     anchors.verticalCenter: parent.verticalCenter
                     text: tagRow.modelData.name + (tagRow.modelData.editable ? "" : " · smart")
                 }
-                StyledText {
+                LineText {
                     id: count
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter

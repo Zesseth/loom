@@ -49,9 +49,9 @@ DDialog {
     }
     onClosed: Roon.muse("extensionSettingsClose")
 
-    StyledText { visible: !!st.version; text: st.version || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+    LineText { visible: !!st.version; text: st.version || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
     LoadingState { compact: true; visible: !!st.loading; width: parent.width }
-    StyledText { visible: !!(st.result && st.result.message); width: parent.width; text: st.result ? st.result.message || "" : ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: !!(st.result && st.result.message); width: parent.width; text: st.result ? st.result.message || "" : ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
 
     component ItemView: Column {
         id: iv
@@ -60,14 +60,14 @@ DDialog {
         width: parent ? parent.width : 0
         spacing: Ui.spacingXS
         readonly property string type: item ? item.type || "" : ""
-        StyledText {
+        LineText {
             visible: iv.type !== "group" && iv.type !== "label" && !!iv.item.title
             width: parent.width
             text: iv.item.title || ""
             font.pixelSize: Ui.fontSizeSmall
             color: Theme.onSurfaceVariant
         }
-        StyledText { visible: iv.type === "label"; width: parent.width; text: iv.item.title || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: iv.type === "label"; width: parent.width; text: iv.item.title || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         ChoiceField {
             visible: iv.type === "dropdown"
             fieldWidth: Math.min(320, parent.width)
@@ -99,7 +99,7 @@ DDialog {
             placeholder: "Select zone"
             onChoose: v => { const z = (Roon.zones || []).find(z => (z.outputs && z.outputs.length ? z.outputs[0].id : z.id) === v); root.setValue(iv.item, { output_id: v, name: z ? z.name : "" }); }
         }
-        StyledText { visible: !!iv.item.error; width: parent.width; text: iv.item.error || ""; color: Theme.error; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: !!iv.item.error; width: parent.width; text: iv.item.error || ""; color: Theme.error; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     }
     // A group: its title (Roon's "Untitled" without one), subtitle, +/- toggle when collapsable, then its items.
     component GroupView: Column {
@@ -113,8 +113,8 @@ DDialog {
             Column {
                 id: grpHead
                 width: parent.width - (grpToggle.visible ? grpToggle.width : 0)
-                StyledText { width: parent.width; text: gv.item.title || "Untitled"; font.weight: Ui.fontWeightMedium; color: Theme.primary }
-                StyledText { visible: !!gv.item.subtitle; width: parent.width; text: gv.item.subtitle || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                LineText { width: parent.width; text: gv.item.title || "Untitled"; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+                LineText { visible: !!gv.item.subtitle; width: parent.width; text: gv.item.subtitle || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             }
             DIconButton {
                 id: grpToggle

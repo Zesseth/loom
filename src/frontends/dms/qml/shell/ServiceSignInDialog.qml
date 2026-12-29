@@ -37,7 +37,7 @@ DDialog {
     heading: name
     onClosed: { secret.text = ""; if (state_ === "starting" || state_ === "waiting") Roon.muse("serviceSignInCancel", {}); else Roon.muse("serviceSignInClear", {}); }
 
-    component Line: StyledText { width: parent ? parent.width : 0; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    component Line: LineText { width: parent ? parent.width : 0; wrapMode: Text.WordWrap; elide: Text.ElideNone }
 
     Line {
         visible: !root.done && root.state_ !== "waiting"
@@ -67,13 +67,13 @@ DDialog {
         height: why.implicitHeight + Ui.spacingM * 2
         radius: Theme.radius("m")
         color: Theme.errorContainer
-        StyledText { id: why; x: Ui.spacingL; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter; text: root.now.error || ""; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { id: why; x: Ui.spacingL; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter; text: root.now.error || ""; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     }
     Row {
         visible: root.done
         spacing: Ui.spacingM
         DIcon { name: "check_circle"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-        StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Successfully signed in." }
+        LineText { anchors.verticalCenter: parent.verticalCenter; text: "Successfully signed in." }
     }
     buttons: [
         DButton { visible: !root.done; variant: "text"; text: "Cancel"; onClicked: root.close() },

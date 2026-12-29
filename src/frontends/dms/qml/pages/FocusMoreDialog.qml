@@ -210,7 +210,7 @@ Popup {
             id: headRow
             width: parent.width
             spacing: Ui.spacingM
-            StyledText {
+            LineText {
                 width: root.isGenres && root.mode === "list" ? parent.width - sortBtn.width - parent.spacing : parent.width
                 text: root.mode === "years" ? "Year" : root.mode === "daterange" ? "Import date" : root.column.dialogTitle || root.column.title || ""
                 font.pixelSize: Ui.fontSizeXXLarge
@@ -265,7 +265,7 @@ Popup {
                 clip: true
                 selectByMouse: true
                 onTextEdited: if (root.remote) searchDelay.restart()
-                StyledText {
+                LineText {
                     visible: search.text === ""
                     text: "Filter"
                     color: Theme.onSurfaceVariant
@@ -291,7 +291,7 @@ Popup {
                 onChoose: v => { root.tagProfile = v; root.reload(search.text.trim()); }
             }
             DToggle { anchors.verticalCenter: parent.verticalCenter; checked: root.sharedTags; onToggled: on => { root.sharedTags = on; root.reload(search.text.trim()); } }
-            StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Shared Tags" }
+            LineText { anchors.verticalCenter: parent.verticalCenter; text: "Shared Tags" }
         }
         // The Sample rate dialog's "Restrict lossy files to bitrate": a minimum and a maximum, each with a clear link.
         Column {
@@ -302,7 +302,7 @@ Popup {
             width: parent.width
             height: visible ? implicitHeight : 0
             spacing: Ui.spacingXS
-            StyledText { text: "Restrict lossy files to bitrate"; font.weight: Ui.fontWeightMedium }
+            LineText { text: "Restrict lossy files to bitrate"; font.weight: Ui.fontWeightMedium }
             Row {
                 spacing: Ui.spacingM
                 Column {
@@ -310,7 +310,7 @@ Popup {
                     NumberField { width: 150; steppers: false; unit: "kbps"; from: 0; to: root.bitrateMax; value: root.rateMin; onCommit: v => root.rateMin = Math.round(v) }
                     LinkText { text: "Clear minimum"; font.pixelSize: Ui.fontSizeSmall; onActivated: root.rateMin = 0 }
                 }
-                StyledText { anchors.top: parent.top; anchors.topMargin: 10; text: "-" }
+                LineText { anchors.top: parent.top; anchors.topMargin: 10; text: "-" }
                 Column {
                     spacing: 2
                     NumberField { width: 150; steppers: false; unit: "kbps"; from: 0; to: root.bitrateMax; value: root.rateMax; onCommit: v => root.rateMax = Math.round(v) }
@@ -356,7 +356,7 @@ Popup {
                     tooltip: row.modelData.open ? "Collapse" : "Expand"
                     onClicked: root.toggleOpen(row.r)
                 }
-                StyledText {
+                LineText {
                     anchors.left: parent.left
                     anchors.leftMargin: root.isGenres ? row.modelData.depth * Ui.spacingXXL + 40 : 0
                     anchors.right: countText.left
@@ -367,7 +367,7 @@ Popup {
                     color: row.applied ? Theme.primary : Theme.onSurface
                     font.weight: row.applied ? Ui.fontWeightBold : Theme.fontWeight
                 }
-                StyledText {
+                LineText {
                     id: countText
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
@@ -396,7 +396,7 @@ Popup {
                 width: parent.width
                 spacing: Ui.spacingS
                 property string hoverText: " "
-                StyledText { text: heat.hoverText; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { text: heat.hoverText; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
                 Flickable {
                     width: parent.width
                     height: Math.min(220, heatCanvas.height)
@@ -471,7 +471,7 @@ Popup {
                     }
                 }
             }
-            StyledText {
+            LineText {
                 width: parent.width
                 text: "Filter albums imported between two dates (YYYY-MM-DD)."
                 color: Theme.onSurfaceVariant
@@ -484,7 +484,7 @@ Popup {
                 Column {
                     width: (parent.width - parent.spacing) / 2
                     spacing: Ui.spacingXS
-                    StyledText { text: "From"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { text: "From"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
                     Rectangle {
                         width: parent.width; height: 44; radius: Theme.radius("m")
                         color: Theme.surfaceContainerHighest
@@ -503,7 +503,7 @@ Popup {
                 Column {
                     width: (parent.width - parent.spacing) / 2
                     spacing: Ui.spacingXS
-                    StyledText { text: "To"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { text: "To"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
                     Rectangle {
                         width: parent.width; height: 44; radius: Theme.radius("m")
                         color: Theme.surfaceContainerHighest
@@ -558,7 +558,7 @@ Popup {
             anchors.topMargin: Ui.spacingL
             width: parent.width
             spacing: Ui.spacingM
-            StyledText {
+            LineText {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: root.yearLo === root.yearHi ? String(root.yearLo) : root.yearLo + " – " + root.yearHi
@@ -607,7 +607,7 @@ Popup {
                 spacing: Ui.spacingL
                 Column {
                     spacing: Ui.spacingXS
-                    StyledText { text: "From"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { text: "From"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
                     NumberField {
                         from: root.yearMin
                         to: root.yearHi
@@ -617,7 +617,7 @@ Popup {
                 }
                 Column {
                     spacing: Ui.spacingXS
-                    StyledText { text: "To"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { text: "To"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
                     NumberField {
                         from: root.yearLo
                         to: root.yearMax
@@ -638,7 +638,7 @@ Popup {
             readonly property int loBound: root.column.rangeMin || 1
             readonly property int hiBound: Math.max(loBound + 1, root.column.rangeMax || 50)
             readonly property string unit: ({ disccount: "discs", albumcount: "albums", performancecount: "recordings" })[root.column.id] || "tracks"
-            StyledText {
+            LineText {
                 text: root.rangeLo + " – " + root.rangeHi + " " + parent.unit
                 font.pixelSize: Ui.fontSizeLarge
                 font.weight: Ui.fontWeightMedium
@@ -654,7 +654,7 @@ Popup {
                     value: root.rangeLo
                     onCommit: v => { root.rangeLo = Math.round(v); if (root.rangeHi < root.rangeLo) root.rangeHi = root.rangeLo; }
                 }
-                StyledText { anchors.verticalCenter: parent.verticalCenter; text: "-" }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "-" }
                 NumberField {
                     width: 140
                     steppers: false

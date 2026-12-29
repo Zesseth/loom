@@ -31,10 +31,10 @@ Rectangle {
         anchors.rightMargin: Ui.spacingM
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
-        StyledText { width: parent.width; text: "Continue listening"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.primary }
-        StyledText { width: parent.width; text: card.cl.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
-        StyledText { width: parent.width; visible: text !== ""; text: card.cl.subtitle || ""; color: Theme.onSurfaceVariant }
-        StyledText {
+        LineText { width: parent.width; text: "Continue listening"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+        LineText { width: parent.width; text: card.cl.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+        LineText { width: parent.width; visible: text !== ""; text: card.cl.subtitle || ""; color: Theme.onSurfaceVariant }
+        LineText {
             width: parent.width
             text: card.tracksLeft + (card.tracksLeft === 1 ? " track" : " tracks") + " left" + (card.cl.zoneName ? " · from " + card.cl.zoneName : "")
             font.pixelSize: Ui.fontSizeSmall

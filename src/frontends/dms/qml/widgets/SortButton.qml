@@ -34,8 +34,8 @@ Row {
         background: Rectangle { color: Theme.primary; radius: Theme.radius("m") }
         contentItem: Column {
             spacing: 2
-            StyledText { text: "New random sort"; font.weight: Ui.fontWeightBold; color: Theme.onPrimary }
-            StyledText { width: 236; text: "Your collection, reshuffled every time!"; color: Theme.onPrimary; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { text: "New random sort"; font.weight: Ui.fontWeightBold; color: Theme.onPrimary }
+            LineText { width: 236; text: "Your collection, reshuffled every time!"; color: Theme.onPrimary; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
     }
 
@@ -87,7 +87,7 @@ Row {
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             id: column
             spacing: 2
-            StyledText {
+            LineText {
                 text: "SORT BY"
                 leftPadding: Ui.spacingM
                 topPadding: Ui.spacingS
@@ -117,7 +117,7 @@ Row {
                         x: Ui.spacingM
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Ui.spacingS
-                        StyledText {
+                        LineText {
                             text: row.modelData.text
                             anchors.verticalCenter: parent.verticalCenter
                             color: row.isSelected ? Theme.primary : Theme.onSurface

@@ -108,13 +108,13 @@ ListView {
             color: error ? Theme.errorContainer : Theme.secondaryContainer
             readonly property color ink: error ? Theme.onErrorContainer : Theme.onSecondaryContainer
             DIcon { x: Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; name: notice.error ? "error" : "info"; color: notice.ink }
-            StyledText { id: noticeText; x: Ui.spacingL * 2 + Ui.iconSize; width: parent.width - x - Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; text: page.stateText; color: notice.ink; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { id: noticeText; x: Ui.spacingL * 2 + Ui.iconSize; width: parent.width - x - Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; text: page.stateText; color: notice.ink; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
         Item {
             visible: page.rows.length > 0
             width: parent.width
             height: Ui.buttonHeightXS
-            StyledText {
+            LineText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: page.rows.length + (page.rows.length === 1 ? " item" : " items") + (page.tab !== "queued" ? " · " + Fmt.bytes(page.rows.reduce((n, r) => n + (Number(r.sizeBytes) || 0), 0)) : "")
                 color: Theme.onSurfaceVariant
@@ -189,15 +189,15 @@ ListView {
                 anchors.rightMargin: Ui.spacingM
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
-                StyledText { width: parent.width; text: d.r.title || ""; font.pixelSize: Ui.fontSizeLarge }
-                StyledText {
+                LineText { width: parent.width; text: d.r.title || ""; font.pixelSize: Ui.fontSizeLarge }
+                LineText {
                     width: parent.width
                     visible: text !== ""
                     text: [d.r.objectType === "playlist" ? "Playlist" : "", d.r.subtitle || "",
                            d.done || !d.r.tracksTotal ? "" : d.r.tracksTotal + (d.r.tracksTotal === 1 ? " track" : " tracks")].filter(t => t !== "").join(" · ")
                     color: Theme.onSurfaceVariant
                 }
-                StyledText {
+                LineText {
                     width: parent.width
                     visible: d.done || d.failed
                     text: d.done ? [d.r.format || Fmt.qualityName(d.r.quality), Fmt.bytes(d.r.sizeBytes)].join(" · ") : page.statusText(d.r)
@@ -213,7 +213,7 @@ ListView {
                     Rectangle { height: parent.height; radius: 2; color: Theme.primary; width: parent.width * Math.max(0, Math.min(1, d.r.progress || 0)) }
                 }
             }
-            StyledText { id: state; anchors.right: more.left; anchors.rightMargin: text === "" ? 0 : Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; text: d.done || d.failed ? "" : page.statusText(d.r); color: Theme.onSurfaceVariant }
+            LineText { id: state; anchors.right: more.left; anchors.rightMargin: text === "" ? 0 : Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; text: d.done || d.failed ? "" : page.statusText(d.r); color: Theme.onSurfaceVariant }
             DIconButton {
                 id: more
                 anchors.right: parent.right

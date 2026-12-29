@@ -132,7 +132,7 @@ Rectangle {
                 maximumLineCount: 1
                 onOpenArtist: key => root.openArtist(key)
             }
-            StyledText {
+            LineText {
                 width: parent.width
                 visible: !people.visible && text !== ""
                 text: root.np.title ? root.np.artist || "" : ""
@@ -229,7 +229,7 @@ Rectangle {
             width: parent.width
             spacing: Ui.spacingS
             // Roon's small loop / shuffle status icons beside the times (Track mode).
-            StyledText {
+            LineText {
                 id: elapsed
                 width: 40
                 horizontalAlignment: Text.AlignRight
@@ -255,7 +255,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 onSeekRequested: s => Roon.seek(s)
             }
-            StyledText {
+            LineText {
                 id: duration
                 width: 40
                 text: root.np.length ? Ui.formatTime(root.np.length) : ""
@@ -474,7 +474,7 @@ Rectangle {
         Row {
             anchors.centerIn: parent
             spacing: Ui.spacingL
-            StyledText { text: "No audio devices found"; font.pixelSize: Ui.fontSizeLarge; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+            LineText { text: "No audio devices found"; font.pixelSize: Ui.fontSizeLarge; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             DButton { variant: "tonal"; iconName: "speaker"; text: "Audio"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.openZones() }
         }
     }

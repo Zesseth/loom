@@ -138,7 +138,7 @@ Column {
     Row {
         width: parent.width
         spacing: Ui.spacingS
-        StyledText {
+        LineText {
             width: parent.width - presetBtn.width - Ui.spacingS
             anchors.verticalCenter: parent.verticalCenter
             text: "Frequency response"
@@ -266,7 +266,7 @@ Column {
                 border.color: picked ? Theme.onSurface : Theme.surfaceContainerLow
                 Accessible.role: Accessible.Slider
                 Accessible.name: "Band " + (index + 1)
-                StyledText {
+                LineText {
                     anchors.centerIn: parent
                     text: dot.index + 1
                     font.pixelSize: 10
@@ -321,7 +321,7 @@ Column {
     Item {
         width: parent.width
         height: 44
-        StyledText { id: pgLabel; anchors.verticalCenter: parent.verticalCenter; text: "Pre-gain"; font.weight: Ui.fontWeightMedium }
+        LineText { id: pgLabel; anchors.verticalCenter: parent.verticalCenter; text: "Pre-gain"; font.weight: Ui.fontWeightMedium }
         DSlider {
             anchors.left: pgLabel.right
             anchors.leftMargin: Ui.spacingL
@@ -387,8 +387,8 @@ Column {
                             anchors.right: parent.right
                             anchors.rightMargin: Ui.spacingM
                             anchors.verticalCenter: parent.verticalCenter
-                            StyledText { width: parent.width; text: "Band " + (bm.index + 1); font.weight: Ui.fontWeightMedium; color: root.sel === bm.index ? Theme.onTertiaryContainer : Theme.onSurface }
-                            StyledText { width: parent.width; text: root.bandSummary(bm.b); font.pixelSize: Ui.fontSizeSmall; color: root.sel === bm.index ? Theme.onTertiaryContainer : Theme.onSurfaceVariant }
+                            LineText { width: parent.width; text: "Band " + (bm.index + 1); font.weight: Ui.fontWeightMedium; color: root.sel === bm.index ? Theme.onTertiaryContainer : Theme.onSurface }
+                            LineText { width: parent.width; text: root.bandSummary(bm.b); font.pixelSize: Ui.fontSizeSmall; color: root.sel === bm.index ? Theme.onTertiaryContainer : Theme.onSurfaceVariant }
                         }
                     }
                 }
@@ -404,14 +404,14 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Ui.spacingM
                         DIcon { name: "add"; size: Ui.iconSizeMedium; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-                        StyledText { text: "Add band"; color: Theme.primary; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+                        LineText { text: "Add band"; color: Theme.primary; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
                     }
                     MouseArea { id: addMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { bandMenu.close(); root.openTypePicker(true); } }
                 }
             }
         }
     }
-    StyledText {
+    LineText {
         visible: root.bands.length === 0
         width: parent.width
         leftPadding: Ui.spacingS
@@ -436,7 +436,7 @@ Column {
             first: isFirst
             last: isLast
             restColor: Theme.surfaceContainerLow
-            StyledText { id: lab; anchors.verticalCenter: parent.verticalCenter; width: Ui.compact ? 80 : 96; font.pixelSize: Ui.fontSizeMedium }
+            LineText { id: lab; anchors.verticalCenter: parent.verticalCenter; width: Ui.compact ? 80 : 96; font.pixelSize: Ui.fontSizeMedium }
             Item { id: slot; anchors.left: lab.right; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; height: 48 }
         }
         BandRow {
@@ -617,8 +617,8 @@ Column {
                     anchors.leftMargin: Ui.spacingL
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText { width: parent.width; text: tr.modelData.label; font.pixelSize: Ui.fontSizeLarge; color: tr.selected ? Theme.onSecondaryContainer : Theme.onSurface }
-                    StyledText { width: parent.width; text: tr.modelData.description; color: tr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; text: tr.modelData.label; font.pixelSize: Ui.fontSizeLarge; color: tr.selected ? Theme.onSecondaryContainer : Theme.onSurface }
+                    LineText { width: parent.width; text: tr.modelData.description; color: tr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
             }
         }

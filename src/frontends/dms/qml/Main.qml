@@ -9,6 +9,7 @@ import Loom
 // destinations, flows and shortcuts, arranged the DMS/M3E way.
 ApplicationWindow {
     id: win
+    DuxBackends {}
     width: 1440
     height: 900
     minimumWidth: 720
@@ -2192,7 +2193,7 @@ ApplicationWindow {
         }
         contentItem: Column {
             spacing: Ui.spacingL
-            StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Need help finding your Roon Server?"; font.pixelSize: Ui.fontSizeXXLarge }
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Need help finding your Roon Server?"; font.pixelSize: Ui.fontSizeXXLarge }
             Text {
                 width: parent.width; wrapMode: Text.WordWrap; color: Theme.onSurfaceVariant; textFormat: Text.RichText
                 font.family: Theme.fontFamily; font.pixelSize: Ui.fontSizeMedium
@@ -2212,7 +2213,7 @@ ApplicationWindow {
                     Text { visible: parent.text === ""; anchors.fill: parent; verticalAlignment: Text.AlignVCenter; text: "IP address or hostname   (ex. 1.2.3.4)"; font: parent.font; color: Theme.onSurfaceVariant }
                 }
             }
-            StyledText { visible: globalManualCoreDialog.invalid; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Please enter a valid IP address or hostname to scan"; color: Theme.error }
+            LineText { visible: globalManualCoreDialog.invalid; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Please enter a valid IP address or hostname to scan"; color: Theme.error }
             Item {
                 width: parent.width; height: Ui.buttonHeightS
                 DButton {

@@ -32,8 +32,8 @@ Popup {
         Column {
             width: parent.width
             spacing: Ui.spacingL   // the headline to its supporting text, as in every DDialog
-            StyledText { text: "Displays"; font.pixelSize: Ui.fontSizeXXLarge }
-            StyledText {
+            LineText { text: "Displays"; font.pixelSize: Ui.fontSizeXXLarge }
+            LineText {
                 width: parent.width
                 visible: !!root.zone.name
                 text: "Send now playing from " + (root.zone.name || "") + " to a display."
@@ -65,8 +65,8 @@ Popup {
                 anchors.right: openBtn.left
                 anchors.rightMargin: Ui.spacingM
                 anchors.verticalCenter: parent.verticalCenter
-                StyledText { text: "Web display URL"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-                StyledText { width: parent.width; text: Roon.webDisplayUrl; font.weight: Ui.fontWeightMedium }
+                LineText { text: "Web display URL"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; text: Roon.webDisplayUrl; font.weight: Ui.fontWeightMedium }
             }
             DButton {
                 id: openBtn

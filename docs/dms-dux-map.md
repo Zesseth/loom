@@ -1,0 +1,62 @@
+# loom-dms on dux-qml-common and dux-music
+
+Where each part of loom-dms goes in the rebuild on branch `dux-music`. Destinations, menus, flows and texts stay Roon's; the look
+comes from dux-music `a1a845c`, the widgets from dux-qml-common (`third_party/dux-qml-common`). A row leaves this file's "open"
+state when its page has been checked in light and dark, desktop and phone width.
+
+## Widgets
+
+| Loom | becomes |
+|---|---|
+| `Ui` spacing, type, icon sizes, motion, state opacities | `Style` (`Ui` keeps prefs, signals, text and share helpers) |
+| StyledText | `LineText`: the library's StyledText plus Loom's fixed line height, since a CJK line is 4 px taller there |
+| DIcon, StateLayer, DButton, DIconButton, DToggle, DCheck, DTooltip | library DIcon, StateLayer, DButton, DIconButton/DActionButton, DToggle, DCheckbox, `tooltipText` |
+| DTextField, FilterField, NumberField, TextPrompt | library DTextField (the last three stay as thin compositions of it) |
+| DSlider, DSeekbar | library DSlider where values are whole; fractional volumes and DSP stay on Loom's; seekbar: dux-music MediaSeekbar |
+| DMenu, OptionMenu | one Loom `ActionMenu` over library DMenu + DMenuItem, so model-based call sites stay |
+| DDialog, ConfirmDialog | library DDialog in Loom's overlay |
+| DChip, FocusChip, SortButton, ConnectedButtonGroup, DSplitButton | library DFilterChips/DInputChip, DButtonGroup, DSplitButton |
+| ListRow, SettingRow, ToggleRow, ChoiceRow, ChoiceField, SettingsSection, SettingsNote | library DListRow/DListItem, Settings* rows, DDropdown |
+| SmoothWheel | library DFlickable, DListView, DGridView |
+| CircularWavyProgress, LoadingState, Snackbar, PopupSurface | library DCircularWavyProgress, DLoadingIndicator; dux-music Snackbar; ElevationShadow |
+| CoverArt, AlbumCell, Carousel, TrackCell, PageHeader, SelectionBar | dux-music MediaArt, MediaTile, Shelf, TrackRow, PageHeader, SelectionBar, on Loom's image keys and models |
+| StarRating, EditorialCard, SignalChip, SignalDot, LinkLine, CreditLine, WorkCard, MixCard, GenreTile, PlaylistCard, TagChipLine, TidalMark, ShareSites, SymbolicIcon, ContextTap, SelectionState, CallResultWatcher, HeaderFocus, ClipboardHelper | stay Loom's, drawn with library widgets and tokens |
+
+Rules when converting: a control shows the Core's value and only asks for a change, so no `checkable` buttons (they flip
+themselves) and a DSlider's `value` is set through a Binding. Icon buttons name their size, since the defaults differ.
+
+## Shell
+
+| Loom | pattern |
+|---|---|
+| Main, ShellA | MainWindow, PageHost, SidePanelHost |
+| TopBar, SearchPopup | window header with centred search, SearchPopup |
+| NavRail, RailItem | NavRail / DExpandedRail with every Roon destination, playlists, sort and new menu; phone: DFlexibleNavigationBar with Home, Search, Albums, Playlists, More |
+| PlayerBar, VolumePopup, ZonePicker, SignalPathPopup | FloatingPlayer (default) or NowPlayingBar card (setting), plus zone, volume and signal path |
+| QueuePane | SidePanel + QueueList |
+| ProfileMenu, NotificationsPopup, AlertBar, ConnectionBanner, DaemonOutdatedBanner, VolumeOsd, VolumeFeedback, TrayIcon, ScrollBubble, JumpPanel | Loom's, on library surfaces |
+| CoreChooser, CoreStateScreen, AccountScreen, OnboardingWizard, MessageHero | Setup/SetupView, DisconnectedState |
+| new | MiniWindow (Ctrl+M), KaraokeView |
+
+## Pages
+
+| Loom | pattern |
+|---|---|
+| HomePage, HomeMorePage, DiscoverPage | HomePage shelves, ContinueCard |
+| AlbumPage, AlbumFacts, WorkPage, MixPage, PlaylistPage, PlaylistHead, TagPage, SmartPlaylistDialog | DetailLayout, DetailHero, TrackList |
+| ArtistPage | ArtistPage hero with the artist photo background |
+| AlbumsPage, AlbumGridPage, ArtistsPage, ViewAllAlbumsPage, ViewAllPage, AlbumFocusPanel, BrowserBar, Focus* | BrowsePage, BrowseList |
+| TracksPage, LibraryListPage, TablePage, HistoryPage, ListenLaterPage, NugsTracksPage, FoldersPage, FolderPage | TrackList, TrackListHeaderRow, FolderEntry |
+| PlaylistsPage, TagsPage, GenresGridPage, GenrePage, ServiceGenrePage | ExplorePage, TileRow |
+| SearchPage | SearchPage |
+| ServicePage, ServiceMorePage, ServiceShelf, NugsPage | ServiceShelfPage, Shelf |
+| LiveRadioPage, RadioCategoryPage, RadioSection, RadioStationPage, StationActions | ExplorePage, DetailLayout |
+| NowPlayingPage, NpFormatLine, LyricsView, LyricsLine | NowPlayingView and FullView*; Roon's page switcher and Loom's lyrics engine stay |
+| SettingsPage, `pages/settings/`, AudioSettings | SettingsView, SettingsSidebarItem, library settings rows |
+| EssentialsDeck, EssentialsAudio, DropsInfoDialog, StatsMoreDialog, ListeningDetailsDialog, ImproverDialog, LibraryEmpty, PlaceholderPage | StatsCard, EmptyState, dialogs on library DDialog |
+
+## Dialogs, ARC, Year On Record
+
+Every dialog in `shell/`, `shell/editors/`, `shell/muse/` and `shell/zones/` keeps its flow on library DDialog, fields and rows.
+`arc/` follows the matching page above (Muse: EqualizerCard; downloads: TransferMark, TrackList). `yor/` keeps its own story
+design and takes tokens, buttons and dialogs from the library.

@@ -18,7 +18,7 @@ DDialog {
 
     dialogWidth: 460
     bodySpacing: 2
-    StyledText {
+    LineText {
         visible: root.presets.length === 0
         width: parent.width
         text: root.emptyText
@@ -39,7 +39,7 @@ DDialog {
             restColor: Theme.surfaceContainerLow
             interactive: root.canLoad
             onClicked: { root.close(); root.loadPreset(row.modelData.oid); }
-            StyledText {
+            LineText {
                 anchors.left: parent.left
                 anchors.right: actions.left
                 anchors.rightMargin: Ui.spacingS

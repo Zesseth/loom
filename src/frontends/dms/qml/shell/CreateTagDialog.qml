@@ -25,11 +25,11 @@ Popup {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         spacing: Ui.spacingL
-        StyledText { text: "Create tag"; font.pixelSize: Ui.fontSizeXXLarge }
+        LineText { text: "Create tag"; font.pixelSize: Ui.fontSizeXXLarge }
         Column {
             width: parent.width
             spacing: Ui.spacingXS
-            StyledText { text: "Name"; color: nameField.activeFocus ? Theme.primary : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { text: "Name"; color: nameField.activeFocus ? Theme.primary : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
             Rectangle {
                 width: parent.width; height: 48
                 radius: Theme.radius("xs")

@@ -38,6 +38,6 @@ Rectangle {
         anchors.centerIn: parent
         spacing: Ui.spacingL
         DIcon { name: root.muted ? "volume_off" : "volume_up"; size: 48; filled: true; color: Theme.inverseOnSurface; anchors.verticalCenter: parent.verticalCenter }
-        StyledText { text: root.visible ? root.text() : ""; font.pixelSize: Ui.fontSizeXXLarge; color: Theme.inverseOnSurface; anchors.verticalCenter: parent.verticalCenter }
+        LineText { text: root.visible ? root.text() : ""; font.pixelSize: Ui.fontSizeXXLarge; color: Theme.inverseOnSurface; anchors.verticalCenter: parent.verticalCenter }
     }
 }

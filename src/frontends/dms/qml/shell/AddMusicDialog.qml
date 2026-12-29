@@ -23,11 +23,11 @@ DDialog {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: Ui.spacingXS
-            StyledText { width: parent.width; text: "Add a folder"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
-            StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "Choose this option to have Loom import your music, without moving or modifying your files." }
+            LineText { width: parent.width; text: "Add a folder"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "Choose this option to have Loom import your music, without moving or modifying your files." }
         }
     }
-    StyledText {
+    LineText {
         width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant
         text: "You can also drop files or folders on this window to copy them into your library."
     }

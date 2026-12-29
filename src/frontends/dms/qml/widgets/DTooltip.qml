@@ -24,7 +24,7 @@ ToolTip {
     readonly property var parts: String(root.text).split("	")
     contentItem: Row {
         spacing: Ui.spacingS
-        StyledText {
+        LineText {
             id: label
             anchors.verticalCenter: parent.verticalCenter
             text: root.parts[0]
@@ -44,7 +44,7 @@ ToolTip {
                     height: 18
                     radius: Theme.radius("xs")
                     color: Theme.withAlpha(Theme.inverseOnSurface, 0.16)
-                    StyledText { id: cap; anchors.centerIn: parent; text: modelData; font.pixelSize: Ui.fontSizeSmall - 1; color: Theme.inverseOnSurface; elide: Text.ElideNone }
+                    LineText { id: cap; anchors.centerIn: parent; text: modelData; font.pixelSize: Ui.fontSizeSmall - 1; color: Theme.inverseOnSurface; elide: Text.ElideNone }
                 }
             }
         }

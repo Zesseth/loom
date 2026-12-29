@@ -40,10 +40,10 @@ Column {
                 height: 24
                 radius: Theme.radius("s")
                 color: Theme.withAlpha(Theme.secondaryContainer, 0.85)
-                StyledText { id: lbl; anchors.centerIn: parent; text: String(modelData).toUpperCase(); font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
+                LineText { id: lbl; anchors.centerIn: parent; text: String(modelData).toUpperCase(); font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
             }
         }
-        StyledText { visible: !!(root.file || {}).corrupt; text: "CORRUPT"; color: Theme.error; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightBold }
+        LineText { visible: !!(root.file || {}).corrupt; text: "CORRUPT"; color: Theme.error; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightBold }
     }
     LinkText {
         visible: (root.file || {}).loudnessRange !== undefined && (root.file || {}).loudnessRange !== null
@@ -56,7 +56,7 @@ Column {
         id: drInfo
         heading: "Dynamic range"
         dialogWidth: 400
-        StyledText { width: parent.width; text: "Dynamic range measures the difference in volume between the softest and the loudest portions of a track or album. It is most useful when comparing different releases of the same material."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Dynamic range measures the difference in volume between the softest and the loudest portions of a track or album. It is most useful when comparing different releases of the same material."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ DButton { variant: "text"; text: "Close"; onClicked: drInfo.close() } ]
     }
 }

@@ -30,7 +30,7 @@ DDialog {
     readonly property real maxMinutes: tab === "Performers" ? (d.maxPerformer || 1) : tab === "Albums" ? (d.maxAlbum || 1)
                                        : Math.max(1, ...((d.genres || []).map(g => g.minutes || 0)))
 
-    StyledText { visible: !!root.d.range; text: root.d.range || ""; color: Theme.onSurfaceVariant }
+    LineText { visible: !!root.d.range; text: root.d.range || ""; color: Theme.onSurfaceVariant }
     ConnectedButtonGroup {
         buttonHeight: Ui.buttonHeightXS
         value: root.tab
@@ -78,8 +78,8 @@ DDialog {
                 spacing: 4
                 Item {
                     width: parent.width; height: nm.height
-                    StyledText { id: nm; width: parent.width - tm.width - Ui.spacingS; text: r.modelData.title || ""; font.weight: Ui.fontWeightMedium }
-                    StyledText { id: tm; anchors.right: parent.right; text: root.hm(r.modelData.minutes); font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { id: nm; width: parent.width - tm.width - Ui.spacingS; text: r.modelData.title || ""; font.weight: Ui.fontWeightMedium }
+                    LineText { id: tm; anchors.right: parent.right; text: root.hm(r.modelData.minutes); font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
                 }
                 Rectangle {
                     width: parent.width; height: 6; radius: 3; color: Theme.secondaryContainer

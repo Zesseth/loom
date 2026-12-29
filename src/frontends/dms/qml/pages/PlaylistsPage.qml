@@ -112,7 +112,7 @@ Flickable {
                         variant: "text"; text: crumb.modelData.name || ""; buttonHeight: Ui.buttonHeightXS
                         onClicked: Roon.playlistFolderId = crumb.modelData.id
                     }
-                    StyledText {
+                    LineText {
                         visible: crumb.last
                         anchors.verticalCenter: parent.verticalCenter
                         text: crumb.modelData.name || ""
@@ -258,8 +258,8 @@ Flickable {
                         anchors.right: fMore.visible ? fMore.left : parent.right
                         anchors.rightMargin: Ui.spacingM
                         anchors.verticalCenter: parent.verticalCenter
-                        StyledText { width: parent.width; text: frow.modelData.name || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
-                        StyledText {
+                        LineText { width: parent.width; text: frow.modelData.name || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                        LineText {
                             width: parent.width
                             color: Theme.onSurfaceVariant
                             text: (frow.modelData.count || 0) === 1 ? "1 playlist" : (frow.modelData.count || 0) + " playlists"
@@ -286,10 +286,10 @@ Flickable {
             visible: root.folderGone
             width: parent.width
             spacing: Ui.spacingM
-            StyledText { width: parent.width; wrapMode: Text.Wrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "This folder has been deleted. Please select another." }
+            LineText { width: parent.width; wrapMode: Text.Wrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "This folder has been deleted. Please select another." }
             DButton { variant: "tonal"; text: "My Playlists"; buttonHeight: Ui.buttonHeightXS; onClicked: Roon.playlistFolderId = "" }
         }
-        StyledText {
+        LineText {
             visible: root.loadFailed
             width: parent.width
             wrapMode: Text.Wrap
@@ -297,7 +297,7 @@ Flickable {
             color: Theme.onSurfaceVariant
             text: "An error has occurred."
         }
-        StyledText {
+        LineText {
             visible: lists.count === 0 && folderRepeater.count === 0 && !root.folderGone && !root.loadFailed
             width: parent.width
             wrapMode: Text.Wrap
@@ -390,8 +390,8 @@ Flickable {
                         anchors.right: plMore.left
                         anchors.rightMargin: Ui.spacingL
                         anchors.verticalCenter: parent.verticalCenter
-                        StyledText { width: parent.width; height: 24; text: pl.title; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
-                        StyledText { width: parent.width; height: 20; text: pl.subtitle; color: Theme.onSurfaceVariant }
+                        LineText { width: parent.width; height: 24; text: pl.title; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                        LineText { width: parent.width; height: 20; text: pl.subtitle; color: Theme.onSurfaceVariant }
                     }
                     DIconButton {
                         id: plMore
@@ -453,7 +453,7 @@ Flickable {
         readonly property int playlists: folder.count || 0
         readonly property int subfolders: (Roon.playlistFolders || []).filter(f => f.parentId === folder.id).length
         heading: "Delete folder"
-        StyledText {
+        LineText {
             visible: deleteFolderDlg.playlists + deleteFolderDlg.subfolders > 0
             width: parent.width
             wrapMode: Text.WordWrap
@@ -466,8 +466,8 @@ Flickable {
                 return "This folder contains " + parts.join(" and ") + ".";
             }
         }
-        StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Are you sure you want to delete the folder " + (deleteFolderDlg.folder.name || "") + "?" }
-        StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; font.weight: Ui.fontWeightBold; text: "Playlists and subfolders will be permanently deleted." }
+        LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Are you sure you want to delete the folder " + (deleteFolderDlg.folder.name || "") + "?" }
+        LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; font.weight: Ui.fontWeightBold; text: "Playlists and subfolders will be permanently deleted." }
         buttons: [
             DButton { variant: "text"; text: "Cancel"; onClicked: deleteFolderDlg.close() },
             DButton { variant: "filled"; text: "Delete"; enabled: !!deleteFolderDlg.folder.custom; onClicked: { Roon.deletePlaylistFolder(deleteFolderDlg.folder.id); deleteFolderDlg.close(); } }
@@ -505,10 +505,10 @@ Flickable {
         readonly property int lists: f.count || 0
         readonly property int subs: (Roon.playlistFolders || []).filter(x => (x.parentId || "") === fid).length
         heading: "Delete folder"
-        StyledText { width: parent.width; text: "Are you sure you want to delete the folder " + (delFolder.f.name || "") + "?"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        StyledText { width: parent.width; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
+        LineText { width: parent.width; text: "Are you sure you want to delete the folder " + (delFolder.f.name || "") + "?"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
             text: "This folder contains " + (delFolder.lists === 1 ? "1 playlist" : delFolder.lists + " playlists") + " and " + (delFolder.subs === 1 ? "1 subfolder" : delFolder.subs + " subfolders") + "." }
-        StyledText { width: parent.width; text: "Playlists and subfolders will be permanently deleted."; font.weight: Ui.fontWeightBold; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Playlists and subfolders will be permanently deleted."; font.weight: Ui.fontWeightBold; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
             DButton { variant: "text"; text: "Cancel"; onClicked: delFolder.close() },
             DButton { variant: "filled"; text: "Delete"; onClicked: { delFolder.close(); Roon.deletePlaylistFolder(delFolder.fid); } }

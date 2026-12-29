@@ -33,7 +33,7 @@ DDialog {
     }
     readonly property string scope: wantPrevious && wantUpcoming ? "all" : wantPrevious ? "previous" : wantUpcoming ? "upcoming" : ""
 
-    StyledText {
+    LineText {
         width: parent.width
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
@@ -56,7 +56,7 @@ DDialog {
         text: root.upcoming === 1 ? "1 upcoming item" : root.upcoming + " upcoming items"
         onToggled: on => root.wantUpcoming = on
     }
-    StyledText {
+    LineText {
         width: parent.width
         wrapMode: Text.WordWrap
         elide: Text.ElideNone

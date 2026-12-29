@@ -81,7 +81,7 @@ Item {
                 Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 spacing: Ui.spacingL
-                StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Customize album display"; font.pixelSize: Ui.fontSizeXXLarge }
+                LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Customize album display"; font.pixelSize: Ui.fontSizeXXLarge }
                 Flickable {
                   id: optsFlick
                   width: parent.width
@@ -155,7 +155,7 @@ Item {
                                 last: index === displayOpts.count - 1
                                 restColor: Theme.surfaceContainerLow
                                 onClicked: Roon.setPref(optRow.modelData.key, !optRow.modelData.on)
-                                StyledText {
+                                LineText {
                                     anchors.left: parent.left
                                     anchors.right: optSw.left
                                     anchors.rightMargin: Ui.spacingM
@@ -213,8 +213,8 @@ Item {
                 Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 spacing: Ui.spacingM
-                StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Languages for artist and album names"; font.pixelSize: Ui.fontSizeXXLarge }
-                StyledText {
+                LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Languages for artist and album names"; font.pixelSize: Ui.fontSizeXXLarge }
+                LineText {
                     width: parent.width
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
@@ -258,7 +258,7 @@ Item {
                             l.push(Object.assign({}, it, { enabled: on }));
                             languagesDialog.commit(l);
                         }
-                        StyledText {
+                        LineText {
                             anchors.left: parent.left
                             anchors.right: langCtrl.left
                             anchors.rightMargin: Ui.spacingM
@@ -322,8 +322,8 @@ Item {
                 Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 spacing: Ui.spacingM
-                StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Editorial sources"; font.pixelSize: Ui.fontSizeXXLarge }
-                StyledText {
+                LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Editorial sources"; font.pixelSize: Ui.fontSizeXXLarge }
+                LineText {
                     width: parent.width
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
@@ -376,13 +376,13 @@ Item {
                             anchors.rightMargin: Ui.spacingM
                             anchors.verticalCenter: parent.verticalCenter
                             opacity: er.modelData.enabled ? 1 : 0.55
-                            StyledText {
+                            LineText {
                                 visible: er.langCode !== ""
                                 text: er.langCode.toUpperCase()
                                 font.pixelSize: Ui.fontSizeSmall
                                 color: Theme.onSurfaceVariant
                             }
-                            StyledText {
+                            LineText {
                                 width: parent.width
                                 text: er.modelData.name || er.modelData.source
                                 font.pixelSize: Ui.fontSizeLarge
@@ -438,8 +438,8 @@ Item {
                 Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 spacing: Ui.spacingL
-                StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Listen Later"; font.pixelSize: Ui.fontSizeXXLarge }
-                StyledText {
+                LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Listen Later"; font.pixelSize: Ui.fontSizeXXLarge }
+                LineText {
                     width: parent.width
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
@@ -453,7 +453,7 @@ Item {
                     spacing: Ui.spacingXS
                     enabled: !!Roon.listenLaterPrefs.loaded
                     opacity: enabled ? 1 : 0.45
-                    StyledText { text: "Duration played"; font.weight: Ui.fontWeightMedium }
+                    LineText { text: "Duration played"; font.weight: Ui.fontWeightMedium }
                     DSlider {
                         width: parent.width
                         from: 0; to: 4
@@ -476,7 +476,7 @@ Item {
                                 x: index === 0 ? 0
                                     : index === 4 ? parent.width - width
                                     : Math.round((index / 4.0) * (parent.width - 4) + 2 - width / 2)
-                                StyledText {
+                                LineText {
                                     id: stopLabel
                                     x: parent.index === 0 ? 0 : parent.index === 4 ? parent.width - width : Math.round((parent.width - width) / 2)
                                     anchors.verticalCenter: parent.verticalCenter
@@ -499,7 +499,7 @@ Item {
                     spacing: Ui.spacingXS
                     enabled: !!Roon.listenLaterPrefs.loaded
                     opacity: enabled ? 1 : 0.45
-                    StyledText { text: "Percentage played (albums and tracks only)"; font.weight: Ui.fontWeightMedium }
+                    LineText { text: "Percentage played (albums and tracks only)"; font.weight: Ui.fontWeightMedium }
                     DSlider {
                         width: parent.width
                         from: 0; to: 4
@@ -522,7 +522,7 @@ Item {
                                 x: index === 0 ? 0
                                     : index === 4 ? parent.width - width
                                     : Math.round((index / 4.0) * (parent.width - 4) + 2 - width / 2)
-                                StyledText {
+                                LineText {
                                     id: pctLabel
                                     x: parent.index === 0 ? 0 : parent.index === 4 ? parent.width - width : Math.round((parent.width - width) / 2)
                                     anchors.verticalCenter: parent.verticalCenter
@@ -565,7 +565,7 @@ Item {
                 Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 spacing: Ui.spacingL
-                StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Authorizations"; font.pixelSize: Ui.fontSizeXXLarge }
+                LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Authorizations"; font.pixelSize: Ui.fontSizeXXLarge }
                 Flickable {
                     width: parent.width
                     height: Math.min(authCol.implicitHeight, 360)
@@ -598,11 +598,11 @@ Item {
                                     anchors.right: revokeBtn.left
                                     anchors.rightMargin: Ui.spacingM
                                     anchors.verticalCenter: parent.verticalCenter
-                                    StyledText { width: parent.width; text: arow.modelData.publisher || arow.modelData.extensionId || ""; font.pixelSize: Ui.fontSizeLarge; color: Theme.primary }
-                                    StyledText { width: parent.width; text: arow.modelData.name || "" }
-                                    StyledText { width: parent.width; visible: !!arow.modelData.version; text: "Version " + (arow.modelData.version || ""); font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-                                    StyledText { width: parent.width; text: arow.modelData.connected ? "Connected" : (arow.modelData.lastSeenText || (arow.modelData.lastIp ? "Last seen at " + arow.modelData.lastIp : "")); visible: text !== ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-                                    StyledText { width: parent.width; visible: !!arow.modelData.servicesText; text: arow.modelData.servicesText || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                                    LineText { width: parent.width; text: arow.modelData.publisher || arow.modelData.extensionId || ""; font.pixelSize: Ui.fontSizeLarge; color: Theme.primary }
+                                    LineText { width: parent.width; text: arow.modelData.name || "" }
+                                    LineText { width: parent.width; visible: !!arow.modelData.version; text: "Version " + (arow.modelData.version || ""); font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                                    LineText { width: parent.width; text: arow.modelData.connected ? "Connected" : (arow.modelData.lastSeenText || (arow.modelData.lastIp ? "Last seen at " + arow.modelData.lastIp : "")); visible: text !== ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                                    LineText { width: parent.width; visible: !!arow.modelData.servicesText; text: arow.modelData.servicesText || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
                                     Row {
                                         spacing: Ui.spacingM
                                         visible: !!arow.modelData.email || !!arow.modelData.website
@@ -629,7 +629,7 @@ Item {
                                 }
                             }
                         }
-                        StyledText {
+                        LineText {
                             visible: authRep.count === 0
                             width: authCol.width
                             topPadding: Ui.spacingM
@@ -665,7 +665,7 @@ Item {
                 Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 spacing: Ui.spacingL
-                StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Need help finding your Roon Server?"; font.pixelSize: Ui.fontSizeXXLarge }
+                LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Need help finding your Roon Server?"; font.pixelSize: Ui.fontSizeXXLarge }
                 Text {
                     width: parent.width; wrapMode: Text.WordWrap; color: Theme.onSurfaceVariant; textFormat: Text.RichText
                     font.family: Theme.fontFamily; font.pixelSize: Ui.fontSizeMedium
@@ -687,7 +687,7 @@ Item {
                             Text { visible: parent.text === ""; anchors.fill: parent; verticalAlignment: Text.AlignVCenter; text: "IP address or hostname   (ex. 1.2.3.4)"; font: parent.font; color: Theme.onSurfaceVariant }
                         }
                     }
-                    StyledText { visible: manualCoreDialog.invalid; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Please enter a valid IP address or hostname to scan"; color: Theme.error }
+                    LineText { visible: manualCoreDialog.invalid; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Please enter a valid IP address or hostname to scan"; color: Theme.error }
                 }
                 Item {
                     width: parent.width
@@ -729,8 +729,8 @@ Item {
                 Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 spacing: Ui.spacingL
-                StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "RAAT endpoint name"; font.pixelSize: Ui.fontSizeXXLarge }
-                StyledText {
+                LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "RAAT endpoint name"; font.pixelSize: Ui.fontSizeXXLarge }
+                LineText {
                     width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant
                     text: "How this device appears under Roon's Settings › Audio. Leave blank to use the default hostname."
                 }
@@ -775,14 +775,14 @@ Item {
                 Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 spacing: Ui.spacingL
-                StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "RAATflector (Tailscale / VPN)"; font.pixelSize: Ui.fontSizeXXLarge }
-                StyledText {
+                LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "RAATflector (Tailscale / VPN)"; font.pixelSize: Ui.fontSizeXXLarge }
+                LineText {
                     width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant
                     text: "Reflects Roon SOOD discovery across Tailscale or L3 VPNs. Audio and clock traffic still go directly peer-to-peer."
                 }
                 Column {
                     width: parent.width; spacing: Ui.spacingXS
-                    StyledText { text: "Server address (host:port, default port 9004)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { text: "Server address (host:port, default port 9004)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                     Rectangle {
                         width: parent.width; height: 48; radius: Theme.radius("xs"); color: Theme.surfaceContainerHighest
                         border.width: raatflectorServerInput.activeFocus ? 2 : 0; border.color: Theme.primary
@@ -796,7 +796,7 @@ Item {
                 }
                 Column {
                     width: parent.width; spacing: Ui.spacingXS
-                    StyledText { text: "Shared token (optional)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { text: "Shared token (optional)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                     Rectangle {
                         width: parent.width; height: 48; radius: Theme.radius("xs"); color: Theme.surfaceContainerHighest
                         border.width: raatflectorTokenInput.activeFocus ? 2 : 0; border.color: Theme.primary
@@ -847,7 +847,7 @@ Item {
                 Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
                 spacing: Ui.spacingL
-                StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Rename zone"; font.pixelSize: Ui.fontSizeXXLarge }
+                LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Rename zone"; font.pixelSize: Ui.fontSizeXXLarge }
                 Rectangle {
                     width: parent.width; height: 48; radius: Theme.radius("xs"); color: Theme.surfaceContainerHighest
                     border.width: renameZoneInput.activeFocus ? 2 : 0; border.color: Theme.primary

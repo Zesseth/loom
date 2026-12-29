@@ -212,11 +212,11 @@ Item {
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 44 - Ui.spacingL
-                    StyledText { width: parent.width; text: row.model.title || ""; font.pixelSize: Ui.fontSizeLarge }
-                    StyledText { width: parent.width; visible: text !== ""; text: row.model.subtitle || ""; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.width; text: row.model.title || ""; font.pixelSize: Ui.fontSizeLarge }
+                    LineText { width: parent.width; visible: text !== ""; text: row.model.subtitle || ""; color: Theme.onSurfaceVariant }
                 }
             }
-            StyledText {
+            LineText {
                 id: trailingText
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter

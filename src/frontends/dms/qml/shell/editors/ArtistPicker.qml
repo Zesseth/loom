@@ -32,8 +32,8 @@ DDialog {
             CoverArt { id: av; width: 36; height: 36; circle: true; anchors.verticalCenter: parent.verticalCenter; imageKey: ar.modelData.image || ""; placeholderIcon: "person"; requestSize: 72 }
             Column {
                 anchors.left: av.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                StyledText { width: parent.width; text: ar.modelData.name || "" }
-                StyledText { width: parent.width; visible: !!ar.modelData.subtitle; text: ar.modelData.subtitle || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; text: ar.modelData.name || "" }
+                LineText { width: parent.width; visible: !!ar.modelData.subtitle; text: ar.modelData.subtitle || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
             }
         }
     }
@@ -45,7 +45,7 @@ DDialog {
         id: create
         heading: "Create artist"
         DTextField { id: createName; width: parent.width; label: "Name"; onAccepted: create.ok() }
-        StyledText { id: createErr; visible: text !== ""; color: Theme.error }
+        LineText { id: createErr; visible: text !== ""; color: Theme.error }
         function ok() { const n = createName.text.trim(); if (n === "") { createErr.text = "Invalid artist name"; return; } create.close(); root.close(); root.picked({ name: n }); }
         buttons: [
             DButton { variant: "text"; text: "Cancel"; onClicked: create.close() },

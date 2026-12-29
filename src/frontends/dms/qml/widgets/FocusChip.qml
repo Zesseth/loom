@@ -39,7 +39,7 @@ Rectangle {
                 onClicked: root.toggled()
             }
         }
-        StyledText {
+        LineText {
             text: root.text
             anchors.verticalCenter: parent.verticalCenter
             color: root.contentColor

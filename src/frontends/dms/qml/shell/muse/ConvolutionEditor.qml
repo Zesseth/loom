@@ -31,8 +31,8 @@ Column {
             x: 0
             width: Ui.compact ? parent.width : parent.width - btns.width - Ui.spacingL
             y: Ui.compact ? Ui.spacingM : (parent.height - height) / 2
-            StyledText { width: parent.width; text: "Currently selected filter"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-            StyledText { width: parent.width; text: root.item && root.item.filterName ? root.item.filterName : "(none)"; font.pixelSize: Ui.fontSizeLarge }
+            LineText { width: parent.width; text: "Currently selected filter"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; text: root.item && root.item.filterName ? root.item.filterName : "(none)"; font.pixelSize: Ui.fontSizeLarge }
         }
         Row {
             id: btns
@@ -76,7 +76,7 @@ Column {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText {
+                    LineText {
                         visible: text !== ""
                         width: parent.width
                         text: (er.modelData.file || "") + (er.modelData.line !== undefined && er.modelData.line !== null && er.modelData.line > 0 ? ", line " + er.modelData.line : "")
@@ -85,7 +85,7 @@ Column {
                         wrapMode: Text.WrapAnywhere
                         elide: Text.ElideNone
                     }
-                    StyledText {
+                    LineText {
                         width: parent.width
                         text: er.modelData.text || ((er.modelData.error ? "Unknown " + er.modelData.error : "Unexpected error"))
                         color: Theme.error

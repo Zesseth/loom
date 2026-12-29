@@ -47,7 +47,7 @@ DDialog {
     heading: none ? "Import error" : "Do you want to copy these files to your Loom library?"
     dialogWidth: 520
 
-    StyledText {
+    LineText {
         visible: root.none
         width: parent.width
         wrapMode: Text.WordWrap
@@ -67,15 +67,15 @@ DDialog {
         onLinkActivated: { root.close(); root.addFolder(); }
         HoverHandler { cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
     }
-    StyledText {
+    LineText {
         visible: !root.none
         width: parent.width
         text: root.paths.length === 1 ? root.paths[0] : root.paths.length + " items"
         font.pixelSize: Ui.fontSizeSmall
         color: Theme.onSurfaceVariant
     }
-    StyledText { visible: !root.none; text: "Copy these files to:"; font.weight: Ui.fontWeightMedium }
-    StyledText {
+    LineText { visible: !root.none; text: "Copy these files to:"; font.weight: Ui.fontWeightMedium }
+    LineText {
         visible: !root.none && !!root.il.notice && !(root.current && root.current.online)
         width: parent.width
         wrapMode: Text.WordWrap
@@ -105,8 +105,8 @@ DDialog {
                     anchors.left: locIcon.right; anchors.leftMargin: Ui.spacingM
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText { width: parent.width; text: loc.modelData.name || ""; font.weight: Ui.fontWeightMedium; opacity: loc.modelData.online ? 1 : 0.5 }
-                    StyledText {
+                    LineText { width: parent.width; text: loc.modelData.name || ""; font.weight: Ui.fontWeightMedium; opacity: loc.modelData.online ? 1 : 0.5 }
+                    LineText {
                         width: parent.width
                         text: loc.modelData.online ? (loc.modelData.freeText || "") : (loc.modelData.offlineReason || "")
                         color: loc.modelData.online ? Theme.onSurfaceVariant : Theme.error

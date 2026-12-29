@@ -17,7 +17,7 @@ Column {
     Row {
         spacing: Ui.spacingXS
         width: parent.width
-        StyledText {
+        LineText {
             visible: !(root.renamable && root.epName === "")
             width: Math.min(implicitWidth, root.width - badges.width - Ui.spacingXS)
             text: root.epName !== "" ? root.epName : "Unnamed"
@@ -45,7 +45,7 @@ Column {
                 font.pixelSize: Ui.fontSizeMedium
                 color: Theme.onSurface
                 onAccepted: { if (text.trim() !== "") Roon.muse("outputRename", { output: root.output.id, name: text.trim() }); focus = false; }
-                StyledText { visible: field.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "Unnamed"; color: Theme.onSurfaceVariant }
+                LineText { visible: field.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "Unnamed"; color: Theme.onSurfaceVariant }
             }
         }
         Row {
@@ -56,7 +56,7 @@ Column {
             TipIcon { visible: root.output.available === false; name: "error"; color: Theme.error; tip: "Zone is not available" }
         }
     }
-    StyledText {
+    LineText {
         visible: text !== ""
         width: parent.width
         text: root.output.device || ""

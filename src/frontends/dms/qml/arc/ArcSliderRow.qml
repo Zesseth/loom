@@ -26,8 +26,8 @@ ListRow {
         spacing: Ui.spacingXS
         Row {
             width: parent.width
-            StyledText { width: parent.width - number.width; text: root.label; font.pixelSize: Ui.fontSizeLarge; wrapMode: Text.WordWrap }
-            StyledText { id: number; text: root.format(slider.dragging ? root.snap(slider.shownValue) : root.value); color: Theme.onSurfaceVariant }
+            LineText { width: parent.width - number.width; text: root.label; font.pixelSize: Ui.fontSizeLarge; wrapMode: Text.WordWrap }
+            LineText { id: number; text: root.format(slider.dragging ? root.snap(slider.shownValue) : root.value); color: Theme.onSurfaceVariant }
         }
         DSlider {
             id: slider

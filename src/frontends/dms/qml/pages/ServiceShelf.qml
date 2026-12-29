@@ -70,13 +70,13 @@ Column {
                 : root.kind === "genres" || root.kind === "moods" ? chipDelegate
                 : root.kind === "artists" ? artistDelegate : albumDelegate
         // A shelf the service answered with nothing: a line instead of a blank band (Roon's "Nothing to show").
-        StyledText {
+        LineText {
             visible: root.bare && shelfRow.visible
             y: 40 + Ui.spacingM + 8
             text: root.failureText !== "" ? root.failureText : root.emptyText
             color: root.failureText !== "" ? Theme.error : Theme.onSurfaceVariant
         }
-        StyledText {
+        LineText {
             visible: !!root.model && root.model.count === 0 && root.model.loading && shelfRow.visible && root.loadingText !== ""
             y: 40 + Ui.spacingM + 8
             text: root.loadingText
@@ -162,7 +162,7 @@ Column {
     }
 
     // --- nugs years grid (GetAllPerformanceYears): a decade header over a tile per year ------------
-    StyledText { visible: root.kind === "years" && root.title !== ""; text: root.title; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium; height: visible ? 40 : 0 }
+    LineText { visible: root.kind === "years" && root.title !== ""; text: root.title; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium; height: visible ? 40 : 0 }
     Repeater {
         model: root.kind === "years" ? root.model : null
         delegate: Column {
@@ -171,7 +171,7 @@ Column {
             readonly property var row: root.model.get(index) || ({})
             width: root.width
             spacing: Ui.spacingS
-            StyledText { text: dec.row.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant }
+            LineText { text: dec.row.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant }
             Flow {
                 width: parent.width
                 spacing: Ui.spacingS
@@ -188,7 +188,7 @@ Column {
         visible: root.kind === "tracks" && root.layout === "carousel"
         width: parent.width
         height: 40
-        StyledText {
+        LineText {
             anchors.verticalCenter: parent.verticalCenter
             text: root.title
             font.pixelSize: Ui.fontSizeXLarge
@@ -240,7 +240,7 @@ Column {
     }
 
     // --- grids (My TIDAL Collection): every item, no MORE ------------------------------------
-    StyledText {
+    LineText {
         visible: root.layout === "grid"
         text: root.title
         font.pixelSize: Ui.fontSizeXLarge
@@ -289,7 +289,7 @@ Column {
         target: root.layout === "grid" ? root.model : null
         function onCountChanged() { if (root.model.count < root.model.total) Roon.shelfMore(root.service, root.method, root.shelfArgs); }
     }
-    StyledText {
+    LineText {
         visible: (root.empty && root.emptyText !== "") || (root.layout === "grid" && root.failureText !== "")
         width: parent.width
         height: 96

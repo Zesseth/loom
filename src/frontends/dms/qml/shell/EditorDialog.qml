@@ -92,8 +92,8 @@ DDialog {
         Column {
             width: parent.width - 56 - Ui.spacingM
             anchors.verticalCenter: parent.verticalCenter
-            StyledText { width: parent.width; text: root.header.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
-            StyledText { width: parent.width; visible: !!root.header.performedBy; text: root.header.performedBy || ""; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; text: root.header.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+            LineText { width: parent.width; visible: !!root.header.performedBy; text: root.header.performedBy || ""; color: Theme.onSurfaceVariant }
         }
     }
     LoadingState { compact: true; visible: !root.ready && !root.info.failed; width: parent.width }
@@ -154,10 +154,10 @@ DDialog {
                         Column {
                             id: crCol
                             x: Ui.spacingL; y: Ui.spacingM; width: parent.width - Ui.spacingL * 2
-                            StyledText { text: fl.u.label || "Credits"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-                            StyledText { text: parent.parent.baseN === 1 ? "1 credit" : parent.parent.baseN + " credits"; font.pixelSize: Ui.fontSizeLarge }
-                            StyledText { visible: parent.parent.removedN > 0; text: parent.parent.removedN + " removed"; color: Theme.error }
-                            StyledText { visible: parent.parent.addedN > 0; text: parent.parent.addedN === 1 ? "1 credit added" : parent.parent.addedN + " credits added"; color: Theme.primary }
+                            LineText { text: fl.u.label || "Credits"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                            LineText { text: parent.parent.baseN === 1 ? "1 credit" : parent.parent.baseN + " credits"; font.pixelSize: Ui.fontSizeLarge }
+                            LineText { visible: parent.parent.removedN > 0; text: parent.parent.removedN + " removed"; color: Theme.error }
+                            LineText { visible: parent.parent.addedN > 0; text: parent.parent.addedN === 1 ? "1 credit added" : parent.parent.addedN + " credits added"; color: Theme.primary }
                             LinkText { text: "Edit credits"; color: Theme.primary; onActivated: credits.begin(fl.u.base || [], root.draft.credits ? root.draft.credits.values : null, root.word) }
                         }
                     }
@@ -175,9 +175,9 @@ DDialog {
             Column {
                 id: dmCol
                 x: Ui.spacingL; y: Ui.spacingM; width: parent.width - Ui.spacingL * 2
-                StyledText { text: "Disc metadata"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-                StyledText { text: root.info.discStatus || ""; font.pixelSize: Ui.fontSizeLarge }
-                StyledText { text: root.info.discText || ""; color: Theme.onSurfaceVariant }
+                LineText { text: "Disc metadata"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { text: root.info.discStatus || ""; font.pixelSize: Ui.fontSizeLarge }
+                LineText { text: root.info.discText || ""; color: Theme.onSurfaceVariant }
                 LinkText { text: "Edit discs"; color: Theme.primary; onActivated: discs.open() }
             }
         }
@@ -192,8 +192,8 @@ DDialog {
         spacing: 2
         readonly property var keys: root.isAlbum ? ["mainImage", "title", "performedBy", "originalReleaseDate", "releaseDate", "compilation", "labels", "country", "productCode", "catalogNumber"]
                                                  : ["title", "mediaNumber", "trackNumber", "performanceLocation", "performanceStartDate", "performanceEndDate", "live"]
-        StyledText { width: parent.width; bottomPadding: Ui.spacingS; text: "Roon uses data from its own metadata databases and your files to present you with the data you see. If you prefer some fields to come from files vs Roon, you can set that up here."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        StyledText { text: "Set preference for 1 " + root.word + ":"; font.weight: Ui.fontWeightMedium; bottomPadding: Ui.spacingXS }
+        LineText { width: parent.width; bottomPadding: Ui.spacingS; text: "Roon uses data from its own metadata databases and your files to present you with the data you see. If you prefer some fields to come from files vs Roon, you can set that up here."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { text: "Set preference for 1 " + root.word + ":"; font.weight: Ui.fontWeightMedium; bottomPadding: Ui.spacingXS }
         Repeater {
             model: prefCol.keys.filter(k => !!root.info[k])
             delegate: ListRow {
@@ -206,7 +206,7 @@ DDialog {
                 height: 52
                 interactive: false
                 first: index === 0
-                StyledText { anchors.left: parent.left; anchors.right: prOpts.left; anchors.verticalCenter: parent.verticalCenter; text: pr.modelData === "mainImage" ? "Artwork" : (pr.u ? pr.u.label || "" : "") }
+                LineText { anchors.left: parent.left; anchors.right: prOpts.left; anchors.verticalCenter: parent.verticalCenter; text: pr.modelData === "mainImage" ? "Artwork" : (pr.u ? pr.u.label || "" : "") }
                 Row {
                     id: prOpts
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -219,7 +219,7 @@ DDialog {
                 }
             }
         }
-        StyledText { visible: root.isTrack && !!root.info.importDate; topPadding: Ui.spacingM; text: "Import date"; font.weight: Ui.fontWeightMedium }
+        LineText { visible: root.isTrack && !!root.info.importDate; topPadding: Ui.spacingM; text: "Import date"; font.weight: Ui.fontWeightMedium }
         Row {
             visible: root.isTrack && !!root.info.importDate
             spacing: Ui.spacingXS
@@ -244,8 +244,8 @@ DDialog {
             signal act
             width: optCol.width
             spacing: 2
-            StyledText { visible: op.title !== ""; text: op.title; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
-            StyledText { width: parent.width; text: op.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { visible: op.title !== ""; text: op.title; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+            LineText { width: parent.width; text: op.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             DButton { variant: "tonal"; iconName: op.icon; text: op.button; buttonHeight: Ui.buttonHeightXS; onClicked: op.act() }
         }
         Option {
@@ -286,7 +286,7 @@ DDialog {
             visible: (root.isAlbum || root.isTrack) && !!(root.info.title && root.info.title.hasFile)
             width: parent.width
             spacing: Ui.spacingS
-            StyledText { text: "Your file"; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+            LineText { text: "Your file"; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
             Repeater {
                 id: fileOps
                 model: [
@@ -307,12 +307,12 @@ DDialog {
                     spacing: 2
                     DButton { variant: "tonal"; buttonHeight: Ui.buttonHeightXS; iconName: fileOp.modelData.icon; text: root.isAlbum ? fileOp.modelData.album : fileOp.modelData.track
                               onClicked: { Roon.muse(fileOp.modelData.op, { kind: root.kind, oids: [root.oid] }); root.close(); } }
-                    StyledText { width: parent.width; text: root.isAlbum ? fileOp.modelData.albumText : fileOp.modelData.trackText; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; text: root.isAlbum ? fileOp.modelData.albumText : fileOp.modelData.trackText; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
             }
             DButton { id: deleteBtn; variant: "text"; buttonHeight: Ui.buttonHeightXS; iconName: "delete_forever"; text: root.isAlbum ? "Delete album" : "Delete track"
                       onClicked: { const k = root.kind, o = root.oid; root.close(); Roon.requestRemoveFromLibrary(k, o); } }
-            StyledText { width: parent.width; text: "Permanently deletes files from your hard drive. Tracks from streaming services will be removed from your favorites on the streaming service, and will no longer appear in your Loom library."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "Permanently deletes files from your hard drive. Tracks from streaming services will be removed from your favorites on the streaming service, and will no longer appear in your Loom library."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
         DButton { variant: "text"; iconName: "undo"; text: "Revert edits..."; buttonHeight: Ui.buttonHeightXS; onClicked: revert.begin(root.info.revert || []) }
     }
@@ -351,7 +351,7 @@ DDialog {
     DDialog {
         id: tracksHelp
         heading: "Edit tracks"
-        StyledText { width: parent.width; text: "To Edit tracks in Loom, select them with a right-click (or a long tap on touch) then choose Edit"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "To Edit tracks in Loom, select them with a right-click (or a long tap on touch) then choose Edit"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ DButton { variant: "text"; text: "Close"; onClicked: tracksHelp.close() } ]
     }
     DiscsDialog { id: discs; edits: root.discEdits; onEdited: (m, e) => { const d = Object.assign({}, root.discEdits); d[m] = e; root.discEdits = d; } }

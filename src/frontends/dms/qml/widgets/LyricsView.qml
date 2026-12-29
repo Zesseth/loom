@@ -292,7 +292,7 @@ Item {
             probe.text = text;
             return probe.implicitWidth;
         }
-        StyledText { id: probe; visible: false; wrapMode: Text.NoWrap; elide: Text.ElideNone }
+        LineText { id: probe; visible: false; wrapMode: Text.NoWrap; elide: Text.ElideNone }
         FontMetrics { id: metrics; font: probe.font }
     }
     LineMeasure { id: leadFontMetrics; font.pixelSize: root.leadFontSize; font.weight: Ui.fontWeightBold }
@@ -377,7 +377,7 @@ Item {
                 // Drawn outside the faded layer, at full strength.
                 ScrollBar.vertical: ScrollBar { parent: root; x: root.width - width; y: scroller.y; height: scroller.height }
                 SmoothWheel {}
-                StyledText {
+                LineText {
                     id: plainText
                     width: parent.width
                     text: root.lyrics.plain
@@ -422,7 +422,7 @@ Item {
         tooltip: "Jump to current time"
         onClicked: root.resume()
     }
-    StyledText {
+    LineText {
         id: credit
         anchors.bottom: parent.bottom
         width: parent.width
@@ -442,7 +442,7 @@ Item {
             name: root.lyrics.instrumental ? "music_note" : "lyrics"
             size: Ui.iconSizeLarge
         }
-        StyledText {
+        LineText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.lyrics.loading ? "Looking for lyrics…" : root.lyrics.instrumental ? "Instrumental." : "No lyrics found for this track."
             color: Theme.onSurfaceVariant

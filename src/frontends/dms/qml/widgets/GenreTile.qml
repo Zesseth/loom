@@ -14,7 +14,7 @@ Rectangle {
     radius: Theme.radius("l")
     color: Theme.primary
     StateLayer { radius: root.radius; stateColor: Theme.onPrimary; hovered: area.containsMouse; pressed: area.pressed }
-    StyledText {
+    LineText {
         anchors.fill: parent
         anchors.margins: Ui.spacingS
         horizontalAlignment: Text.AlignHCenter

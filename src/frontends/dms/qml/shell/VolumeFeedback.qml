@@ -27,7 +27,7 @@ Rectangle {
         anchors.centerIn: parent
         spacing: Ui.spacingM
         DIcon { anchors.verticalCenter: parent.verticalCenter; name: root.muted ? "volume_off" : "volume_up"; color: Theme.inverseOnSurface }
-        StyledText { anchors.verticalCenter: parent.verticalCenter; text: root.text; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium; color: Theme.inverseOnSurface }
+        LineText { anchors.verticalCenter: parent.verticalCenter; text: root.text; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium; color: Theme.inverseOnSurface }
     }
     Timer { id: hideTimer; interval: 1500; onTriggered: root.opacity = 0 }
 }

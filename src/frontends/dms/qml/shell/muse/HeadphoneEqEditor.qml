@@ -42,17 +42,17 @@ Column {
             anchors.top: parent.top
             anchors.margins: Ui.spacingL
             spacing: 2
-            StyledText { text: "Selected"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
-            StyledText { width: parent.width; text: root.sel ? root.sel.product || "" : ""; font.pixelSize: Ui.fontSizeXLarge; color: Theme.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { text: "Selected"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
+            LineText { width: parent.width; text: root.sel ? root.sel.product || "" : ""; font.pixelSize: Ui.fontSizeXLarge; color: Theme.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             LinkText { text: root.sel ? root.sel.vendor || "" : ""; color: Theme.onSecondaryContainer; onActivated: root.openVendor(root.sel.vendorOid || "", root.sel.vendor) ; linkEnabled: !!(root.sel && root.sel.vendorOid) }
-            StyledText { width: parent.width; text: "Preset created by " + (root.sel ? root.sel.author || "" : ""); font.weight: Ui.fontWeightBold; color: Theme.onSecondaryContainer }
-            StyledText { visible: !!(root.sel && root.sel.details); width: parent.width; text: root.sel ? root.sel.details || "" : ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "Preset created by " + (root.sel ? root.sel.author || "" : ""); font.weight: Ui.fontWeightBold; color: Theme.onSecondaryContainer }
+            LineText { visible: !!(root.sel && root.sel.details); width: parent.width; text: root.sel ? root.sel.details || "" : ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             Row {
                 visible: !!root.upd
                 spacing: Ui.spacingS
                 topPadding: Ui.spacingS
                 DIcon { name: "info"; size: Ui.iconSizeMedium; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
-                StyledText { text: "There's an updated version of this preset"; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
+                LineText { text: "There's an updated version of this preset"; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
                 DButton { variant: "text"; text: "Update"; buttonHeight: Ui.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setPreset(root.upd.oid) }
             }
             Flow {
@@ -71,7 +71,7 @@ Column {
         width: parent.width
         spacing: Ui.spacingS
         DIcon { id: errIcon; name: "error"; color: Theme.error; size: Ui.iconSizeMedium }
-        StyledText { width: parent.width - errIcon.width - Ui.spacingS; text: root.err; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width - errIcon.width - Ui.spacingS; text: root.err; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     }
     LoadingState { compact: true; visible: !!root.item && root.item.loadStatus === "IsLoading"; width: parent.width }
 
@@ -83,7 +83,7 @@ Column {
         DIcon { visible: root.vendorOid !== ""; name: "chevron_right"; size: Ui.iconSizeSmall; color: Theme.onSurfaceVariant; height: 20 }
         LinkText { visible: root.vendorOid !== ""; text: root.vendorName; color: root.product ? Theme.primary : Theme.onSurface; linkEnabled: !!root.product; onActivated: root.product = null }
         DIcon { visible: !!root.product; name: "chevron_right"; size: Ui.iconSizeSmall; color: Theme.onSurfaceVariant; height: 20 }
-        StyledText { visible: !!root.product; text: root.product ? root.product.name : "" }
+        LineText { visible: !!root.product; text: root.product ? root.product.name : "" }
     }
     DTextField {
         id: search
@@ -102,7 +102,7 @@ Column {
     Row {
         visible: root.query !== "" && !root.product && (root.db.products || []).length === 0
         spacing: Ui.spacingS
-        StyledText { text: "No matches for \"" + root.query + "\"."; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+        LineText { text: "No matches for \"" + root.query + "\"."; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
         DButton { variant: "text"; text: "Reset"; buttonHeight: Ui.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: { search.text = ""; root.runSearch(); } }
     }
 
@@ -137,7 +137,7 @@ Column {
                     source: root.art(vc.modelData.image, 200)
                 }
                 DIcon { visible: logo.status !== Image.Ready; anchors.centerIn: logo; name: "headphones"; color: Theme.onSurfaceVariant }
-                StyledText { anchors.bottom: parent.bottom; anchors.bottomMargin: Ui.spacingS; width: parent.width; horizontalAlignment: Text.AlignHCenter; leftPadding: Ui.spacingS; rightPadding: Ui.spacingS; text: vc.modelData.name }
+                LineText { anchors.bottom: parent.bottom; anchors.bottomMargin: Ui.spacingS; width: parent.width; horizontalAlignment: Text.AlignHCenter; leftPadding: Ui.spacingS; rightPadding: Ui.spacingS; text: vc.modelData.name }
             }
         }
     }
@@ -174,8 +174,8 @@ Column {
                     anchors.leftMargin: Ui.spacingM
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText { width: parent.width; text: (root.vendorOid === "" && pr.modelData.vendor ? pr.modelData.vendor + " " : "") + pr.modelData.name }
-                    StyledText { width: parent.width; text: (pr.modelData.count || 0) + ((pr.modelData.count || 0) === 1 ? " preset" : " presets"); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; text: (root.vendorOid === "" && pr.modelData.vendor ? pr.modelData.vendor + " " : "") + pr.modelData.name }
+                    LineText { width: parent.width; text: (pr.modelData.count || 0) + ((pr.modelData.count || 0) === 1 ? " preset" : " presets"); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 }
             }
         }
@@ -207,8 +207,8 @@ Column {
                     anchors.right: selBtn.left
                     anchors.rightMargin: Ui.spacingS
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText { width: parent.width; text: ps.modelData.author || ""; font.weight: Ui.fontWeightBold }
-                    StyledText { visible: text !== ""; width: parent.width; text: [ps.modelData.type, ps.modelData.details].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; text: ps.modelData.author || ""; font.weight: Ui.fontWeightBold }
+                    LineText { visible: text !== ""; width: parent.width; text: [ps.modelData.type, ps.modelData.details].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
                 DButton { id: selBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: ps.chosen ? "Selected" : "Select"; enabled: !ps.chosen; buttonHeight: Ui.buttonHeightXS; onClicked: root.setPreset(ps.modelData.oid) }
             }
@@ -218,7 +218,7 @@ Column {
     // Roon's footer attribution.
     Row {
         spacing: Ui.spacingL
-        StyledText { text: "Distributed by OPRA from Roon"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { text: "Distributed by OPRA from Roon"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
     }
     Row {
         spacing: Ui.spacingS

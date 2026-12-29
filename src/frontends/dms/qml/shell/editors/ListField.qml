@@ -37,7 +37,7 @@ Rectangle {
         Item {
             width: parent.width
             height: lbl.implicitHeight
-            StyledText { id: lbl; text: root.unit.label || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { id: lbl; text: root.unit.label || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
             DIconButton { visible: root.entry !== undefined; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; icon: "check"; tooltip: "Revert"; buttonSize: 28; onClicked: root.changed(undefined) }
         }
         Row {
@@ -46,7 +46,7 @@ Rectangle {
             DButton { variant: root.pref === "meta" ? "tonal" : "text"; text: "Prefer Roon"; buttonHeight: Ui.buttonHeightXS; onClicked: root.changed({ values: root.values, pref: "meta" }) }
             DButton { variant: root.pref === "file" ? "tonal" : "text"; text: "Prefer file"; buttonHeight: Ui.buttonHeightXS; onClicked: root.changed({ values: root.values, pref: "file" }) }
         }
-        StyledText { visible: root.values.length === 0; text: "No value set"; color: Theme.onSurfaceVariant }
+        LineText { visible: root.values.length === 0; text: "No value set"; color: Theme.onSurfaceVariant }
         Flow {
             width: parent.width
             spacing: Ui.spacingXS
@@ -66,8 +66,8 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Ui.spacingXS
                         CoverArt { visible: root.people; width: 22; height: 22; circle: true; imageKey: root.people ? chip.modelData.image || "" : ""; placeholderIcon: "person"; requestSize: 44; anchors.verticalCenter: parent.verticalCenter }
-                        StyledText { text: root.people ? chip.modelData.name || "" : String(chip.modelData); anchors.verticalCenter: parent.verticalCenter; color: chip.src === "Edit" ? Theme.onTertiaryContainer : Theme.onSecondaryContainer }
-                        StyledText { text: chip.src; font.pixelSize: Ui.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
+                        LineText { text: root.people ? chip.modelData.name || "" : String(chip.modelData); anchors.verticalCenter: parent.verticalCenter; color: chip.src === "Edit" ? Theme.onTertiaryContainer : Theme.onSecondaryContainer }
+                        LineText { text: chip.src; font.pixelSize: Ui.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
                         DIconButton { buttonSize: 24; iconSize: 16; icon: "close"; tooltip: "Remove"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.set(root.values.filter(v => !root.same(v, chip.modelData))) }
                     }
                 }
@@ -93,7 +93,7 @@ Rectangle {
             visible: root.key === "genres" && root.locOn
             spacing: Ui.spacingM
             DToggle { id: locSwitch; checked: root.localizedNames; onToggled: on => root.localizedNames = on }
-            StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Localized genre names" }
+            LineText { anchors.verticalCenter: parent.verticalCenter; text: "Localized genre names" }
         }
         // The Core's suggestions for what is typed.
         Flow {

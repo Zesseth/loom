@@ -125,7 +125,7 @@ Popup {
             anchors.rightMargin: root.tall ? Ui.spacingS : Ui.spacingXL
             height: 64
             Accessible.role: Accessible.StaticText
-            StyledText { id: where; visible: root.ok; anchors.verticalCenter: parent.verticalCenter; text: (root.index + 1) + " / " + root.count; font.weight: Ui.fontWeightMedium; color: root.c.fg }
+            LineText { id: where; visible: root.ok; anchors.verticalCenter: parent.verticalCenter; text: (root.index + 1) + " / " + root.count; font.weight: Ui.fontWeightMedium; color: root.c.fg }
             Row {
                 id: bits
                 visible: root.ok

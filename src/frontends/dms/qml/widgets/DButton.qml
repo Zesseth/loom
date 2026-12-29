@@ -68,7 +68,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             sourceComponent: SymbolicIcon { source: root.iconSource; size: Ui.iconSizeMedium; color: root.contentColor }
         }
-        StyledText {
+        LineText {
             id: label
             visible: !root.iconOnly
             width: Math.max(0, Math.min(root.labelWidth > 0 ? root.labelWidth : implicitWidth, root.width - root.padding * 2 - root.iconPart))

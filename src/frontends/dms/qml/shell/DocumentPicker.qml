@@ -31,8 +31,8 @@ Item {
                     anchors.left: di.right; anchors.leftMargin: Ui.spacingM
                     anchors.right: openBtn.left; anchors.rightMargin: Ui.spacingS
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText { width: parent.width; text: modelData.fileName || modelData.title || ""; font.weight: Ui.fontWeightMedium }
-                    StyledText { width: parent.width; text: modelData.relativePath || modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; text: modelData.fileName || modelData.title || ""; font.weight: Ui.fontWeightMedium }
+                    LineText { width: parent.width; text: modelData.relativePath || modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 }
                 DButton { id: openBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Ui.buttonHeightXS; text: "Open file"; onClicked: Ui.openExternal(modelData.url) }
             }

@@ -161,7 +161,7 @@ Item {
                 height: 18
                 radius: 9
                 color: Theme.error
-                StyledText { id: badgeText; anchors.centerIn: parent; text: alertButton.attention; font.pixelSize: Ui.fontSizeSmall - 1; font.weight: Ui.fontWeightBold; color: Theme.onError }
+                LineText { id: badgeText; anchors.centerIn: parent; text: alertButton.attention; font.pixelSize: Ui.fontSizeSmall - 1; font.weight: Ui.fontWeightBold; color: Theme.onError }
             }
         }
         // Roon's ⋯: About, Keyboard shortcuts, Enter / Exit full screen.

@@ -132,7 +132,7 @@ Rectangle {
                 id: countRow
                 anchors.centerIn: parent
                 spacing: Ui.spacingXS
-                StyledText {
+                LineText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.countText
                     font.weight: Ui.fontWeightMedium
@@ -170,7 +170,7 @@ Rectangle {
             onMenuTriggered: a => root.play(a)
         }
         // Roon's line when Settings > Play actions left nothing for this kind (the bar's `play` is empty but the kind plays).
-        StyledText {
+        LineText {
             visible: root.answered && root.plays.length === 0 && root.noActions
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(260, implicitWidth)

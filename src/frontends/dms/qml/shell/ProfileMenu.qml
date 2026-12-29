@@ -92,7 +92,7 @@ Popup {
                         imageKey: prow.modelData ? prow.modelData.image || "" : ""
                         placeholderIcon: "person"
                     }
-                    StyledText {
+                    LineText {
                         anchors.verticalCenter: parent.verticalCenter
                         width: root.width - 40 - Ui.spacingM * 3 - root.padding * 2
                         text: prow.modelData ? prow.modelData.name : ""
@@ -120,7 +120,7 @@ Popup {
                     anchors.verticalCenter: parent.verticalCenter
                     DIcon { anchors.centerIn: parent; name: "manage_accounts"; color: Theme.onSurfaceVariant }
                 }
-                StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Manage profiles"; font.pixelSize: Ui.fontSizeLarge }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Manage profiles"; font.pixelSize: Ui.fontSizeLarge }
             }
         }
         MenuRow {
@@ -138,7 +138,7 @@ Popup {
                     anchors.verticalCenter: parent.verticalCenter
                     DIcon { anchors.centerIn: parent; name: "settings"; color: Theme.onSurfaceVariant }
                 }
-                StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Settings"; font.pixelSize: Ui.fontSizeLarge }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Settings"; font.pixelSize: Ui.fontSizeLarge }
             }
         }
     }

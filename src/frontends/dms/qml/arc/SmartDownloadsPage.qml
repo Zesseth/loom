@@ -57,8 +57,8 @@ ArcPage {
             spacing: Ui.spacingS
             Row {
                 width: parent.width
-                StyledText { width: parent.width - free.width; text: page.seconds > 0 ? Fmt.durationOfMusic(page.seconds) : Fmt.bytes(page.budget); font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
-                StyledText { id: free; anchors.verticalCenter: parent.verticalCenter; text: Fmt.bytes((page.dl.storage || ({})).freeBytes) + " free"; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width - free.width; text: page.seconds > 0 ? Fmt.durationOfMusic(page.seconds) : Fmt.bytes(page.budget); font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
+                LineText { id: free; anchors.verticalCenter: parent.verticalCenter; text: Fmt.bytes((page.dl.storage || ({})).freeBytes) + " free"; color: Theme.onSurfaceVariant }
             }
             DSlider {
                 id: slider
@@ -73,10 +73,10 @@ ArcPage {
             }
             Row {
                 width: parent.width
-                StyledText { width: parent.width - most.width; text: Fmt.bytes(page.budget) }
-                StyledText { id: most; text: "up to " + Fmt.bytes(page.maxBytes); color: Theme.onSurfaceVariant }
+                LineText { width: parent.width - most.width; text: Fmt.bytes(page.budget) }
+                LineText { id: most; text: "up to " + Fmt.bytes(page.maxBytes); color: Theme.onSurfaceVariant }
             }
-            StyledText { visible: page.seconds > 0; width: parent.width; text: Fmt.funLine(page.seconds, page.funPick) + "."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { visible: page.seconds > 0; width: parent.width; text: Fmt.funLine(page.seconds, page.funPick) + "."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
     }
 

@@ -41,7 +41,7 @@ Popup {
         radius: Theme.radius("xs")
         color: selected ? Theme.secondaryContainer : "transparent"
         StateLayer { radius: choice.radius; stateColor: choice.selected ? Theme.onSecondaryContainer : Theme.onSurface; hovered: area.containsMouse; pressed: area.pressed }
-        StyledText {
+        LineText {
             anchors.left: parent.left
             anchors.leftMargin: Ui.spacingM
             anchors.right: tail.left
@@ -77,7 +77,7 @@ Popup {
                 required property int index
                 width: column.width
                 spacing: 2
-                StyledText {
+                LineText {
                     x: Ui.spacingM
                     height: 32
                     verticalAlignment: Text.AlignVCenter

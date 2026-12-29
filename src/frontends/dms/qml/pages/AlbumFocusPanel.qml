@@ -77,7 +77,7 @@ Rectangle {
                         color: Theme.primary
                         anchors.verticalCenter: parent.verticalCenter
                     }
-                    StyledText {
+                    LineText {
                         text: col.modelData.title.toUpperCase()
                         font.pixelSize: Ui.fontSizeSmall
                         font.weight: Ui.fontWeightBold
@@ -118,7 +118,7 @@ Rectangle {
                     radius: Theme.radius("s")
                     color: valueMouse.pressed ? Theme.withAlpha(Theme.onSurface, Ui.pressOpacity)
                          : valueMouse.containsMouse ? Theme.withAlpha(Theme.onSurface, Ui.hoverOpacity) : "transparent"
-                    StyledText {
+                    LineText {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.leftMargin: Ui.spacingXS
@@ -140,7 +140,7 @@ Rectangle {
                 }
             }
             // Roon's line for a column with nothing in it ("No Countries", "Nothing to show", "None available").
-            StyledText {
+            LineText {
                 visible: (col.modelData.values || []).length === 0 && !!col.modelData.empty
                 x: Ui.spacingXS
                 height: 30
@@ -154,7 +154,7 @@ Rectangle {
                          || (col.modelData.id === "samplerate" && !!col.modelData.bitrate && col.modelData.bitrate.max > 0)
                 width: col.width
                 height: 30
-                StyledText {
+                LineText {
                     id: moreText
                     x: Ui.spacingXS
                     anchors.verticalCenter: parent.verticalCenter

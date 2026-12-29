@@ -38,7 +38,7 @@ Rectangle {
     Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultEffects } }
     // A sticky one goes away when clicked.
     MouseArea { anchors.fill: parent; enabled: root.sticky; onClicked: root.hide() }
-    StyledText {
+    LineText {
         id: label
         anchors.verticalCenter: parent.verticalCenter
         x: Ui.spacingL
@@ -47,7 +47,7 @@ Rectangle {
         elide: Text.ElideNone
         color: Theme.inverseOnSurface
     }
-    StyledText {
+    LineText {
         id: actionBtn
         visible: root.actionText !== ""
         anchors.right: parent.right

@@ -61,7 +61,7 @@ Popup {
                 height: closeBtn.height
                 DIconButton { id: closeBtn; anchors.right: parent.right; icon: "close"; tooltip: "Close"; onClicked: root.close() }
             }
-            StyledText {
+            LineText {
                 width: parent.width
                 text: "Connect to your Roon Server"
                 font.family: Ui.displayFamily(text)
@@ -70,7 +70,7 @@ Popup {
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
             }
-            StyledText {
+            LineText {
                 width: parent.width
                 color: Theme.onSurfaceVariant
                 wrapMode: Text.WordWrap
@@ -94,16 +94,16 @@ Popup {
                         anchors.left: cardIcon.right; anchors.leftMargin: Ui.spacingM
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        StyledText { width: parent.width; text: card.modelData.name || ""; font.weight: Ui.fontWeightMedium; font.pixelSize: Ui.fontSizeLarge }
-                        StyledText { width: parent.width; visible: !!card.modelData.version; text: "Version " + (card.modelData.version || ""); color: Theme.onSurfaceVariant }
-                        StyledText { width: parent.width; visible: !!card.modelData.osVersion; text: card.modelData.osVersion || ""; color: Theme.onSurfaceVariant }
-                        StyledText { width: parent.width; visible: !!(card.modelData.ipAddress || card.modelData.host); text: "/" + (card.modelData.ipAddress || card.modelData.host || ""); color: Theme.onSurfaceVariant }
-                        StyledText {
+                        LineText { width: parent.width; text: card.modelData.name || ""; font.weight: Ui.fontWeightMedium; font.pixelSize: Ui.fontSizeLarge }
+                        LineText { width: parent.width; visible: !!card.modelData.version; text: "Version " + (card.modelData.version || ""); color: Theme.onSurfaceVariant }
+                        LineText { width: parent.width; visible: !!card.modelData.osVersion; text: card.modelData.osVersion || ""; color: Theme.onSurfaceVariant }
+                        LineText { width: parent.width; visible: !!(card.modelData.ipAddress || card.modelData.host); text: "/" + (card.modelData.ipAddress || card.modelData.host || ""); color: Theme.onSurfaceVariant }
+                        LineText {
                             width: parent.width; visible: text !== ""
                             text: root.stateText(card.modelData)
                             color: root.failed(card.modelData) || root.needsUpdate(card.modelData) ? Theme.error : Theme.primary
                         }
-                        StyledText { width: parent.width; visible: root.failed(card.modelData) && text !== ""; text: root.lastSeen(card.modelData); color: Theme.onSurfaceVariant }
+                        LineText { width: parent.width; visible: root.failed(card.modelData) && text !== ""; text: root.lastSeen(card.modelData); color: Theme.onSurfaceVariant }
                     }
                 }
             }
@@ -113,8 +113,8 @@ Popup {
                 width: parent.width
                 spacing: Ui.spacingS
                 BusyIndicator { running: parent.visible; anchors.horizontalCenter: parent.horizontalCenter }
-                StyledText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Looking for your Roon Server"; font.pixelSize: Ui.fontSizeXLarge }
-                StyledText {
+                LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Looking for your Roon Server"; font.pixelSize: Ui.fontSizeXLarge }
+                LineText {
                     width: parent.width; horizontalAlignment: Text.AlignHCenter; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
                     text: "Roon Server is required to proceed. Make sure your Roon Server is powered on and connected to your network."
                 }

@@ -42,7 +42,7 @@ Flickable {
         spacing: Ui.spacingXL
         PageHeader { title: root.c.name || "" }
         LoadingState { visible: !!root.c.loading && !root.c.failed; width: parent.width }
-        StyledText { visible: !!root.c.description; width: parent.width; text: root.c.description || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: !!root.c.description; width: parent.width; text: root.c.description || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         EmptyState { visible: !!root.c.failed; width: parent.width; icon: "error"; text: "Error loading content" }
         RadioSection {
             width: parent.width

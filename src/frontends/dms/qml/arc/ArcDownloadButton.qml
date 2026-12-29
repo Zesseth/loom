@@ -22,5 +22,5 @@ DIconButton {
         else
             ArcApi.removeDownload(type, itemId);
     }
-    StyledText { visible: root.working; anchors.centerIn: parent; text: root.percent + "%"; font.pixelSize: Ui.fontSizeSmall - 1; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
+    LineText { visible: root.working; anchors.centerIn: parent; text: root.percent + "%"; font.pixelSize: Ui.fontSizeSmall - 1; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
 }

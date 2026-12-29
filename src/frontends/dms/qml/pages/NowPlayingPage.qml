@@ -202,7 +202,7 @@ Item {
         clean: root.current === "Clean"
     }
 
-    StyledText {
+    LineText {
         anchors.centerIn: parent
         visible: !root.playing
         text: "Nothing playing."
@@ -251,7 +251,7 @@ Item {
             visible: n > 0
             width: 48
             DIconButton { anchors.horizontalCenter: parent.horizontalCenter; icon: "picture_as_pdf"; variant: "tonal"; tooltip: parent.n === 1 ? "1 PDF" : parent.n + " PDFs"; onClicked: docPicker.openWith(root.npAlbum.documents) }
-            StyledText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: parent.n === 1 ? "1 PDF" : parent.n + " PDFs"; font.pixelSize: 10; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: parent.n === 1 ? "1 PDF" : parent.n + " PDFs"; font.pixelSize: 10; color: Theme.onSurfaceVariant }
         }
     }
     DocumentDialog { id: docPicker }
@@ -297,7 +297,7 @@ Item {
             visible: root.inputMode
             spacing: Ui.spacingS
             DIcon { name: "input"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-            StyledText { text: root.audioInput.displayName || ""; font.pixelSize: Ui.fontSizeLarge; anchors.verticalCenter: parent.verticalCenter }
+            LineText { text: root.audioInput.displayName || ""; font.pixelSize: Ui.fontSizeLarge; anchors.verticalCenter: parent.verticalCenter }
             DIconButton { icon: "close"; tooltip: "Stop"; anchors.verticalCenter: parent.verticalCenter; onClicked: Roon.stop() }
         }
         // A live radio channel: the station (and its place), a card that opens the station page.
@@ -310,8 +310,8 @@ Item {
             Column {
                 id: stationCard
                 width: parent.width - stationHeart.width - Ui.spacingS
-                StyledText { width: parent.width; text: root.channel.name || ""; font.pixelSize: Ui.fontSizeXXLarge; wrapMode: Text.WordWrap }
-                StyledText { visible: text !== ""; text: root.channel.location || ""; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; text: root.channel.name || ""; font.pixelSize: Ui.fontSizeXXLarge; wrapMode: Text.WordWrap }
+                LineText { visible: text !== ""; text: root.channel.location || ""; color: Theme.onSurfaceVariant }
             }
             MouseArea {
                 anchors.fill: stationCard
@@ -332,7 +332,7 @@ Item {
             }
         }
         // Roon's red marks above the title.
-        StyledText {
+        LineText {
             visible: text !== ""
             text: root.currentRow && root.currentRow.available === false ? "Unavailable" : (root.currentRow && root.currentRow.corrupt) || (root.npFile.file || {}).corrupt ? "Corrupt" : ""
             color: Theme.error
@@ -343,9 +343,9 @@ Item {
         Column {
             visible: root.inputMode
             width: parent.width
-            StyledText { width: parent.width; text: root.audioInput.threeLine1 || ""; font.pixelSize: Ui.fontSizeXXLarge; wrapMode: Text.WordWrap }
-            StyledText { width: parent.width; visible: text !== ""; text: root.audioInput.threeLine2 || ""; font.pixelSize: Ui.fontSizeXLarge; wrapMode: Text.WordWrap }
-            StyledText { width: parent.width; visible: text !== ""; text: root.audioInput.threeLine3 || ""; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; text: root.audioInput.threeLine1 || ""; font.pixelSize: Ui.fontSizeXXLarge; wrapMode: Text.WordWrap }
+            LineText { width: parent.width; visible: text !== ""; text: root.audioInput.threeLine2 || ""; font.pixelSize: Ui.fontSizeXLarge; wrapMode: Text.WordWrap }
+            LineText { width: parent.width; visible: text !== ""; text: root.audioInput.threeLine3 || ""; color: Theme.onSurfaceVariant }
         }
 
         // An interesting performance: Roon shows the work's title as a link to the composition.
@@ -407,7 +407,7 @@ Item {
                         readonly property bool on: index + 1 === parent.parent.part
                         width: 28; height: 28; radius: 14
                         color: on ? Theme.primary : Theme.surfaceContainerHighest
-                        StyledText { anchors.centerIn: parent; text: String(index + 1); color: parent.on ? Theme.onPrimary : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                        LineText { anchors.centerIn: parent; text: String(index + 1); color: parent.on ? Theme.onPrimary : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.viewParts(root.currentRow.id) }
                     }
                 }
@@ -430,7 +430,7 @@ Item {
             elide: Text.ElideRight
             onActivated: key => root.openAlbum(key)
         }
-        StyledText {
+        LineText {
             visible: !!root.npFile.isShow && text !== ""
             width: parent.width
             text: root.npFile.showLine || ""
@@ -454,7 +454,7 @@ Item {
                     onOpenArtist: key => root.openArtist(key)
                 }
             }
-            StyledText {
+            LineText {
                 width: parent.width
                 visible: !(root.info.performedBy || []).length && text !== ""
                 text: root.channelMode ? [root.channel.mainPerformer || root.channel.subtitle || "", root.channel.albumTitle ? "on " + root.channel.albumTitle : ""].filter(x => !!x).join(" · ") : (root.np.artist || "")
@@ -490,7 +490,7 @@ Item {
         Row {
             visible: root.canFeedback
             spacing: Ui.spacingS
-            StyledText {
+            LineText {
                 text: root.thanked ? "Got it! your feedback helps improve Roon Radio" : "Picked by Roon Radio"
                 color: Theme.onSurfaceVariant
                 font.pixelSize: Ui.fontSizeSmall
@@ -583,7 +583,7 @@ Item {
             elide: Text.ElideRight
             onOpenArtist: key => root.openArtist(key)
         }
-        StyledText {
+        LineText {
             width: parent.width
             visible: !(root.info.performedBy || []).length && text !== ""
             text: root.np.artist || ""
@@ -602,7 +602,7 @@ Item {
 
         PageSlot {
             type: "Lyrics"
-            StyledText { id: lyricsHeading; text: "Lyrics"; font.pixelSize: Ui.fontSizeXXLarge; font.weight: Ui.fontWeightMedium }
+            LineText { id: lyricsHeading; text: "Lyrics"; font.pixelSize: Ui.fontSizeXXLarge; font.weight: Ui.fontWeightMedium }
             LyricsView {
                 id: npLyrics
                 anchors.fill: parent
@@ -644,7 +644,7 @@ Item {
                 imageKey: parent.who.avatar || ""
                 placeholderIcon: "person"
             }
-            StyledText {
+            LineText {
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
                 anchors.margins: Ui.spacingL
@@ -736,21 +736,21 @@ Item {
                         }
                         return out;
                     }
-                    StyledText { text: "Track credits"; font.pixelSize: Ui.fontSizeXXLarge * root.textScale; font.weight: Ui.fontWeightMedium }
+                    LineText { text: "Track credits"; font.pixelSize: Ui.fontSizeXXLarge * root.textScale; font.weight: Ui.fontWeightMedium }
                     Repeater {
                         model: creditsCol.sections
                         delegate: Column {
                             required property var modelData
                             width: creditsCol.width
                             spacing: Ui.spacingXS
-                            StyledText { text: modelData.title; font.pixelSize: Ui.fontSizeMedium * root.textScale; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+                            LineText { text: modelData.title; font.pixelSize: Ui.fontSizeMedium * root.textScale; font.weight: Ui.fontWeightMedium; color: Theme.primary }
                             Repeater {
                                 model: modelData.rows
                                 delegate: Row {
                                     required property var modelData
                                     width: creditsCol.width
                                     spacing: Ui.spacingL
-                                    StyledText { width: creditsCol.roleW; horizontalAlignment: Text.AlignRight; text: modelData.role || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge * root.textScale }
+                                    LineText { width: creditsCol.roleW; horizontalAlignment: Text.AlignRight; text: modelData.role || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge * root.textScale }
                                     LinkText {
                                         width: Math.min(implicitWidth, parent.width * 0.6)
                                         text: modelData.name || ""
@@ -769,7 +769,7 @@ Item {
                             required property var modelData
                             width: creditsCol.width
                             spacing: Ui.spacingXS
-                            StyledText { text: modelData.label; font.pixelSize: Ui.fontSizeMedium * root.textScale; color: Theme.onSurfaceVariant }
+                            LineText { text: modelData.label; font.pixelSize: Ui.fontSizeMedium * root.textScale; color: Theme.onSurfaceVariant }
                             CreditLine {
                                 width: parent.width
                                 people: modelData.people
@@ -914,11 +914,11 @@ Item {
             id: tpCol
             width: Math.min(tp.width, 760 * root.textScale)
             spacing: Ui.spacingM * root.textScale
-            StyledText { text: tp.overline; font.pixelSize: Ui.fontSizeMedium * root.textScale; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+            LineText { text: tp.overline; font.pixelSize: Ui.fontSizeMedium * root.textScale; font.weight: Ui.fontWeightMedium; color: Theme.primary }
             Row {
                 width: parent.width
                 spacing: Ui.spacingS
-                StyledText {
+                LineText {
                     width: Math.min(implicitWidth, parent.width - (perfPick.visible ? perfPick.width + Ui.spacingS : 0))
                     text: tp.heading
                     font.family: Ui.displayFamily(text)
@@ -944,7 +944,7 @@ Item {
                     }
                 }
             }
-            StyledText { visible: tp.about !== "" && tp.texts.length > 1; text: tp.about; font.pixelSize: Ui.fontSizeMedium * root.textScale; color: Theme.onSurfaceVariant }
+            LineText { visible: tp.about !== "" && tp.texts.length > 1; text: tp.about; font.pixelSize: Ui.fontSizeMedium * root.textScale; color: Theme.onSurfaceVariant }
             Flow {
                 visible: tp.texts.length > 1
                 width: parent.width
@@ -960,7 +960,7 @@ Item {
                     }
                 }
             }
-            StyledText {
+            LineText {
                 id: tpBody
                 width: parent.width
                 text: tp.shown ? Ui.formatEditorialHtml(tp.shown.text || "", Theme.primary) : ""
@@ -980,14 +980,14 @@ Item {
                 }
                 HoverHandler { cursorShape: tpBody.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor }
             }
-            StyledText {
+            LineText {
                 visible: !!tp.shown
                 text: tp.shown ? "From " + tp.shown.source + (tp.shown.author ? " · " + tp.shown.author : "") : ""
                 font.pixelSize: Ui.fontSizeSmall * root.textScale
                 color: Theme.onSurfaceVariant
             }
             // "Mentioned in this review / biography": the albums and artists the text links to.
-            StyledText {
+            LineText {
                 visible: tp.mentionsTitle !== "" && !!tp.shown && (tp.shown.mentions || []).length > 0
                 text: tp.mentionsTitle
                 topPadding: Ui.spacingM
@@ -1015,8 +1015,8 @@ Item {
                     required property var modelData
                     width: tpCol.width
                     spacing: Ui.spacingL
-                    StyledText { width: 160 * root.textScale; text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeMedium * root.textScale }
-                    StyledText { width: parent.width - 160 * root.textScale - Ui.spacingL; text: modelData.value; font.pixelSize: Ui.fontSizeMedium * root.textScale; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: 160 * root.textScale; text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeMedium * root.textScale }
+                    LineText { width: parent.width - 160 * root.textScale - Ui.spacingL; text: modelData.value; font.pixelSize: Ui.fontSizeMedium * root.textScale; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
             }
         }

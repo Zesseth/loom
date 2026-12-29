@@ -149,7 +149,7 @@ Flickable {
         Column {
             visible: !root.d.loading && Object.keys(root.shelves).length === 0
             spacing: Ui.spacingM
-            StyledText { text: "There isn't enough music in your library."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge }
+            LineText { text: "There isn't enough music in your library."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge }
             DButton { variant: "tonal"; text: "Add Music"; onClicked: root.addMusic() }
         }
     }

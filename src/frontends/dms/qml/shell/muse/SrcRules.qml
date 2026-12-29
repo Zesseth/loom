@@ -46,7 +46,7 @@ Column {
             Row {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Ui.spacingS
-                StyledText { text: root.rate(row.modelData.input); font.pixelSize: Ui.fontSizeMedium; anchors.verticalCenter: parent.verticalCenter }
+                LineText { text: root.rate(row.modelData.input); font.pixelSize: Ui.fontSizeMedium; anchors.verticalCenter: parent.verticalCenter }
                 DIcon { name: "arrow_forward"; size: Ui.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             }
             ChoiceField {

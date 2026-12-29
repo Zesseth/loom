@@ -48,7 +48,7 @@ Popup {
     closePolicy: Popup.NoAutoClose
     background: Rectangle { color: Theme.surface }
 
-    component Para: StyledText {
+    component Para: LineText {
         width: parent ? parent.width : 0
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
@@ -69,7 +69,7 @@ Popup {
         height: errorText.implicitHeight + Ui.spacingM * 2
         radius: Theme.radius("l")
         color: error ? Theme.errorContainer : Theme.secondaryContainer
-        StyledText { id: errorText; x: Ui.spacingL; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter; color: parent.error ? Theme.onErrorContainer : Theme.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { id: errorText; x: Ui.spacingL; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter; color: parent.error ? Theme.onErrorContainer : Theme.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     }
 
     contentItem: Flickable {
@@ -236,7 +236,7 @@ Popup {
                 visible: scr.step === "core"
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Ui.spacingS
-                StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Signed in as " + (scr.session.email || ""); color: Theme.onSurfaceVariant }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Signed in as " + (scr.session.email || ""); color: Theme.onSurfaceVariant }
                 DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Sign out"; onClicked: ArcApi.call("logout") }
             }
 
@@ -266,7 +266,7 @@ Popup {
                         StateLayer { radius: person.radius; hovered: personMouse.containsMouse || person.activeFocus; pressed: personMouse.pressed }
                         MouseArea { id: personMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: person.choose() }
                         CoverArt { anchors.horizontalCenter: parent.horizontalCenter; y: Ui.spacingM; width: 88; height: 88; circle: true; imageKey: person.modelData.image || ""; requestSize: 200; placeholderIcon: "person" }
-                        StyledText { x: Ui.spacingS; width: parent.width - x * 2; y: 108; horizontalAlignment: Text.AlignHCenter; text: person.modelData.name || ""; font.weight: Ui.fontWeightMedium }
+                        LineText { x: Ui.spacingS; width: parent.width - x * 2; y: 108; horizontalAlignment: Text.AlignHCenter; text: person.modelData.name || ""; font.weight: Ui.fontWeightMedium }
                     }
                 }
             }

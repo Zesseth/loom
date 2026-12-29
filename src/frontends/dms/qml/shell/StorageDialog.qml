@@ -112,7 +112,7 @@ DDialog {
 
     heading: mode === "add" ? "Add storage location" : "Edit storage location"
     dialogWidth: 580
-    StyledText {
+    LineText {
         width: parent.width
         text: "Roon will scan this folder, and any supported files it finds will be added to your library. It will also monitor this folder for future imports."
         color: Theme.onSurfaceVariant
@@ -125,7 +125,7 @@ DDialog {
         height: 56
         radius: Theme.radius("xs")
         color: Theme.surfaceContainerHighest
-        StyledText {
+        LineText {
             anchors.left: parent.left
             anchors.leftMargin: Ui.spacingL
             anchors.right: browseBtn.left
@@ -147,7 +147,7 @@ DDialog {
             onClicked: root.openPicker()
         }
     }
-    StyledText { text: "Options"; font.weight: Ui.fontWeightMedium; color: Theme.primary; visible: root.canOptions }
+    LineText { text: "Options"; font.weight: Ui.fontWeightMedium; color: Theme.primary; visible: root.canOptions }
     DCheck {
         visible: root.canOptions
         width: parent.width
@@ -168,8 +168,8 @@ DDialog {
         visible: root.canOptions
         width: parent.width
         spacing: Ui.spacingS
-        StyledText { text: "Ignored paths"; font.weight: Ui.fontWeightMedium }
-        StyledText { width: parent.width; text: "Folders matching any of these patterns will be skipped when Roon scans."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { text: "Ignored paths"; font.weight: Ui.fontWeightMedium }
+        LineText { width: parent.width; text: "Folders matching any of these patterns will be skipped when Roon scans."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         Flow {
             width: parent.width
             spacing: Ui.spacingXS
@@ -191,7 +191,7 @@ DDialog {
             onAccepted: { root.addPatterns(text); text = ""; }
         }
         // Roon's hint under the field, counting what Enter would add.
-        StyledText {
+        LineText {
             readonly property int pending: patternField.text.split(";").map(t => t.trim()).filter(t => t !== "").length
             width: parent.width
             text: pending > 1 ? "Enter adds " + pending + " patterns." : "Press Enter to add. Separate several with a semi-colon ( ; )"
@@ -206,8 +206,8 @@ DDialog {
         visible: root.canOptions && root.isShare
         width: parent.width
         spacing: Ui.spacingXS
-        StyledText { text: "Automatic rescan interval"; font.weight: Ui.fontWeightMedium }
-        StyledText {
+        LineText { text: "Automatic rescan interval"; font.weight: Ui.fontWeightMedium }
+        LineText {
             width: parent.width
             text: "Any changes reported by this folder will automatically be reflected in Loom. This setting will determine how often the folder will also be rescanned for changes."
             color: Theme.onSurfaceVariant
@@ -224,12 +224,12 @@ DDialog {
             onToggled: on => root.interval = on ? "schedule" : root.lastInterval
         }
     }
-    StyledText { visible: root.backupRunning(); width: parent.width; text: "Backup in progress. Please save after backup is complete."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: root.backupRunning(); width: parent.width; text: "Backup in progress. Please save after backup is complete."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     Row {
         visible: root.problem !== ""
         width: parent.width
         spacing: Ui.spacingS
-        StyledText { width: parent.width - closeBanner.width - Ui.spacingS; text: root.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width - closeBanner.width - Ui.spacingS; text: root.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         DIconButton { id: closeBanner; icon: "close"; tooltip: "Close"; onClicked: root.problem = "" }
     }
     buttons: [
@@ -331,10 +331,10 @@ DDialog {
         Column {
             width: parent.width
             spacing: 2
-            StyledText { text: "Selected folder"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            StyledText { width: parent.width; text: picker.path !== "" ? picker.path : "/"; font.pixelSize: Ui.fontSizeLarge }
+            LineText { text: "Selected folder"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { width: parent.width; text: picker.path !== "" ? picker.path : "/"; font.pixelSize: Ui.fontSizeLarge }
         }
-        StyledText {
+        LineText {
             visible: picker.drive !== "" && picker.entries.length === 0 && picker.files.length === 0
             width: parent.width
             text: "Empty folder"
@@ -355,7 +355,7 @@ DDialog {
                     last: index === picker.entries.length - 1
                     onClicked: picker.openFolder(er.modelData)
                     DIcon { id: fi; anchors.verticalCenter: parent.verticalCenter; name: "folder"; filled: true; color: Theme.primary }
-                    StyledText { anchors.left: fi.right; anchors.leftMargin: Ui.spacingM; anchors.right: warn.left; anchors.verticalCenter: parent.verticalCenter; text: er.modelData.name }
+                    LineText { anchors.left: fi.right; anchors.leftMargin: Ui.spacingM; anchors.right: warn.left; anchors.verticalCenter: parent.verticalCenter; text: er.modelData.name }
                     DIcon { id: warn; visible: !!er.modelData.restricted; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "warning"; color: Theme.error }
                 }
             }
@@ -375,8 +375,8 @@ DDialog {
                     first: index === 0
                     last: index === picker.files.length - 1
                     DIcon { id: fli; anchors.verticalCenter: parent.verticalCenter; name: "description"; color: Theme.onSurfaceVariant }
-                    StyledText { anchors.left: fli.right; anchors.leftMargin: Ui.spacingM; anchors.right: fsz.left; anchors.rightMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.name; color: Theme.onSurfaceVariant }
-                    StyledText { id: fsz; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.sizeText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { anchors.left: fli.right; anchors.leftMargin: Ui.spacingM; anchors.right: fsz.left; anchors.rightMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.name; color: Theme.onSurfaceVariant }
+                    LineText { id: fsz; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.sizeText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 }
             }
         }
@@ -426,13 +426,13 @@ DDialog {
             property string problem: ""
             function begin() { problem = ""; shareWatch.disarm(); netPath.text = ""; netUser.text = ""; netPass.text = ""; netGroup.text = ""; open(); netPath.focusAndSelect(); }
             heading: "Add network share"
-            StyledText { width: parent.width; text: "Please enter the location of network share."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            StyledText { width: parent.width; text: "You can specify a directory in the share location as well, but it will be ignored."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "Please enter the location of network share."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "You can specify a directory in the share location as well, but it will be ignored."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             Row {
                 visible: share.problem !== ""
                 width: parent.width
                 spacing: Ui.spacingS
-                StyledText { width: parent.width - shareClose.width - Ui.spacingS; text: share.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                LineText { width: parent.width - shareClose.width - Ui.spacingS; text: share.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 DIconButton { id: shareClose; icon: "close"; tooltip: "Close"; onClicked: share.problem = "" }
             }
             CallResultWatcher {

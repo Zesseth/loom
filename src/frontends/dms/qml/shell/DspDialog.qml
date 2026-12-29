@@ -124,14 +124,14 @@ Popup {
                 anchors.rightMargin: Ui.spacingM
                 anchors.verticalCenter: parent.verticalCenter
                 // Roon's logo: tapping it brings back the intro.
-                StyledText {
+                LineText {
                     text: "MUSE"
                     font.pixelSize: Ui.fontSizeXXLarge
                     font.weight: Ui.fontWeightBold
                     color: logoMouse.containsMouse ? Theme.primary : Theme.onSurface
                     MouseArea { id: logoMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.showIntro() }
                 }
-                StyledText { width: parent.width; text: "Precision audio control"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { width: parent.width; text: "Precision audio control"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
             }
             Row {
                 id: headerRight
@@ -143,7 +143,7 @@ Popup {
                 Column {
                     visible: root.endpoints.length > 1
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText { text: "Grouped zone"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { text: "Grouped zone"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
                     Row {
                         spacing: 2
                         DButton {
@@ -165,7 +165,7 @@ Popup {
                         DIconButton { icon: "edit"; tooltip: "Rename"; buttonSize: 32; onClicked: renameEndpoint.ask(root.endpointName()) }
                     }
                     // The endpoint's audio device line (settings_dsp.broo:4247-4289): the device name, model or address by type.
-                    StyledText {
+                    LineText {
                         readonly property var ep: root.endpoints.find(e => e.oid === root.dsp.endpoint) || ({})
                         visible: !!ep.device
                         text: ep.device || ""
@@ -190,7 +190,7 @@ Popup {
             anchors.rightMargin: header.hPad
             spacing: Ui.spacingS
             height: visible ? implicitHeight : 0
-            StyledText { height: Ui.buttonHeightXS; verticalAlignment: Text.AlignVCenter; text: "Presets"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { height: Ui.buttonHeightXS; verticalAlignment: Text.AlignVCenter; text: "Presets"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
             DButton {
                 id: presetBtn
                 variant: "tonal"
@@ -286,8 +286,8 @@ Popup {
                 anchors.right: pathGo.left
                 anchors.rightMargin: Ui.spacingS
                 anchors.verticalCenter: parent.verticalCenter
-                StyledText { width: parent.width; text: "Signal path" + (root.sp.label ? ": " + root.sp.label : ""); font.weight: Ui.fontWeightMedium }
-                StyledText {
+                LineText { width: parent.width; text: "Signal path" + (root.sp.label ? ": " + root.sp.label : ""); font.weight: Ui.fontWeightMedium }
+                LineText {
                     width: parent.width
                     visible: !!pathCard.ep
                     text: pathCard.ep ? (pathCard.ep.stages || []).map(s => s.title).join("  ›  ") : ""
@@ -333,13 +333,13 @@ Popup {
                     id: listHead
                     width: parent.width - (listFlick.interactive ? Ui.spacingS : 0)
                     height: 48
-                    StyledText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Filters"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+                    LineText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Filters"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium; color: Theme.primary }
                     Row {
                         visible: !!root.cfg && (root.cfg.canBypass || root.cfg.canRestore || root.cfg.isBypass)
                         spacing: Ui.spacingS
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        StyledText { text: "Bypass all filters"; font.pixelSize: Ui.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter }
+                        LineText { text: "Bypass all filters"; font.pixelSize: Ui.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter }
                         DToggle {
                             anchors.verticalCenter: parent.verticalCenter
                             enabled: !!root.cfg && (root.cfg.isBypass ? root.cfg.canRestore : root.cfg.canBypass)
@@ -415,7 +415,7 @@ Popup {
                                         }
                                     }
                                     DIcon { id: ic; anchors.left: grip.right; anchors.leftMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(fr.modelData.kind); color: lr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
-                                    StyledText {
+                                    LineText {
                                         anchors.left: ic.right
                                         anchors.leftMargin: Ui.spacingM
                                         anchors.right: rowCtrls.left
@@ -508,7 +508,7 @@ Popup {
                         tooltip: root.expanded ? "Show filters" : "Hide filters"
                         onClicked: root.expanded = !root.expanded
                     }
-                    StyledText {
+                    LineText {
                         anchors.left: expandBtn.visible ? expandBtn.right : back.visible ? back.right : parent.left
                         anchors.leftMargin: expandBtn.visible || back.visible ? Ui.spacingS : 0
                         anchors.right: editSw.left
@@ -539,7 +539,7 @@ Popup {
                         id: editCol
                         width: editFlick.width - (editFlick.interactive ? Ui.spacingM : 0)
                         spacing: Ui.spacingM
-                        StyledText {
+                        LineText {
                             visible: !!root.sel && !!root.sel.description
                             width: parent.width
                             textFormat: Text.StyledText
@@ -654,7 +654,7 @@ Popup {
                 last: index === (root.cfg.addTypes || []).length - 1
                 onClicked: { addFilter.close(); Roon.muse("dspAddItem", { type: modelData.value }); }
                 DIcon { id: ai; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(modelData.value) }
-                StyledText { anchors.left: ai.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.label; font.pixelSize: Ui.fontSizeLarge }
+                LineText { anchors.left: ai.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.label; font.pixelSize: Ui.fontSizeLarge }
             }
         }
         buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: addFilter.close() } ]

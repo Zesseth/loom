@@ -99,7 +99,7 @@ LibraryListPage {
                 placeholder: "Filter"
                 onEdited: root.filterText = text.trim().toLowerCase()
             }
-            StyledText {
+            LineText {
                 visible: root.filterText !== ""
                 height: Ui.buttonHeightS
                 verticalAlignment: Text.AlignVCenter
@@ -178,8 +178,8 @@ LibraryListPage {
             Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             spacing: Ui.spacingL
-            StyledText { text: "Improve playlist"; font.pixelSize: Ui.fontSizeXXLarge }
-            StyledText {
+            LineText { text: "Improve playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+            LineText {
                 width: parent.width
                 color: Theme.onSurfaceVariant
                 wrapMode: Text.WordWrap
@@ -217,8 +217,8 @@ LibraryListPage {
                             anchors.right: catBadge.left
                             anchors.rightMargin: Ui.spacingM
                             anchors.verticalCenter: parent.verticalCenter
-                            StyledText { width: parent.width; text: modelData.title; font.weight: Ui.fontWeightMedium }
-                            StyledText {
+                            LineText { width: parent.width; text: modelData.title; font.weight: Ui.fontWeightMedium }
+                            LineText {
                                 width: parent.width
                                 font.pixelSize: Ui.fontSizeSmall
                                 color: Theme.onSurfaceVariant
@@ -233,7 +233,7 @@ LibraryListPage {
                             height: 28
                             radius: 14
                             color: modelData.count > 0 ? Theme.primaryContainer : Theme.surfaceContainerHighest
-                            StyledText {
+                            LineText {
                                 id: badgeLbl
                                 anchors.centerIn: parent
                                 text: modelData.count

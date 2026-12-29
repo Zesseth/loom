@@ -221,7 +221,7 @@ Item {
                     spacing: Ui.spacingL
                     // Title line probes, never shown: the serif (Latin) and sans (CJK, with its
                     // fallback font) faces at the title size; the header keeps the taller line.
-                    StyledText {
+                    LineText {
                         id: latinTitleProbe
                         visible: false
                         text: "Ag"
@@ -230,7 +230,7 @@ Item {
                         font.pixelSize: Ui.fontSizeDisplayLarge
                         renderType: Text.QtRendering
                     }
-                    StyledText {
+                    LineText {
                         id: cjkTitleProbe
                         visible: false
                         text: "あ漢한"
@@ -281,7 +281,7 @@ Item {
                 width: parent.width
                 height: Ui.buttonHeightXS
                 visible: !root.info.error
-                StyledText {
+                LineText {
                     anchors.verticalCenter: parent.verticalCenter
                     color: Theme.onSurfaceVariant
                     text: root.items.loading && root.items.count === 0 ? ""
@@ -363,7 +363,7 @@ Item {
                                 anchors.right: hcell.modelData.right ? parent.right : undefined
                                 spacing: 2
                                 layoutDirection: hcell.modelData.right ? Qt.RightToLeft : Qt.LeftToRight
-                                StyledText {
+                                LineText {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: Math.min(implicitWidth, hcell.width - (hcell.sorted ? 18 : 0))
                                     text: hcell.modelData.label
@@ -471,20 +471,20 @@ Item {
                                 anchors.leftMargin: Ui.spacingM
                                 anchors.right: rowHeart.visible ? rowHeart.left : parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                                StyledText {
+                                LineText {
                                     width: parent.width
                                     text: row.model.name || ""
                                     font.pixelSize: Ui.fontSizeLarge
                                     color: row.enabled ? Theme.onSurface : Theme.onSurfaceVariant
                                 }
-                                StyledText {
+                                LineText {
                                     width: parent.width
                                     visible: text !== ""
                                     text: row.isTrack ? "" : row.kind === "skipped" && row.full.reasonText ? row.full.reasonText : row.model.subtitle || ""
                                     color: row.kind === "skipped" && row.full.reasonText ? Theme.error : Theme.onSurfaceVariant
                                 }
                                 // A track's marks: red "Unavailable" / "Corrupt" / "Live", the lyrics marks and its source.
-                                StyledText {
+                                LineText {
                                     readonly property var marks: [].concat(row.full.available === false ? ["Unavailable"] : [], row.full.corrupt ? ["Corrupt"] : [], row.full.isLive ? ["Live"] : [])
                                     readonly property var info: [].concat(row.full.hasLrc ? ["LRC"] : row.full.hasLyrics ? ["Lyrics"] : [], row.full.service !== undefined ? [row.full.service || "Local"] : [])
                                     visible: row.isTrack && marks.length + info.length > 0
@@ -539,7 +539,7 @@ Item {
                             elide: Text.ElideRight
                             onActivated: Window.window.openAlbum(String(row.full[cell.modelData.linkKey]))
                         }
-                        StyledText {
+                        LineText {
                             visible: cell.modelData.id !== "Name" && !cell.hasLinks && !cell.albumLink
                             anchors.fill: parent
                             horizontalAlignment: cell.modelData.right ? Text.AlignRight : Text.AlignLeft

@@ -66,7 +66,7 @@ DDialog {
         color: on ? Theme.primary : Theme.onSurfaceVariant
     }
 
-    StyledText { visible: root.current.length > 0; text: "Currently in zone"; color: Theme.primary; font.weight: Ui.fontWeightMedium }
+    LineText { visible: root.current.length > 0; text: "Currently in zone"; color: Theme.primary; font.weight: Ui.fontWeightMedium }
     Repeater {
         model: root.current
         delegate: Rectangle {
@@ -90,7 +90,7 @@ DDialog {
         }
     }
 
-    StyledText { visible: root.candidateZones.length > 0; text: "Add to zone"; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+    LineText { visible: root.candidateZones.length > 0; text: "Add to zone"; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
     Repeater {
         model: root.candidateZones
         delegate: Rectangle {
@@ -115,8 +115,8 @@ DDialog {
                     width: parent.width - 40 - candPlay.width - Ui.spacingM * 2
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
-                    StyledText { width: parent.width; text: cand.np.title || "Nothing playing"; font.weight: Ui.fontWeightMedium }
-                    StyledText { width: parent.width; visible: text !== ""; text: cand.np.title ? cand.np.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; text: cand.np.title || "Nothing playing"; font.weight: Ui.fontWeightMedium }
+                    LineText { width: parent.width; visible: text !== ""; text: cand.np.title ? cand.np.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                     Repeater {
                         model: cand.modelData.outputs || []
                         delegate: EndpointLines { required property var modelData; width: candCol.width; output: modelData }
@@ -138,7 +138,7 @@ DDialog {
         visible: root.incompatible.length > 0
         spacing: Ui.spacingS
         topPadding: Ui.spacingS
-        StyledText {
+        LineText {
             text: root.incompatible.length === 1 ? "1 zone can't be grouped here." : root.incompatible.length + " zones can't be grouped here."
             color: Theme.onSurfaceVariant
             anchors.verticalCenter: parent.verticalCenter
@@ -150,7 +150,7 @@ DDialog {
             onActivated: whyDlg.open()
         }
     }
-    StyledText {
+    LineText {
         visible: !!root.op.error && root.op.op === "link" && root.op.state === "failed"
         width: parent.width
         text: root.op.error || ""
@@ -163,19 +163,19 @@ DDialog {
     DDialog {
         id: whyDlg
         dialogWidth: 420
-        StyledText { width: parent.width; text: "The following can't be grouped with the currently selected zone:"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "The following can't be grouped with the currently selected zone:"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         Repeater {
             model: root.incompatible
             delegate: Row {
                 required property var modelData
                 width: parent.width
                 spacing: Ui.spacingS
-                StyledText { width: parent.width - 40 - Ui.spacingS; text: modelData.name || "Unnamed"; anchors.verticalCenter: parent.verticalCenter }
+                LineText { width: parent.width - 40 - Ui.spacingS; text: modelData.name || "Unnamed"; anchors.verticalCenter: parent.verticalCenter }
                 DIconButton { icon: "info"; tooltip: "Zone info"; anchors.verticalCenter: parent.verticalCenter; onClicked: zoneInfo.begin(modelData.id) }
             }
         }
-        StyledText { width: parent.width; text: "It is only possible to group zones with other zones of the same type (e.g., AirPlay with AirPlay)"; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        StyledText {
+        LineText { width: parent.width; text: "It is only possible to group zones with other zones of the same type (e.g., AirPlay with AirPlay)"; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText {
             width: parent.width
             textFormat: Text.StyledText
             text: "Zones that use RAAT (like Roon Bridge or Roon Ready devices) can be linked with each other, unless they're configured as Private zones."
@@ -192,7 +192,7 @@ DDialog {
 
     buttons: [
         BusyIndicator { visible: root.linking; running: visible; width: 32; height: 32 },
-        StyledText { visible: root.linking; text: "Linking..."; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent ? parent.verticalCenter : undefined },
+        LineText { visible: root.linking; text: "Linking..."; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent ? parent.verticalCenter : undefined },
         DButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
         DButton { variant: "filled"; text: "Save"; enabled: !root.linking && !!root.first.id; onClicked: root.save() }
     ]

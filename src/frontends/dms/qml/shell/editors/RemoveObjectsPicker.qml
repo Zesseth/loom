@@ -30,8 +30,8 @@ DDialog {
             CoverArt { id: av; width: 36; height: 36; circle: true; imageKey: r.modelData.image || ""; placeholderIcon: "person"; requestSize: 72; anchors.verticalCenter: parent.verticalCenter }
             Column {
                 anchors.left: av.right; anchors.leftMargin: Ui.spacingM; anchors.right: mark.left; anchors.verticalCenter: parent.verticalCenter
-                StyledText { width: parent.width; text: r.modelData.title; font.strikeout: r.on }
-                StyledText { width: parent.width; visible: !!r.modelData.subtitle; text: r.modelData.subtitle || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; text: r.modelData.title; font.strikeout: r.on }
+                LineText { width: parent.width; visible: !!r.modelData.subtitle; text: r.modelData.subtitle || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
             }
             DIcon { id: mark; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: r.on ? "remove_circle" : "remove_circle_outline"; color: r.on ? Theme.error : Theme.onSurfaceVariant }
         }

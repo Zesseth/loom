@@ -64,7 +64,7 @@ Popup {
             opacity: rowMouse.pressed ? Ui.pressOpacity : rowMouse.containsMouse ? Ui.hoverOpacity : 0
         }
         MouseArea { id: rowMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mr.picked() }
-        StyledText {
+        LineText {
             anchors.left: parent.left
             anchors.leftMargin: Ui.spacingM
             anchors.right: moreBtn.visible ? moreBtn.left : parent.right
@@ -98,7 +98,7 @@ Popup {
             }
         }
         Rectangle { visible: root.topItems.length > 0; width: col.width; height: 9; color: "transparent"; Rectangle { anchors.centerIn: parent; width: parent.width - Ui.spacingS * 2; height: 1; color: Theme.outlineVariant } }
-        StyledText {
+        LineText {
             visible: root.presets.length === 0
             width: col.width
             leftPadding: Ui.spacingM

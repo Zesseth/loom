@@ -39,12 +39,12 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                StyledText { width: parent.width; text: row.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge }
-                StyledText { width: parent.width; visible: !!row.modelData.artist; text: row.modelData.artist || ""; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; text: row.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge }
+                LineText { width: parent.width; visible: !!row.modelData.artist; text: row.modelData.artist || ""; color: Theme.onSurfaceVariant }
             }
         }
     }
-    StyledText {
+    LineText {
         anchors.centerIn: parent
         visible: root.tracks.length === 0
         text: "No tracks available"

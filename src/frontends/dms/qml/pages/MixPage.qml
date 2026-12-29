@@ -59,8 +59,8 @@ Flickable {
                 y: Ui.compact ? hc.y + hc.height + Ui.spacingL : Ui.spacingL + Math.max(0, hc.height - height)
                 width: parent.width - x - Ui.spacingL
                 spacing: Ui.spacingS
-                StyledText { text: (root.mix.label || "Daily Mix").toUpperCase(); font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; font.letterSpacing: 1; color: Theme.primary }
-                StyledText {
+                LineText { text: (root.mix.label || "Daily Mix").toUpperCase(); font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; font.letterSpacing: 1; color: Theme.primary }
+                LineText {
                     width: parent.width
                     text: root.mix.title || ""
                     font.family: Ui.displayFamily(text)
@@ -68,14 +68,14 @@ Flickable {
                     font.pixelSize: Ui.compact ? Ui.fontSizeXXLarge : Ui.fontSizeDisplayMedium
                     wrapMode: Text.WordWrap
                 }
-                StyledText {
+                LineText {
                     width: parent.width
                     visible: text !== ""
                     text: typeof root.mix.touchstones === "string" ? root.mix.touchstones : Array.prototype.map.call(root.mix.touchstones || [], t => typeof t === "string" ? t : (t.name || "")).join(", ")
                     color: Theme.onSurfaceVariant
                     wrapMode: Text.WordWrap
                 }
-                StyledText {
+                LineText {
                     text: [root.mix.counts || (root.mix.trackCount === 1 ? "1 track" : (root.mix.trackCount || 0) + " tracks"), root.mix.lengthSeconds ? root.lengthText(root.mix.lengthSeconds) : ""].filter(x => !!x).join(" / ")
                     color: Theme.onSurfaceVariant
                 }
@@ -98,7 +98,7 @@ Flickable {
                 }
             }
         }
-        StyledText {
+        LineText {
             visible: !!root.mix.itemsError
             width: parent.width
             text: root.mix.itemsError || ""
@@ -110,10 +110,10 @@ Flickable {
             visible: root.items.count > 0 && !Ui.compact
             width: parent.width
             leftPadding: Ui.spacingL + 44 + Ui.spacingM
-            StyledText { width: (parent.width - 200) * 0.4; text: "Title"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            StyledText { width: (parent.width - 200) * 0.3; text: "Artist"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            StyledText { width: (parent.width - 200) * 0.3; text: "Album"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            StyledText { text: "Length"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { width: (parent.width - 200) * 0.4; text: "Title"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { width: (parent.width - 200) * 0.3; text: "Artist"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { width: (parent.width - 200) * 0.3; text: "Album"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { text: "Length"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
         }
         Repeater {
             model: root.items
@@ -136,7 +136,7 @@ Flickable {
                     anchors.right: mrPlay.left
                     anchors.verticalCenter: parent.verticalCenter
                     readonly property real w: width - 60
-                    StyledText { width: Ui.compact ? parent.w : parent.w * 0.4; text: (mr.r.title || "") + (mr.r.isLive ? " Live" : ""); font.weight: Ui.fontWeightMedium }
+                    LineText { width: Ui.compact ? parent.w : parent.w * 0.4; text: (mr.r.title || "") + (mr.r.isLive ? " Live" : ""); font.weight: Ui.fontWeightMedium }
                     LinkText {
                         visible: !Ui.compact
                         width: parent.w * 0.3
@@ -151,7 +151,7 @@ Flickable {
                         linkEnabled: !!mr.r.albumKey
                         onActivated: Window.window.openAlbum(mr.r.albumKey)
                     }
-                    StyledText { width: 60; horizontalAlignment: Text.AlignRight; text: mr.r.trailing || (mr.r.length ? Ui.formatTime(mr.r.length) : ""); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: 60; horizontalAlignment: Text.AlignRight; text: mr.r.trailing || (mr.r.length ? Ui.formatTime(mr.r.length) : ""); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 }
                 // Roon's "play from here": PlayMix from_index (a mixItems row's `index`).
                 DIconButton {
@@ -183,12 +183,12 @@ Flickable {
         property bool asked: false
         function begin() { nameField.text = root.mix.saveName || ("Daily Mix: " + (root.mix.subject || "")); folder = ""; folderName = "All playlists"; asked = false; open(); }
         DTextField { id: nameField; width: parent.width; label: "Name"; error: saveDlg.asked && text.trim() === "" }
-        StyledText { visible: saveDlg.asked && nameField.text.trim() === ""; text: "Enter a valid name"; color: Theme.error }
-        StyledText { visible: !!root.mix.saveError; width: parent.width; text: root.mix.saveError || ""; color: Theme.error; wrapMode: Text.WordWrap }
+        LineText { visible: saveDlg.asked && nameField.text.trim() === ""; text: "Enter a valid name"; color: Theme.error }
+        LineText { visible: !!root.mix.saveError; width: parent.width; text: root.mix.saveError || ""; color: Theme.error; wrapMode: Text.WordWrap }
         Row {
             spacing: Ui.spacingM
             DIcon { name: "folder"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-            StyledText { text: saveDlg.folderName; anchors.verticalCenter: parent.verticalCenter }
+            LineText { text: saveDlg.folderName; anchors.verticalCenter: parent.verticalCenter }
             DButton {
                 id: folderBtn
                 variant: "text"; text: "Select Folder"

@@ -22,7 +22,7 @@ DDialog {
     function severityColor(sev) {
         return sev === "error" ? Theme.error : sev === "warning" ? Theme.tertiary : sev === "progress" ? Theme.primary : Theme.onSurfaceVariant;
     }
-    StyledText {
+    LineText {
         visible: root.items.length === 0
         width: parent.width
         text: "Nothing needs your attention."
@@ -30,7 +30,7 @@ DDialog {
     }
     // dialog_bgwork's "Next scheduled: Starting at 2 AM (in 5 hours)." (alerts.nextScheduled).
     readonly property var nextSched: a.nextScheduled || null
-    StyledText {
+    LineText {
         visible: !!root.nextSched && !!root.nextSched.text
         width: parent.width
         text: root.nextSched ? (root.nextSched.text || "") : ""
@@ -74,7 +74,7 @@ DDialog {
                     id: titleLine
                     width: parent.width
                     height: Math.max(titleText.implicitHeight, row.hasMore ? infoBtn.height : 0)
-                    StyledText {
+                    LineText {
                         id: titleText
                         anchors.left: parent.left
                         anchors.right: infoBtn.visible ? infoBtn.left : parent.right
@@ -104,7 +104,7 @@ DDialog {
                         padding: Ui.spacingM
                         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
                         background: Rectangle { color: Theme.inverseSurface; radius: Theme.radius("s") }
-                        contentItem: StyledText {
+                        contentItem: LineText {
                             text: row.it.detail || ""
                             color: Theme.inverseOnSurface
                             wrapMode: Text.WordWrap
@@ -113,9 +113,9 @@ DDialog {
                         }
                     }
                 }
-                StyledText { width: parent.width; text: row.it.text; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; text: row.it.text; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant }
                 // dialog_background_work_stale: "Next Scheduled: starting at 2 AM (in 5 hours)".
-                StyledText {
+                LineText {
                     visible: row.it.kind === "bgworkStale" && !!root.nextSched && !!root.nextSched.staleText
                     width: parent.width
                     text: root.nextSched ? (root.nextSched.staleText || "") : ""
@@ -130,7 +130,7 @@ DDialog {
                         height: parent.height; radius: 3; color: Theme.primary
                     }
                 }
-                StyledText {
+                LineText {
                     visible: row.hasMore && row.open
                     width: parent.width
                     text: row.it.detail || ""
@@ -170,16 +170,16 @@ DDialog {
     // "Clean up" / "Pause all" / "Resume all"; "No current exports." when there is none.
     readonly property var ex: Roon.exportRun || ({})
     readonly property bool hasExport: !!ex.status
-    StyledText { width: parent.width; topPadding: Ui.spacingL; text: "Exports"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
-    StyledText { visible: !root.hasExport; text: "No current exports."; color: Theme.onSurfaceVariant }
+    LineText { width: parent.width; topPadding: Ui.spacingL; text: "Exports"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+    LineText { visible: !root.hasExport; text: "No current exports."; color: Theme.onSurfaceVariant }
     Column {
         visible: root.hasExport
         width: parent.width
         spacing: Ui.spacingXS
-        StyledText { width: parent.width; text: root.ex.title || ""; font.weight: Ui.fontWeightMedium }
-        StyledText { width: parent.width; text: (root.ex.completedTrackCount || 0) + " of " + (root.ex.trackCount || 0) + " tracks"; color: Theme.onSurfaceVariant }
-        StyledText { visible: (root.ex.failedTrackCount || 0) > 0; text: root.ex.failedTrackCount === 1 ? "1 track failed" : root.ex.failedTrackCount + " tracks failed"; color: Theme.error }
-        StyledText { width: parent.width; text: "To get a detailed view of your completed, failed, or in-progress exports, check the exports list."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; font.pixelSize: Ui.fontSizeSmall }
+        LineText { width: parent.width; text: root.ex.title || ""; font.weight: Ui.fontWeightMedium }
+        LineText { width: parent.width; text: (root.ex.completedTrackCount || 0) + " of " + (root.ex.trackCount || 0) + " tracks"; color: Theme.onSurfaceVariant }
+        LineText { visible: (root.ex.failedTrackCount || 0) > 0; text: root.ex.failedTrackCount === 1 ? "1 track failed" : root.ex.failedTrackCount + " tracks failed"; color: Theme.error }
+        LineText { width: parent.width; text: "To get a detailed view of your completed, failed, or in-progress exports, check the exports list."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; font.pixelSize: Ui.fontSizeSmall }
         Row {
             spacing: Ui.spacingS
             DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Clean up"; enabled: !!root.ex.dest && !root.ex.running; onClicked: Roon.muse("exportCleanUp") }

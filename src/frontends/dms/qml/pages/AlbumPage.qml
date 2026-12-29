@@ -147,7 +147,7 @@ Flickable {
             spacing: Ui.spacingM
             topPadding: Ui.spacingXXL
             BusyIndicator { visible: root.album.status === "InProgress"; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
-            StyledText {
+            LineText {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: root.album.statusText || (root.album.status === "Deleted" ? "This album has been deleted." : "")
@@ -199,13 +199,13 @@ Flickable {
                 y: Ui.compact ? cover.y + cover.height + Ui.spacingL : Ui.spacingL + Math.max(0, cover.height - height)
                 spacing: Ui.spacingM
                 // Roon puts the release date above the title.
-                StyledText {
+                LineText {
                     width: parent.width
                     visible: text !== ""
                     text: root.album.date || ""
                     color: Theme.onSurfaceVariant
                 }
-                StyledText {
+                LineText {
                     id: albumTitle
                     width: parent.width
                     text: root.album.title || ""
@@ -225,7 +225,7 @@ Flickable {
                     spacing: Ui.spacingM
                     visible: root.album.identified === false || !!root.album.isDuplicate
                     LinkText { visible: root.album.identified === false; text: "Unidentified"; color: Theme.error; onActivated: Ui.editRequested("album", root.album.oid || "") }
-                    StyledText { visible: !!root.album.isDuplicate; text: "Duplicate"; color: Theme.onSurfaceVariant }
+                    LineText { visible: !!root.album.isDuplicate; text: "Duplicate"; color: Theme.onSurfaceVariant }
                 }
                 // "N Images" (the gallery) and "1 PDF" / "N PDFs" (the document picker).
                 Row {
@@ -249,7 +249,7 @@ Flickable {
                     color: Theme.primary
                     onActivated: performersMenu.open()
                 }
-                StyledText { width: parent.width; visible: !(root.album.artists || []).length; text: root.album.artist || ""; font.pixelSize: Ui.fontSizeXLarge; color: Theme.primary }
+                LineText { width: parent.width; visible: !(root.album.artists || []).length; text: root.album.artist || ""; font.pixelSize: Ui.fontSizeXLarge; color: Theme.primary }
                 // The album type is a plain label (it does nothing), then the genres as chips
                 // (each opens its genre page): only things you can press look like chips.
                 Flow {
@@ -257,7 +257,7 @@ Flickable {
                     width: parent.width
                     spacing: Ui.spacingS
                     visible: !!root.album.typeName || (root.album.genres || []).length > 0
-                    StyledText {
+                    LineText {
                         visible: !!root.album.typeName
                         height: 32
                         text: root.album.typeName || ""
@@ -265,7 +265,7 @@ Flickable {
                         color: Theme.onSurfaceVariant
                         rightPadding: (root.album.genres || []).length ? Ui.spacingXS : 0
                     }
-                    StyledText {
+                    LineText {
                         visible: root.hiddenAlbum
                         height: 32
                         text: "Hidden"
@@ -288,7 +288,7 @@ Flickable {
                     width: parent.width
                     spacing: Ui.spacingM
                     visible: !!root.album.oid
-                    StyledText { height: stars.height; verticalAlignment: Text.AlignVCenter; text: "Rating"; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant }
+                    LineText { height: stars.height; verticalAlignment: Text.AlignVCenter; text: "Rating"; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant }
                     // The stars (hers, else the editorial one) open Roon's rating menu (menu_albumdetails_rating).
                     StarRating {
                         id: stars
@@ -388,8 +388,8 @@ Flickable {
                     CoverArt { width: 44; height: 44; imageKey: root.album.image || ""; radius: Theme.radius("s"); anchors.verticalCenter: parent.verticalCenter }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        StyledText { text: root.album.title || ""; font.weight: Ui.fontWeightMedium }
-                        StyledText { text: modelData.text || ""; color: Theme.primary }
+                        LineText { text: root.album.title || ""; font.weight: Ui.fontWeightMedium }
+                        LineText { text: modelData.text || ""; color: Theme.primary }
                     }
                 }
             }
@@ -434,7 +434,7 @@ Flickable {
             dialogWidth: 460
             onClosed: Roon.muse("discVersionsClear")
             BusyIndicator { visible: !!discVersions.dv.loading; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
-            StyledText { visible: discVersions.dv.status === "notfound"; text: "This album was not found."; color: Theme.error }
+            LineText { visible: discVersions.dv.status === "notfound"; text: "This album was not found."; color: Theme.error }
             Repeater {
                 model: discVersions.dv.rows || []
                 delegate: ListRow {
@@ -445,8 +445,8 @@ Flickable {
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width
-                        StyledText { width: parent.width; text: modelData.version || modelData.title || ""; font.weight: Ui.fontWeightMedium }
-                        StyledText {
+                        LineText { width: parent.width; text: modelData.version || modelData.title || ""; font.weight: Ui.fontWeightMedium }
+                        LineText {
                             width: parent.width
                             text: [modelData.tracksText || "", modelData.formatText || modelData.format || "", modelData.isLocal ? "Library" : "", modelData.onTidal ? "TIDAL" : "", modelData.onQobuz ? "Qobuz" : "", modelData.onKkbox ? "KKBOX" : ""].filter(x => !!x).join(" · ")
                             color: Theme.onSurfaceVariant
@@ -473,7 +473,7 @@ Flickable {
             visible: mentions.length > 0
             width: parent.width
             spacing: Ui.spacingS
-            StyledText { text: "Mentioned in this review"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+            LineText { text: "Mentioned in this review"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
             Flow {
                 width: parent.width
                 spacing: Ui.spacingS
@@ -507,7 +507,7 @@ Flickable {
                         width: Math.max(120, label.implicitWidth + Ui.spacingXL * 2)
                         height: 48
                         StateLayer { radius: 0; hovered: ta.containsMouse; pressed: ta.pressed }
-                        StyledText {
+                        LineText {
                             id: label
                             anchors.centerIn: parent
                             text: tab.modelData.text
@@ -541,8 +541,8 @@ Flickable {
                 visible: parent.libraryRows.length > 1
                 width: parent.width
                 spacing: Ui.spacingXS
-                StyledText { text: "Group alternate versions"; font.weight: Ui.fontWeightMedium }
-                StyledText {
+                LineText { text: "Group alternate versions"; font.weight: Ui.fontWeightMedium }
+                LineText {
                     width: parent.width
                     text: "Groups multiple versions of the same album so they appear as a single cover in Loom. You can still access every version of the album by clicking Other versions of this album."
                     color: Theme.onSurfaceVariant
@@ -575,7 +575,7 @@ Flickable {
                     visible: rows.length > 0
                     width: parent.width
                     spacing: 2
-                    StyledText {
+                    LineText {
                         text: vgroup.modelData.label + " · " + vgroup.rows.length
                         topPadding: Ui.spacingM; bottomPadding: Ui.spacingXS
                         font.weight: Ui.fontWeightMedium
@@ -617,11 +617,11 @@ Flickable {
                                     spacing: Ui.spacingXS
                                     // Round 3: `primary` marks the version of the group that is not a duplicate of another (inferred by loomd).
                                     DIcon { visible: !!vrow.modelData.primary; anchors.verticalCenter: parent.verticalCenter; name: "star"; size: Ui.iconSizeSmall; filled: true; color: Theme.primary }
-                                    StyledText { width: parent.width - (vrow.modelData.primary ? Ui.iconSizeSmall + Ui.spacingXS : 0); text: vrow.modelData.title; font.weight: Ui.fontWeightMedium; elide: Text.ElideRight }
+                                    LineText { width: parent.width - (vrow.modelData.primary ? Ui.iconSizeSmall + Ui.spacingXS : 0); text: vrow.modelData.title; font.weight: Ui.fontWeightMedium; elide: Text.ElideRight }
                                 }
-                                StyledText { width: parent.width; text: [vrow.modelData.artist || "", vrow.modelData.primary ? "Primary version" : "", vrow.modelData.grouped ? "Grouped" : ""].filter(x => x !== "").join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                                StyledText { visible: Ui.compact && text !== ""; width: parent.width; text: vrow.statusText; color: vrow.modelData.current ? Theme.primary : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                                StyledText {
+                                LineText { width: parent.width; text: [vrow.modelData.artist || "", vrow.modelData.primary ? "Primary version" : "", vrow.modelData.grouped ? "Grouped" : ""].filter(x => x !== "").join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { visible: Ui.compact && text !== ""; width: parent.width; text: vrow.statusText; color: vrow.modelData.current ? Theme.primary : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText {
                                     visible: Ui.compact && text !== ""
                                     width: parent.width
                                     wrapMode: Text.Wrap; maximumLineCount: 2
@@ -642,10 +642,10 @@ Flickable {
                                 anchors.rightMargin: Ui.spacingS
                                 anchors.verticalCenter: parent.verticalCenter
                                 readonly property real cap: Math.max(120, vrow.width * 0.4)   // a long storage location elides instead of running under the cover
-                                StyledText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; text: vrow.statusText; color: vrow.modelData.current ? Theme.primary : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                                StyledText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; text: vrow.modelData.formatText || vrow.modelData.format || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                                StyledText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; visible: !!vrow.modelData.dynamicRange; text: "Dynamic range " + (vrow.modelData.dynamicRange || ""); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                                StyledText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; visible: vrow.storageText !== ""; text: vrow.storageText; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; text: vrow.statusText; color: vrow.modelData.current ? Theme.primary : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; text: vrow.modelData.formatText || vrow.modelData.format || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; visible: !!vrow.modelData.dynamicRange; text: "Dynamic range " + (vrow.modelData.dynamicRange || ""); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; visible: vrow.storageText !== ""; text: vrow.storageText; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                                 DButton {
                                     anchors.right: parent.right
                                     visible: !!vrow.modelData.canAddToLibrary
@@ -704,13 +704,13 @@ Flickable {
             spacing: 2
             readonly property var rows: [["Label", (root.album.labels || []).map(l => l.name || l).join(", ")], ["Country", root.album.country || ""],
                                          ["Product", root.album.productCode || ""], ["Catalog", root.album.catalogNumber || ""]].filter(r => r[1] !== "")
-            StyledText { visible: parent.rows.length > 0; text: "Release information"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+            LineText { visible: parent.rows.length > 0; text: "Release information"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
             Repeater {
                 model: parent.rows
                 delegate: Row {
                     required property var modelData
                     spacing: Ui.spacingL
-                    StyledText { width: 100; text: modelData[0]; color: Theme.onSurfaceVariant }
+                    LineText { width: 100; text: modelData[0]; color: Theme.onSurfaceVariant }
                     LinkText { text: modelData[1]; linkEnabled: modelData[0] === "Label"; color: linkEnabled ? Theme.primary : Theme.onSurface; onActivated: Window.window.openLabel((root.album.labels || [])[0].name || (root.album.labels || [])[0]) }
                 }
             }
@@ -757,8 +757,8 @@ Flickable {
                             requestSize: 300
                         }
                         Item { width: 1; height: Ui.spacingXS }
-                        StyledText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: person.modelData.name; font.weight: Ui.fontWeightMedium }
-                        StyledText {
+                        LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: person.modelData.name; font.weight: Ui.fontWeightMedium }
+                        LineText {
                             width: parent.width
                             height: roleMetrics.height * 2
                             verticalAlignment: Text.AlignTop
@@ -772,7 +772,7 @@ Flickable {
                             lineHeight: roleMetrics.height
                             FontMetrics { id: roleMetrics; font.family: Theme.fontFamily; font.pixelSize: Ui.fontSizeSmall }
                         }
-                        StyledText {
+                        LineText {
                             id: countLink
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
@@ -816,7 +816,7 @@ Flickable {
                 anchors.centerIn: parent
                 spacing: Ui.spacingS
                 DIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "group"; size: Ui.iconSizeLarge; color: Theme.onSurfaceVariant }
-                StyledText {
+                LineText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.album.credited === undefined ? "Loading the credits…" : "Loom has no credits for this album."
                     color: Theme.onSurfaceVariant
@@ -901,10 +901,10 @@ Flickable {
             Row {
                 visible: !!root.creditFilter
                 spacing: Ui.spacingL
-                StyledText { text: root.creditFilter ? (root.shownTracks.length === 1 ? "1 track with " : root.shownTracks.length + " tracks with ") + root.creditFilter.name : ""; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                LineText { text: root.creditFilter ? (root.shownTracks.length === 1 ? "1 track with " : root.shownTracks.length + " tracks with ") + root.creditFilter.name : ""; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                 LinkText { text: "View complete album"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter; onActivated: root.creditFilter = null }
             }
-            StyledText {
+            LineText {
                 visible: root.shownTracks.length === 0 && (root.album.tracks || []).length > 0
                 text: "No tracks match."
                 color: Theme.onSurfaceVariant
@@ -953,12 +953,12 @@ Flickable {
                             }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
-                                StyledText {
+                                LineText {
                                     text: trackWrap.discMeta.title || ("Disc " + trackWrap.discNum)
                                     font.pixelSize: Ui.fontSizeLarge
                                     font.weight: Ui.fontWeightMedium
                                 }
-                                StyledText {
+                                LineText {
                                     readonly property int tc: trackWrap.discMeta.tracks || 0
                                     readonly property int sec: trackWrap.discMeta.lengthSeconds || 0
                                     text: [trackWrap.discMeta.date || "", tc ? (tc === 1 ? "1 song" : tc + " songs") + (sec > 0 ? " " + Ui.formatTime(sec) : "") : ""].filter(x => !!x).join(" · ")
@@ -1030,7 +1030,7 @@ Flickable {
                                 color: tr.ticked ? Theme.primary : Theme.onSurfaceVariant
                             }
                         }
-                        StyledText {
+                        LineText {
                             id: num
                             anchors.left: lead.right
                             anchors.leftMargin: Roon.showTrackNumbers ? Ui.spacingS : 0
@@ -1048,8 +1048,8 @@ Flickable {
                             anchors.right: dur.left
                             anchors.rightMargin: Ui.spacingL
                             anchors.verticalCenter: parent.verticalCenter
-                            StyledText { width: parent.width; text: tr.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge }
-                            StyledText {
+                            LineText { width: parent.width; text: tr.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge }
+                            LineText {
                                 visible: !!root.album.mixedFormats && !!tr.modelData.format
                                 width: parent.width
                                 text: tr.modelData.format || ""
@@ -1066,7 +1066,7 @@ Flickable {
                             CreditLine { width: parent.width; visible: people.length > 0; label: "Libretto by"; people: tr.modelData.librettistsBy || []; onOpenArtist: key => root.openArtist(key) }
                             CreditLine { width: parent.width; visible: people.length > 0; label: "Conducted by"; people: tr.modelData.conductedBy || []; onOpenArtist: key => root.openArtist(key) }
                             CreditLine { width: parent.width; visible: people.length > 0; label: "Ensemble"; people: tr.modelData.ensembles || []; onOpenArtist: key => root.openArtist(key) }
-                            StyledText {
+                            LineText {
                                 width: parent.width
                                 visible: text !== ""
                                 text: [tr.modelData.location || "", tr.modelData.performanceDate || "", root.album.mixedFormats && tr.modelData.format ? tr.modelData.format : "", tr.modelData.kbps ? tr.modelData.kbps + " kbps" : ""].filter(x => !!x).join(" · ")
@@ -1098,7 +1098,7 @@ Flickable {
                                     anchors.centerIn: parent
                                     spacing: 2
                                     DIcon { name: parent.parent.libraryOnly ? "library_music" : "album"; size: Ui.iconSizeSmall; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-                                    StyledText { text: parent.parent.count; color: Theme.primary; font.pixelSize: Ui.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter }
+                                    LineText { text: parent.parent.count; color: Theme.primary; font.pixelSize: Ui.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter }
                                 }
                                 MouseArea {
                                     id: recMouse
@@ -1136,7 +1136,7 @@ Flickable {
                                 anchors.verticalCenter: parent.verticalCenter
                                 onClicked: Roon.trackAction(tr.modelData.oid, tr.modelData.favorite ? "unfavorite" : "favorite")
                             }
-                            StyledText {
+                            LineText {
                                 width: 44
                                 horizontalAlignment: Text.AlignRight
                                 anchors.verticalCenter: parent.verticalCenter
@@ -1149,7 +1149,7 @@ Flickable {
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 2
                                 DIcon { name: "play_arrow"; filled: true; size: Ui.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                                StyledText { text: tr.modelData.plays || 0; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter; font.features: { "tnum": 1 } }
+                                LineText { text: tr.modelData.plays || 0; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter; font.features: { "tnum": 1 } }
                                 MouseArea { id: playsHover; width: 44; height: parent.height; hoverEnabled: true; acceptedButtons: Qt.NoButton }
                                 Loader { active: playsHover.containsMouse && !!tr.modelData.lastPlayed; sourceComponent: Item { DTooltip { target: playsHover; text: "Last played " + tr.modelData.lastPlayed } } }
                             }
@@ -1275,7 +1275,7 @@ Flickable {
                 height: 22
                 radius: 11
                 color: current ? Theme.secondaryContainer : Theme.withAlpha(Theme.surfaceContainerHigh, 0.9)
-                StyledText { id: lbl; anchors.centerIn: parent; text: "Disc " + modelData; font.pixelSize: Ui.fontSizeSmall; font.weight: parent.current ? Ui.fontWeightBold : Theme.fontWeight }
+                LineText { id: lbl; anchors.centerIn: parent; text: "Disc " + modelData; font.pixelSize: Ui.fontSizeSmall; font.weight: parent.current ? Ui.fontWeightBold : Theme.fontWeight }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (parent.head) root.contentY = Math.max(0, Math.min(root.contentHeight - root.height, parent.headY - Ui.spacingS)) }
             }
         }
@@ -1287,7 +1287,7 @@ Flickable {
         function openFor(p) { person = p || ({}); open(); }
         heading: person.name || ""
         dialogWidth: 520
-        StyledText { text: "Credited on " + (root.album.title || ""); color: Theme.onSurfaceVariant }
+        LineText { text: "Credited on " + (root.album.title || ""); color: Theme.onSurfaceVariant }
         Repeater {
             model: (root.album.tracks || []).map((t, i) => Object.assign({ _i: i }, t)).filter(t => creditedOn.person.key && root.personIn(t, creditedOn.person.key))
             delegate: ListRow {
@@ -1298,13 +1298,13 @@ Flickable {
                 Row {
                     anchors.fill: parent
                     spacing: Ui.spacingM
-                    StyledText { width: 28; text: String(modelData.number || modelData._i + 1); color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { width: 28; text: String(modelData.number || modelData._i + 1); color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     Column {
                         width: parent.width - 28 - 60 - Ui.spacingM * 2
                         anchors.verticalCenter: parent.verticalCenter
-                        StyledText { width: parent.width; text: modelData.title || ""; font.weight: Ui.fontWeightMedium }
+                        LineText { width: parent.width; text: modelData.title || ""; font.weight: Ui.fontWeightMedium }
                     }
-                    StyledText { width: 60; horizontalAlignment: Text.AlignRight; text: Ui.formatTime(modelData.length || 0); color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { width: 60; horizontalAlignment: Text.AlignRight; text: Ui.formatTime(modelData.length || 0); color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
         }
@@ -1315,9 +1315,9 @@ Flickable {
         id: ratingMenu
         heading: "Rating"
         dialogWidth: 340
-        StyledText { text: "Editorial rating"; color: Theme.onSurfaceVariant }
+        LineText { text: "Editorial rating"; color: Theme.onSurfaceVariant }
         StarRating { editable: false; value: root.album.rating !== undefined ? root.album.rating : -1 }
-        StyledText { text: "Your rating"; color: Theme.onSurfaceVariant }
+        LineText { text: "Your rating"; color: Theme.onSurfaceVariant }
         StarRating {
             value: root.album.profileRating !== undefined ? root.album.profileRating : -1
             onRated: n => Roon.muse("albumRating", n > 0 && n !== root.album.profileRating ? { oid: root.album.oid, stars: n } : { oid: root.album.oid, clear: true })

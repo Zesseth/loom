@@ -70,7 +70,7 @@ DDialog {
                     onShare: site => Ui.shareCard(site, "My Year On Record " + root.year, root.copy)
                 }
             }
-            StyledText {
+            LineText {
                 width: parent.width
                 text: "For Mastodon and Bluesky the card is copied first. Paste it into your post."
                 font.pixelSize: Ui.fontSizeSmall

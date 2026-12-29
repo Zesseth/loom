@@ -44,7 +44,7 @@ Popup {
         id: body
         padding: Ui.spacingL
         spacing: Ui.spacingM
-        StyledText { text: "Notifications"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
+        LineText { text: "Notifications"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
         EmptyState { compact: true; visible: root.items.length === 0; width: root.width - Ui.spacingL * 2; icon: "notifications"; text: "You have no notifications." }
         Flickable {
             width: root.width - Ui.spacingL * 2
@@ -76,9 +76,9 @@ Popup {
                                 visible: card.modelData.status === "Delivered"
                                 spacing: Ui.spacingXS
                                 Rectangle { width: 8; height: 8; radius: 4; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-                                StyledText { text: "New"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+                                LineText { text: "New"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.primary }
                             }
-                            StyledText {
+                            LineText {
                                 width: parent.width
                                 text: card.n.title || ""
                                 font.family: Ui.displayFamily(text)
@@ -88,7 +88,7 @@ Popup {
                                 wrapMode: Text.WordWrap
                                 elide: Text.ElideNone
                             }
-                            StyledText { width: parent.width; text: card.n.body || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                            LineText { width: parent.width; text: card.n.body || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                             Item { width: 1; height: Ui.spacingXS; visible: actionBtn.visible }
                             DButton {
                                 id: actionBtn

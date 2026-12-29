@@ -45,7 +45,7 @@ Popup {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         spacing: Ui.spacingL
-        StyledText { text: "Create Smart Playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+        LineText { text: "Create Smart Playlist"; font.pixelSize: Ui.fontSizeXXLarge }
         // The summary card: ALBUM FOCUS / TRACK FOCUS, the focus as chips ("Not " before the left-out ones), the sort, "Edit Focus".
         Rectangle {
             width: parent.width
@@ -57,7 +57,7 @@ Popup {
                 x: Ui.spacingL; y: Ui.spacingL
                 width: parent.width - Ui.spacingL * 2
                 spacing: Ui.spacingS
-                StyledText { text: root.page === "tracks" ? "TRACK FOCUS" : "ALBUM FOCUS"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightBold; font.letterSpacing: 0.8; color: Theme.onSurfaceVariant }
+                LineText { text: root.page === "tracks" ? "TRACK FOCUS" : "ALBUM FOCUS"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightBold; font.letterSpacing: 0.8; color: Theme.onSurfaceVariant }
                 Flow {
                     width: parent.width
                     spacing: Ui.spacingS
@@ -66,7 +66,7 @@ Popup {
                         delegate: DChip { required property var modelData; selected: true; text: (modelData.exclude ? "Not " : "") + modelData.text }
                     }
                 }
-                StyledText { visible: root.sortedBy !== ""; text: root.sortedBy; color: Theme.onSurfaceVariant }
+                LineText { visible: root.sortedBy !== ""; text: root.sortedBy; color: Theme.onSurfaceVariant }
                 LinkText { text: "Edit Focus"; color: Theme.primary; onActivated: { root.close(); root.editFocus(); } }
             }
         }
@@ -86,7 +86,7 @@ Popup {
                 clip: true
                 selectByMouse: true
                 onAccepted: root.create()
-                StyledText {
+                LineText {
                     visible: nameField.text === ""
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Playlist name"
@@ -95,7 +95,7 @@ Popup {
                 }
             }
         }
-        StyledText { visible: root.problem !== ""; width: parent.width; text: root.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: root.problem !== ""; width: parent.width; text: root.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         Row {
             anchors.right: parent.right
             spacing: Ui.spacingS

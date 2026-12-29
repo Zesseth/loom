@@ -99,8 +99,8 @@ Popup {
         readonly property var d: Roon.playlistDuplicates
         heading: d.title || "Duplicate tracks found"
         dialogWidth: 420
-        StyledText { width: parent.width; text: dupDialog.d.text || ""; wrapMode: Text.WordWrap }
-        StyledText { width: parent.width; visible: !!dupDialog.d.detail; text: dupDialog.d.detail || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { width: parent.width; text: dupDialog.d.text || ""; wrapMode: Text.WordWrap }
+        LineText { width: parent.width; visible: !!dupDialog.d.detail; text: dupDialog.d.detail || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
         onClosed: { Roon.muse("clearPlaylistDuplicates"); root.pendingPlaylist = ""; root.pendingNew = ""; }
         // Roon's buttons for the case (addmenu.broo:3816-3819), as loomd sends them: [{label, action: add | addNew | cancel}].
         // `addNew` ("Skip duplicates" / "Add only new tracks") adds with exclude_duplicates.
@@ -150,7 +150,7 @@ Popup {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         spacing: Ui.spacingL
-        StyledText { text: "Add to playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+        LineText { text: "Add to playlist"; font.pixelSize: Ui.fontSizeXXLarge }
         // Roon's v2 picker: "Recent", "All" (folders, then playlists by name) and "Search".
         Row {
             spacing: Ui.spacingS
@@ -161,7 +161,7 @@ Popup {
             visible: root.tab === "all" && root.folder !== ""
             spacing: Ui.spacingS
             DIconButton { icon: "arrow_back"; tooltip: "Back"; buttonSize: 32; onClicked: root.folder = ((Roon.playlistFolders || []).find(f => f.id === root.folder) || {}).parentId || "" }
-            StyledText { anchors.verticalCenter: parent.verticalCenter; text: ((Roon.playlistFolders || []).find(f => f.id === root.folder) || {}).name || ""; font.weight: Ui.fontWeightMedium }
+            LineText { anchors.verticalCenter: parent.verticalCenter; text: ((Roon.playlistFolders || []).find(f => f.id === root.folder) || {}).name || ""; font.weight: Ui.fontWeightMedium }
         }
         Column {
             visible: root.tab === "all"
@@ -171,7 +171,7 @@ Popup {
                 model: root.tab === "all" ? (Roon.playlistFolders || []).filter(f => (f.parentId || "") === root.folder && !f.tidal).sort((a, b) => String(a.name).localeCompare(String(b.name))) : []
                 delegate: ListRow { required property var modelData; width: parent.width; height: 48; onClicked: root.folder = modelData.id
                     DIcon { id: fic; anchors.verticalCenter: parent.verticalCenter; name: "folder"; color: Theme.primary }
-                    StyledText { anchors.left: fic.right; anchors.leftMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name } }
+                    LineText { anchors.left: fic.right; anchors.leftMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name } }
             }
         }
         // New playlist: name it, Enter or Create makes it with this item in it.
@@ -198,7 +198,7 @@ Popup {
                 selectionColor: Theme.withAlpha(Theme.primary, 0.3)
                 selectedTextColor: Theme.onSurface
                 onAccepted: root.create()
-                StyledText {
+                LineText {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !newName.text && !newName.activeFocus
                     text: "New playlist"
@@ -250,12 +250,12 @@ Popup {
                     anchors.leftMargin: Ui.spacingM
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText { width: parent.width; text: pl.modelData.title; font.weight: Ui.fontWeightMedium }
-                    StyledText { width: parent.width; text: pl.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; text: pl.modelData.title; font.weight: Ui.fontWeightMedium }
+                    LineText { width: parent.width; text: pl.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 }
             }
         }
-        StyledText {
+        LineText {
             visible: root.targets.length === 0
             width: parent.width
             wrapMode: Text.WordWrap

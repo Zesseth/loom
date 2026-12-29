@@ -87,8 +87,8 @@ Popup {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         spacing: Ui.spacingL
-        StyledText { text: root.heading; font.pixelSize: Ui.fontSizeXXLarge }
-        StyledText {
+        LineText { text: root.heading; font.pixelSize: Ui.fontSizeXXLarge }
+        LineText {
             visible: !root.asksName
             width: parent.width
             text: root.message

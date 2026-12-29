@@ -154,11 +154,11 @@ Item {
             Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             spacing: Ui.spacingL
-            StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Create playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Create playlist"; font.pixelSize: Ui.fontSizeXXLarge }
             Column {
                 width: parent.width
                 spacing: Ui.spacingXS
-                StyledText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 NameField { id: createName; onAccepted: createDialog.create() }
             }
             Row {
@@ -191,18 +191,18 @@ Item {
             Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             spacing: Ui.spacingL
-            StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Edit playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Edit playlist"; font.pixelSize: Ui.fontSizeXXLarge }
             Column {
                 width: parent.width
                 spacing: Ui.spacingXS
-                StyledText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 NameField { id: editName; onAccepted: editDialog.save() }
             }
             Column {
                 visible: Roon.features.playlistTools
                 width: parent.width
                 spacing: Ui.spacingXS
-                StyledText { text: "Owner"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { text: "Owner"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 Flow {
                     width: parent.width
                     spacing: Ui.spacingS
@@ -226,7 +226,7 @@ Item {
                 visible: root.customFolders().length > 0
                 width: parent.width
                 spacing: Ui.spacingXS
-                StyledText { text: "Folder"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { text: "Folder"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 Flow {
                     width: parent.width
                     spacing: Ui.spacingS
@@ -254,15 +254,15 @@ Item {
                 visible: mine
                 width: parent.width
                 spacing: Ui.spacingXS
-                StyledText { visible: !!parent.ex.supportsCover; text: "Playlist image"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { visible: !!parent.ex.supportsCover; text: "Playlist image"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 Row {
                     visible: !!parent.ex.supportsCover && !parent.ex.readOnly
                     spacing: Ui.spacingS
                     DButton { variant: "tonal"; buttonHeight: Ui.buttonHeightXS; text: parent.parent.ex.hasCustomCover ? "Change image" : "Add image"; onClicked: if (!Ui.sandboxed) playlistCoverFile.open() }
                     DButton { visible: !!parent.parent.ex.hasCustomCover; variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Remove image"; onClicked: Roon.muse("playlistCover", { oid: root.subject.oid, remove: true }) }
                 }
-                StyledText { visible: !!parent.ex.coverError; width: parent.width; text: parent.ex.coverError || ""; color: Theme.error; wrapMode: Text.WordWrap }
-                StyledText { visible: !!parent.ex.readOnlyNote; width: parent.width; text: parent.ex.readOnlyNote || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap }
+                LineText { visible: !!parent.ex.coverError; width: parent.width; text: parent.ex.coverError || ""; color: Theme.error; wrapMode: Text.WordWrap }
+                LineText { visible: !!parent.ex.readOnlyNote; width: parent.width; text: parent.ex.readOnlyNote || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap }
                 DButton { visible: !!parent.ex.readOnly; variant: "tonal"; text: "Save a local copy"; onClicked: { Roon.muse("clonePlaylistToLocal", { oid: root.subject.oid }); editDialog.close(); } }
                 FileDialog {
                     id: playlistCoverFile
@@ -317,7 +317,7 @@ Item {
             Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             spacing: Ui.spacingL
-            StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: root.folderEditId !== "" ? "Rename folder" : "New folder"; font.pixelSize: Ui.fontSizeXXLarge }
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: root.folderEditId !== "" ? "Rename folder" : "New folder"; font.pixelSize: Ui.fontSizeXXLarge }
             // The folder's path (path_arrow): Playlists > ... > the folder, or "New Folder" for a new one.
             Flow {
                 width: parent.width
@@ -329,17 +329,17 @@ Item {
                         required property int index
                         spacing: Ui.spacingXS
                         DIcon { visible: index > 0; name: "chevron_right"; size: Ui.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                        StyledText { text: modelData; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                        LineText { text: modelData; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     }
                 }
             }
             Column {
                 width: parent.width
                 spacing: Ui.spacingXS
-                StyledText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 NameField { id: folderName; onAccepted: folderDialog.save() }
             }
-            StyledText { visible: folderDialog.problem !== ""; width: parent.width; text: folderDialog.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { visible: folderDialog.problem !== ""; width: parent.width; text: folderDialog.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             Row {
                 anchors.right: parent.right
                 spacing: Ui.spacingS
@@ -356,8 +356,8 @@ Item {
             Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             spacing: Ui.spacingL
-            StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: root.moveMode === "copy" ? "Copy playlist" : "Move playlist"; font.pixelSize: Ui.fontSizeXXLarge }
-            StyledText {
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: root.moveMode === "copy" ? "Copy playlist" : "Move playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+            LineText {
                 width: parent.width
                 color: Theme.onSurfaceVariant
                 wrapMode: Text.WordWrap
@@ -369,7 +369,7 @@ Item {
                 visible: root.moveMode === "copy"
                 width: parent.width
                 spacing: Ui.spacingXS
-                StyledText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                 NameField { id: copyName }
             }
             DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; iconName: "create_new_folder"; text: "New folder"; onClicked: { moveDialog.close(); root.newFolder(root.moveTarget); } }
@@ -403,8 +403,8 @@ Item {
             Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             spacing: Ui.spacingL
-            StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "New Smart Playlist"; font.pixelSize: Ui.fontSizeXXLarge }
-            StyledText {
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "New Smart Playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+            LineText {
                 width: parent.width
                 color: Theme.onSurfaceVariant
                 wrapMode: Text.WordWrap
@@ -424,9 +424,9 @@ Item {
                     Column {
                         id: spAlbIcText
                         anchors.left: spAlbIc.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        StyledText { width: parent.width; text: "Albums"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                        LineText { width: parent.width; text: "Albums"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
                         // wraps in a narrow dialog instead of running past the row's edge
-                        StyledText { width: parent.width; text: "Open My Albums Focus to build criteria and save a Smart Playlist."; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                        LineText { width: parent.width; text: "Open My Albums Focus to build criteria and save a Smart Playlist."; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     }
                 }
                 ListRow {
@@ -436,9 +436,9 @@ Item {
                     Column {
                         id: spTrkIcText
                         anchors.left: spTrkIc.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        StyledText { width: parent.width; text: "Tracks"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                        LineText { width: parent.width; text: "Tracks"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
                         // wraps in a narrow dialog instead of running past the row's edge
-                        StyledText { width: parent.width; text: "Create a dynamic track playlist from favourites or a text filter."; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                        LineText { width: parent.width; text: "Create a dynamic track playlist from favourites or a text filter."; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     }
                 }
             }
@@ -448,18 +448,18 @@ Item {
                 spacing: Ui.spacingM
                 Column {
                     width: parent.width; spacing: Ui.spacingXS
-                    StyledText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                     NameField { id: smartTrackName }
                 }
                 Column {
                     width: parent.width; spacing: Ui.spacingXS
-                    StyledText { text: "Text filter (optional)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { text: "Text filter (optional)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                     NameField { id: smartTrackFilter }
                 }
                 ListRow {
                     width: parent.width; height: 56; first: true; last: true; restColor: Theme.surfaceContainerLow
                     onClicked: root.smartTrackFavs = !root.smartTrackFavs
-                    StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Favourites only" }
+                    LineText { anchors.verticalCenter: parent.verticalCenter; text: "Favourites only" }
                     DToggle { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; checked: root.smartTrackFavs; onToggled: on => root.smartTrackFavs = on }
                 }
             }
@@ -487,8 +487,8 @@ Item {
             Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             spacing: Ui.spacingL
-            StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Delete playlist"; font.pixelSize: Ui.fontSizeXXLarge }
-            StyledText {
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Delete playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+            LineText {
                 width: parent.width
                 wrapMode: Text.Wrap
                 elide: Text.ElideNone
@@ -542,7 +542,7 @@ Item {
                 spacing: Ui.spacingM
                 opacity: mi.enabled ? 1 : 0.38
                 DIcon { name: mi.icon; size: Ui.iconSizeMedium; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                StyledText { text: mi.text; anchors.verticalCenter: parent.verticalCenter }
+                LineText { text: mi.text; anchors.verticalCenter: parent.verticalCenter }
             }
             MouseArea { id: mia; anchors.fill: parent; enabled: mi.enabled; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mi.clicked() }
         }
@@ -576,8 +576,8 @@ Item {
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     width: menu.width - 48 - Ui.spacingM - Ui.spacingS * 2 - menu.padding * 2
-                    StyledText { width: parent.width; text: root.subject.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
-                    StyledText {
+                    LineText { width: parent.width; text: root.subject.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                    LineText {
                         width: parent.width
                         text: root.subject.tracks === 1 ? "1 track" : (root.subject.tracks || 0) + " tracks"
                         color: Theme.onSurfaceVariant

@@ -28,7 +28,7 @@ DDialog {
             onToggled: on => root.picked = on ? root.picked.concat([modelData.key]) : root.picked.filter(k => k !== modelData.key)
         }
     }
-    StyledText { visible: root.warning !== ""; width: parent.width; text: root.warning; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone; topPadding: Ui.spacingS }
+    LineText { visible: root.warning !== ""; width: parent.width; text: root.warning; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone; topPadding: Ui.spacingS }
     buttons: [
         DButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
         DButton { variant: "filled"; text: "Revert"; enabled: root.picked.length > 0; onClicked: confirm.open() }

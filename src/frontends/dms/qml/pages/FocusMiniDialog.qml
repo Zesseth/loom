@@ -32,7 +32,7 @@ DDialog {
     Row {
         visible: root.sortable
         spacing: Ui.spacingM
-        StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Sort by"; color: Theme.onSurfaceVariant }
+        LineText { anchors.verticalCenter: parent.verticalCenter; text: "Sort by"; color: Theme.onSurfaceVariant }
         SortButton { page: root.page }
     }
     Repeater {
@@ -45,7 +45,7 @@ DDialog {
             spacing: Ui.spacingS
             Row {
                 spacing: Ui.spacingS
-                StyledText {
+                LineText {
                     text: col.modelData.title.toUpperCase()
                     font.pixelSize: Ui.fontSizeSmall
                     font.weight: Ui.fontWeightBold
@@ -83,7 +83,7 @@ DDialog {
                         onClicked: root.valueClicked(col.modelData, modelData)
                     }
                 }
-                StyledText {
+                LineText {
                     visible: (col.modelData.values || []).length === 0 && !!col.modelData.empty
                     text: col.modelData.empty || ""
                     color: Theme.onSurfaceVariant

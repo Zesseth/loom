@@ -33,7 +33,7 @@ Column {
         last: true
         restColor: Theme.surfaceContainerLow
         onClicked: Roon.muse("dspSet", { oid: root.showAllControl.oid, prop: "ShowAllChannels", value: !root.showAll })
-        StyledText { anchors.left: parent.left; anchors.right: showAllSw.left; anchors.verticalCenter: parent.verticalCenter; text: "Show all channels" }
+        LineText { anchors.left: parent.left; anchors.right: showAllSw.left; anchors.verticalCenter: parent.verticalCenter; text: "Show all channels" }
         DToggle {
             id: showAllSw
             anchors.right: parent.right
@@ -45,7 +45,7 @@ Column {
     Row {
         width: parent.width
         spacing: Ui.spacingS
-        StyledText {
+        LineText {
             width: parent.width - addBtn.width - Ui.spacingS
             anchors.verticalCenter: parent.verticalCenter
             text: "Operations"
@@ -129,7 +129,7 @@ Column {
                         }
                     }
                     DIcon { id: chev; anchors.left: grip.right; anchors.leftMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; name: card.open ? "expand_less" : "expand_more" }
-                    StyledText {
+                    LineText {
                         anchors.left: chev.right
                         anchors.leftMargin: Ui.spacingS
                         anchors.right: ctrls.left
@@ -218,7 +218,7 @@ Column {
                             delegate: Column {
                                 required property string modelData
                                 spacing: 2
-                                StyledText { text: modelData; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { text: modelData; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                                 NumberField {
                                     steppers: false
                                     width: 132
@@ -240,7 +240,7 @@ Column {
                     spacing: Ui.spacingM
                     Row {
                         spacing: Ui.spacingM
-                        StyledText { text: "Volume"; anchors.verticalCenter: parent.verticalCenter }
+                        LineText { text: "Volume"; anchors.verticalCenter: parent.verticalCenter }
                         NumberField {
                             from: -60; to: 24; step: 0.5; decimals: 1; unit: "dB"
                             value: card.f.gainDb === undefined || card.f.gainDb === null ? 0 : card.f.gainDb
@@ -272,7 +272,7 @@ Column {
                             required property int index
                             width: parent.width - Ui.spacingL * 2
                             spacing: Ui.spacingM
-                            StyledText { width: parent.width - 148 - Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ("Channel " + (index + 1)) }
+                            LineText { width: parent.width - 148 - Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ("Channel " + (index + 1)) }
                             NumberField {
                                 from: 0; to: 10000; step: 0.1; decimals: 2; unit: "ms"
                                 value: modelData.delayMs === null || modelData.delayMs === undefined ? 0 : modelData.delayMs
@@ -289,7 +289,7 @@ Column {
                     width: card.width
                     padding: Ui.spacingL
                     spacing: Ui.spacingS
-                    StyledText { text: "Mixing rules"; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+                    LineText { text: "Mixing rules"; font.weight: Ui.fontWeightMedium; color: Theme.primary }
                     // Roon's rule row: Input channel, Output channel ("<n>: <name>"), Gain (dB), Invert phase, ⋮ Remove.
                     Repeater {
                         model: (card.f.rules || []).filter(r => root.showAll || !r.hidden)
@@ -303,7 +303,7 @@ Column {
                             spacing: Ui.spacingM
                             Column {
                                 spacing: 2
-                                StyledText { text: "Input channel"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { text: "Input channel"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                                 ChoiceField {
                                     fieldWidth: 170
                                     options: rule.chanOptions
@@ -314,7 +314,7 @@ Column {
                             }
                             Column {
                                 spacing: 2
-                                StyledText { text: "Output channel"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { text: "Output channel"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                                 ChoiceField {
                                     fieldWidth: 170
                                     options: rule.chanOptions
@@ -325,7 +325,7 @@ Column {
                             }
                             Column {
                                 spacing: 2
-                                StyledText { text: "Gain (dB)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { text: "Gain (dB)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                                 NumberField {
                                     from: -60; to: 24; step: 0.5; decimals: 1; unit: "dB"
                                     value: rule.modelData.gainDb === null || rule.modelData.gainDb === undefined ? 0 : rule.modelData.gainDb
@@ -334,7 +334,7 @@ Column {
                             }
                             Column {
                                 spacing: 2
-                                StyledText { text: "Invert phase"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { text: "Invert phase"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                                 DToggle {
                                     checked: !!rule.modelData.invertPhase
                                     onToggled: on => Roon.muse("dspSet", { oid: rule.modelData.oid, prop: "InvertPhase", value: on })
@@ -377,11 +377,11 @@ Column {
         readonly property var chanOptions: chans.map((c, i) => ({ value: i, label: root.chLabel(c) }))
         heading: "Add mixing rule"
         onAboutToShow: { inIdx = 0; outIdx = 0; gain = 0; }
-        StyledText { text: "Input channel"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { text: "Input channel"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
         ChoiceField { width: parent.width; options: ruleDialog.chanOptions; value: ruleDialog.inIdx; onChoose: v => ruleDialog.inIdx = v }
-        StyledText { text: "Output channel"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { text: "Output channel"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
         ChoiceField { width: parent.width; options: ruleDialog.chanOptions; value: ruleDialog.outIdx; onChoose: v => ruleDialog.outIdx = v }
-        StyledText { text: "Gain (dB)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { text: "Gain (dB)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
         NumberField { from: -60; to: 24; step: 0.5; decimals: 1; value: ruleDialog.gain; onCommit: v => ruleDialog.gain = v }
         buttons: [
             DButton { variant: "text"; text: "Cancel"; onClicked: ruleDialog.close() },

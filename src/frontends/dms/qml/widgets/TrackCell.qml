@@ -70,7 +70,7 @@ Item {
         Row {
             width: parent.width
             spacing: Ui.spacingXS
-            StyledText {
+            LineText {
                 id: titleText
                 width: Math.min(implicitWidth, parent.width - (badge.visible ? badge.width + parent.spacing : 0))
                 text: root.title
@@ -101,7 +101,7 @@ Item {
         anchors.right: more.left
         anchors.top: texts.top
         spacing: Ui.spacingXS
-        StyledText {
+        LineText {
             anchors.right: parent.right
             height: titleText.height
             text: root.length

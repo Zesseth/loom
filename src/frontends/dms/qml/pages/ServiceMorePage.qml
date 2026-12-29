@@ -87,7 +87,7 @@ Item {
                     onMenuTriggered: action => { if (root.model.count) Roon.playHome("tracks", root.trackOids(), action); }
                 }
             }
-            StyledText {
+            LineText {
                 text: root.model ? (root.model.total + (root.kind === "tracks" ? " tracks" : root.kind === "artists" ? " artists" : root.kind === "albums" ? " albums" : " playlists")) : ""
                 color: Theme.onSurfaceVariant
             }
@@ -100,10 +100,10 @@ Item {
                 height: visible ? 32 : 0
                 leftPadding: Ui.spacingL
                 spacing: Ui.spacingM
-                StyledText { width: 44 + Ui.spacingM + tracksView.titleWidth; text: "Track"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; height: parent.height }
-                StyledText { width: tracksView.colWidth; text: "Artist"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; height: parent.height }
-                StyledText { width: tracksView.colWidth; text: "Album"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; height: parent.height }
-                StyledText { width: 56; text: "Length"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; horizontalAlignment: Text.AlignRight; height: parent.height }
+                LineText { width: 44 + Ui.spacingM + tracksView.titleWidth; text: "Track"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; height: parent.height }
+                LineText { width: tracksView.colWidth; text: "Artist"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; height: parent.height }
+                LineText { width: tracksView.colWidth; text: "Album"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; height: parent.height }
+                LineText { width: 56; text: "Length"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; horizontalAlignment: Text.AlignRight; height: parent.height }
             }
         }
     }
@@ -277,7 +277,7 @@ Item {
                     width: tracksView.titleWidth
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Ui.spacingXS
-                    StyledText {
+                    LineText {
                         id: tt
                         width: Math.min(implicitWidth, parent.width - 60)
                         text: row.model.title
@@ -312,7 +312,7 @@ Item {
                     }
                 }
             }
-            StyledText {
+            LineText {
                 anchors.right: more.left
                 anchors.rightMargin: Ui.spacingS
                 anchors.verticalCenter: parent.verticalCenter

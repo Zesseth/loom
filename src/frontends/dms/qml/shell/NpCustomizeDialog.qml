@@ -55,8 +55,8 @@ Popup {
             id: body
             width: parent.width
             spacing: Ui.spacingL
-            StyledText { text: "Customize"; font.pixelSize: Ui.fontSizeXXLarge }
-            StyledText {
+            LineText { text: "Customize"; font.pixelSize: Ui.fontSizeXXLarge }
+            LineText {
                 width: parent.width
                 text: "Pages to show, in this order."
                 color: Theme.onSurfaceVariant
@@ -128,7 +128,7 @@ Popup {
                                 checked: slot.checked
                                 onToggled: on => { pages.setProperty(slot.index, "checked", on); root.save(); }
                             }
-                            StyledText {
+                            LineText {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: root.names[slot.type] || slot.type
                                 font.pixelSize: Ui.fontSizeLarge
@@ -157,7 +157,7 @@ Popup {
                     checked: Roon.nowPlayingFormat
                     onToggled: on => Roon.nowPlayingFormat = on
                 }
-                StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Show track format"; font.pixelSize: Ui.fontSizeLarge }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Show track format"; font.pixelSize: Ui.fontSizeLarge }
             }
             Row {
                 spacing: Ui.spacingS
@@ -166,7 +166,7 @@ Popup {
                     checked: !!Roon.prefs.nowPlayingRotateArt
                     onToggled: on => Roon.setPref("nowPlayingRotateArt", on)
                 }
-                StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Album art: Cycle through gallery"; font.pixelSize: Ui.fontSizeLarge }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Album art: Cycle through gallery"; font.pixelSize: Ui.fontSizeLarge }
             }
 
             DButton {

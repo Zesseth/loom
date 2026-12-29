@@ -36,13 +36,13 @@ Column {
         readonly property bool stacked: Ui.compact && root.title !== "" && root.sortOptions.length > 0
         width: parent.width
         height: stacked ? 40 + Ui.spacingXS + Ui.buttonHeightXS : 40
-        StyledText { id: head; y: (40 - height) / 2; text: root.title; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium; width: parent.stacked ? parent.width : Math.min(implicitWidth, parent.width - tools.width - Ui.spacingS) }
+        LineText { id: head; y: (40 - height) / 2; text: root.title; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium; width: parent.stacked ? parent.width : Math.min(implicitWidth, parent.width - tools.width - Ui.spacingS) }
         Row {
             id: tools
             anchors.right: parent.right
             y: parent.stacked ? 40 + Ui.spacingXS : (parent.height - height) / 2
             spacing: Ui.spacingXS
-            StyledText { visible: root.sortOptions.length > 0 && !Ui.compact; anchors.verticalCenter: parent.verticalCenter; text: "SORT BY"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant }
+            LineText { visible: root.sortOptions.length > 0 && !Ui.compact; anchors.verticalCenter: parent.verticalCenter; text: "SORT BY"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant }
             DButton {
                 id: sortBtn
                 visible: root.sortOptions.length > 0
@@ -83,7 +83,7 @@ Column {
                         radius: Theme.radius("l")
                         color: Theme.withAlpha(Theme.primary, card.modelData.image ? 0.45 : 0.9)
                     }
-                    StyledText {
+                    LineText {
                         anchors.fill: parent; anchors.margins: Ui.spacingM
                         verticalAlignment: Text.AlignBottom
                         text: card.modelData.title || ""

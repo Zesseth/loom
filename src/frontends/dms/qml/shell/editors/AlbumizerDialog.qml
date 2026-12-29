@@ -33,8 +33,8 @@ DDialog {
     function togglePick(list, v) { return list.indexOf(v) >= 0 ? list.filter(x => x !== v) : list.concat([v]); }
 
     LoadingState { compact: true; visible: !!root.az.loading; width: parent.width }
-    StyledText { visible: !!root.az.warning; width: parent.width; text: root.az.warning || ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-    StyledText { visible: !!root.az.summary; width: parent.width; text: root.az.summary || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: !!root.az.warning; width: parent.width; text: root.az.warning || ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: !!root.az.summary; width: parent.width; text: root.az.summary || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     Flow {
         width: parent.width
         spacing: Ui.spacingL
@@ -42,7 +42,7 @@ DDialog {
         Column {
             width: Ui.compact ? root.availableWidth : 300
             spacing: Ui.spacingXS
-            StyledText { text: "Edit discs"; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+            LineText { text: "Edit discs"; font.weight: Ui.fontWeightMedium; color: Theme.primary }
             Flow {
                 width: parent.width
                 spacing: 2
@@ -69,9 +69,9 @@ DDialog {
                     Column {
                         id: drCol
                         anchors.left: dck.right; anchors.right: dUpDown.left; anchors.verticalCenter: parent.verticalCenter
-                        StyledText { width: parent.width; text: dr.modelData.title || ("Disc " + dr.modelData.mediaNumber); font.weight: Ui.fontWeightMedium }
-                        StyledText { width: parent.width; text: (dr.modelData.trackCount === 1 ? "1 track" : dr.modelData.trackCount + " tracks") + " · " + root.len(dr.modelData.lengthSeconds); font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-                        Repeater { model: dr.modelData.markers || []; delegate: StyledText { required property string modelData; text: modelData; font.pixelSize: Ui.fontSizeSmall; color: modelData === "Currently editing" ? Theme.primary : Theme.error } }
+                        LineText { width: parent.width; text: dr.modelData.title || ("Disc " + dr.modelData.mediaNumber); font.weight: Ui.fontWeightMedium }
+                        LineText { width: parent.width; text: (dr.modelData.trackCount === 1 ? "1 track" : dr.modelData.trackCount + " tracks") + " · " + root.len(dr.modelData.lengthSeconds); font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                        Repeater { model: dr.modelData.markers || []; delegate: LineText { required property string modelData; text: modelData; font.pixelSize: Ui.fontSizeSmall; color: modelData === "Currently editing" ? Theme.primary : Theme.error } }
                     }
                     Column {
                         id: dUpDown
@@ -89,8 +89,8 @@ DDialog {
             Flow {
                 width: parent.width
                 spacing: Ui.spacingS
-                StyledText { height: 40; text: root.cur.title || ""; font.weight: Ui.fontWeightMedium; color: Theme.primary }
-                StyledText { height: 40; text: "Disc number"; color: Theme.onSurfaceVariant }
+                LineText { height: 40; text: root.cur.title || ""; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+                LineText { height: 40; text: "Disc number"; color: Theme.onSurfaceVariant }
                 DTextField { width: 60; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; text: String(root.cur.mediaNumber || ""); onAccepted: Roon.muse("albumizerSetDisc", { disc: root.cur.mediaNumber, mediaNumber: parseInt(text) }) }
                 DIconButton { icon: "format_list_numbered"; tooltip: "Re-number tracks"; enabled: !!root.cur.canRenumberTracks; onClicked: Roon.muse("albumizerRenumberTracks", { disc: root.cur.mediaNumber }) }
                 DIconButton { icon: "sort"; tooltip: "Sort tracks"; enabled: !!root.cur.canSortTracks; onClicked: Roon.muse("albumizerSortTracks", { disc: root.cur.mediaNumber }) }
@@ -119,8 +119,8 @@ DDialog {
                     }
                     Column {
                         anchors.left: tnum.right; anchors.leftMargin: Ui.spacingS; anchors.right: tBtns.left; anchors.verticalCenter: parent.verticalCenter
-                        StyledText { width: parent.width; text: tr.modelData.title || "" }
-                        StyledText { width: parent.width; text: [tr.modelData.artist, tr.modelData.album, tr.modelData.duration].filter(x => !!x).join(" · "); font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                        LineText { width: parent.width; text: tr.modelData.title || "" }
+                        LineText { width: parent.width; text: [tr.modelData.artist, tr.modelData.album, tr.modelData.duration].filter(x => !!x).join(" · "); font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
                     }
                     Row {
                         id: tBtns
@@ -150,14 +150,14 @@ DDialog {
         onConfirmed: { Roon.muse("albumizerRemoveDiscs", { discs: root.pickedDiscs }); root.pickedDiscs = []; }
     }
     ConfirmDialog { id: sure; heading: "Are you sure?"; message: root.az.confirmSave || ""; confirmText: "Yes"; cancelText: "No"; onConfirmed: Roon.muse("albumizerSave", { confirmDuplicates: true }) }
-    DDialog { id: tooMany; heading: "Warning"; StyledText { width: parent.width; text: "Please try this action with 150 or fewer albums at a time."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    DDialog { id: tooMany; heading: "Warning"; LineText { width: parent.width; text: "Please try this action with 150 or fewer albums at a time."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ DButton { variant: "text"; text: "OK"; onClicked: tooMany.close() } ] }
     // dialog_albumizer_confirm_fix_duplicates
     DDialog {
         id: fixDup
         heading: "Organize discs"
-        StyledText { width: parent.width; text: "These tracks contain duplicate disc and track numbers, which Roon can try to fix automatically."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        StyledText { width: parent.width; text: "Don't worry, you can re-arrange or revert later."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "These tracks contain duplicate disc and track numbers, which Roon can try to fix automatically."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Don't worry, you can re-arrange or revert later."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ DButton { variant: "text"; text: "Skip"; onClicked: fixDup.close() }, DButton { variant: "filled"; text: "Organize discs"; onClicked: { fixDup.close(); Roon.muse("albumizerOrganize"); } } ]
     }
     // dialog_albumizer_renumber_warning
@@ -165,7 +165,7 @@ DDialog {
         id: renumberWarn
         heading: "Save without re-numbering?"
         readonly property string what: root.az.didReorderDiscs && root.az.didReorderTracks ? "these" : root.az.didReorderDiscs ? "discs" : root.az.didReorderTracks ? "tracks" : "these"
-        StyledText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
+        LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
             text: "You've changed the order of " + (renumberWarn.what === "these" ? "these discs and tracks" : "these " + renumberWarn.what) + " without re-numbering them. If you save now, the current order will be lost. To save the current order, click \"Re-number and save\"" }
         buttons: [
             DButton { variant: "text"; text: "Cancel"; onClicked: renumberWarn.close() },
@@ -180,7 +180,7 @@ DDialog {
         readonly property int n: root.discs.filter(d => root.pickedDiscs.indexOf(d.mediaNumber) >= 0).reduce((a, d) => a + (d.trackCount || 0), 0)
         heading: "Merge discs"
         onAboutToShow: to = root.discs.length ? root.discs[0].mediaNumber : 0
-        StyledText { text: merge.n === 1 ? "1 track will be merged into:" : merge.n + " tracks will be merged into:" }
+        LineText { text: merge.n === 1 ? "1 track will be merged into:" : merge.n + " tracks will be merged into:" }
         Repeater {
             model: root.discs
             delegate: DCheck { required property var modelData; width: parent.width; text: "Disc " + modelData.mediaNumber; checked: merge.to === modelData.mediaNumber; onToggled: merge.to = modelData.mediaNumber }
@@ -195,7 +195,7 @@ DDialog {
         readonly property int newDisc: root.discs.reduce((a, d) => Math.max(a, d.mediaNumber), 0) + 1
         heading: "Move tracks"
         onAboutToShow: to = newDisc
-        StyledText { text: root.pickedTracks.length === 1 ? "1 track will be moved:" : root.pickedTracks.length + " tracks will be moved:" }
+        LineText { text: root.pickedTracks.length === 1 ? "1 track will be moved:" : root.pickedTracks.length + " tracks will be moved:" }
         Repeater {
             model: root.discs
             delegate: DCheck { required property var modelData; width: parent.width; text: "Move to disc " + modelData.mediaNumber; checked: move.to === modelData.mediaNumber; onToggled: move.to = modelData.mediaNumber }
@@ -214,15 +214,15 @@ DDialog {
         dialogWidth: 760
         bodySpacing: 2
         function begin() { picked = []; findText.text = ""; open(); }
-        StyledText { width: parent.width; bottomPadding: Ui.spacingS; text: "Search tracks in your library by file name, artist, album, and track tags. This search can take a few seconds, so please be patient."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; bottomPadding: Ui.spacingS; text: "Search tracks in your library by file name, artist, album, and track tags. This search can take a few seconds, so please be patient."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         DTextField { id: findText; width: parent.width; placeholder: "Search for tracks in your library"; onAccepted: Roon.muse("albumizerFindMissing", { text: text.trim() }) }
         LoadingState { compact: true; visible: !!findMissing.fm.loading; text: "Searching…"; width: parent.width }
-        StyledText { visible: !!findMissing.fm.countText; text: findMissing.fm.countText || ""; color: Theme.onSurfaceVariant; topPadding: Ui.spacingS }
+        LineText { visible: !!findMissing.fm.countText; text: findMissing.fm.countText || ""; color: Theme.onSurfaceVariant; topPadding: Ui.spacingS }
         Row {
             visible: (findMissing.fm.results || []).length > 0
             width: parent.width
             leftPadding: 40
-            Repeater { model: [["#", 0.1], ["Title", 0.4], ["Album", 0.25], ["Artist", 0.25]]; delegate: StyledText { required property var modelData; width: (findMissing.availableWidth - 40) * modelData[1]; text: modelData[0]; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant } }
+            Repeater { model: [["#", 0.1], ["Title", 0.4], ["Album", 0.25], ["Artist", 0.25]]; delegate: LineText { required property var modelData; width: (findMissing.availableWidth - 40) * modelData[1]; text: modelData[0]; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant } }
         }
         Repeater {
             model: findMissing.fm.results || []
@@ -236,10 +236,10 @@ DDialog {
                 Row {
                     anchors.left: fck.right; anchors.verticalCenter: parent.verticalCenter
                     readonly property real w: findMissing.availableWidth - 40
-                    StyledText { width: parent.w * 0.1; text: fr.modelData.number || "" }
-                    StyledText { width: parent.w * 0.4; text: fr.modelData.title || "" }
-                    StyledText { width: parent.w * 0.25; text: fr.modelData.album || ""; color: Theme.onSurfaceVariant }
-                    StyledText { width: parent.w * 0.25; text: fr.modelData.artist || ""; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.w * 0.1; text: fr.modelData.number || "" }
+                    LineText { width: parent.w * 0.4; text: fr.modelData.title || "" }
+                    LineText { width: parent.w * 0.25; text: fr.modelData.album || ""; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.w * 0.25; text: fr.modelData.artist || ""; color: Theme.onSurfaceVariant }
                 }
             }
         }
@@ -285,8 +285,8 @@ DDialog {
             delegate: Row {
                 required property var modelData
                 width: parent.width
-                StyledText { width: parent.width * 0.35; text: modelData.key; color: Theme.onSurfaceVariant }
-                StyledText { width: parent.width * 0.65; text: modelData.value; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+                LineText { width: parent.width * 0.35; text: modelData.key; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width * 0.65; text: modelData.value; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
             }
         }
         buttons: [ DButton { variant: "text"; text: "Close"; onClicked: fileTags.close() } ]

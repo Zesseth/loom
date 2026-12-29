@@ -150,8 +150,8 @@ Item {
                         DIcon { anchors.centerIn: parent; name: root.emptyIcon; size: Ui.iconSizeLarge; color: Theme.onSecondaryContainer }
                     }
                     Item { width: 1; height: Ui.spacingXS }
-                    StyledText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.emptyTitle; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
-                    StyledText { width: parent.width; visible: text !== ""; horizontalAlignment: Text.AlignHCenter; text: root.emptyText; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.emptyTitle; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
+                    LineText { width: parent.width; visible: text !== ""; horizontalAlignment: Text.AlignHCenter; text: root.emptyText; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     Item { width: 1; height: Ui.spacingS; visible: root.emptyActionText !== "" }
                     DButton {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -169,7 +169,7 @@ Item {
             required property string section
             width: list.width
             height: section === "" ? 0 : sectionText.height
-            StyledText {
+            LineText {
                 id: sectionText
                 visible: parent.section !== ""
                 text: parent.section
@@ -244,7 +244,7 @@ Item {
                         width: parent.width
                         spacing: Ui.spacingS
                         readonly property var tags: root.tagsOf ? root.tagsOf(row.full) : []
-                        StyledText { width: Math.min(implicitWidth, parent.width - tagRow.width - (tagRow.visible ? Ui.spacingS : 0)); text: row.model.title || ""; font.pixelSize: Ui.fontSizeLarge }
+                        LineText { width: Math.min(implicitWidth, parent.width - tagRow.width - (tagRow.visible ? Ui.spacingS : 0)); text: row.model.title || ""; font.pixelSize: Ui.fontSizeLarge }
                         Row {
                             id: tagRow
                             visible: parent.tags.length > 0
@@ -252,7 +252,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             Repeater {
                                 model: parent.parent.tags
-                                delegate: StyledText { required property var modelData; text: modelData.text; color: modelData.color || Theme.error; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
+                                delegate: LineText { required property var modelData; text: modelData.text; color: modelData.color || Theme.error; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
                             }
                         }
                     }
@@ -269,7 +269,7 @@ Item {
                                 required property var modelData
                                 required property int index
                                 spacing: Ui.spacingXS
-                                StyledText { id: lkDot; visible: lk.index > 0; text: "\u00b7"; color: Theme.onSurfaceVariant }
+                                LineText { id: lkDot; visible: lk.index > 0; text: "\u00b7"; color: Theme.onSurfaceVariant }
                                 // The line's last link that doesn't fit elides at the row's text edge (a long album title ran
                                 // under the row's buttons on a phone); links past it get no width.
                                 LinkText {
@@ -281,7 +281,7 @@ Item {
                             }
                         }
                     }
-                    StyledText {
+                    LineText {
                         width: parent.width
                         visible: text !== "" && !linkLine.visible
                         text: root.subtitleOf ? root.subtitleOf(row.model) : [row.model.subtitle || "", row.model.detail || "", Ui.compact ? (root.trailingOf ? root.trailingOf(row.full) : row.model.trailing || "") : ""].filter(s => s !== "").join(" · ")
@@ -338,7 +338,7 @@ Item {
                     onClicked: if (row.index < list.count - 1) root.moved(root.rows.get(row.index), root.rows.get(row.index + 1))
                 }
             }
-            StyledText {
+            LineText {
                 id: trailingText
                 // Compact windows fold it into the second line, where it has room.
                 visible: !Ui.compact

@@ -33,14 +33,14 @@ DDialog {
     function snack(t) { root.toast(t); }
     onClosed: Roon.muse("mergeClear", {})
 
-    StyledText {
+    LineText {
         width: parent.width
         text: root.info.prompt || ""
         font.pixelSize: Ui.fontSizeLarge
         font.weight: Ui.fontWeightMedium
         visible: text !== ""
     }
-    StyledText {
+    LineText {
         width: parent.width
         visible: text !== ""
         text: root.info.text || ""
@@ -83,11 +83,11 @@ DDialog {
                     anchors.leftMargin: Ui.spacingL
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText { width: parent.width; text: row.modelData.name || row.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                    LineText { width: parent.width; text: row.modelData.name || row.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
                     // Artists and composers: their albums and compositions. Compositions: recordings, then Roon's labelled facts.
-                    StyledText { width: parent.width; visible: text !== ""; text: row.modelData.albums || row.modelData.recordings || ""; color: Theme.onSurfaceVariant }
-                    StyledText { width: parent.width; visible: text !== ""; text: row.modelData.compositions || ""; color: Theme.onSurfaceVariant }
-                    StyledText {
+                    LineText { width: parent.width; visible: text !== ""; text: row.modelData.albums || row.modelData.recordings || ""; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.width; visible: text !== ""; text: row.modelData.compositions || ""; color: Theme.onSurfaceVariant }
+                    LineText {
                         width: parent.width
                         visible: root.works && text !== ""
                         font.pixelSize: Ui.fontSizeSmall

@@ -26,14 +26,14 @@ Column {
     signal zoneRenameRequested(string zoneOid, string zoneName)
 
     // On the cards' left edge, as Settings' own section titles and notes.
-    component Section: StyledText {
+    component Section: LineText {
         topPadding: Ui.spacingL
         bottomPadding: Ui.spacingS
         font.pixelSize: Ui.fontSizeLarge
         font.weight: Ui.fontWeightMedium
         color: Theme.primary
     }
-    component Note: StyledText {
+    component Note: LineText {
         width: parent ? parent.width : 0
         rightPadding: Ui.spacingS
         bottomPadding: Ui.spacingS
@@ -101,13 +101,13 @@ Column {
                 Column {
                     width: parent.width - 48 - scan.width - Ui.spacingM * 2
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText {
+                    LineText {
                         width: parent.width
                         text: srv.modelData.isThisMachine ? "This PC" : srv.modelData.isCore ? "Connected to Roon Server" : srv.modelData.host
                         font.pixelSize: Ui.fontSizeLarge
                         font.weight: Ui.fontWeightMedium
                     }
-                    StyledText {
+                    LineText {
                         width: parent.width
                         visible: text !== ""
                         text: srv.modelData.isCore ? "These devices are connected to your Roon Server directly." : [srv.modelData.ip, srv.modelData.version ? "RAAT " + srv.modelData.version : ""].filter(x => !!x).join(" · ")
@@ -132,7 +132,7 @@ Column {
                     }
                 }
             }
-            StyledText {
+            LineText {
                 visible: !!srv.modelData.softwareOlder
                 width: parent.width
                 text: "Warning: The software running on this PC is older than the software managing your Audio devices."
@@ -148,7 +148,7 @@ Column {
                 radius: Theme.radius("l")
                 color: Theme.surfaceContainerLow
                 StateLayer { hovered: nm.containsMouse; pressed: nm.pressed }
-                StyledText { anchors.fill: parent; anchors.margins: Ui.spacingL; verticalAlignment: Text.AlignVCenter; text: "No commonly used devices found. Click to see all available Audio devices."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                LineText { anchors.fill: parent; anchors.margins: Ui.spacingL; verticalAlignment: Text.AlignVCenter; text: "No commonly used devices found. Click to see all available Audio devices."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleAll(srv.modelData.oid) }
             }
             Flow {
@@ -251,19 +251,19 @@ Column {
             y: Ui.spacingL
             width: parent.width - Ui.spacingL * 2 - (tile.on ? 40 : 0)
             spacing: 2
-            StyledText { width: parent.width; text: tile.on && tile.device.zoneName ? tile.device.zoneName : tile.device.name; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
-            StyledText { width: parent.width; visible: tile.on && !!tile.device.zoneName && tile.device.zoneName !== tile.device.name; text: tile.device.name || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            StyledText { width: parent.width; visible: !!tile.device.ip && !tile.device.connectionText; text: tile.device.ip || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { width: parent.width; text: tile.on && tile.device.zoneName ? tile.device.zoneName : tile.device.name; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+            LineText { width: parent.width; visible: tile.on && !!tile.device.zoneName && tile.device.zoneName !== tile.device.name; text: tile.device.name || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { width: parent.width; visible: !!tile.device.ip && !tile.device.connectionText; text: tile.device.ip || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
             Row {
                 visible: !!tile.device.isHdmiPort
                 spacing: Ui.spacingXS
                 DIcon { name: tile.device.sinkConnected ? "check_circle" : "do_not_disturb_on"; size: Ui.iconSizeSmall; filled: true; color: tile.device.sinkConnected ? Theme.primary : Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                StyledText { text: tile.device.hdmiText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { text: tile.device.hdmiText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
             }
-            StyledText { width: parent.width; visible: text !== ""; text: tile.device.outputName || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            StyledText { width: parent.width; visible: text !== ""; text: tile.device.outputText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            StyledText { width: parent.width; visible: text !== ""; text: tile.device.connectionText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            StyledText {
+            LineText { width: parent.width; visible: text !== ""; text: tile.device.outputName || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { width: parent.width; visible: text !== ""; text: tile.device.outputText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; visible: text !== ""; text: tile.device.connectionText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText {
                 width: parent.width
                 visible: text !== ""
                 text: tile.device.statusText || (tile.on ? "Enabled" : "Disabled")
@@ -282,7 +282,7 @@ Column {
                 DDialog {
                     id: uncertifiedTip
                     dialogWidth: 360
-                    StyledText { width: parent.width; text: "This device has not been certified by Roon Labs and may not function properly."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; text: "This device has not been certified by Roon Labs and may not function properly."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     buttons: [ DButton { variant: "text"; text: "Close"; onClicked: uncertifiedTip.close() } ]
                 }
             }
@@ -368,9 +368,9 @@ Column {
         function openFor(d) { device = d; open(); }
         heading: "There's a problem with this device."
         dialogWidth: 420
-        StyledText { width: parent.width; text: (uncertified.device.name || "") + (uncertified.device.ip ? " (" + uncertified.device.ip + ")" : ""); font.weight: Ui.fontWeightMedium }
-        StyledText { width: parent.width; text: "Unfortunately, the manufacturer has not yet completed certification for this device."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        StyledText { width: parent.width; text: "Contact your device's manufacturer to find out when they expect this device to be certified for use with Roon."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: (uncertified.device.name || "") + (uncertified.device.ip ? " (" + uncertified.device.ip + ")" : ""); font.weight: Ui.fontWeightMedium }
+        LineText { width: parent.width; text: "Unfortunately, the manufacturer has not yet completed certification for this device."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Contact your device's manufacturer to find out when they expect this device to be certified for use with Roon."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ DButton { variant: "text"; text: "Close"; onClicked: uncertified.close() } ]
     }
     // dialog_add_hqplayer.
@@ -387,7 +387,7 @@ Column {
             Roon.muse("coreAddHqPlayer", { host: hqHost.text.trim() });
             close();
         }
-        StyledText {
+        LineText {
             width: parent.width
             textFormat: Text.StyledText
             text: "Type the IP address of the device running HQPlayer below. If HQPlayer is running on the same device as your Roon Server, just leave \"localhost\"."
@@ -398,8 +398,8 @@ Column {
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
         }
         DTextField { id: hqHost; width: parent.width; label: "Host name or IP address"; placeholder: "Enter a network address"; error: hqAdd.tried && text.trim() === ""; onAccepted: hqAdd.submit() }
-        StyledText { visible: hqAdd.tried && hqHost.text.trim() === ""; text: "Enter a network address"; color: Theme.error }
-        StyledText { width: parent.width; text: "Requires HQPlayer Desktop 4.16.2+ or HQPlayer Embedded 4.29.3+"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: hqAdd.tried && hqHost.text.trim() === ""; text: "Enter a network address"; color: Theme.error }
+        LineText { width: parent.width; text: "Requires HQPlayer Desktop 4.16.2+ or HQPlayer Embedded 4.29.3+"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
             DButton { variant: "text"; text: "Cancel"; onClicked: hqAdd.close() },
             DButton { variant: "filled"; text: "Add"; enabled: hqHost.text.trim() !== ""; onClicked: hqAdd.submit() }
@@ -411,8 +411,8 @@ Column {
         property string host: ""
         heading: "HQPlayer added!"
         dialogWidth: 400
-        Row { spacing: Ui.spacingM; DIcon { name: "graphic_eq"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } StyledText { text: hqAdded.host; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter } }
-        StyledText { width: parent.width; text: "To configure your HQPlayer zone, visit Audio Settings."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        Row { spacing: Ui.spacingM; DIcon { name: "graphic_eq"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } LineText { text: hqAdded.host; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter } }
+        LineText { width: parent.width; text: "To configure your HQPlayer zone, visit Audio Settings."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ DButton { variant: "filled"; text: "Ok"; onClicked: hqAdded.close() } ]
     }
 }

@@ -45,24 +45,24 @@ DDialog {
         Column {
             anchors.left: av.right; anchors.leftMargin: Ui.spacingM; anchors.right: mark.left; anchors.verticalCenter: parent.verticalCenter
             opacity: cr.struck ? 0.45 : 1
-            StyledText { width: parent.width; text: cr.credit.performer.name || ""; font.strikeout: cr.struck }
-            StyledText { width: parent.width; text: cr.credit.role || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; text: cr.credit.performer.name || ""; font.strikeout: cr.struck }
+            LineText { width: parent.width; text: cr.credit.role || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
         }
         DIcon { id: mark; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: cr.struck ? "undo" : "close"; color: Theme.onSurfaceVariant }
     }
     Row {
         spacing: Ui.spacingS
-        StyledText { text: "Sort by"; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
+        LineText { text: "Sort by"; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
         ConnectedButtonGroup { buttonHeight: Ui.buttonHeightXS; value: root.sortBy; options: [{ text: "Name", value: "name" }, { text: "Role", value: "role" }]; onSelected: v => root.sortBy = v }
     }
-    StyledText { visible: root.base.length === 0 && root.added.length === 0; text: "No credits for this " + root.itemWord; color: Theme.onSurfaceVariant }
-    StyledText { visible: root.base.length > 0; text: "Roon and file tag credits"; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+    LineText { visible: root.base.length === 0 && root.added.length === 0; text: "No credits for this " + root.itemWord; color: Theme.onSurfaceVariant }
+    LineText { visible: root.base.length > 0; text: "Roon and file tag credits"; font.weight: Ui.fontWeightMedium; color: Theme.primary }
     Column {
         width: parent.width
         spacing: 2
         Repeater { model: root.sorted(root.base); delegate: CreditRow { required property var modelData; credit: modelData; struck: root.removed.indexOf(root.keyOf(modelData)) >= 0; onHit: root.toggle(modelData) } }
     }
-    StyledText { visible: root.added.length > 0; text: "Additional credits"; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+    LineText { visible: root.added.length > 0; text: "Additional credits"; font.weight: Ui.fontWeightMedium; color: Theme.primary }
     Column {
         width: parent.width
         spacing: 2
@@ -93,7 +93,7 @@ DDialog {
                 first: index === 0
                 last: index === roles.items.length - 1
                 onClicked: { roles.close(); root.added = root.added.concat([{ performer: root.pending, role: modelData.name }]); }
-                StyledText { anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
             }
         }
         buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: roles.close() } ]

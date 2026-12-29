@@ -203,7 +203,7 @@ Item {
                 required property var modelData
                 height: 24; width: pillText.implicitWidth + Ui.spacingM * 2; radius: 12
                 color: Theme.secondaryContainer
-                StyledText { id: pillText; anchors.centerIn: parent; text: parent.modelData.label; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
+                LineText { id: pillText; anchors.centerIn: parent; text: parent.modelData.label; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
             }
         }
         Rectangle {
@@ -221,27 +221,27 @@ Item {
         anchors.top: cover.bottom
         anchors.topMargin: Ui.spacingS
         width: parent.width
-        StyledText {
+        LineText {
             width: parent.width
             text: root.overline
             visible: root.overline !== ""
             color: Theme.onSurfaceVariant
             font.pixelSize: Ui.fontSizeSmall
         }
-        StyledText {
+        LineText {
             width: parent.width
             text: root.title
             font.weight: Ui.fontWeightMedium
             horizontalAlignment: root.circle ? Text.AlignHCenter : Text.AlignLeft
         }
-        StyledText {
+        LineText {
             width: parent.width
             text: root.subtitle
             visible: root.subtitle !== ""
             color: Theme.onSurfaceVariant
             horizontalAlignment: root.circle ? Text.AlignHCenter : Text.AlignLeft
         }
-        StyledText {
+        LineText {
             width: parent.width
             text: root.detailText
             visible: root.detailText !== ""

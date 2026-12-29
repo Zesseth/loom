@@ -2,7 +2,7 @@ import QtQuick
 import Loom
 
 // A settings page's section title: it starts on the cards' left edge.
-StyledText {
+LineText {
     topPadding: Ui.spacingL
     bottomPadding: Ui.spacingS
     font.pixelSize: Ui.fontSizeLarge

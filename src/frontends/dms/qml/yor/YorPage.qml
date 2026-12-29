@@ -549,7 +549,7 @@ Item {
                     onClicked: pg.savePlaylist()
                 }
             }
-            StyledText { visible: !pg.card && text !== ""; width: parent.width; text: sp.play.state === "failed" ? sp.play.text || "" : ""; color: Theme.error; wrapMode: Text.Wrap; elide: Text.ElideNone }
+            LineText { visible: !pg.card && text !== ""; width: parent.width; text: sp.play.state === "failed" ? sp.play.text || "" : ""; color: Theme.error; wrapMode: Text.Wrap; elide: Text.ElideNone }
             art: Row {
                 spacing: pg.s(32)
                 Repeater {

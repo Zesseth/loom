@@ -38,7 +38,7 @@ Popup {
         spacing: Ui.spacingM
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        StyledText { text: "Outputs"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+        LineText { text: "Outputs"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
         Flickable {
             width: parent.width
             height: Math.min(list.height, (Overlay.overlay ? Overlay.overlay.height : 800) * 0.5)

@@ -77,7 +77,7 @@ Rectangle {
                 width: parent.width
                 height: root.open ? body.implicitHeight : Math.min(body.implicitHeight, root.clampHeight)
                 clip: true
-                StyledText {
+                LineText {
                     id: body
                     width: parent.width
                     // Collapsed, Roon shows the opening paragraph without pictures; open shows
@@ -117,7 +117,7 @@ Rectangle {
                 id: srcRow
                 width: parent.width
                 spacing: Ui.spacingS
-                StyledText {
+                LineText {
                     width: parent.width - (more.visible ? more.width + parent.spacing : 0)
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.shown ? "From " + root.shown.source + (root.shown.author ? " · " + root.shown.author : "") : ""
@@ -165,8 +165,8 @@ Rectangle {
                     required property var modelData
                     visible: !!modelData.value
                     spacing: Ui.spacingM
-                    StyledText { width: 104; text: modelData.label; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant }
-                    StyledText { width: factCol.width - 104 - Ui.spacingM; text: modelData.value; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap }
+                    LineText { width: 104; text: modelData.label; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant }
+                    LineText { width: factCol.width - 104 - Ui.spacingM; text: modelData.value; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap }
                 }
             }
         }

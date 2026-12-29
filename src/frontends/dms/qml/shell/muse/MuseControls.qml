@@ -57,8 +57,8 @@ Column {
                         y: Ui.spacingL
                         width: parent.width - (exp.visible ? exp.width : 0)
                         leftPadding: Ui.spacingS
-                        StyledText { width: parent.width - Ui.spacingS; text: slot.modelData.section; font.weight: Ui.fontWeightMedium; color: Theme.primary }
-                        StyledText {
+                        LineText { width: parent.width - Ui.spacingS; text: slot.modelData.section; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+                        LineText {
                             visible: slot.modelData.help !== ""
                             width: parent.width - Ui.spacingS
                             text: slot.modelData.help
@@ -89,8 +89,8 @@ Column {
                     readonly property var c: slot.modelData.control
                     width: slot.width
                     spacing: 2
-                    StyledText { width: parent.width; leftPadding: Ui.spacingS; text: sc.c.label || ""; font.pixelSize: Ui.fontSizeMedium; visible: text !== "" }
-                    StyledText { width: parent.width; leftPadding: Ui.spacingS; bottomPadding: Ui.spacingS; text: sc.c.help || ""; visible: text !== ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; leftPadding: Ui.spacingS; text: sc.c.label || ""; font.pixelSize: Ui.fontSizeMedium; visible: text !== "" }
+                    LineText { width: parent.width; leftPadding: Ui.spacingS; bottomPadding: Ui.spacingS; text: sc.c.help || ""; visible: text !== ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     Repeater {
                         model: sc.c.options || []
                         delegate: Column {
@@ -102,7 +102,7 @@ Column {
                             readonly property bool tail: index === sc.c.options.length - 1 || sc.c.options[index + 1].series !== modelData.series
                             width: sc.width
                             spacing: 2
-                            StyledText { visible: opt.head && !!opt.modelData.series; width: parent.width; leftPadding: Ui.spacingS; topPadding: opt.index > 0 ? Ui.spacingM : 0; bottomPadding: Ui.spacingXS; text: opt.modelData.series || ""; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant }
+                            LineText { visible: opt.head && !!opt.modelData.series; width: parent.width; leftPadding: Ui.spacingS; topPadding: opt.index > 0 ? Ui.spacingM : 0; bottomPadding: Ui.spacingXS; text: opt.modelData.series || ""; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant }
                             ListRow {
                                 id: optRow
                                 width: parent.width
@@ -118,8 +118,8 @@ Column {
                                     anchors.right: parent.right
                                     anchors.verticalCenter: parent.verticalCenter
                                     spacing: 2
-                                    StyledText { width: parent.width; text: opt.modelData.label !== undefined ? String(opt.modelData.label) : String(opt.modelData.value); font.pixelSize: Ui.fontSizeLarge; color: optRow.selected ? Theme.onSecondaryContainer : Theme.onSurface }
-                                    StyledText { visible: !!opt.modelData.description; width: parent.width; text: opt.modelData.description || ""; color: optRow.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                                    LineText { width: parent.width; text: opt.modelData.label !== undefined ? String(opt.modelData.label) : String(opt.modelData.value); font.pixelSize: Ui.fontSizeLarge; color: optRow.selected ? Theme.onSecondaryContainer : Theme.onSurface }
+                                    LineText { visible: !!opt.modelData.description; width: parent.width; text: opt.modelData.description || ""; color: optRow.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                                 }
                             }
                         }
@@ -149,10 +149,10 @@ Column {
                         Item {
                             width: parent.width
                             height: mixLabel.implicitHeight
-                            StyledText { id: mixLabel; anchors.left: parent.left; anchors.right: pct.left; text: mix.c.label || ""; font.pixelSize: Ui.fontSizeMedium }
-                            StyledText { id: pct; anchors.right: parent.right; text: Math.round((slider.shownValue || 0) * 100) + "%"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                            LineText { id: mixLabel; anchors.left: parent.left; anchors.right: pct.left; text: mix.c.label || ""; font.pixelSize: Ui.fontSizeMedium }
+                            LineText { id: pct; anchors.right: parent.right; text: Math.round((slider.shownValue || 0) * 100) + "%"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                         }
-                        StyledText { visible: !!mix.c.help; width: parent.width; text: mix.c.help || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                        LineText { visible: !!mix.c.help; width: parent.width; text: mix.c.help || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                         DSlider {
                             id: slider
                             width: parent.width
@@ -165,8 +165,8 @@ Column {
                         Item {
                             width: parent.width
                             height: dry.implicitHeight
-                            StyledText { id: dry; text: mix.c.minLabel || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                            StyledText { anchors.right: parent.right; text: mix.c.maxLabel || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                            LineText { id: dry; text: mix.c.minLabel || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                            LineText { anchors.right: parent.right; text: mix.c.maxLabel || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
                         }
                     }
                 }
@@ -194,8 +194,8 @@ Column {
                         opacity: row.live ? 1 : 0.38
                         width: row.stacked ? parent.width : parent.width - ctl.width - Ui.spacingL
                         y: row.stacked ? Ui.spacingM : (parent.height - height) / 2
-                        StyledText { width: parent.width; text: row.modelData.label || row.modelData.prop || ""; font.pixelSize: Ui.fontSizeMedium; elide: Text.ElideNone; wrapMode: Text.WordWrap }
-                        StyledText {
+                        LineText { width: parent.width; text: row.modelData.label || row.modelData.prop || ""; font.pixelSize: Ui.fontSizeMedium; elide: Text.ElideNone; wrapMode: Text.WordWrap }
+                        LineText {
                             width: parent.width
                             visible: !!row.modelData.help
                             text: row.modelData.help || ""
@@ -204,7 +204,7 @@ Column {
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
                         }
-                        StyledText {
+                        LineText {
                             width: parent.width
                             visible: !!row.modelData.rangeHint
                             text: row.modelData.rangeHint || ""
