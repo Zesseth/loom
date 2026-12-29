@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -15,6 +16,7 @@ Rectangle {
 
     DIcon {
         id: icon
+        size: Style.iconSize
         x: Style.spacingL
         y: Style.spacingM + 2
         name: "warning"

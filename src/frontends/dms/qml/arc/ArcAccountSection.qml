@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import "ArcFmt.js" as Fmt
 import qs.DCommon.Common
@@ -65,6 +66,7 @@ Column {
             title: modelData.name || ""
             detail: selected ? "Library, history and picks are this profile's." : ""
             trailing: DIcon {
+                size: Style.iconSize
                 name: person.selected ? "check_circle" : "radio_button_unchecked"
                 filled: person.selected
                 color: person.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant

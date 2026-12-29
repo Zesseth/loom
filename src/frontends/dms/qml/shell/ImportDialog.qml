@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtCore
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -101,7 +102,7 @@ DDialog {
                 selected: String(modelData.oid) === root.picked
                 interactive: !!modelData.online
                 onClicked: root.pick(modelData)
-                DIcon { id: locIcon; anchors.verticalCenter: parent.verticalCenter; name: loc.selected ? "radio_button_checked" : "radio_button_unchecked"; color: loc.selected ? Theme.primary : Theme.onSurfaceVariant }
+                DIcon { id: locIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: loc.selected ? "radio_button_checked" : "radio_button_unchecked"; color: loc.selected ? Theme.primary : Theme.onSurfaceVariant }
                 Column {
                     anchors.left: locIcon.right; anchors.leftMargin: Style.spacingM
                     anchors.right: parent.right

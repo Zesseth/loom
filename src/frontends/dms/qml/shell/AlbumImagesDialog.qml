@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -119,8 +120,7 @@ DDialog {
                     sourceSize.width: 192
                     sourceSize.height: 192
                 }
-                StateLayer { hovered: tm.containsMouse; pressed: tm.pressed; focused: th.activeFocus }
-                MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.picked = th.abs }
+                StateLayer { id: tm; focused: th.activeFocus; anchors.fill: parent; onClicked: root.picked = th.abs }
             }
         }
     }

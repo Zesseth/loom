@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtCore
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -274,10 +275,9 @@ Flickable {
                         readonly property bool on: root.tab === modelData.id
                         width: Math.max(120, label.implicitWidth + Style.spacingXL * 2)
                         height: 48
-                        StateLayer { radius: 0; hovered: ta.containsMouse; pressed: ta.pressed }
                         LineText { id: label; anchors.centerIn: parent; text: tab.modelData.text; font.weight: Style.fontWeightMedium; color: tab.on ? Theme.primary : Theme.onSurfaceVariant }
                         Rectangle { anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; width: label.implicitWidth; height: 3; topLeftRadius: 3; topRightRadius: 3; color: Theme.primary; visible: tab.on }
-                        MouseArea { id: ta; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.tab = tab.modelData.id }
+                        StateLayer { id: ta; cornerRadius: 0; anchors.fill: parent; onClicked: root.tab = tab.modelData.id }
                     }
                 }
             }
@@ -654,7 +654,6 @@ Flickable {
                     width: 320; height: 92
                     radius: Style.cornerRadiusL
                     color: Theme.surfaceContainerLow
-                    StateLayer { radius: ecard.radius; hovered: ema.containsMouse; pressed: ema.pressed }
                     CoverArt {
                         id: ecover
                         x: Style.spacingM; anchors.verticalCenter: parent.verticalCenter
@@ -673,11 +672,10 @@ Flickable {
                         LineText { width: parent.width; text: [ecard.modelData.album || "", ecard.modelData.year ? String(ecard.modelData.year) : ""].filter(x => x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         LineText { width: parent.width; visible: !!(ecard.modelData.sharer && ecard.modelData.sharer.name); text: ecard.modelData.sharer ? "Shared by " + ecard.modelData.sharer.name : ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     }
-                    MouseArea {
+                    StateLayer {
                         id: ema
+                        cornerRadius: ecard.radius
                         anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
                         onClicked: essentialsDeck.openAt(ecard.index)
                     }
                 }
@@ -1111,7 +1109,6 @@ Flickable {
                 width: 360; height: 168
                 radius: Style.cornerRadiusL
                 color: Theme.surfaceContainerLow
-                StateLayer { radius: rcard.radius; hovered: rca.containsMouse; pressed: rca.pressed }
                 CoverArt {
                     id: rcardCover
                     anchors.right: parent.right; anchors.rightMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter
@@ -1126,7 +1123,7 @@ Flickable {
                     LineText { width: parent.width; text: rcard.modelData.date || ""; color: Theme.onSurfaceVariant }
                     LineText { width: parent.width; visible: !!rcard.modelData.review; text: rcard.modelData.review || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; maximumLineCount: 2 }
                 }
-                MouseArea { id: rca; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.openAlbum(rcard.modelData.key) }
+                StateLayer { id: rca; cornerRadius: rcard.radius; anchors.fill: parent; onClicked: root.openAlbum(rcard.modelData.key) }
             }
         }
 

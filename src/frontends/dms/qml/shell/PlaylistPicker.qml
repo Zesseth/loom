@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -171,7 +172,7 @@ Popup {
             Repeater {
                 model: root.tab === "all" ? (Roon.playlistFolders || []).filter(f => (f.parentId || "") === root.folder && !f.tidal).sort((a, b) => String(a.name).localeCompare(String(b.name))) : []
                 delegate: ListRow { required property var modelData; width: parent.width; height: 48; onClicked: root.folder = modelData.id
-                    DIcon { id: fic; anchors.verticalCenter: parent.verticalCenter; name: "folder"; color: Theme.primary }
+                    DIcon { id: fic; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "folder"; color: Theme.primary }
                     LineText { anchors.left: fic.right; anchors.leftMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name } }
             }
         }

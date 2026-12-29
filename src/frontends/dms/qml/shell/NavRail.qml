@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -128,7 +129,7 @@ Item {
                 id: fabRow
                 anchors.centerIn: parent
                 spacing: Style.spacingS
-                DIcon { name: "search"; color: Theme.onPrimaryContainer; anchors.verticalCenter: parent.verticalCenter }
+                DIcon { size: Style.iconSize; name: "search"; color: Theme.onPrimaryContainer; anchors.verticalCenter: parent.verticalCenter }
                 LineText {
                     visible: root.expanded
                     text: "Search"
@@ -137,8 +138,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
-            StateLayer { stateColor: Theme.onPrimaryContainer; hovered: fabMouse.containsMouse; pressed: fabMouse.pressed }
-            MouseArea { id: fabMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.search() }
+            StateLayer { id: fabMouse; stateColor: Theme.onPrimaryContainer; anchors.fill: parent; onClicked: root.search() }
             Loader { active: fabMouse.containsMouse && !fabMouse.pressed; sourceComponent: Item { DTooltip { target: fab; text: "Search\tCtrl+F" } } }
         }
     }

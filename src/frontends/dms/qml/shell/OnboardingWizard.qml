@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -81,7 +82,7 @@ DDialog {
                 last: index === root.locations.length - 1
                 restColor: Theme.surfaceContainerLow
                 interactive: false
-                DIcon { id: lrIcon; anchors.verticalCenter: parent.verticalCenter; name: lr.modelData.type === "CIFSShare" ? "lan" : "folder"; color: Theme.primary }
+                DIcon { id: lrIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: lr.modelData.type === "CIFSShare" ? "lan" : "folder"; color: Theme.primary }
                 Column {
                     id: lrCol
                     anchors.left: lrIcon.right; anchors.leftMargin: Style.spacingM
@@ -153,7 +154,7 @@ DDialog {
                     title: modelData.name || ""
                     detail: modelData.signedIn ? modelData.username || "" : modelData.status === "NoAccountConfigured" ? "" : modelData.statusText || ""
                     trailing: [
-                        DIcon { visible: !!svc.modelData.signedIn; anchors.verticalCenter: parent.verticalCenter; name: "check_circle"; color: Theme.primary },
+                        DIcon { size: Style.iconSize; visible: !!svc.modelData.signedIn; anchors.verticalCenter: parent.verticalCenter; name: "check_circle"; color: Theme.primary },
                         DButton { visible: !!svc.modelData.canSignIn; anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; variant: "tonal"; text: "Log in"; onClicked: root.signIn(svc.modelData.id) }
                     ]
                 }

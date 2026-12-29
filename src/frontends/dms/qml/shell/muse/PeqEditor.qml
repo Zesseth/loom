@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -91,12 +92,9 @@ Column {
                 Item {
                     width: parent.width
                     height: 56
-                    StateLayer { hovered: headMouse.containsMouse; pressed: headMouse.pressed }
-                    MouseArea {
+                    StateLayer {
                         id: headMouse
                         anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
                         onClicked: { const o = Object.assign({}, root.opened); o[card.f.oid] = !card.open; root.opened = o; }
                     }
                     // Roon's drag handle (peq_filterlist): drop it to move the operation, one dspPeqMoveFilter per place.
@@ -129,7 +127,7 @@ Column {
                             }
                         }
                     }
-                    DIcon { id: chev; anchors.left: grip.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: card.open ? "expand_less" : "expand_more" }
+                    DIcon { id: chev; size: Style.iconSize; color: Theme.onSurfaceVariant; anchors.left: grip.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: card.open ? "expand_less" : "expand_more" }
                     LineText {
                         anchors.left: chev.right
                         anchors.leftMargin: Style.spacingS

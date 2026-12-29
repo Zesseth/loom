@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -208,6 +209,7 @@ LibraryListPage {
                         restColor: Theme.surfaceContainerLow
                         DIcon {
                             id: catIcon
+                            size: Style.iconSize
                             anchors.verticalCenter: parent.verticalCenter
                             name: modelData.icon
                             color: modelData.count > 0 ? Theme.primary : Theme.onSurfaceVariant

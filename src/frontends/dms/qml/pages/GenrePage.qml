@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -227,7 +228,6 @@ Flickable {
                 height: 168
                 radius: Style.cornerRadiusL
                 color: Theme.surfaceContainerLow
-                StateLayer { radius: card.radius; hovered: ca.containsMouse; pressed: ca.pressed }
                 CoverArt {
                     id: cardCover
                     anchors.right: parent.right
@@ -273,7 +273,7 @@ Flickable {
                         maximumLineCount: 2
                     }
                 }
-                MouseArea { id: ca; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.openAlbum(card.modelData.key) }
+                StateLayer { id: ca; cornerRadius: card.radius; anchors.fill: parent; onClicked: root.openAlbum(card.modelData.key) }
             }
         }
 
@@ -299,7 +299,7 @@ Flickable {
                         else Roon.setBrowserView("artists", Object.assign({}, (Roon.browserViews || ({})).artists || ({}), { focus: f }));
                         Window.window.navigate(tile.modelData.page, {});
                     }
-                    DIcon { id: tIcon; anchors.verticalCenter: parent.verticalCenter; name: tile.modelData.icon; color: Theme.onSecondaryContainer }
+                    DIcon { id: tIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: tile.modelData.icon; color: Theme.onSecondaryContainer }
                     Column {
                         anchors.left: tIcon.right; anchors.leftMargin: Style.spacingM
                         anchors.right: parent.right
@@ -476,7 +476,6 @@ Flickable {
                                 GradientStop { position: 1.0; color: Theme.withAlpha("#000000", 0.66) }
                             }
                         }
-                        StateLayer { radius: tile.radius; hovered: ta.containsMouse; pressed: ta.pressed }
                         Column {
                             anchors.left: parent.left
                             anchors.right: parent.right
@@ -497,7 +496,7 @@ Flickable {
                                 color: Theme.withAlpha("#ffffff", 0.82)
                             }
                         }
-                        MouseArea { id: ta; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (!tctx.consumeClick()) root.openGenre(tile.modelData.name); } }
+                        StateLayer { id: ta; cornerRadius: tile.radius; anchors.fill: parent; onClicked: { if (!tctx.consumeClick()) root.openGenre(tile.modelData.name); } }
                         // Right-click / long-press: the subgenre's own menu, by its object id.
                         ContextTap { id: tctx; onRequested: (x, y) => { if (tile.modelData.oid) Ui.contextMenu("genre", String(tile.modelData.oid), tile, x, y, { context: "grid", play: false, title: tile.modelData.name }); } }
                     }

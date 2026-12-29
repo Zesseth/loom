@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -18,7 +19,7 @@ DDialog {
         width: root.availableWidth
         height: chCol.implicitHeight + Style.spacingL * 2
         onClicked: { root.close(); ch.picked(); }
-        DIcon { id: chIcon; anchors.verticalCenter: parent.verticalCenter; name: ch.icon; color: Theme.primary }
+        DIcon { id: chIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: ch.icon; color: Theme.primary }
         Column {
             id: chCol
             anchors.left: chIcon.right; anchors.leftMargin: Style.spacingL; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter

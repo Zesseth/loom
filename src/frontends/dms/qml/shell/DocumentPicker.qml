@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -27,7 +28,7 @@ Item {
                 first: index === 0
                 last: index === root.documents.length - 1
                 interactive: false
-                DIcon { id: di; anchors.verticalCenter: parent.verticalCenter; name: "description"; color: Theme.primary }
+                DIcon { id: di; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "description"; color: Theme.primary }
                 Column {
                     anchors.left: di.right; anchors.leftMargin: Style.spacingM
                     anchors.right: openBtn.left; anchors.rightMargin: Style.spacingS

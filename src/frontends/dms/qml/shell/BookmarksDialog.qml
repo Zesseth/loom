@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -106,7 +107,7 @@ Popup {
                         selected: on || handle.drag.active
                         z: handle.drag.active ? 10 : 0
                         onClicked: { const p = Object.assign({}, root.picked); p[modelData.id] = !row.on; root.picked = p; }
-                        DIcon { id: tick; anchors.verticalCenter: parent.verticalCenter; name: row.on ? "check_box" : "check_box_outline_blank"; filled: row.on; color: row.on ? Theme.primary : Theme.onSurfaceVariant }
+                        DIcon { id: tick; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: row.on ? "check_box" : "check_box_outline_blank"; filled: row.on; color: row.on ? Theme.primary : Theme.onSurfaceVariant }
                         LineText {
                             anchors.left: tick.right; anchors.leftMargin: Style.spacingM
                             anchors.right: renameBtn.left; anchors.rightMargin: Style.spacingS
@@ -118,6 +119,7 @@ Popup {
                         // Roon's drag handle: drop on another row to move it there.
                         DIcon {
                             id: dragIcon
+                            size: Style.iconSize
                             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                             name: "drag_indicator"
                             color: Theme.onSurfaceVariant

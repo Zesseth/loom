@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -175,7 +176,7 @@ Popup {
                     width: 48; height: 48; radius: 24
                     color: Theme.secondaryContainer
                     anchors.verticalCenter: parent.verticalCenter
-                    DIcon { anchors.centerIn: parent; name: icons.symbol(zoneIconKey); color: Theme.onSecondaryContainer }
+                    DIcon { size: Style.iconSize; anchors.centerIn: parent; name: icons.symbol(zoneIconKey); color: Theme.onSecondaryContainer }
                 }
                 Column {
                     width: parent.width - 48 - Style.spacingM - iconBtn.width - Style.spacingM
@@ -266,7 +267,7 @@ Popup {
                             Rectangle {
                                 width: 40; height: 40; radius: Style.cornerRadiusM
                                 color: Theme.secondaryContainer
-                                DIcon { anchors.centerIn: parent; name: "speaker"; color: Theme.onSecondaryContainer }
+                                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: "speaker"; color: Theme.onSecondaryContainer }
                             }
                             Column {
                                 width: parent.width - 40 - Style.spacingM
@@ -402,7 +403,7 @@ Popup {
                     Row {
                         anchors.fill: parent
                         spacing: Style.spacingM
-                        DIcon { name: "speaker"; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
+                        DIcon { size: Style.iconSize; name: "speaker"; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
                             LineText { text: modelData.name || "Unnamed" }
@@ -433,15 +434,14 @@ Popup {
                         width: (iconGrid.width - (iconGrid.cols - 1) * Style.spacingS) / iconGrid.cols
                         height: 64; radius: Style.cornerRadiusL
                         color: current ? Theme.secondaryContainer : Theme.surfaceContainerHighest
-                        StateLayer { hovered: im.containsMouse; pressed: im.pressed }
                         Column {
                             anchors.centerIn: parent
                             width: parent.width - Style.spacingXS * 2
                             spacing: 2
-                            DIcon { anchors.horizontalCenter: parent.horizontalCenter; name: modelData[1]; color: current ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
+                            DIcon { size: Style.iconSize; anchors.horizontalCenter: parent.horizontalCenter; name: modelData[1]; color: current ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
                             LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData[0] === "default" ? "Default icon" : modelData[0]; font.pixelSize: 10; color: current ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
                         }
-                        MouseArea { id: im; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Roon.muse("zoneIcon", { key: modelData[0] }); iconDialog.close(); } }
+                        StateLayer { id: im; anchors.fill: parent; onClicked: { Roon.muse("zoneIcon", { key: modelData[0] }); iconDialog.close(); } }
                     }
                 }
             }

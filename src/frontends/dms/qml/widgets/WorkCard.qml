@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -23,7 +24,6 @@ Rectangle {
     implicitHeight: col.implicitHeight + Style.spacingL * 2
     radius: Style.cornerRadiusL
     color: Theme.surfaceContainerLow
-    StateLayer { radius: root.radius; hovered: area.containsMouse; pressed: area.pressed }
     Column {
         id: col
         x: Style.spacingL
@@ -63,7 +63,7 @@ Rectangle {
             color: Theme.onSurfaceVariant
         }
     }
-    MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (!ctx.consumeClick()) root.clicked(); } }
+    StateLayer { id: area; cornerRadius: root.radius; anchors.fill: parent; onClicked: { if (!ctx.consumeClick()) root.clicked(); } }
     ContextTap {
         id: ctx
         onRequested: (x, y) => {

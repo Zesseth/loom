@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -111,6 +112,8 @@ Popup {
                             height: root.rowH
                             spacing: Style.spacingS
                             DIcon {
+                                size: Style.iconSize
+                                color: Theme.onSurfaceVariant
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: "drag_indicator"
                                 MouseArea {

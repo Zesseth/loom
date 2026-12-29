@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import "ArcFmt.js" as Fmt
 import qs.DCommon.Common
@@ -50,6 +51,7 @@ ArcPage {
                     }
                 },
                 DIcon {
+                    size: Style.iconSize
                     visible: !row.first || !row.last
                     name: "drag_indicator"
                     color: Theme.onSurfaceVariant

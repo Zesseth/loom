@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -43,8 +44,7 @@ Item {
             DIcon { name: root.iconName; size: Style.iconSizeMedium; filled: true; color: Theme.onPrimary; anchors.verticalCenter: parent.verticalCenter }
             LineText { visible: root.showLabel && root.text !== ""; text: root.text; color: Theme.onPrimary; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
         }
-        StateLayer { stateColor: Theme.onPrimary; hovered: leadMouse.containsMouse; pressed: leadMouse.pressed }
-        MouseArea { id: leadMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
+        StateLayer { id: leadMouse; stateColor: Theme.onPrimary; anchors.fill: parent; onClicked: root.clicked() }
     }
     Rectangle {
         id: trail
@@ -67,8 +67,7 @@ Item {
             rotation: menu.visible ? 180 : 0
             Behavior on rotation { Morph {} }
         }
-        StateLayer { stateColor: Theme.onPrimary; hovered: trailMouse.containsMouse; pressed: trailMouse.pressed }
-        MouseArea { id: trailMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: menu.visible ? menu.close() : menu.open() }
+        StateLayer { id: trailMouse; stateColor: Theme.onPrimary; anchors.fill: parent; onClicked: menu.visible ? menu.close() : menu.open() }
     }
     DMenu {
         id: menu

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Dialogs
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 

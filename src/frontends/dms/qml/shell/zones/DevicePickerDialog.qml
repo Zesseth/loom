@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -109,7 +110,6 @@ DDialog {
                 height: 64
                 radius: Style.cornerRadiusL
                 color: current ? Theme.secondaryContainer : Theme.surfaceContainerHighest
-                StateLayer { hovered: pm.containsMouse; pressed: pm.pressed }
                 Row {
                     anchors.fill: parent
                     anchors.margins: Style.spacingM
@@ -122,7 +122,7 @@ DDialog {
                         LineText { width: parent.width; text: (modelData.vendor || "") + (modelData.roonReady ? " · Roon Ready" : modelData.roonTested ? " · Roon Tested" : ""); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     }
                 }
-                MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.choose(modelData.oid) }
+                StateLayer { id: pm; anchors.fill: parent; onClicked: root.choose(modelData.oid) }
             }
         }
         // The enable flow's "My device isn't here": enable it as it is.
@@ -132,9 +132,8 @@ DDialog {
             height: 64
             radius: Style.cornerRadiusL
             color: Theme.surfaceContainerHighest
-            StateLayer { hovered: nm.containsMouse; pressed: nm.pressed }
             LineText { anchors.centerIn: parent; text: "My device isn't here"; color: Theme.primary; font.weight: Style.fontWeightMedium }
-            MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.choose(null) }
+            StateLayer { id: nm; anchors.fill: parent; onClicked: root.choose(null) }
         }
     }
     LineText { visible: !root.vendor && root.vendors.length > 0; text: "All manufacturers"; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
@@ -150,7 +149,6 @@ DDialog {
                 height: 72
                 radius: Style.cornerRadiusL
                 color: Theme.surfaceContainerHighest
-                StateLayer { hovered: vm.containsMouse; pressed: vm.pressed }
                 Column {
                     anchors.centerIn: parent
                     width: parent.width - Style.spacingS * 2
@@ -158,11 +156,9 @@ DDialog {
                     CoverArt { visible: !!modelData.image; width: 72; height: 32; imageKey: modelData.image || ""; anchors.horizontalCenter: parent.horizontalCenter; radius: 0 }
                     LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData.name; font.pixelSize: Style.fontSizeSmall }
                 }
-                MouseArea {
+                StateLayer {
                     id: vm
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
                     onClicked: { root.vendor = modelData; Roon.muse("zoneSetupProducts", { vendor: modelData.oid, bridged: root.bridged }); }
                 }
             }

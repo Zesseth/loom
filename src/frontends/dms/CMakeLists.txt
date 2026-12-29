@@ -21,8 +21,6 @@ qt_add_qml_module(loom-dms
         qml/Ui.qml
         qml/DuxBackends.qml
         qml/widgets/LineText.qml
-        qml/widgets/DIcon.qml
-        qml/widgets/StateLayer.qml
         qml/widgets/DIconButton.qml
         qml/widgets/DTooltip.qml
         qml/widgets/PopupSurface.qml

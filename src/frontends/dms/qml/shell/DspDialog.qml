@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -273,7 +274,6 @@ Popup {
                 const l = (root.sp.endpoints || []).filter(e => e.available !== false);
                 return l.length ? l[0] : null;
             }
-            StateLayer { visible: !!root.sp.clickable; hovered: pathMouse.containsMouse; pressed: pathMouse.pressed }
             SignalDot {
                 id: pathDot
                 anchors.left: parent.left
@@ -296,13 +296,12 @@ Popup {
                     font.pixelSize: Style.fontSizeSmall
                 }
             }
-            DIcon { id: pathGo; visible: !!root.sp.clickable; anchors.right: parent.right; anchors.rightMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; name: "chevron_right" }
-            MouseArea {
+            DIcon { id: pathGo; size: Style.iconSize; color: Theme.onSurfaceVariant; visible: !!root.sp.clickable; anchors.right: parent.right; anchors.rightMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; name: "chevron_right" }
+            StateLayer {
                 id: pathMouse
+                disabled: !(!!root.sp.clickable)
                 anchors.fill: parent
                 enabled: !!root.sp.clickable
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
                 onClicked: root.openSignalPath(pathCard)
             }
         }
@@ -415,7 +414,7 @@ Popup {
                                             }
                                         }
                                     }
-                                    DIcon { id: ic; anchors.left: grip.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(fr.modelData.kind); color: lr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
+                                    DIcon { id: ic; size: Style.iconSize; anchors.left: grip.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(fr.modelData.kind); color: lr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
                                     LineText {
                                         anchors.left: ic.right
                                         anchors.leftMargin: Style.spacingM
@@ -654,7 +653,7 @@ Popup {
                 first: index === 0
                 last: index === (root.cfg.addTypes || []).length - 1
                 onClicked: { addFilter.close(); Roon.muse("dspAddItem", { type: modelData.value }); }
-                DIcon { id: ai; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(modelData.value) }
+                DIcon { id: ai; size: Style.iconSize; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(modelData.value) }
                 LineText { anchors.left: ai.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.label; font.pixelSize: Style.fontSizeLarge }
             }
         }

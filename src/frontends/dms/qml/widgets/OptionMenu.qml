@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -41,7 +42,6 @@ Popup {
         height: 40
         radius: Style.cornerRadiusXS
         color: selected ? Theme.secondaryContainer : "transparent"
-        StateLayer { radius: choice.radius; stateColor: choice.selected ? Theme.onSecondaryContainer : Theme.onSurface; hovered: area.containsMouse; pressed: area.pressed }
         LineText {
             anchors.left: parent.left
             anchors.leftMargin: Style.spacingM
@@ -62,7 +62,7 @@ Popup {
             DIcon { anchors.centerIn: parent; visible: choice.trailingIcon !== ""; name: choice.trailingIcon; size: Style.iconSizeMedium; color: Theme.onSecondaryContainer }
             DToggle { id: toggle; anchors.centerIn: parent; visible: choice.check; checked: choice.checked; enabled: false }
         }
-        MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: choice.clicked() }
+        StateLayer { id: area; stateColor: choice.selected ? Theme.onSecondaryContainer : Theme.onSurface; cornerRadius: choice.radius; anchors.fill: parent; onClicked: choice.clicked() }
     }
 
     contentItem: Column {

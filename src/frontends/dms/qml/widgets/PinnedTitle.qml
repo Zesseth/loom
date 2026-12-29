@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -29,9 +30,8 @@ Rectangle {
         LineText { visible: root.overline !== ""; text: root.overline.toUpperCase(); font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
         LineText { text: root.title; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
     }
-    StateLayer { hovered: tap.containsMouse; pressed: tap.pressed }
     NumberAnimation { id: up; target: root.flick; property: "contentY"; to: 0; duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.OutCubic }
-    MouseArea { id: tap; anchors.fill: parent; enabled: root.shown; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: up.start() }
+    StateLayer { id: tap; anchors.fill: parent; enabled: root.shown; onClicked: up.start() }
     Accessible.role: Accessible.Button
     Accessible.name: "Scroll to top: " + title
 }

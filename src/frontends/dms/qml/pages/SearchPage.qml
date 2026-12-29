@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtCore
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -271,7 +272,7 @@ Item {
                 required property string modelData
                 width: modelData === "library" ? Style.iconSizeSmall : badge.width
                 height: 16
-                DIcon { visible: parent.modelData === "library"; name: "library_music"; size: Style.iconSizeSmall; anchors.centerIn: parent }
+                DIcon { color: Theme.onSurfaceVariant; visible: parent.modelData === "library"; name: "library_music"; size: Style.iconSizeSmall; anchors.centerIn: parent }
                 Rectangle {
                     id: badge
                     visible: parent.modelData !== "library"
@@ -318,8 +319,7 @@ Item {
         color: "transparent"
         border.width: rr.ticked ? 3 : 0
         border.color: Theme.primary
-        StateLayer { radius: rr.radius; hovered: rrMouse.containsMouse; pressed: rrMouse.pressed }
-        MouseArea { id: rrMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (!rrCtx.consumeClick()) rr.activated(); } }
+        StateLayer { id: rrMouse; cornerRadius: rr.radius; anchors.fill: parent; onClicked: { if (!rrCtx.consumeClick()) rr.activated(); } }
         // Right-click / long-press: the row's ⋯ menu at the pointer.
         Item { id: rrPointer; objectName: "pointer"; width: 1; height: 1 }
         ContextTap {
@@ -493,8 +493,7 @@ Item {
                     color: "transparent"
                     border.width: root.isTicked(wk.modelData) ? 3 : 0
                     border.color: Theme.primary
-                    StateLayer { visible: !!wk.modelData.key; radius: wk.radius; hovered: wkArea.containsMouse; pressed: wkArea.pressed }
-                    MouseArea { id: wkArea; anchors.fill: parent; enabled: !!wk.modelData.key; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (!wkCtx.consumeClick()) root.activate(wk.modelData); } }
+                    StateLayer { id: wkArea; cornerRadius: wk.radius; disabled: !(!!wk.modelData.key); anchors.fill: parent; enabled: !!wk.modelData.key; onClicked: { if (!wkCtx.consumeClick()) root.activate(wk.modelData); } }
                     ContextTap { id: wkCtx; onRequested: (x, y) => root.menuAt(wk.modelData, wk, x, y, false) }
                     CoverArt {
                         id: wkArt
@@ -560,7 +559,7 @@ Item {
         height: 56
         radius: height / 2
         color: Theme.surfaceContainerHigh
-        DIcon { id: fieldIcon; name: "search"; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter }
+        DIcon { id: fieldIcon; size: Style.iconSize; color: Theme.onSurfaceVariant; name: "search"; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter }
         TextInput {
             id: input
             anchors.left: fieldIcon.right
@@ -697,7 +696,7 @@ Item {
                                 width: 40; height: 40; radius: 20
                                 anchors.verticalCenter: parent.verticalCenter
                                 color: Theme.surfaceContainerHighest
-                                DIcon { anchors.centerIn: parent; name: "search"; size: Style.iconSizeMedium }
+                                DIcon { color: Theme.onSurfaceVariant; anchors.centerIn: parent; name: "search"; size: Style.iconSizeMedium }
                             }
                             CoverArt {
                                 visible: rec.modelData.kind !== "query"
@@ -782,7 +781,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     x: Style.spacingL
                     spacing: Style.spacingM
-                    DIcon { name: "cloud_off"; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
+                    DIcon { size: Style.iconSize; name: "cloud_off"; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
                     LineText { text: "Can't connect to Roon Search. Library results only."; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
@@ -796,7 +795,6 @@ Item {
                 color: Theme.surfaceContainerLow
                 readonly property bool round: root.topHit.kind === "artist" || root.topHit.kind === "composer"
                 readonly property bool live: root.canOpen(root.topHit)
-                StateLayer { radius: topCard.radius; hovered: topCard.live && topMouse.containsMouse; pressed: topCard.live && topMouse.pressed }
                 CoverArt {
                     id: topArt
                     x: Style.spacingL
@@ -840,7 +838,7 @@ Item {
                         }
                     }
                 }
-                MouseArea { id: topMouse; anchors.fill: parent; enabled: topCard.live; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.open(root.topHit) }
+                StateLayer { id: topMouse; cornerRadius: topCard.radius; disabled: !topCard.live; enabled: topCard.live; onClicked: root.open(root.topHit) }
             }
             Repeater {
                 model: root.typed ? (root.sectionInfo ? [root.sectionInfo] : root.sections) : []
@@ -973,13 +971,15 @@ Item {
                         width: sugList.width
                         height: 52
                         Rectangle { anchors.fill: parent; radius: Style.cornerRadiusM; color: sugList.activeFocus && sugList.currentIndex === sr.index ? Theme.secondaryContainer : "transparent" }
-                        StateLayer { radius: Style.cornerRadiusM; hovered: sm.containsMouse; pressed: sm.pressed }
                         Item {
                             id: sLead
                             x: Style.spacingM
                             anchors.verticalCenter: parent.verticalCenter
                             width: 36; height: 36
-                            DIcon { visible: sr.isText || sr.modelData.suggestKind === "tag" || sr.modelData.suggestKind === "genre"; anchors.centerIn: parent
+                            DIcon {
+                                    size: Style.iconSize
+                                    color: Theme.onSurfaceVariant
+                                    visible: sr.isText || sr.modelData.suggestKind === "tag" || sr.modelData.suggestKind === "genre"; anchors.centerIn: parent
                                     name: sr.isText ? "search" : sr.modelData.suggestKind === "tag" ? "sell" : "category" }
                             CoverArt {
                                 visible: !(sr.isText || sr.modelData.suggestKind === "tag" || sr.modelData.suggestKind === "genre")
@@ -1000,16 +1000,15 @@ Item {
                             LineText { width: parent.width; text: sr.modelData.title || "" }
                             LineText { width: parent.width; visible: text !== ""; text: sr.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         }
-                        MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.pickSuggestion(sr.modelData) }
+                        StateLayer { id: sm; cornerRadius: Style.cornerRadiusM; anchors.fill: parent; onClicked: root.pickSuggestion(sr.modelData) }
                     }
                 }
                 Item {
                     width: parent.width
                     height: 48
                     Rectangle { anchors.fill: parent; radius: Style.cornerRadiusM; color: "transparent" }
-                    StateLayer { radius: Style.cornerRadiusM; hovered: allMouse.containsMouse; pressed: allMouse.pressed }
                     LineText { anchors.centerIn: parent; text: "See all results"; color: Theme.primary; font.weight: Style.fontWeightMedium }
-                    MouseArea { id: allMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.submit() }
+                    StateLayer { id: allMouse; cornerRadius: Style.cornerRadiusM; anchors.fill: parent; onClicked: root.submit() }
                 }
             }
         }

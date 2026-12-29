@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -219,7 +220,7 @@ Popup {
                         title: modelData.name || ""
                         detail: [modelData.displayVersion || "", ok ? "Online and ready" : [modelData.accessStatus, modelData.loadStatus].filter(t => !!t).join(", ")].filter(t => t !== "").join(" · ")
                         onClicked: { scr.profileAsked = true; Roon.chooseCore(modelData.coreId); }
-                        trailing: DIcon { name: "chevron_right"; color: Theme.onSurfaceVariant }
+                        trailing: DIcon { size: Style.iconSize; name: "chevron_right"; color: Theme.onSurfaceVariant }
                     }
                 }
             }
@@ -264,8 +265,7 @@ Popup {
                         Accessible.name: modelData.name || ""
                         function choose() { Roon.chooseProfile(modelData.id); scr.profileAsked = false; }
                         Keys.onPressed: ev => { if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_Space) { choose(); ev.accepted = true; } }
-                        StateLayer { radius: person.radius; hovered: personMouse.containsMouse || person.activeFocus; pressed: personMouse.pressed }
-                        MouseArea { id: personMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: person.choose() }
+                        StateLayer { id: personMouse; focused: person.activeFocus; onClicked: person.choose() }
                         CoverArt { anchors.horizontalCenter: parent.horizontalCenter; y: Style.spacingM; width: 88; height: 88; circle: true; imageKey: person.modelData.image || ""; requestSize: 200; placeholderIcon: "person" }
                         LineText { x: Style.spacingS; width: parent.width - x * 2; y: 108; horizontalAlignment: Text.AlignHCenter; text: person.modelData.name || ""; font.weight: Style.fontWeightMedium }
                     }

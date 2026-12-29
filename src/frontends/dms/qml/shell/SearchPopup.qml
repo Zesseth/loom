@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -115,12 +116,11 @@ Popup {
                 width: list.width
                 height: 52
                 Rectangle { anchors.fill: parent; radius: Style.cornerRadiusM; color: list.currentIndex === sr.index ? Theme.secondaryContainer : "transparent" }
-                StateLayer { radius: Style.cornerRadiusM; hovered: rowMouse.containsMouse; pressed: rowMouse.pressed }
                 Item {
                     id: lead
                     x: Style.spacingM; anchors.verticalCenter: parent.verticalCenter
                     width: 36; height: 36
-                    DIcon { visible: !sr.modelData.image; anchors.centerIn: parent; name: root.iconFor(sr.modelData) }
+                    DIcon { size: Style.iconSize; color: Theme.onSurfaceVariant; visible: !sr.modelData.image; anchors.centerIn: parent; name: root.iconFor(sr.modelData) }
                     CoverArt {
                         visible: !!sr.modelData.image
                         anchors.fill: parent
@@ -138,15 +138,14 @@ Popup {
                     LineText { width: parent.width; text: sr.modelData.title || "" }
                     LineText { width: parent.width; visible: text !== ""; text: sr.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
-                MouseArea { id: rowMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.pick(sr.modelData) }
+                StateLayer { id: rowMouse; cornerRadius: Style.cornerRadiusM; anchors.fill: parent; onClicked: root.pick(sr.modelData) }
             }
         }
         Item {
             visible: root.typed !== ""
             width: parent.width; height: 48
-            StateLayer { radius: Style.cornerRadiusM; hovered: allMouse.containsMouse; pressed: allMouse.pressed }
             LineText { anchors.centerIn: parent; text: "See all results"; color: Theme.primary; font.weight: Style.fontWeightMedium }
-            MouseArea { id: allMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.submit() }
+            StateLayer { id: allMouse; cornerRadius: Style.cornerRadiusM; anchors.fill: parent; onClicked: root.submit() }
         }
     }
 }

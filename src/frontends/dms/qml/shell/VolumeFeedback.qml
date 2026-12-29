@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -27,7 +28,7 @@ Rectangle {
         id: row
         anchors.centerIn: parent
         spacing: Style.spacingM
-        DIcon { anchors.verticalCenter: parent.verticalCenter; name: root.muted ? "volume_off" : "volume_up"; color: Theme.inverseOnSurface }
+        DIcon { size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: root.muted ? "volume_off" : "volume_up"; color: Theme.inverseOnSurface }
         LineText { anchors.verticalCenter: parent.verticalCenter; text: root.text; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium; color: Theme.inverseOnSurface }
     }
     Timer { id: hideTimer; interval: 1500; onTriggered: root.opacity = 0 }

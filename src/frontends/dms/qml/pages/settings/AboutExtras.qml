@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -30,7 +31,7 @@ Column {
         first: true; last: true
         onClicked: root.showInfo(root.coreRows())
         LineText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Device info"; font.pixelSize: Style.fontSizeLarge }
-        DIcon { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "info"; color: Theme.onSurfaceVariant }
+        DIcon { size: Style.iconSize; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "info"; color: Theme.onSurfaceVariant }
     }
     function coreRows() {
         const r = [["Roon Server version", Roon.updates.current || Roon.coreVersion || ""]];

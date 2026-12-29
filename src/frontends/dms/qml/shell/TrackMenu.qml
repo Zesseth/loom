@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -446,7 +447,6 @@ Popup {
             color: Theme.outlineVariant
             opacity: 0.6
         }
-        StateLayer { visible: row.usable; radius: row.radius; hovered: area.containsMouse; pressed: area.pressed; focused: row.activeFocus }
         LineText {
             visible: row.entry.kind === "header"
             x: root.inset
@@ -464,7 +464,7 @@ Popup {
             Item {
                 width: 24; height: 24
                 anchors.verticalCenter: parent.verticalCenter
-                DIcon { anchors.centerIn: parent; name: row.entry.toggle ? (row.entry.checked ? "check_box" : "check_box_outline_blank") : (row.entry.icon || ""); visible: !row.entry.image; color: Theme.onSurfaceVariant }
+                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: row.entry.toggle ? (row.entry.checked ? "check_box" : "check_box_outline_blank") : (row.entry.icon || ""); visible: !row.entry.image; color: Theme.onSurfaceVariant }
                 CoverArt {
                     anchors.fill: parent
                     visible: !!row.entry.image
@@ -481,12 +481,13 @@ Popup {
                 font.pixelSize: Style.fontSizeMedium
             }
         }
-        MouseArea {
+        StateLayer {
             id: area
+            focused: row.activeFocus
+            cornerRadius: row.radius
+            disabled: !row.usable
             anchors.fill: parent
             enabled: row.usable
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
             onClicked: root.trigger(row.entry)
         }
     }
@@ -595,6 +596,7 @@ Popup {
                             width: parent.width - Style.spacingS
                             spacing: 2
                             DIcon {
+                                size: Style.iconSize
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 name: q.modelData.id === "library" ? (q.on ? "library_add_check" : "library_add")
                                       : q.modelData.id === "playlist" ? "playlist_add" : q.modelData.id === "tag" ? "sell" : (q.on ? "event_available" : "schedule")

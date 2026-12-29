@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -130,7 +131,7 @@ DDialog {
         }
         Row {
             spacing: Style.spacingM
-            DIcon { name: "speaker"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+            DIcon { size: Style.iconSize; name: "speaker"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
             LineText { text: root.ep.name || ""; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
         }
         Head { text: "Comfort limit" }

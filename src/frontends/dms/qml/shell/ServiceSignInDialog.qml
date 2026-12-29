@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -73,7 +74,7 @@ DDialog {
     Row {
         visible: root.done
         spacing: Style.spacingM
-        DIcon { name: "check_circle"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+        DIcon { size: Style.iconSize; name: "check_circle"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
         LineText { anchors.verticalCenter: parent.verticalCenter; text: "Successfully signed in." }
     }
     buttons: [

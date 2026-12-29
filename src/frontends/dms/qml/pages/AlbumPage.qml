@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -507,7 +508,6 @@ Flickable {
                         readonly property bool on: root.tab === modelData.id
                         width: Math.max(120, label.implicitWidth + Style.spacingXL * 2)
                         height: 48
-                        StateLayer { radius: 0; hovered: ta.containsMouse; pressed: ta.pressed }
                         LineText {
                             id: label
                             anchors.centerIn: parent
@@ -524,7 +524,7 @@ Flickable {
                             color: Theme.primary
                             visible: tab.on
                         }
-                        MouseArea { id: ta; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.tab = tab.modelData.id }
+                        StateLayer { id: ta; cornerRadius: 0; anchors.fill: parent; onClicked: root.tab = tab.modelData.id }
                     }
                 }
             }
@@ -742,7 +742,6 @@ Flickable {
                     height: personCol.height + Style.spacingL * 2
                     radius: Style.cornerRadiusL
                     color: "transparent"
-                    StateLayer { hovered: personArea.containsMouse; pressed: personArea.pressed }
                     Column {
                         id: personCol
                         y: Style.spacingL
@@ -791,11 +790,9 @@ Flickable {
                             }
                         }
                     }
-                    MouseArea {
+                    StateLayer {
                         id: personArea
                         anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
                         onClicked: { if (personCtx.consumeClick()) return; if (person.modelData.role === "Label" && !person.modelData.key) Window.window.openLabel(person.modelData.name); else root.openArtist(person.modelData.key); }
                     }
                     // Right-click / long-press: the artist menu (the tile's oid is the PerformerLite object).
@@ -1093,7 +1090,6 @@ Flickable {
                                 width: recRow.implicitWidth + Style.spacingS
                                 height: 28
                                 anchors.verticalCenter: parent.verticalCenter
-                                StateLayer { radius: height / 2; hovered: recMouse.containsMouse; pressed: recMouse.pressed }
                                 Row {
                                     id: recRow
                                     anchors.centerIn: parent
@@ -1101,11 +1097,10 @@ Flickable {
                                     DIcon { name: parent.parent.libraryOnly ? "library_music" : "album"; size: Style.iconSizeSmall; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
                                     LineText { text: parent.parent.count; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter }
                                 }
-                                MouseArea {
+                                StateLayer {
                                     id: recMouse
+                                    cornerRadius: height / 2
                                     anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
                                     onClicked: if (tr.modelData.workId) root.openWork(tr.modelData.workId)
                                 }
                                 ToolTip.visible: recMouse.containsMouse

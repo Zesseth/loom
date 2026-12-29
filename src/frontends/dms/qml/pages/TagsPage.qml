@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -208,7 +209,7 @@ Item {
                     radius: Style.cornerRadiusS
                     color: Theme.secondaryContainer
                     anchors.verticalCenter: parent.verticalCenter
-                    DIcon { anchors.centerIn: parent; name: (row.model.subtitle || "").indexOf("Smart") === 0 ? "auto_awesome" : "sell"; color: Theme.onSecondaryContainer }
+                    DIcon { size: Style.iconSize; anchors.centerIn: parent; name: (row.model.subtitle || "").indexOf("Smart") === 0 ? "auto_awesome" : "sell"; color: Theme.onSecondaryContainer }
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter

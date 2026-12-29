@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -128,7 +129,6 @@ Rectangle {
             Keys.onPressed: ev => { if (root.hasSelectMenu && (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_Space)) { selectMenu.open(); ev.accepted = true; } }
             Accessible.role: root.hasSelectMenu ? Accessible.Button : Accessible.StaticText
             Accessible.name: root.countText
-            StateLayer { visible: root.hasSelectMenu; radius: parent.radius; stateColor: Theme.onSecondaryContainer; hovered: countMouse.containsMouse; pressed: countMouse.pressed; focused: countButton.activeFocus }
             Row {
                 id: countRow
                 anchors.centerIn: parent
@@ -141,12 +141,13 @@ Rectangle {
                 }
                 DIcon { visible: root.hasSelectMenu; anchors.verticalCenter: parent.verticalCenter; name: "arrow_drop_down"; size: Style.iconSize; color: Theme.onSecondaryContainer }
             }
-            MouseArea {
+            StateLayer {
                 id: countMouse
+                stateColor: Theme.onSecondaryContainer
+                focused: countButton.activeFocus
+                disabled: !root.hasSelectMenu
                 anchors.fill: parent
                 enabled: root.hasSelectMenu
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
                 onClicked: selectMenu.open()
             }
             DMenu {

@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -94,7 +95,7 @@ Item {
                 first: index === 0
                 last: index === unmerge.rows.length - 1
                 Who { id: src; o: ur.modelData.source; round: unmerge.kind === "artist"; nameWidth: Math.max(60, (ur.width - 260) / 2); anchors.verticalCenter: parent.verticalCenter }
-                DIcon { id: arrow; anchors.left: src.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "arrow_forward"; color: Theme.onSurfaceVariant }
+                DIcon { id: arrow; size: Style.iconSize; anchors.left: src.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "arrow_forward"; color: Theme.onSurfaceVariant }
                 Who { anchors.left: arrow.right; anchors.leftMargin: Style.spacingS; o: ur.modelData.target; round: unmerge.kind === "artist"; nameWidth: Math.max(60, (ur.width - 260) / 2); anchors.verticalCenter: parent.verticalCenter }
                 DButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: "Unmerge"; buttonHeight: Style.buttonHeightXS
                     onClicked: Roon.muse("unmerge", { kind: unmerge.kind, sources: [ur.modelData.source.oid] }) }
@@ -233,7 +234,7 @@ Item {
             first: true; last: true
             selected: mode.pick === value
             onClicked: mode.pick = value
-            DIcon { id: radio; anchors.top: parent.top; anchors.topMargin: Style.spacingL; name: mode.pick === box.value ? "radio_button_checked" : "radio_button_unchecked"; color: Theme.primary }
+            DIcon { id: radio; size: Style.iconSize; anchors.top: parent.top; anchors.topMargin: Style.spacingL; name: mode.pick === box.value ? "radio_button_checked" : "radio_button_unchecked"; color: Theme.primary }
             Column {
                 id: boxCol
                 anchors.left: radio.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter

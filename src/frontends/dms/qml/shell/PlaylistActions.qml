@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -421,7 +422,7 @@ Item {
                 ListRow {
                     width: parent.width; height: Math.max(72, spAlbIcText.implicitHeight + Style.spacingM * 2); first: true; restColor: Theme.surfaceContainerLow
                     onClicked: { smartPickerDialog.close(); root.openAlbumsFocus(); }
-                    DIcon { id: spAlbIc; anchors.verticalCenter: parent.verticalCenter; name: "album"; color: Theme.primary }
+                    DIcon { id: spAlbIc; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "album"; color: Theme.primary }
                     Column {
                         id: spAlbIcText
                         anchors.left: spAlbIc.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -433,7 +434,7 @@ Item {
                 ListRow {
                     width: parent.width; height: Math.max(72, spTrkIcText.implicitHeight + Style.spacingM * 2); last: true; restColor: Theme.surfaceContainerLow
                     onClicked: { root.smartMode = "tracks"; smartTrackName.input.forceActiveFocus(); }
-                    DIcon { id: spTrkIc; anchors.verticalCenter: parent.verticalCenter; name: "music_note"; color: Theme.primary }
+                    DIcon { id: spTrkIc; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "music_note"; color: Theme.primary }
                     Column {
                         id: spTrkIcText
                         anchors.left: spTrkIc.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -535,7 +536,6 @@ Item {
             height: 44
             radius: Style.cornerRadiusXS
             color: "transparent"
-            StateLayer { radius: mi.radius; hovered: mia.containsMouse && mi.enabled; pressed: mia.pressed }
             Row {
                 anchors.left: parent.left
                 anchors.leftMargin: Style.spacingM
@@ -545,7 +545,7 @@ Item {
                 DIcon { name: mi.icon; size: Style.iconSizeMedium; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                 LineText { text: mi.text; anchors.verticalCenter: parent.verticalCenter }
             }
-            MouseArea { id: mia; anchors.fill: parent; enabled: mi.enabled; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mi.clicked() }
+            StateLayer { id: mia; cornerRadius: mi.radius; disabled: !mi.enabled; anchors.fill: parent; enabled: mi.enabled; onClicked: mi.clicked() }
         }
         component Divider: Rectangle { width: parent ? parent.width : 0; height: 1; color: Theme.outlineVariant; opacity: 0.6 }
 
@@ -562,6 +562,7 @@ Item {
                     radius: Style.cornerRadiusS
                     color: root.subject.smart ? Theme.tertiaryContainer : Theme.secondaryContainer
                     DIcon {
+                        size: Style.iconSize
                         anchors.centerIn: parent
                         name: root.subject.smart ? "auto_awesome_motion" : "queue_music"
                         color: root.subject.smart ? Theme.onTertiaryContainer : Theme.onSecondaryContainer

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import "ArcFmt.js" as Fmt
 import qs.DCommon.Common
@@ -108,7 +109,7 @@ ListView {
             radius: Style.cornerRadiusL
             color: error ? Theme.errorContainer : Theme.secondaryContainer
             readonly property color ink: error ? Theme.onErrorContainer : Theme.onSecondaryContainer
-            DIcon { x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; name: notice.error ? "error" : "info"; color: notice.ink }
+            DIcon { size: Style.iconSize; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; name: notice.error ? "error" : "info"; color: notice.ink }
             LineText { id: noticeText; x: Style.spacingL * 2 + Style.iconSize; width: parent.width - x - Style.spacingL; anchors.verticalCenter: parent.verticalCenter; text: page.stateText; color: notice.ink; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
         Item {

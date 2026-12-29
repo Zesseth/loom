@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -53,6 +54,7 @@ Column {
             onClicked: root.picked(modelData.id)
             DIcon {
                 id: ficon
+                size: Style.iconSize
                 x: modelData.depth * Style.spacingXL
                 anchors.verticalCenter: parent.verticalCenter
                 name: modelData.id === "" ? "queue_music" : "folder"

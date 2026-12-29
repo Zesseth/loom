@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -162,7 +163,7 @@ Popup {
                 Row {
                     visible: !out.slider && !out.incremental
                     spacing: Style.spacingS
-                    DIcon { name: "volume_up"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    DIcon { size: Style.iconSize; name: "volume_up"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     LineText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: out.o.available === false ? "Audio device is unavailable" : out.type === "TemporarilyUnavailable" ? "Volume control is unavailable" : "Volume control is fixed"

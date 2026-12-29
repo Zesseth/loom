@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -25,7 +26,6 @@ Item {
         anchors.fill: parent
         radius: root.toolbarHeight > 0 ? height / 2 : Style.cornerRadiusXS
         color: Theme.surfaceContainerHighest
-        StateLayer { hovered: mouse.containsMouse; pressed: mouse.pressed }
         LineText {
             anchors.left: parent.left
             anchors.leftMargin: root.toolbarHeight > 0 ? Style.spacingL : Style.spacingM
@@ -35,13 +35,11 @@ Item {
             text: root.shownLabel
             font.weight: root.toolbarHeight > 0 ? Style.fontWeightMedium : Theme.fontWeight
         }
-        DIcon { id: arrow; anchors.right: parent.right; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "arrow_drop_down" }
-        MouseArea {
+        DIcon { id: arrow; size: Style.iconSize; color: Theme.onSurfaceVariant; anchors.right: parent.right; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "arrow_drop_down" }
+        StateLayer {
             id: mouse
             anchors.fill: parent
             enabled: root.enabled
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
             onClicked: menu.open()
         }
     }

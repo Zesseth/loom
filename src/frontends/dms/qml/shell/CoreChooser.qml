@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -89,7 +90,7 @@ Popup {
                     first: true; last: true
                     selected: modelData.id === Roon.coreId
                     onClicked: { if (modelData.id !== Roon.coreId) Roon.chooseCore(modelData.id); root.close(); }
-                    DIcon { id: cardIcon; anchors.verticalCenter: parent.verticalCenter; name: "dns"; color: Theme.primary }
+                    DIcon { id: cardIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "dns"; color: Theme.primary }
                     Column {
                         id: cardCol
                         anchors.left: cardIcon.right; anchors.leftMargin: Style.spacingM

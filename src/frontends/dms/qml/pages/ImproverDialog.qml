@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -33,7 +34,7 @@ DDialog {
             Row {
                 anchors.fill: parent
                 spacing: Style.spacingM
-                DIcon { name: root.off[modelData.id] ? "check_box_outline_blank" : "check_box"; filled: !root.off[modelData.id]; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+                DIcon { size: Style.iconSize; name: root.off[modelData.id] ? "check_box_outline_blank" : "check_box"; filled: !root.off[modelData.id]; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     LineText { text: (modelData.new && modelData.new.title) || (modelData.old && modelData.old.title) || ""; font.weight: Style.fontWeightMedium }

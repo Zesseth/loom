@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -193,7 +194,7 @@ Item {
                         readonly property bool current: index === (root.info.crumbs || []).length - 1
                         height: crumbs.crumbHeight
                         spacing: Style.spacingXS
-                        DIcon { name: "chevron_right"; size: 18; anchors.verticalCenter: parent.verticalCenter }
+                        DIcon { color: Theme.onSurfaceVariant; name: "chevron_right"; size: 18; anchors.verticalCenter: parent.verticalCenter }
                         LinkText {
                             height: crumbs.crumbHeight
                             text: crumb.modelData.name

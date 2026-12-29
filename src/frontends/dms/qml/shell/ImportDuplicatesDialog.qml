@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -51,7 +52,7 @@ DDialog {
                 first: index === 0
                 last: index === root.dups.length - 1
                 onClicked: { const t = Object.assign({}, root.ticked); t[modelData.path] = !dr.on; root.ticked = t; }
-                DIcon { id: box; anchors.verticalCenter: parent.verticalCenter; name: dr.on ? "check_box" : "check_box_outline_blank"; filled: dr.on; color: dr.on ? Theme.primary : Theme.onSurfaceVariant }
+                DIcon { id: box; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: dr.on ? "check_box" : "check_box_outline_blank"; filled: dr.on; color: dr.on ? Theme.primary : Theme.onSurfaceVariant }
                 Flow {
                     anchors.left: box.right; anchors.leftMargin: Style.spacingM
                     anchors.right: parent.right

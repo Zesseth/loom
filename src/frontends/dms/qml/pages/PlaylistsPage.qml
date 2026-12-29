@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -247,6 +248,7 @@ Flickable {
                         color: ftype === 5 ? Theme.surfaceContainerHighest : Theme.secondaryContainer
                         TidalMark { anchors.centerIn: parent; visible: ficon.ftype === 5; size: 22 }
                         DIcon {
+                            size: Style.iconSize
                             anchors.centerIn: parent
                             visible: ficon.ftype !== 5
                             name: ficon.ftype === 6 ? "cloud" : ficon.ftype === 7 ? "cloud_queue" : ficon.ftype === 3 ? "download" : ficon.ftype === 4 ? "library_music" : "folder"
@@ -356,7 +358,7 @@ Flickable {
                         width: 56; height: 56
                         radius: Style.cornerRadiusM
                         color: pl.smart ? Theme.tertiaryContainer : Theme.secondaryContainer
-                        DIcon { anchors.centerIn: parent; name: pl.smart ? "auto_awesome_motion" : "queue_music"; color: pl.smart ? Theme.onTertiaryContainer : Theme.onSecondaryContainer }
+                        DIcon { size: Style.iconSize; anchors.centerIn: parent; name: pl.smart ? "auto_awesome_motion" : "queue_music"; color: pl.smart ? Theme.onTertiaryContainer : Theme.onSecondaryContainer }
                         CoverArt { anchors.fill: parent; visible: pl.image !== "" && !pl.collage; imageKey: pl.image; radius: Style.cornerRadiusM; requestSize: 112 }
                         // No custom cover and not exactly one image: Roon's four-quarter collage.
                         Grid {

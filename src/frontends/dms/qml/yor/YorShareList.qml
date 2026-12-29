@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -42,9 +43,8 @@ YorSplit {
                     YorText { k: root.k; width: parent.width; px: root.k.pick(20, 16); strong: true; tint: Theme.onSurface; value: row.modelData.fact || "" }
                 }
                 YorText { id: go; k: root.k; anchors.right: parent.right; anchors.rightMargin: root.k.s(20); anchors.verticalCenter: parent.verticalCenter; px: root.k.pick(16, 14); strong: true; tint: Theme.primary; value: "Share ›"; wrapMode: Text.NoWrap }
-                StateLayer { stateColor: Theme.onSurface; hovered: mouse.containsMouse; pressed: mouse.pressed; focused: row.activeFocus }
                 Rectangle { visible: row.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: row.radius + 3; color: "transparent"; border.width: 2; border.color: Theme.primary }
-                MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: row.clicked() }
+                StateLayer { id: mouse; stateColor: Theme.onSurface; focused: row.activeFocus; anchors.fill: parent; onClicked: row.clicked() }
             }
         },
         DButton { visible: !root.all && root.pages.length > 6; variant: "text"; text: "View all " + root.pages.length + " cards"; onClicked: root.all = true }

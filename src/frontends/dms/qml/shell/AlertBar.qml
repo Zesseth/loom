@@ -1,5 +1,6 @@
 import QtQuick
 import QtCore
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -60,7 +61,7 @@ Rectangle {
     radius: Style.cornerRadiusL
     color: it && it.error ? Theme.errorContainer : Theme.secondaryContainer
     readonly property color ink: it && it.error ? Theme.onErrorContainer : Theme.onSecondaryContainer
-    DIcon { id: icon; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; name: root.it ? root.it.icon : ""; color: root.ink }
+    DIcon { id: icon; size: Style.iconSize; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; name: root.it ? root.it.icon : ""; color: root.ink }
     Flow {
         id: flow
         anchors.left: icon.right; anchors.leftMargin: Style.spacingM

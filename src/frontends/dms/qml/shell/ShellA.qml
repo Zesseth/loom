@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtCore
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -394,15 +395,12 @@ Item {
                 scale: edgeHover.hovered ? 1 : 0.8
                 Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
                 Behavior on scale { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
-                DIcon { anchors.centerIn: parent; name: edge.modelData.icon; color: Theme.onSecondaryContainer }
+                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: edge.modelData.icon; color: Theme.onSecondaryContainer }
                 Accessible.role: Accessible.Button
                 Accessible.name: edge.modelData.tip
-                StateLayer { radius: parent.radius; hovered: edgeMouse.containsMouse; pressed: edgeMouse.pressed }
-                MouseArea {
+                StateLayer {
                     id: edgeMouse
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
                     onClicked: { if (edge.isBack) root.win.back(); else root.win.forward(); }
                 }
             }

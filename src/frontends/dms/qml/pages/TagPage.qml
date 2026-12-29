@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -366,6 +367,7 @@ Item {
                                         color: Theme.secondaryContainer
                                         anchors.verticalCenter: parent.verticalCenter
                                         DIcon {
+                                            size: Style.iconSize
                                             anchors.centerIn: parent
                                             name: row.kind === "genre" ? "category" : row.kind === "work" ? "library_music" : "sell"
                                             color: Theme.onSecondaryContainer

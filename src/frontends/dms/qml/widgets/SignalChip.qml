@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -29,7 +30,6 @@ Item {
         color: "transparent"
         border.width: root.dotOnly ? 0 : 1
         border.color: root.live ? Theme.outlineVariant : Theme.withAlpha(Theme.outlineVariant, 0.5)
-        StateLayer { hovered: mouse.containsMouse && root.live; pressed: mouse.pressed && root.live }
         SignalDot {
             id: dot
             x: root.dotOnly ? (parent.width - width) / 2 : Style.spacingS
@@ -49,11 +49,11 @@ Item {
             color: root.live ? Theme.onSurface : Theme.onSurfaceVariant
         }
     }
-    MouseArea {
+    StateLayer {
         id: mouse
+        disabled: !root.live
+        cornerRadius: chip.radius
         anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: root.live ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: if (root.live) root.clicked()
     }
     Loader {

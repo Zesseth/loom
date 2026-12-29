@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtCore
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -593,6 +594,7 @@ Flickable {
                     title: modelData.name
                     detail: modelData.version + " · " + modelData.host
                     trailing: DIcon {
+                        size: Style.iconSize
                         anchors.verticalCenter: parent.verticalCenter
                         name: coreRow.selected ? "check_circle" : "radio_button_unchecked"
                         filled: coreRow.selected
@@ -645,6 +647,7 @@ Flickable {
                             onClicked: dialogs.editProfile(profileRow.modelData)
                         },
                         DIcon {
+                            size: Style.iconSize
                             anchors.verticalCenter: parent.verticalCenter
                             name: profileRow.selected ? "check_circle" : "radio_button_unchecked"
                             filled: profileRow.selected
@@ -1053,6 +1056,7 @@ Flickable {
                         onClicked: if (!selected) Roon.setCorePref("mqa", modelData.value)
                         title: mqaRow.modelData.text
                         trailing: DIcon {
+                            size: Style.iconSize
                             anchors.verticalCenter: parent.verticalCenter
                             name: mqaRow.selected ? "radio_button_checked" : "radio_button_unchecked"
                             filled: mqaRow.selected
@@ -1378,7 +1382,7 @@ Flickable {
                     height: Math.max(56, updLabel.implicitHeight + Style.spacingM * 2)
                     readonly property bool on: root.setup.update.mode === modelData.value
                     onClicked: Roon.muse("coreSetUpdateMode", { mode: modelData.value })
-                    DIcon { id: radio; anchors.verticalCenter: parent.verticalCenter; name: parent.on ? "radio_button_checked" : "radio_button_unchecked"; color: parent.on ? Theme.primary : Theme.onSurfaceVariant }
+                    DIcon { id: radio; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: parent.on ? "radio_button_checked" : "radio_button_unchecked"; color: parent.on ? Theme.primary : Theme.onSurfaceVariant }
                     LineText { id: updLabel; anchors.left: radio.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.pixelSize: Style.fontSizeLarge; wrapMode: Text.WordWrap; maximumLineCount: 2 }
                 }
             }

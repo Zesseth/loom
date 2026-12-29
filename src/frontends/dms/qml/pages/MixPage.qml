@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -188,7 +189,7 @@ Flickable {
         LineText { visible: !!root.mix.saveError; width: parent.width; text: root.mix.saveError || ""; color: Theme.error; wrapMode: Text.WordWrap }
         Row {
             spacing: Style.spacingM
-            DIcon { name: "folder"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+            DIcon { size: Style.iconSize; name: "folder"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             LineText { text: saveDlg.folderName; anchors.verticalCenter: parent.verticalCenter }
             DButton {
                 id: folderBtn

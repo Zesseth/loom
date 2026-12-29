@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -79,7 +80,7 @@ Item {
                 height: 56
                 first: index === 0; last: index === 1
                 onClicked: { chooser.close(); if (modelData.act === "browse") root.browse(); else root.addByUrl(); }
-                DIcon { id: ci; anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; color: Theme.primary }
+                DIcon { id: ci; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; color: Theme.primary }
                 LineText { anchors.left: ci.right; anchors.leftMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.pixelSize: Style.fontSizeLarge }
             }
         }

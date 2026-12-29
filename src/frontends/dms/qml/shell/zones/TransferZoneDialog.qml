@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -31,7 +32,7 @@ DDialog {
         Rectangle {
             width: 44; height: 44; radius: 22
             color: Theme.secondaryContainer
-            DIcon { anchors.centerIn: parent; name: icons.symbol(root.zone.iconKey || "default"); color: Theme.onSecondaryContainer }
+            DIcon { size: Style.iconSize; anchors.centerIn: parent; name: icons.symbol(root.zone.iconKey || "default"); color: Theme.onSecondaryContainer }
         }
         Column {
             width: parent.width - 44 - Style.spacingM
@@ -55,19 +56,16 @@ DDialog {
             radius: Style.cornerRadiusM
             color: Theme.surfaceContainerHighest
             enabled: !root.transferring
-            StateLayer { hovered: tm.containsMouse; pressed: tm.pressed }
-            MouseArea {
+            StateLayer {
                 id: tm
                 anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
                 onClicked: { root.busy = true; Roon.muse("transfer", { zone: root.zoneId, to: tz.modelData.id }); }
             }
             Row {
                 anchors.fill: parent
                 anchors.margins: Style.spacingM
                 spacing: Style.spacingM
-                DIcon { name: icons.symbol(tz.modelData.iconKey || "default"); color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                DIcon { size: Style.iconSize; name: icons.symbol(tz.modelData.iconKey || "default"); color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                 Column {
                     id: tzCol
                     width: parent.width - 24 - tzPlay.width - Style.spacingM * 2

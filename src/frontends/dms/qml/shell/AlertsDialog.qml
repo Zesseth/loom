@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -57,6 +58,7 @@ DDialog {
             onClicked: { const o = Object.assign({}, root.openRow); o[it.id] = !o[it.id]; root.openRow = o; }
             DIcon {
                 id: sev
+                size: Style.iconSize
                 anchors.left: parent.left
                 // centred on the title line (it sat at the row's top, 11 px above the title)
                 y: content.y + (titleLine.height - height) / 2

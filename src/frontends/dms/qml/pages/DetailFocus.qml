@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -73,7 +74,7 @@ Flow {
                 Row {
                     anchors.fill: parent
                     spacing: Style.spacingM
-                    DIcon { name: root.has(picker.column.id, modelData.id) ? "check_box" : "check_box_outline_blank"; filled: root.has(picker.column.id, modelData.id); color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+                    DIcon { size: Style.iconSize; name: root.has(picker.column.id, modelData.id) ? "check_box" : "check_box_outline_blank"; filled: root.has(picker.column.id, modelData.id); color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
                     LineText { text: modelData.text + " (" + modelData.count + ")"; anchors.verticalCenter: parent.verticalCenter }
                 }
             }

@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -67,14 +68,12 @@ Row {
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
-            StateLayer { stateColor: seg.isSelected ? Theme.onSecondary : Theme.onSecondaryContainer; hovered: mouse.containsMouse; pressed: mouse.pressed }
-            MouseArea {
+            StateLayer {
                 id: mouse
+                stateColor: seg.isSelected ? Theme.onSecondary : Theme.onSecondaryContainer
                 anchors.fill: parent
                 anchors.topMargin: Ui.compact ? Math.min(0, (44 - seg.height) / 2) : 0
                 anchors.bottomMargin: anchors.topMargin
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
                 // `value` stays the caller's binding: selected() asks, the binding answers.
                 onClicked: root.selected(seg.modelData.value)
             }

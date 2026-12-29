@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import "ArcFmt.js" as Fmt
 import qs.DCommon.Common
@@ -207,7 +208,7 @@ ArcPage {
                 onClicked: picker.open()
                 trailing: [
                     DButton { visible: !!hp.line; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove"; onClicked: ArcApi.call("clearHeadphoneEq") },
-                    DIcon { name: "chevron_right"; color: Theme.onSurfaceVariant }
+                    DIcon { size: Style.iconSize; name: "chevron_right"; color: Theme.onSurfaceVariant }
                 ]
             }
         }

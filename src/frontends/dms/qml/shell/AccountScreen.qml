@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -144,7 +145,7 @@ Popup {
                         title: modelData.name || ""
                         detail: "Currently connected"
                         onClicked: scr.bump = modelData.id
-                        trailing: DIcon { visible: machine.chosen; name: "check"; color: Theme.onSecondaryContainer }
+                        trailing: DIcon { size: Style.iconSize; visible: machine.chosen; name: "check"; color: Theme.onSecondaryContainer }
                     }
                 }
                 Item { width: 1; height: Style.spacingL }

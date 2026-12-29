@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Effects
+import qs.DCommon.Widgets
 import Loom
 import "LyricsModel.js" as LyricsModel
 import qs.DCommon.Common
@@ -439,6 +440,7 @@ Item {
         visible: !root.synced && root.lyrics.plain === ""
         spacing: Style.spacingS
         DIcon {
+            color: Theme.onSurfaceVariant
             anchors.horizontalCenter: parent.horizontalCenter
             name: root.lyrics.instrumental ? "music_note" : "lyrics"
             size: Style.iconSizeLarge

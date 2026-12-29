@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -112,13 +113,12 @@ Item {
                 // A picked tile: a wash of the primary colour and a tick.
                 readonly property bool ticked: genSel.active && genSel.ticked(String(cell.model.oid || ""))
                 Rectangle { anchors.fill: parent; radius: Style.cornerRadiusL; visible: parent.ticked; color: Theme.withAlpha(Theme.primary, 0.45); border.width: 3; border.color: Theme.primary }
-                DIcon { visible: parent.ticked; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM; name: "check_circle"; filled: true; color: "#ffffff" }
-                StateLayer { radius: Style.cornerRadiusL; stateColor: "#ffffff"; hovered: area.containsMouse; pressed: area.pressed }
-                MouseArea {
+                DIcon { size: Style.iconSize; visible: parent.ticked; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM; name: "check_circle"; filled: true; color: "#ffffff" }
+                StateLayer {
                     id: area
+                    stateColor: "#ffffff"
+                    cornerRadius: Style.cornerRadiusL
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
                     onClicked: mouse => {
                         if (ctx.consumeClick()) return;
                         const oid = String(cell.model.oid || "");

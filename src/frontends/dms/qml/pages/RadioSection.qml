@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -94,8 +95,7 @@ Column {
                         renderType: Text.QtRendering
                         wrapMode: Text.WordWrap
                     }
-                    StateLayer { radius: Style.cornerRadiusL; stateColor: Theme.onPrimary; hovered: catArea.containsMouse; pressed: catArea.pressed }
-                    MouseArea { id: catArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.openCategory(card.modelData) }
+                    StateLayer { id: catArea; stateColor: Theme.onPrimary; cornerRadius: Style.cornerRadiusL; anchors.fill: parent; onClicked: root.openCategory(card.modelData) }
                 }
                 AlbumCell {
                     visible: root.kind === "station"

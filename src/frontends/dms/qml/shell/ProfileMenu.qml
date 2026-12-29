@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -52,13 +53,7 @@ Popup {
         bottomLeftRadius: last ? Style.cornerRadiusM : Style.cornerRadiusXS
         bottomRightRadius: bottomLeftRadius
         color: current ? Theme.secondaryContainer : "transparent"
-        StateLayer {
-            radius: row.topLeftRadius
-            stateColor: row.current ? Theme.onSecondaryContainer : Theme.onSurface
-            hovered: area.containsMouse
-            pressed: area.pressed
-        }
-        MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: row.clicked() }
+        StateLayer { id: area; stateColor: row.current ? Theme.onSecondaryContainer : Theme.onSurface; cornerRadius: row.topLeftRadius; anchors.fill: parent; onClicked: row.clicked() }
     }
 
     contentItem: Column {
@@ -119,7 +114,7 @@ Popup {
                 Item {
                     width: 40; height: 24
                     anchors.verticalCenter: parent.verticalCenter
-                    DIcon { anchors.centerIn: parent; name: "manage_accounts"; color: Theme.onSurfaceVariant }
+                    DIcon { size: Style.iconSize; anchors.centerIn: parent; name: "manage_accounts"; color: Theme.onSurfaceVariant }
                 }
                 LineText { anchors.verticalCenter: parent.verticalCenter; text: "Manage profiles"; font.pixelSize: Style.fontSizeLarge }
             }
@@ -137,7 +132,7 @@ Popup {
                 Item {
                     width: 40; height: 24
                     anchors.verticalCenter: parent.verticalCenter
-                    DIcon { anchors.centerIn: parent; name: "settings"; color: Theme.onSurfaceVariant }
+                    DIcon { size: Style.iconSize; anchors.centerIn: parent; name: "settings"; color: Theme.onSurfaceVariant }
                 }
                 LineText { anchors.verticalCenter: parent.verticalCenter; text: "Settings"; font.pixelSize: Style.fontSizeLarge }
             }

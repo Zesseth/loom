@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -106,7 +107,7 @@ Column {
             anchors.fill: parent
             anchors.margins: Style.spacingM
             spacing: Style.spacingM
-            DIcon { name: "queue_music"; color: Theme.inverseOnSurface; anchors.verticalCenter: parent.verticalCenter }
+            DIcon { size: Style.iconSize; name: "queue_music"; color: Theme.inverseOnSurface; anchors.verticalCenter: parent.verticalCenter }
             Column {
                 width: parent.width - 24 - 40 - Style.spacingM * 2
                 anchors.verticalCenter: parent.verticalCenter

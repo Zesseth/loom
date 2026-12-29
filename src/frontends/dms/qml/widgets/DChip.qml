@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -59,7 +60,6 @@ Rectangle {
             MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: root.removed() }
         }
     }
-    StateLayer { stateColor: Theme.onSurfaceVariant; hovered: mouse.containsMouse; pressed: mouse.pressed; focused: root.activeFocus }
     Rectangle {
         visible: root.activeFocus
         anchors.fill: parent
@@ -70,8 +70,10 @@ Rectangle {
         border.color: Theme.primary
     }
 
-    MouseArea {
+    StateLayer {
         id: mouse
+        stateColor: Theme.onSurfaceVariant
+        focused: root.activeFocus
         anchors.fill: parent
         z: -1
         // Touch: on compact windows the hit area grows to 44 px each way, the look stays.
@@ -79,8 +81,6 @@ Rectangle {
         anchors.bottomMargin: anchors.topMargin
         anchors.leftMargin: Ui.compact ? Math.min(0, (44 - root.width) / 2) : 0
         anchors.rightMargin: anchors.leftMargin
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
         onClicked: root.clicked()
     }
 }

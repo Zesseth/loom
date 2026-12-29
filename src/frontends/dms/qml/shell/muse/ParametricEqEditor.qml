@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -379,8 +380,7 @@ Column {
                         height: 52
                         radius: root.sel === index ? height / 2 : Style.cornerRadiusXS
                         color: root.sel === index ? Theme.tertiaryContainer : "transparent"
-                        StateLayer { stateColor: Theme.onSurface; hovered: bmMouse.containsMouse; pressed: bmMouse.pressed }
-                        MouseArea { id: bmMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { bandMenu.close(); root.sel = bm.index; } }
+                        StateLayer { id: bmMouse; stateColor: Theme.onSurface; anchors.fill: parent; onClicked: { bandMenu.close(); root.sel = bm.index; } }
                         Rectangle { id: bmDot; x: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5; color: root.bandColors[bm.index % root.bandColors.length]; opacity: bm.b.enabled ? 1 : 0.35 }
                         Column {
                             anchors.left: bmDot.right
@@ -399,7 +399,6 @@ Column {
                     height: 44
                     radius: Style.cornerRadiusXS
                     color: "transparent"
-                    StateLayer { stateColor: Theme.onSurface; hovered: addMouse.containsMouse; pressed: addMouse.pressed }
                     Row {
                         x: Style.spacingM
                         anchors.verticalCenter: parent.verticalCenter
@@ -407,7 +406,7 @@ Column {
                         DIcon { name: "add"; size: Style.iconSizeMedium; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
                         LineText { text: "Add band"; color: Theme.primary; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
                     }
-                    MouseArea { id: addMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { bandMenu.close(); root.openTypePicker(true); } }
+                    StateLayer { id: addMouse; stateColor: Theme.onSurface; anchors.fill: parent; onClicked: { bandMenu.close(); root.openTypePicker(true); } }
                 }
             }
         }

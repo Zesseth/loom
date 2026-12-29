@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -567,7 +568,7 @@ Rectangle {
                     last: cell.folded
                     restColor: Theme.surfaceContainerLow
                     onClicked: { const e = Object.assign({}, root.expanded); if (e[cell.grp.key]) delete e[cell.grp.key]; else e[cell.grp.key] = true; root.expanded = e; }
-                    DIcon { id: skIcon; anchors.verticalCenter: parent.verticalCenter; name: "skip_next" }
+                    DIcon { id: skIcon; size: Style.iconSize; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter; name: "skip_next" }
                     LineText {
                         anchors.left: skIcon.right
                         anchors.leftMargin: Style.spacingM
@@ -651,6 +652,7 @@ Rectangle {
                     }
                     DIcon {
                         id: pickMark
+                        size: Style.iconSize
                         visible: row.picked
                         anchors.verticalCenter: parent.verticalCenter
                         name: "check_circle"
@@ -878,7 +880,7 @@ Rectangle {
                 Item {
                     width: parent.width
                     height: 40
-                    DIcon { id: radioIcon; anchors.verticalCenter: parent.verticalCenter; name: "radio" }
+                    DIcon { id: radioIcon; size: Style.iconSize; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter; name: "radio" }
                     LineText {
                         anchors.left: radioIcon.right
                         anchors.leftMargin: Style.spacingM

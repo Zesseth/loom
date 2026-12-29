@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common as DC
 import qs.DCommon.Common
@@ -297,7 +298,7 @@ Item {
         Row {
             visible: root.inputMode
             spacing: Style.spacingS
-            DIcon { name: "input"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+            DIcon { size: Style.iconSize; name: "input"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             LineText { text: root.audioInput.displayName || ""; font.pixelSize: Style.fontSizeLarge; anchors.verticalCenter: parent.verticalCenter }
             DIconButton { icon: "close"; tooltip: "Stop"; anchors.verticalCenter: parent.verticalCenter; onClicked: Roon.stop() }
         }

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -48,6 +49,7 @@ Column {
                     height: 48
                     DIcon {
                         id: di
+                        size: Style.iconSize
                         anchors.verticalCenter: parent.verticalCenter
                         name: dr.d.type === "Chromecast" ? "cast" : "tv"
                         color: dr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant

@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import "ArcFmt.js" as Fmt
 import qs.DCommon.Common
@@ -30,7 +31,7 @@ ArcPage {
         onClicked: Window.window.navigate("musedetail", { block: block })
         trailing: [
             DToggle { visible: row.switchable; checked: !!(page.s[Fmt.BLOCK_KEYS[row.block]] || {}).is_enabled; onToggled: on => ArcApi.setMuse(Fmt.BLOCK_KEYS[row.block], { is_enabled: on }) },
-            DIcon { visible: !row.switchable; name: "chevron_right"; color: Theme.onSurfaceVariant }
+            DIcon { size: Style.iconSize; visible: !row.switchable; name: "chevron_right"; color: Theme.onSurfaceVariant }
         ]
     }
 
@@ -58,7 +59,7 @@ ArcPage {
         title: page.out.name || "No output"
         detail: "Playing here. Device settings."
         onClicked: deviceDialog.show()
-        trailing: DIcon { name: "tune"; color: Theme.onSurfaceVariant }
+        trailing: DIcon { size: Style.iconSize; name: "tune"; color: Theme.onSurfaceVariant }
     }
 
     SettingsSection { text: "Sound" }

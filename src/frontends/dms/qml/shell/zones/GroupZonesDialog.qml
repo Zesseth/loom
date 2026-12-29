@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -61,6 +62,7 @@ DDialog {
     }
 
     component Tick: DIcon {
+        size: Style.iconSize
         property bool on: false
         name: on ? "check_box" : "check_box_outline_blank"
         filled: on
@@ -78,8 +80,7 @@ DDialog {
             height: Math.max(52, curLines.implicitHeight + Style.spacingM * 2)
             radius: Style.cornerRadiusM
             color: on ? Theme.secondaryContainer : Theme.surfaceContainerHighest
-            StateLayer { hovered: cm.containsMouse; pressed: cm.pressed }
-            MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.toggle([cur.modelData.id]) }
+            StateLayer { id: cm; anchors.fill: parent; onClicked: root.toggle([cur.modelData.id]) }
             Row {
                 anchors.fill: parent
                 anchors.leftMargin: Style.spacingM
@@ -104,8 +105,7 @@ DDialog {
             height: candCol.implicitHeight + Style.spacingM * 2
             radius: Style.cornerRadiusM
             color: on ? Theme.secondaryContainer : Theme.surfaceContainerHighest
-            StateLayer { hovered: am.containsMouse; pressed: am.pressed }
-            MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.toggle(cand.ids) }
+            StateLayer { id: am; anchors.fill: parent; onClicked: root.toggle(cand.ids) }
             Row {
                 anchors.fill: parent
                 anchors.margins: Style.spacingM

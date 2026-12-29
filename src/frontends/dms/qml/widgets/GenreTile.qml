@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -14,7 +15,6 @@ Rectangle {
     Rectangle { visible: root.activeFocus; z: 5; anchors.fill: parent; anchors.margins: -3; radius: 12; color: "transparent"; border.width: 2; border.color: Theme.primary }
     radius: Style.cornerRadiusL
     color: Theme.primary
-    StateLayer { radius: root.radius; stateColor: Theme.onPrimary; hovered: area.containsMouse; pressed: area.pressed }
     LineText {
         anchors.fill: parent
         anchors.margins: Style.spacingS
@@ -26,5 +26,5 @@ Rectangle {
         font.pixelSize: Style.fontSizeXLarge
         renderType: Text.QtRendering
     }
-    MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
+    StateLayer { id: area; stateColor: Theme.onPrimary; cornerRadius: root.radius; anchors.fill: parent; onClicked: root.clicked() }
 }

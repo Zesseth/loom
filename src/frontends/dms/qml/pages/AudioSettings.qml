@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -97,7 +98,7 @@ Column {
                     width: 48; height: 48; radius: Style.cornerRadiusL
                     color: Theme.secondaryContainer
                     anchors.verticalCenter: parent.verticalCenter
-                    DIcon { anchors.centerIn: parent; name: srv.modelData.isCore ? "dns" : "computer"; color: Theme.onSecondaryContainer }
+                    DIcon { size: Style.iconSize; anchors.centerIn: parent; name: srv.modelData.isCore ? "dns" : "computer"; color: Theme.onSecondaryContainer }
                 }
                 Column {
                     width: parent.width - 48 - scan.width - Style.spacingM * 2
@@ -148,9 +149,8 @@ Column {
                 height: 64
                 radius: Style.cornerRadiusL
                 color: Theme.surfaceContainerLow
-                StateLayer { hovered: nm.containsMouse; pressed: nm.pressed }
                 LineText { anchors.fill: parent; anchors.margins: Style.spacingL; verticalAlignment: Text.AlignVCenter; text: "No commonly used devices found. Click to see all available Audio devices."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleAll(srv.modelData.oid) }
+                StateLayer { id: nm; anchors.fill: parent; onClicked: root.toggleAll(srv.modelData.oid) }
             }
             Flow {
                 width: parent.width
@@ -186,7 +186,7 @@ Column {
             visible: devices.length > 0
             width: root.width
             spacing: Style.spacingS
-            Row { spacing: Style.spacingS; DIcon { name: sec.modelData.icon; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } Section { text: sec.modelData.text; leftPadding: 0 } }
+            Row { spacing: Style.spacingS; DIcon { size: Style.iconSize; name: sec.modelData.icon; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } Section { text: sec.modelData.text; leftPadding: 0 } }
             Flow {
                 width: parent.width
                 spacing: Style.spacingS
@@ -200,7 +200,7 @@ Column {
         visible: devices.length > 0 || !!root.squeeze.supported
         width: root.width
         spacing: Style.spacingS
-        Row { spacing: Style.spacingS; DIcon { name: "speaker"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } Section { text: "Squeezebox"; leftPadding: 0 } }
+        Row { spacing: Style.spacingS; DIcon { size: Style.iconSize; name: "speaker"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } Section { text: "Squeezebox"; leftPadding: 0 } }
         Flow {
             width: parent.width
             spacing: Style.spacingS
@@ -227,7 +227,7 @@ Column {
         visible: devices.length > 0 || !!root.hq.supported
         width: root.width
         spacing: Style.spacingS
-        Row { spacing: Style.spacingS; DIcon { name: "graphic_eq"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } Section { text: "HQPlayer"; leftPadding: 0 } }
+        Row { spacing: Style.spacingS; DIcon { size: Style.iconSize; name: "graphic_eq"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } Section { text: "HQPlayer"; leftPadding: 0 } }
         Flow {
             width: parent.width
             spacing: Style.spacingS
@@ -412,7 +412,7 @@ Column {
         property string host: ""
         heading: "HQPlayer added!"
         dialogWidth: 400
-        Row { spacing: Style.spacingM; DIcon { name: "graphic_eq"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } LineText { text: hqAdded.host; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter } }
+        Row { spacing: Style.spacingM; DIcon { size: Style.iconSize; name: "graphic_eq"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } LineText { text: hqAdded.host; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter } }
         LineText { width: parent.width; text: "To configure your HQPlayer zone, visit Audio Settings."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ DButton { variant: "filled"; text: "Ok"; onClicked: hqAdded.close() } ]
     }

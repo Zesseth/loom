@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -104,6 +105,7 @@ Popup {
                 onClicked: { const p = Object.assign({}, root.pending); const v = !on; if (v === !!modelData.checked && !modelData.partial) delete p[modelData.oid]; else p[modelData.oid] = v; root.pending = p; }
                 DIcon {
                     id: check
+                    size: Style.iconSize
                     anchors.verticalCenter: parent.verticalCenter
                     readonly property bool some: root.pending[tagRow.modelData.oid] === undefined && !!tagRow.modelData.partial
                     name: tagRow.on ? "check_box" : some ? "indeterminate_check_box" : "check_box_outline_blank"

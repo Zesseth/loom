@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -39,6 +40,7 @@ Rectangle {
 
     DIcon {
         id: minus
+        color: Theme.onSurfaceVariant
         visible: root.steppers
         anchors.left: parent.left
         anchors.leftMargin: Style.spacingXS
@@ -50,6 +52,7 @@ Rectangle {
     }
     DIcon {
         id: plus
+        color: Theme.onSurfaceVariant
         visible: root.steppers
         anchors.right: parent.right
         anchors.rightMargin: Style.spacingXS

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -252,7 +253,7 @@ Popup {
             height: visible ? 48 : 0
             radius: height / 2
             color: Theme.surfaceContainerHighest
-            DIcon { id: searchIcon; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; name: "search"; color: Theme.onSurfaceVariant }
+            DIcon { id: searchIcon; size: Style.iconSize; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; name: "search"; color: Theme.onSurfaceVariant }
             TextInput {
                 id: search
                 anchors.left: searchIcon.right

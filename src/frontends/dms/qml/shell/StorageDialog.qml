@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -355,9 +356,9 @@ DDialog {
                     first: index === 0
                     last: index === picker.entries.length - 1
                     onClicked: picker.openFolder(er.modelData)
-                    DIcon { id: fi; anchors.verticalCenter: parent.verticalCenter; name: "folder"; filled: true; color: Theme.primary }
+                    DIcon { id: fi; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "folder"; filled: true; color: Theme.primary }
                     LineText { anchors.left: fi.right; anchors.leftMargin: Style.spacingM; anchors.right: warn.left; anchors.verticalCenter: parent.verticalCenter; text: er.modelData.name }
-                    DIcon { id: warn; visible: !!er.modelData.restricted; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "warning"; color: Theme.error }
+                    DIcon { id: warn; size: Style.iconSize; visible: !!er.modelData.restricted; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "warning"; color: Theme.error }
                 }
             }
         }
@@ -375,7 +376,7 @@ DDialog {
                     height: 40
                     first: index === 0
                     last: index === picker.files.length - 1
-                    DIcon { id: fli; anchors.verticalCenter: parent.verticalCenter; name: "description"; color: Theme.onSurfaceVariant }
+                    DIcon { id: fli; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "description"; color: Theme.onSurfaceVariant }
                     LineText { anchors.left: fli.right; anchors.leftMargin: Style.spacingM; anchors.right: fsz.left; anchors.rightMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.name; color: Theme.onSurfaceVariant }
                     LineText { id: fsz; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.sizeText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }

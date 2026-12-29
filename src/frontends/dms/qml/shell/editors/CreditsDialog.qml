@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -49,7 +50,7 @@ DDialog {
             LineText { width: parent.width; text: cr.credit.performer.name || ""; font.strikeout: cr.struck }
             LineText { width: parent.width; text: cr.credit.role || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
         }
-        DIcon { id: mark; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: cr.struck ? "undo" : "close"; color: Theme.onSurfaceVariant }
+        DIcon { id: mark; size: Style.iconSize; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: cr.struck ? "undo" : "close"; color: Theme.onSurfaceVariant }
     }
     Row {
         spacing: Style.spacingS

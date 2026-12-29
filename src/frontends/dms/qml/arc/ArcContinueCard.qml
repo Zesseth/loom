@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -22,8 +23,7 @@ Rectangle {
     Accessible.name: "Continue listening to " + (cl.title || "")
     Keys.onPressed: ev => { if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_Space) { ArcApi.call("continueFrom"); ev.accepted = true; } }
     Rectangle { visible: card.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: card.radius + 3; color: "transparent"; border.width: 2; border.color: Theme.primary }
-    StateLayer { radius: card.radius; hovered: mouse.containsMouse; pressed: mouse.pressed }
-    MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ArcApi.call("continueFrom") }
+    StateLayer { id: mouse; cornerRadius: card.radius; anchors.fill: parent; onClicked: ArcApi.call("continueFrom") }
     CoverArt { id: cover; x: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; width: 80; height: 80; imageKey: card.cl.image || ""; requestSize: 200 }
     Column {
         anchors.left: cover.right

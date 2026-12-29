@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -74,6 +75,7 @@ Item {
         color: root.fg
     }
     DIcon {
+        color: Theme.onSurfaceVariant
         visible: root.expanded && root.smart
         anchors.right: parent.right
         anchors.rightMargin: Style.spacingL

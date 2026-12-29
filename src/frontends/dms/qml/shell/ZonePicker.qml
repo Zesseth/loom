@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -85,12 +86,9 @@ Popup {
                 height: Math.max(56, zoneCol.implicitHeight + Style.spacingM * 2)
                 radius: Style.cornerRadiusM
                 color: current ? Theme.secondaryContainer : "transparent"
-                StateLayer { hovered: zm.containsMouse; pressed: zm.pressed }
-                MouseArea {
+                StateLayer {
                     id: zm
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
                     onClicked: { Roon.currentZoneId = zoneRow.modelData.id; root.close(); }
                 }
                 Row {
@@ -99,6 +97,7 @@ Popup {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Style.spacingM
                     DIcon {
+                        size: Style.iconSize
                         name: zoneIcons.symbol(zoneRow.modelData.iconKey || "default")
                         filled: zoneRow.modelData.state === "playing"
                         color: zoneRow.current ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
@@ -163,12 +162,9 @@ Popup {
             height: 52
             radius: Style.cornerRadiusM
             color: "transparent"
-            StateLayer { hovered: rm.containsMouse; pressed: rm.pressed }
-            MouseArea {
+            StateLayer {
                 id: rm
                 anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
                 onClicked: Roon.setRaatEndpointConfig({ enabled: !Roon.raatEndpoint.enabled })
             }
             Row {
@@ -179,6 +175,7 @@ Popup {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Style.spacingM
                 DIcon {
+                    size: Style.iconSize
                     name: "headphones"
                     color: Roon.raatEndpoint.running ? Theme.primary : Theme.onSurfaceVariant
                     anchors.verticalCenter: parent.verticalCenter

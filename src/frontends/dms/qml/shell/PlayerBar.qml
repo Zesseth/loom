@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -187,14 +188,12 @@ Rectangle {
                 Behavior on radius { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
                 BusyIndicator { anchors.centerIn: parent; width: 32; height: 32; running: root.loading; visible: running; palette.dark: Theme.onPrimary }
                 DIcon { visible: !root.loading; anchors.centerIn: parent; name: root.pauses ? "pause" : "play_arrow"; filled: true; size: 28; color: play.can ? Theme.onPrimary : Theme.withAlpha(Theme.onSurface, 0.38) }
-                StateLayer { stateColor: Theme.onPrimary; hovered: playMouse.containsMouse; pressed: playMouse.pressed }
-                MouseArea {
+                StateLayer {
                     id: playMouse
+                    stateColor: Theme.onPrimary
                     property bool held: false
                     anchors.fill: parent
                     enabled: play.can
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
                     pressAndHoldInterval: 700
                     onPressed: held = false
                     onPressAndHold: if (root.pauses) { held = true; Roon.stop(); }

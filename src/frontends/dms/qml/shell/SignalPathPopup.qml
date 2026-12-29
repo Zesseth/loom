@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -145,7 +146,6 @@ Popup {
                             id: head
                             width: parent.width
                             height: Math.max(40, headCol.implicitHeight + Style.spacingS)
-                            StateLayer { visible: ep.multi; radius: Style.cornerRadiusS; hovered: headMouse.containsMouse; pressed: headMouse.pressed }
                             Row {
                                 anchors.left: parent.left
                                 anchors.leftMargin: ep.multi ? Style.spacingS : 0
@@ -153,6 +153,7 @@ Popup {
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: Style.spacingS
                                 DIcon {
+                                    color: Theme.onSurfaceVariant
                                     visible: ep.multi
                                     name: ep.open ? "remove" : "add"
                                     size: Style.iconSizeMedium
@@ -199,12 +200,12 @@ Popup {
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
                             }
-                            MouseArea {
+                            StateLayer {
                                 id: headMouse
+                                cornerRadius: Style.cornerRadiusS
+                                disabled: !ep.multi
                                 anchors.fill: parent
                                 enabled: ep.multi
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     const f = Object.assign({}, root.folded);
                                     f[ep.modelData.id] = !f[ep.modelData.id];
@@ -237,7 +238,6 @@ Popup {
                                     id: stageRow
                                     width: parent.width
                                     height: Math.max(48, stageText.implicitHeight + Style.spacingS * 2)
-                                    StateLayer { anchors.leftMargin: 44; radius: Style.cornerRadiusS; hovered: stageMouse.containsMouse; pressed: stageMouse.pressed; selected: st.shown }
                                     // Roon's leading bubble: the stage's streaming kind (`bubble`), the source's
                                     // format in caps, otherwise the circle with the stage's glyph.
                                     Rectangle {
@@ -294,12 +294,12 @@ Popup {
                                         tone: st.modelData.tone || "off"
                                         showOff: false
                                     }
-                                    MouseArea {
+                                    StateLayer {
                                         id: stageMouse
                                         anchors.fill: parent
                                         anchors.leftMargin: 44
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
+                                        cornerRadius: Style.cornerRadiusS
+                                        focused: st.shown
                                         onClicked: root.learn = st.shown ? "" : st.key
                                     }
                                     Loader {

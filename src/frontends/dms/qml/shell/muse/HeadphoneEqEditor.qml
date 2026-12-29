@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -125,8 +126,7 @@ Column {
                 height: 112
                 radius: Style.cornerRadiusM
                 color: Theme.surfaceContainerLow
-                StateLayer { hovered: vMouse.containsMouse; pressed: vMouse.pressed }
-                MouseArea { id: vMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.openVendor(vc.modelData.oid, vc.modelData.name) }
+                StateLayer { id: vMouse; anchors.fill: parent; onClicked: root.openVendor(vc.modelData.oid, vc.modelData.name) }
                 Image {
                     id: logo
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -137,7 +137,7 @@ Column {
                     asynchronous: true
                     source: root.art(vc.modelData.image, 200)
                 }
-                DIcon { visible: logo.status !== Image.Ready; anchors.centerIn: logo; name: "headphones"; color: Theme.onSurfaceVariant }
+                DIcon { size: Style.iconSize; visible: logo.status !== Image.Ready; anchors.centerIn: logo; name: "headphones"; color: Theme.onSurfaceVariant }
                 LineText { anchors.bottom: parent.bottom; anchors.bottomMargin: Style.spacingS; width: parent.width; horizontalAlignment: Text.AlignHCenter; leftPadding: Style.spacingS; rightPadding: Style.spacingS; text: vc.modelData.name }
             }
         }
@@ -169,7 +169,7 @@ Column {
                     asynchronous: true
                     source: root.art(pr.modelData.image, 120)
                 }
-                DIcon { visible: lineArt.status !== Image.Ready; anchors.centerIn: lineArt; name: "headphones"; color: Theme.onSurfaceVariant }
+                DIcon { size: Style.iconSize; visible: lineArt.status !== Image.Ready; anchors.centerIn: lineArt; name: "headphones"; color: Theme.onSurfaceVariant }
                 Column {
                     anchors.left: lineArt.right
                     anchors.leftMargin: Style.spacingM

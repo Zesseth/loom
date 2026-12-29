@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -24,7 +25,7 @@ ListRow {
     // needs the room, so a field's row is as tall as its neighbours with a supporting line.
     height: stacked ? texts.implicitHeight + trail.height + Style.spacingM * 2 + Style.spacingS
                     : Math.max(d.visible ? 72 : 56, texts.implicitHeight + Style.spacingM * 2, trail.height + Style.spacingM * 2)
-    DIcon { id: lead; visible: iconName !== ""; name: iconName; anchors.verticalCenter: texts.verticalCenter; color: selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
+    DIcon { id: lead; size: Style.iconSize; visible: iconName !== ""; name: iconName; anchors.verticalCenter: texts.verticalCenter; color: selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
     Column {
         id: texts
         x: lead.visible ? lead.width + Style.spacingL : 0

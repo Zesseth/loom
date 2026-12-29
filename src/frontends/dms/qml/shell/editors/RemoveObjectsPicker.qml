@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -34,7 +35,7 @@ DDialog {
                 LineText { width: parent.width; text: r.modelData.title; font.strikeout: r.on }
                 LineText { width: parent.width; visible: !!r.modelData.subtitle; text: r.modelData.subtitle || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
             }
-            DIcon { id: mark; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: r.on ? "remove_circle" : "remove_circle_outline"; color: r.on ? Theme.error : Theme.onSurfaceVariant }
+            DIcon { id: mark; size: Style.iconSize; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: r.on ? "remove_circle" : "remove_circle_outline"; color: r.on ? Theme.error : Theme.onSurfaceVariant }
         }
     }
     buttons: [ DButton { variant: "filled"; text: "Done"; onClicked: { root.close(); root.done(root.items.filter(i => root.marked.indexOf(i.key) >= 0).map(i => i.value)); } } ]

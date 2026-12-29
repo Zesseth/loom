@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Shapes
 import QtCore
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -149,7 +150,6 @@ Flickable {
                         height: 96
                         radius: Style.cornerRadiusL
                         color: Theme.surfaceContainerLow
-                        StateLayer { radius: tile.radius; hovered: ta.containsMouse; pressed: ta.pressed }
                         Row {
                             anchors.verticalCenter: parent.verticalCenter
                             x: Style.spacingL
@@ -158,7 +158,7 @@ Flickable {
                                 width: 48; height: 48; radius: 24
                                 anchors.verticalCenter: parent.verticalCenter
                                 color: Theme.secondaryContainer
-                                DIcon { anchors.centerIn: parent; name: tile.modelData.icon; color: Theme.onSecondaryContainer }
+                                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: tile.modelData.icon; color: Theme.onSecondaryContainer }
                             }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
@@ -166,7 +166,7 @@ Flickable {
                                 LineText { text: tile.modelData.label; color: Theme.onSurfaceVariant }
                             }
                         }
-                        MouseArea { id: ta; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.navigateTo(tile.modelData.page) }
+                        StateLayer { id: ta; cornerRadius: tile.radius; anchors.fill: parent; onClicked: root.navigateTo(tile.modelData.page) }
                     }
                 }
             }
@@ -225,7 +225,6 @@ Flickable {
             height: discoverCol.height + Style.spacingXL * 2
             radius: Style.cornerRadiusXL
             color: Theme.primaryContainer
-            StateLayer { radius: discoverTile.radius; stateColor: Theme.onPrimaryContainer; hovered: discoverArea.containsMouse; pressed: discoverArea.pressed }
             Column {
                 id: discoverCol
                 x: Style.spacingXL; y: Style.spacingXL
@@ -242,9 +241,9 @@ Flickable {
                 color: "transparent"
                 border.width: 1.5
                 border.color: Theme.onPrimaryContainer
-                DIcon { anchors.centerIn: parent; name: "arrow_forward"; color: Theme.onPrimaryContainer }
+                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: "arrow_forward"; color: Theme.onPrimaryContainer }
             }
-            MouseArea { id: discoverArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.navigateTo("discover") }
+            StateLayer { id: discoverArea; stateColor: Theme.onPrimaryContainer; cornerRadius: discoverTile.radius; anchors.fill: parent; onClicked: root.navigateTo("discover") }
         }
 
         // --- Qobuz Playlists and TIDAL Playlists (while signed in; Qobuz first) -------------------
@@ -478,7 +477,6 @@ Flickable {
                 height: 168
                 radius: Style.cornerRadiusL
                 color: Theme.surfaceContainerLow
-                StateLayer { radius: nr.radius; hovered: nra.containsMouse; pressed: nra.pressed }
                 CoverArt {
                     id: nrCover
                     anchors.right: parent.right
@@ -500,7 +498,7 @@ Flickable {
                     LineText { width: parent.width; text: nr.modelData.date || ""; color: Theme.onSurfaceVariant }
                     LineText { width: parent.width; visible: !!nr.modelData.review; text: nr.modelData.review || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; maximumLineCount: 2 }
                 }
-                MouseArea { id: nra; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (!nrCtx.consumeClick()) root.openAlbum(nr.modelData.key); } }
+                StateLayer { id: nra; cornerRadius: nr.radius; anchors.fill: parent; onClicked: { if (!nrCtx.consumeClick()) root.openAlbum(nr.modelData.key); } }
                 // Right-click / long-press: the album menu with Roon's "Dismiss from this list".
                 ContextTap {
                     id: nrCtx
@@ -1008,8 +1006,7 @@ Flickable {
                             font.pixelSize: gt.index === 0 ? Style.fontSizeDisplay : Style.fontSizeXXLarge
                             renderType: Text.QtRendering
                         }
-                        StateLayer { radius: Style.cornerRadiusXL; stateColor: "#ffffff"; hovered: gtArea.containsMouse; pressed: gtArea.pressed }
-                        MouseArea { id: gtArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (!gtCtx.consumeClick()) root.openGenre(gt.modelData.name || gt.modelData.title); } }
+                        StateLayer { id: gtArea; stateColor: "#ffffff"; cornerRadius: Style.cornerRadiusXL; anchors.fill: parent; onClicked: { if (!gtCtx.consumeClick()) root.openGenre(gt.modelData.name || gt.modelData.title); } }
                         ContextTap { id: gtCtx; onRequested: (x, y) => { if (gt.modelData.oid) Ui.contextMenu("genre", String(gt.modelData.oid), gt, x, y, { title: gt.modelData.name || "", play: false }); } }
                     }
                 }

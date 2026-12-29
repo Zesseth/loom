@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import "ArcFmt.js" as Fmt
 import qs.DCommon.Common
@@ -69,7 +70,7 @@ Column {
         title: "Smart Downloads"
         detail: ArcApi.smart.enabled ? "On, up to " + Fmt.bytes(ArcApi.smart.maxTotalContentSize) + "." : "Off"
         onClicked: Window.window.navigate("smartdownloads", {})
-        trailing: DIcon { name: "chevron_right"; color: Theme.onSurfaceVariant }
+        trailing: DIcon { size: Style.iconSize; name: "chevron_right"; color: Theme.onSurfaceVariant }
     }
     SettingRow { title: "Storage"; detail: Fmt.bytes(root.storage.roonBytes) + " of downloads, " + Fmt.bytes(root.storage.freeBytes) + " free." }
     SettingRow {

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -149,7 +150,7 @@ Rectangle {
                             x: Style.spacingL; y: Style.spacingL
                             width: parent.width - Style.spacingL * 2
                             spacing: Style.spacingXS
-                            DIcon { name: dev.modelData.icon; color: Theme.primary }
+                            DIcon { size: Style.iconSize; name: dev.modelData.icon; color: Theme.primary }
                             LineText { width: parent.width; text: dev.modelData.name; font.weight: Style.fontWeightMedium }
                             LineText { width: parent.width; visible: text !== ""; text: dev.modelData.version; color: Theme.onSurfaceVariant }
                             LineText { width: parent.width; visible: text !== ""; text: dev.modelData.branch; color: Theme.onSurfaceVariant }

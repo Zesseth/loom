@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 
 // Roon's album rating: five stars in half steps, `value` 0..10 (-1 or 0 = no rating). Hover shows
