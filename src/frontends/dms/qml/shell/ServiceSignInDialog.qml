@@ -51,15 +51,15 @@ DDialog {
     }
     Line { visible: root.state_ === "waiting"; text: root.how === "code" ? "Dropbox is open in your browser. Paste its code here." : "Waiting for " + root.name + " login" }
     LinkText { visible: root.state_ === "waiting"; text: "Click here if you weren't redirected"; color: Theme.primary; onActivated: Ui.openExternal(root.url) }
-    BusyIndicator { visible: root.working || (root.state_ === "waiting" && root.how === "browser"); running: visible && root.opened; anchors.horizontalCenter: parent.horizontalCenter }
-    DTextField { id: user; visible: root.how === "password" && !root.done; enabled: !root.working; width: parent.width; label: "Email"; inputMethodHints: Qt.ImhEmailCharactersOnly | Qt.ImhNoAutoUppercase; onAccepted: secret.focusAndSelect() }
-    DTextField {
+    DLoadingIndicator { visible: root.working || (root.state_ === "waiting" && root.how === "browser"); running: visible && root.opened; anchors.horizontalCenter: parent.horizontalCenter }
+    LoomTextField { id: user; visible: root.how === "password" && !root.done; enabled: !root.working; width: parent.width; labelText: "Email"; inputMethodHints: Qt.ImhEmailCharactersOnly | Qt.ImhNoAutoUppercase; onAccepted: secret.focusAndSelect() }
+    LoomTextField {
         id: secret
         visible: !root.done && (root.how === "password" || root.how === "token" || (root.how === "code" && root.state_ !== "" && root.state_ !== "starting"))
         enabled: !root.working
         width: parent.width
-        password: root.how !== "code"
-        label: root.how === "password" ? "Password" : root.how === "token" ? "User Token" : "Authentication code"
+        echoMode: (root.how !== "code") ? TextInput.Password : TextInput.Normal
+        labelText: root.how === "password" ? "Password" : root.how === "token" ? "User Token" : "Authentication code"
         inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
         onAccepted: if (text !== "") root.send()
     }

@@ -15,7 +15,7 @@ DDialog {
     bodySpacing: 2
     function begin(title, list, already) { heading = title; items = list || []; marked = (already || []).slice(); filter = ""; open(); }
     readonly property var shown: items.filter(i => filter === "" || (i.title + " " + (i.subtitle || "")).toLowerCase().indexOf(filter.toLowerCase()) >= 0)
-    DTextField { width: parent.width; placeholder: "Filter"; onEdited: root.filter = text.trim() }
+    DSearchField { width: parent.width; placeholderText: "Filter"; onTextEdited: root.filter = text.trim() }
     Repeater {
         model: root.shown
         delegate: ListRow {

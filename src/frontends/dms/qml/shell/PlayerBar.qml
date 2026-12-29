@@ -186,7 +186,7 @@ Rectangle {
                 radius: playMouse.pressed ? Style.cornerRadiusS : root.pauses ? Style.cornerRadiusL : height / 2
                 color: can ? Theme.primary : Theme.withAlpha(Theme.onSurface, 0.12)
                 Behavior on radius { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
-                BusyIndicator { anchors.centerIn: parent; width: 32; height: 32; running: root.loading; visible: running; palette.dark: Theme.onPrimary }
+                DLoadingIndicator { anchors.centerIn: parent; size: 32; running: root.loading; visible: running; color: Theme.onPrimary }
                 DIcon { visible: !root.loading; anchors.centerIn: parent; name: root.pauses ? "pause" : "play_arrow"; filled: true; size: 28; color: play.can ? Theme.onPrimary : Theme.withAlpha(Theme.onSurface, 0.38) }
                 StateLayer {
                     id: playMouse

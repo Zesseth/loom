@@ -35,7 +35,7 @@ Item {
         Row {
             width: parent.width
             spacing: Style.spacingXS
-            DTextField { id: tf; width: parent.width - 44 }
+            LoomTextField { id: tf; width: parent.width - 44 }
             LoomIconButton { anchors.verticalCenter: parent.verticalCenter; iconName: "check"; tooltipText: "Reset"; visible: tf.text !== fc.original; onClicked: tf.text = fc.original }
         }
     }
@@ -99,7 +99,7 @@ Item {
             Roon.muse("liveRadioStationAdd", { url: urlField.text.trim() });
         }
         LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "Enter the URL of any internet radio stream in MP3, AAC, or FLAC format. You can also enter links to TuneIn stations" }
-        DTextField { id: urlField; width: parent.width; label: "URL"; placeholder: "https://"; onAccepted: urlDlg.submit() }
+        LoomTextField { id: urlField; width: parent.width; labelText: "URL"; placeholderText: "https://"; onAccepted: urlDlg.submit() }
         LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "content_paste"; text: "Paste from clipboard"; onClicked: { urlField.inputItem.selectAll(); urlField.inputItem.paste(); } }
         // Roon's closable error banner.
         Rectangle {
@@ -111,7 +111,7 @@ Item {
             LineText { id: errText; x: Style.spacingM; y: Style.spacingM; width: parent.width - Style.spacingM * 2 - 40; text: (root.lr.addError || {}).text || ""; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; buttonSize: 36; iconName: "close"; tooltipText: "Close"; onClicked: Roon.muse("liveRadioAddErrorClear", {}) }
         }
-        BusyIndicator { visible: !!root.lr.adding; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
+        DLoadingIndicator { visible: !!root.lr.adding; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
         buttons: [
             LoomButton { variant: "text"; text: "Cancel"; onClicked: urlDlg.close() },
             LoomButton { variant: "filled"; text: "Add station"; enabled: urlField.text.trim() !== "" && !root.lr.adding; onClicked: urlDlg.submit() }
@@ -157,7 +157,7 @@ Item {
             Row {
                 width: parent.width
                 spacing: Style.spacingXS
-                DTextField { id: fUrl; width: parent.width - 88 }
+                LoomTextField { id: fUrl; width: parent.width - 88 }
                 LoomIconButton { anchors.verticalCenter: parent.verticalCenter; iconName: "content_copy"; tooltipText: "Copy"; onClicked: { clip.copy(fUrl.text); root.toast("Copied to clipboard"); } }
                 LoomIconButton { anchors.verticalCenter: parent.verticalCenter; iconName: "check"; tooltipText: "Reset"; visible: fUrl.text !== ((editor.received.urls || [])[0] || editor.received.url || ""); onClicked: fUrl.text = (editor.received.urls || [])[0] || editor.received.url || "" }
             }

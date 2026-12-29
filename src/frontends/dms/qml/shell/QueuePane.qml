@@ -892,13 +892,12 @@ Rectangle {
                         font.weight: Ui.displayWeight(text)
                         font.pixelSize: Style.fontSizeLarge
                     }
-                    BusyIndicator {
+                    DLoadingIndicator {
                         id: busy
                         readonly property bool loading: root.radio.status === "loading" || !!root.radio.recomputing
                         visible: loading
                         running: visible
-                        width: 28
-                        height: 28
+                        size: 28
                         anchors.right: radioMore.left
                         anchors.verticalCenter: parent.verticalCenter
                     }

@@ -52,7 +52,7 @@ Rectangle {
             spacing: Style.spacingL
 
             // --- Library loading and database states --------------------------------------------
-            BusyIndicator {
+            DLoadingIndicator {
                 visible: !root.mismatch && root.busy
                 running: visible
                 anchors.horizontalCenter: parent.horizontalCenter

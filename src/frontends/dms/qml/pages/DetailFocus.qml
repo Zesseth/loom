@@ -56,7 +56,7 @@ Flow {
                                        .filter(v => query === "" || String(v.text || "").toLowerCase().indexOf(query) >= 0)
         heading: column.title || ""
         dialogWidth: 420
-        DTextField { width: parent.width; placeholder: "Filter"; text: picker.query; onEdited: picker.query = text.trim().toLowerCase() }
+        DSearchField { width: parent.width; placeholderText: "Filter"; text: picker.query; onTextEdited: picker.query = text.trim().toLowerCase() }
         ConnectedButtonGroup {
             visible: !!picker.column.multi
             buttonHeight: Style.buttonHeightXS

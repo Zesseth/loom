@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -26,8 +27,8 @@ Item {
         onOpenPlaylist: oid => root.openPlaylist(oid)
         tools: Row {
             spacing: Style.spacingM
-            Shortcut { sequence: "/"; enabled: root.visible; onActivated: filter.focusAndSelect() }
-            DTextField { id: filter; toolbar: true; toolbarHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; width: 240; placeholder: "Filter"; onEdited: root.query = text.trim().toLowerCase() }
+            Shortcut { sequence: "/"; enabled: root.visible; onActivated: { filter.forceActiveFocus(); filter.selectAll(); } }
+            DSearchField { id: filter; topPadding: 0; bottomPadding: 0; leftIconSize: Style.iconSizeSmall; fieldHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; width: 240; placeholderText: "Filter"; onTextEdited: root.query = text.trim().toLowerCase() }
             ConnectedButtonGroup {
                 visible: root.kinds.length > 1
                 anchors.verticalCenter: parent.verticalCenter

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import "LyricsModel.js" as LyricsModel
 import qs.DCommon.Common
@@ -204,12 +205,11 @@ Item {
                 }
             }
 
-            sourceComponent: CircularWavyProgress {
+            sourceComponent: DCircularWavyProgress {
                 progress: root.ringProgress
                 color: root.lit ? root.leadAccent : root.restingColor
                 trackColor: root.lit && root.following ? Theme.withAlpha(root.leadAccent, LyricsModel.restAlpha) : root.restingColor
                 waveSpeed: root.promoted && root.playing && root.animationsEnabled ? wavelength : 0
-                animationsEnabled: root.animationsEnabled
 
                 Behavior on color {
                     enabled: root.animationsEnabled

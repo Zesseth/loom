@@ -252,7 +252,7 @@ Item {
                     Row {
                         visible: !root.info.error && !root.info.loading
                         spacing: Style.spacingS
-                        DSplitButton {
+                        LoomSplitButton {
                             text: "Play now"
                             iconName: "play_arrow"
                             menuItems: [

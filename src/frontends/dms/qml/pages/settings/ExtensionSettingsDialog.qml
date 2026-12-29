@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -76,12 +77,12 @@ DDialog {
             value: root.valueOf(iv.item.setting)
             onChoose: v => root.setValue(iv.item, v)
         }
-        DTextField {
+        LoomTextField {
             visible: iv.type === "string" || iv.type === "integer"
             width: Math.min(320, parent.width)
             text: { const v = root.valueOf(iv.item.setting); return v === undefined || v === null ? "" : String(v); }
             inputMethodHints: iv.type === "integer" ? Qt.ImhDigitsOnly : Qt.ImhNone
-            password: iv.item.subtype === "password"
+            echoMode: (iv.item.subtype === "password") ? TextInput.Password : TextInput.Normal
             onEdited: {
                 if (iv.type === "integer") {
                     let n = parseInt(text);

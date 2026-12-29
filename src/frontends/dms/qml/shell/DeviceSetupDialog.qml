@@ -309,11 +309,11 @@ DDialog {
                     value: fr.field.value
                     onChoose: v => root.setField(fr.field.key, v)
                 }
-                DTextField {
+                LoomTextField {
                     id: num
                     visible: fr.field.kind === "number"
                     anchors.fill: parent
-                    placeholder: fr.field.placeholder || ""
+                    placeholderText: fr.field.placeholder || ""
                     text: fr.field.value === null || fr.field.value === undefined ? "" : String(fr.field.value)
                     onAccepted: root.setField(fr.field.key, text.trim() === "" ? null : Number(text.trim()))
                 }

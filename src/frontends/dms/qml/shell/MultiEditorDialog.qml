@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -170,7 +171,7 @@ DDialog {
         heading: "Choose role"
         bodySpacing: 2
         function begin() { Roon.muse("editPicker", { kind: "roles", filter: "" }); open(); }
-        DTextField { width: parent.width; placeholder: "Filter"; onEdited: Roon.muse("editPicker", { kind: "roles", filter: text.trim() }) }
+        DSearchField { width: parent.width; placeholderText: "Filter"; onTextEdited: Roon.muse("editPicker", { kind: "roles", filter: text.trim() }) }
         Repeater {
             model: rolePick.items
             delegate: ListRow { required property var modelData; width: rolePick.availableWidth; height: 44
@@ -250,15 +251,15 @@ DDialog {
                     placeholder: fld.mixedNow ? "Mixed" : "No value set"
                     onChoose: v => root.setEdit(fld.modelData.key, v)
                 }
-                DTextField {
+                LoomTextField {
                     visible: fld.modelData.type !== "bool" && fld.modelData.type !== "choice"
                     width: parent.width
                     text: fld.v === undefined || fld.v === null ? "" : String(fld.v)
-                    placeholder: fld.mixedNow ? "Mixed" : root.touched(fld.modelData.key) ? "(blank)" : "No value set"
-                    error: (fld.modelData.type === "date" && root.touched(fld.modelData.key) && !root.validDate(root.edits[fld.modelData.key]))
+                    placeholderText: fld.mixedNow ? "Mixed" : root.touched(fld.modelData.key) ? "(blank)" : "No value set"
+                    isError: (fld.modelData.type === "date" && root.touched(fld.modelData.key) && !root.validDate(root.edits[fld.modelData.key]))
                            || (fld.modelData.type === "datetime" && root.touched(fld.modelData.key) && !root.validDateTime(root.edits[fld.modelData.key]))
                            || (fld.modelData.type === "int" && root.touched(fld.modelData.key) && !/^\s*\d+\s*$/.test(String(root.edits[fld.modelData.key])))
-                    onEdited: root.setEdit(fld.modelData.key, inputItem.text)
+                    onEdited: root.setEdit(fld.modelData.key, text)
                 }
                 Row {
                     visible: fld.modelData.type === "bool"
@@ -302,11 +303,11 @@ DDialog {
                 Row {
                     width: parent.width
                     spacing: Style.spacingS
-                    DTextField {
+                    LoomTextField {
                         width: parent.width - addBtn.width - Style.spacingS
-                        placeholder: lst.modelData.hint
+                        placeholderText: lst.modelData.hint
                         text: root.listText[lst.modelData.key] || ""
-                        onEdited: { const lt = Object.assign({}, root.listText); lt[lst.modelData.key] = inputItem.text; root.listText = lt; }
+                        onEdited: { const lt = Object.assign({}, root.listText); lt[lst.modelData.key] = text; root.listText = lt; }
                         onAccepted: root.listAdd(lst.modelData.key, text)
                     }
                     LoomButton { id: addBtn; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; text: "Add"; enabled: (root.listText[lst.modelData.key] || "").trim() !== ""; onClicked: root.listAdd(lst.modelData.key, root.listText[lst.modelData.key]) }

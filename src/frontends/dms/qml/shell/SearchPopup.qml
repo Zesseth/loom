@@ -25,7 +25,8 @@ Popup {
         field.text = "";
         list.currentIndex = -1;
         open();
-        field.focusAndSelect();
+        field.forceActiveFocus();
+        field.selectAll();
     }
     function hookType(t) { field.text = t; Roon.muse("searchSuggest", { terms: t.trim() }); }
     function submit() {
@@ -73,20 +74,14 @@ Popup {
     contentItem: Column {
         id: col
         spacing: Style.spacingXS
-        DTextField {
+        DSearchField {
             id: field
             width: parent.width
-            placeholder: "Search"
-            onEdited: { list.currentIndex = -1; if (root.typed !== "") debounce.restart(); else { debounce.stop(); Roon.muse("searchSuggestClear"); } }
+            placeholderText: "Search"
+            onTextEdited: { list.currentIndex = -1; if (root.typed !== "") debounce.restart(); else { debounce.stop(); Roon.muse("searchSuggestClear"); } }
             onAccepted: { if (list.currentIndex >= 0) root.pick(root.rows[list.currentIndex]); else root.submit(); }
             Keys.onDownPressed: root.moveBy(1)
             Keys.onUpPressed: root.moveBy(-1)
-            LoomIconButton {
-                visible: field.text !== ""
-                anchors.right: parent.right; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter
-                iconName: "close"; tooltipText: "Clear"
-                onClicked: { field.text = ""; list.currentIndex = -1; Roon.muse("searchSuggestClear"); field.focusAndSelect(); }
-            }
         }
         LineText {
             visible: root.typed !== "" && !!root.sug.notice

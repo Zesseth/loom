@@ -148,7 +148,7 @@ Flickable {
             width: parent.width
             spacing: Style.spacingM
             topPadding: (Style.spacingXL + Style.spacingS)
-            BusyIndicator { visible: root.album.status === "InProgress"; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
+            DLoadingIndicator { visible: root.album.status === "InProgress"; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
             LineText {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
@@ -314,7 +314,7 @@ Flickable {
                     width: parent.width
                     spacing: Style.spacingS
                     topPadding: Style.spacingS
-                    DSplitButton {
+                    LoomSplitButton {
                         // Settings > Play actions, "Albums" (radio is its own button here).
                         readonly property var spec: Ui.playButton("albums", ["radio"])
                         visible: !spec.empty
@@ -435,7 +435,7 @@ Flickable {
             heading: dv.title || "Other versions"
             dialogWidth: 460
             onClosed: Roon.muse("discVersionsClear")
-            BusyIndicator { visible: !!discVersions.dv.loading; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
+            DLoadingIndicator { visible: !!discVersions.dv.loading; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
             LineText { visible: discVersions.dv.status === "notfound"; text: "This album was not found."; color: Theme.error }
             Repeater {
                 model: discVersions.dv.rows || []
@@ -693,10 +693,10 @@ Flickable {
         // so names, roles and track counts stay on common lines across a row.
         // Roon's "Credits & roles" filter and the "Release information" rows (Country, Product, Catalog, Label).
         property string creditQuery: ""
-        DTextField {
+        LoomTextField {
             visible: root.tab === "credits" && (root.album.credited || []).length > 0
             width: Math.min(320, parent.width)
-            placeholder: "Credits & roles"
+            placeholderText: "Credits & roles"
             onEdited: col.creditQuery = text.trim().toLowerCase()
         }
         Column {

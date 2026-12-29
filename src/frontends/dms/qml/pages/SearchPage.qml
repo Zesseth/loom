@@ -764,12 +764,12 @@ Item {
                 maximumLineCount: 2
                 renderType: Text.QtRendering
             }
-            DTextField {
+            DSearchField {
                 id: filterField
                 visible: root.typed && root.filtering
                 width: Math.min(parent.width, 420)
-                placeholder: "Filter these results"
-                onEdited: root.resultFilter = text
+                placeholderText: "Filter these results"
+                onTextEdited: root.resultFilter = text
             }
             Rectangle {
                 visible: root.typed && root.view.state === "timeout"

@@ -73,7 +73,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
-                DSplitButton {
+                LoomSplitButton {
                     id: playSplit
                     visible: root.kind === "tracks"
                     anchors.right: parent.right

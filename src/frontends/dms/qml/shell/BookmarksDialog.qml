@@ -52,12 +52,12 @@ Popup {
         spacing: Style.spacingL
         LineText { text: root.mode === "add" ? "Add bookmark" : "Bookmarks"; font.pixelSize: Style.fontSizeXXLarge }
 
-        DTextField {
+        LoomTextField {
             id: nameField
             visible: root.mode === "add"
             width: parent.width
-            label: "Bookmark name"
-            error: root.addError
+            labelText: "Bookmark name"
+            isError: root.addError
             onEdited: root.addError = false
             onAccepted: root.save()
         }
@@ -170,7 +170,7 @@ Popup {
             root.renamed(bid, renameField.text.trim());
             close();
         }
-        DTextField { id: renameField; width: parent.width; label: "Bookmark name"; error: renameDlg.err; onEdited: renameDlg.err = false; onAccepted: renameDlg.save() }
+        LoomTextField { id: renameField; width: parent.width; labelText: "Bookmark name"; isError: renameDlg.err; onEdited: renameDlg.err = false; onAccepted: renameDlg.save() }
         LineText { visible: renameDlg.err; text: "Enter a name for your bookmark"; color: Theme.error }
         buttons: [
             LoomButton { variant: "text"; text: "Cancel"; onClicked: renameDlg.close() },

@@ -66,7 +66,7 @@ LibraryListPage {
         Flow {
             width: root.width - Style.spacingXL * 2
             spacing: Style.spacingS
-            DSplitButton {
+            LoomSplitButton {
                 id: play
                 // Settings > Play actions, "Playlists and mixes".
                 readonly property var spec: Ui.playButton("playlists")
@@ -95,11 +95,11 @@ LibraryListPage {
                 tooltipText: "Select"
                 onClicked: root.sel.toggleMode()
             }
-            DTextField {
-                toolbar: true
+            DSearchField {
+                fieldHeight: Style.buttonHeightS
                 width: Ui.compact ? 140 : 200   // leaves the line room for Download and "•••" on a phone
-                placeholder: "Filter"
-                onEdited: root.filterText = text.trim().toLowerCase()
+                placeholderText: "Filter"
+                onTextEdited: root.filterText = text.trim().toLowerCase()
             }
             LineText {
                 visible: root.filterText !== ""

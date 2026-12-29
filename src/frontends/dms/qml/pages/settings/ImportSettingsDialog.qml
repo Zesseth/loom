@@ -152,7 +152,7 @@ DDialog {
     Switch { key: "AlbumVersionExtractFromVersionTag"; text: "Extract Album version from VERSION tag" }
     Section { text: "File tag delimiters" }
     Note { text: "These delimiters are used to split file tags that contain Multiple values. To use multiple delimiters, separate them with spaces." }
-    DTextField { visible: root.imp.GenreTagDelimiters !== undefined; width: parent.width; label: "Tag delimiters for genre tags"; text: String(root.imp.GenreTagDelimiters || ""); onAccepted: root.set("GenreTagDelimiters", text) }
-    DTextField { visible: root.imp.ArtistTagDelimiters !== undefined; width: parent.width; label: "Tag delimiters for artist/composer/label tags"; text: String(root.imp.ArtistTagDelimiters || ""); onAccepted: root.set("ArtistTagDelimiters", text) }
+    LoomTextField { visible: root.imp.GenreTagDelimiters !== undefined; width: parent.width; labelText: "Tag delimiters for genre tags"; text: String(root.imp.GenreTagDelimiters || ""); onAccepted: root.set("GenreTagDelimiters", text) }
+    LoomTextField { visible: root.imp.ArtistTagDelimiters !== undefined; width: parent.width; labelText: "Tag delimiters for artist/composer/label tags"; text: String(root.imp.ArtistTagDelimiters || ""); onAccepted: root.set("ArtistTagDelimiters", text) }
     buttons: [ LoomButton { variant: "text"; text: "Done"; onClicked: root.close() } ]
 }

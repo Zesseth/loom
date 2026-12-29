@@ -8,6 +8,7 @@
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickView>
+#include <QSignalSpy>
 #include <QTest>
 
 static QStringList s_warnings;
@@ -42,6 +43,37 @@ private slots:
         QQmlComponent c(&engine, QUrl(QStringLiteral("qrc") + type));
         if (c.isError())
             QFAIL(qPrintable(c.errorString()));
+    }
+    // edited() is what sends a change to the Core: typing says it, a value set by the program doesn't.
+    void editedIsTheUsers_data()
+    {
+        QTest::addColumn<int>("echo");
+        QTest::newRow("text") << 0;
+        QTest::newRow("password") << 2;
+    }
+    void editedIsTheUsers()
+    {
+        QFETCH(int, echo);
+        loom::DuxFontUrls fonts;
+        QQmlEngine engine;
+        engine.addUrlInterceptor(&fonts);
+        loom::DmsTheme theme;
+        engine.rootContext()->setContextProperty(QStringLiteral("loomTheme"), &theme);
+        QQuickView view(&engine, nullptr);
+        view.setSource(QUrl(QStringLiteral("qrc:/tst/LoomTextField.qml")));
+        QVERIFY2(view.status() == QQuickView::Ready, qPrintable(view.errors().value(0).toString()));
+        QQuickItem *field = view.rootObject();
+        field->setProperty("echoMode", echo);
+        QSignalSpy edited(field, SIGNAL(edited()));
+        view.show();
+        view.requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(&view));
+        field->setProperty("text", QStringLiteral("from the Core"));
+        QCOMPARE(edited.count(), 0);
+        QMetaObject::invokeMethod(field, "focusAndSelect");
+        QTest::keyClick(&view, Qt::Key_A);
+        QCOMPARE(field->property("text").toString(), QStringLiteral("a"));
+        QVERIFY(edited.count() > 0);
     }
     void gallery()
     {

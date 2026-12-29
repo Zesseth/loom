@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -111,10 +112,10 @@ Rectangle {
     }
     Component {
         id: strComp
-        DTextField {
+        LoomTextField {
             text: root.has(root.current) ? String(root.current) : ""
             inputMethodHints: root.unit.kind === "int" ? Qt.ImhDigitsOnly : Qt.ImhNone
-            error: !!root.unit.required && text.trim() === ""
+            isError: !!root.unit.required && text.trim() === ""
             onEdited: root.changed({ pref: "edit", value: root.unit.kind === "int" ? (text.trim() === "" ? null : parseInt(text)) : text })
         }
     }
@@ -129,8 +130,8 @@ Rectangle {
                 delegate: Column {
                     required property var modelData
                     required property int index
-                    DTextField {
-                        width: modelData.w; placeholder: modelData.ph; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly
+                    LoomTextField {
+                        width: modelData.w; placeholderText: modelData.ph; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly
                         text: dr.p[index]
                         onEdited: { const q = dr.p.slice(); q[index] = text.trim(); root.changed({ pref: "edit", value: root.joinDate(q) }); }
                     }
@@ -153,7 +154,7 @@ Rectangle {
                     delegate: Column {
                         required property var modelData
                         required property int index
-                        DTextField {
+                        LoomTextField {
                             width: modelData.w; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly
                             text: tr.p[index]
                             onEdited: { const q = tr.p.slice(); q[index] = text.trim(); root.changed({ pref: "edit", value: root.joinTime(q) }); }

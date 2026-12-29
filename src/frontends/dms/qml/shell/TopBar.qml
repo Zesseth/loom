@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -147,11 +148,11 @@ Item {
                 iconColor: alertButton.attention > 0 ? Theme.error : root.completed && !root.working ? Theme.primary : Theme.onSurfaceVariant
                 tooltipText: alertButton.attention > 0 ? "Alerts" : root.working ? "Background work" : root.completed ? "Completed" : "Background work"
                 onClicked: root.openAlerts()
-                BusyIndicator {
+                DLoadingIndicator {
                     visible: alertButton.attention === 0 && root.working
                     running: visible
                     anchors.centerIn: parent
-                    width: 24; height: 24
+                    size: 24; 
                 }
             }
             Rectangle {

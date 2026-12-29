@@ -59,7 +59,7 @@ DDialog {
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
-    DTextField { id: filterField; width: parent.width; placeholder: "Search by model name or manufacturer"; onEdited: filterTimer.restart() }
+    DSearchField { id: filterField; width: parent.width; placeholderText: "Search by model name or manufacturer"; onTextEdited: filterTimer.restart() }
     Column {
         visible: root.deviceName !== ""
         width: parent.width

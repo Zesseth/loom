@@ -158,7 +158,7 @@ Rectangle {
             }
         }
         // Play: Roon's split button over the play menu (a plain button when only one play action is left).
-        DSplitButton {
+        LoomSplitButton {
             id: playButton
             visible: root.plays.length > 0
             anchors.verticalCenter: parent.verticalCenter

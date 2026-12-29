@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -71,7 +72,7 @@ Popup {
                 width: 40; height: 32; radius: 16
                 color: Theme.withAlpha("#000000", 0.55)
                 NowPlayingBars { anchors.centerIn: parent; color: "white"; visible: !!audio.item && !audio.item.loading }
-                BusyIndicator { anchors.centerIn: parent; width: 24; height: 24; running: !!audio.item && audio.item.loading; visible: running }
+                DLoadingIndicator { anchors.centerIn: parent; size: 24; running: !!audio.item && audio.item.loading; visible: running }
             }
             // The device is muted: Roon asks to unmute first.
             Rectangle {

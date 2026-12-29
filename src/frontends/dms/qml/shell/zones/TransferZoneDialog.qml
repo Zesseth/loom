@@ -94,7 +94,7 @@ DDialog {
         elide: Text.ElideNone
     }
     buttons: [
-        BusyIndicator { visible: root.transferring; running: visible; width: 32; height: 32 },
+        DLoadingIndicator { visible: root.transferring; running: visible; size: 32; },
         LineText { visible: root.transferring; text: "Transferring..."; color: Theme.onSurfaceVariant },
         LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
     ]

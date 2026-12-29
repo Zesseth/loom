@@ -114,7 +114,7 @@ Popup {
                 visible: (Roon.cores || []).length === 0
                 width: parent.width
                 spacing: Style.spacingS
-                BusyIndicator { running: parent.visible; anchors.horizontalCenter: parent.horizontalCenter }
+                DLoadingIndicator { visible: running; running: parent.visible; anchors.horizontalCenter: parent.horizontalCenter }
                 LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Looking for your Roon Server"; font.pixelSize: Style.fontSizeXLarge }
                 LineText {
                     width: parent.width; horizontalAlignment: Text.AlignHCenter; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone

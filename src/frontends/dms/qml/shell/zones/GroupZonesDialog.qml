@@ -192,7 +192,7 @@ DDialog {
     ZoneInfoDialog { id: zoneInfo }
 
     buttons: [
-        BusyIndicator { visible: root.linking; running: visible; width: 32; height: 32 },
+        DLoadingIndicator { visible: root.linking; running: visible; size: 32; },
         LineText { visible: root.linking; text: "Linking..."; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent ? parent.verticalCenter : undefined },
         LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
         LoomButton { variant: "filled"; text: "Save"; enabled: !root.linking && !!root.first.id; onClicked: root.save() }

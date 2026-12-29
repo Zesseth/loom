@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -23,10 +24,10 @@ Rectangle {
         anchors.centerIn: parent
         width: parent.width - (root.compact ? Style.spacingL : (Style.spacingXL + Style.spacingS)) * 2
         spacing: root.compact ? Style.spacingS : Style.spacingM
-        BusyIndicator {
+        DLoadingIndicator {
+            visible: running
             anchors.horizontalCenter: parent.horizontalCenter
-            width: root.compact ? 32 : 48
-            height: width
+            size: root.compact ? 32 : 48
             running: root.visible && root.running
         }
         LineText {

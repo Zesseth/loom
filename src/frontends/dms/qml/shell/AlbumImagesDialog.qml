@@ -160,7 +160,7 @@ DDialog {
         padding: 0
         background: Rectangle { color: "black" }
         Image { anchors.fill: parent; anchors.margins: Style.spacingXL; source: root.current ? root.current.url : ""; fillMode: Image.PreserveAspectFit; asynchronous: true }
-        BusyIndicator { anchors.centerIn: parent; running: fullView.visible && !!root.current && parent.children[0].status === Image.Loading }
+        DLoadingIndicator { visible: running; anchors.centerIn: parent; running: fullView.visible && !!root.current && parent.children[0].status === Image.Loading }
         LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; iconName: "close"; iconColor: "white"; tooltipText: "Close"; onClicked: fullView.close() }
     }
     ConfirmDialog {

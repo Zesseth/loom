@@ -218,7 +218,7 @@ Flickable {
                     width: parent.width
                     spacing: Style.spacingS
                     topPadding: Style.spacingS
-                    DSplitButton {
+                    LoomSplitButton {
                         // Settings > Play actions, "Composers and artists" (radio is its own button here).
                         readonly property var spec: Ui.playButton("composers_artists", ["radio"])
                         visible: !spec.empty
@@ -393,10 +393,13 @@ Flickable {
             }
             DChip { text: "Library"; iconName: "library_music"; selected: !!discoBar.dv.library; onClicked: discoBar.send({ library: !selected }) }
             DChip { iconName: "favorite"; text: "Favorites"; selected: !!discoBar.dv.favorites; onClicked: discoBar.send({ favorites: !selected }) }
-            DTextField {
-                toolbar: true; toolbarHeight: Style.buttonHeightXS
+            DSearchField {
+                topPadding: 0
+                bottomPadding: 0
+                leftIconSize: Style.iconSizeSmall
+                fieldHeight: Style.buttonHeightXS
                 width: 200
-                placeholder: "Filter"
+                placeholderText: "Filter"
                 text: discoBar.dv.text || ""
                 onAccepted: discoBar.send({ text: text.trim() })
             }

@@ -66,8 +66,8 @@ DDialog {
         Row {
             width: parent.width
             spacing: Style.spacingS
-            DTextField { id: sArtist; width: (parent.width - sGo.width - Style.spacingS * 2) / 2; label: "Artist"; text: root.idf.artistHint || ""; onAccepted: sGo.clicked() }
-            DTextField { id: sAlbum; width: (parent.width - sGo.width - Style.spacingS * 2) / 2; label: "Album"; text: root.idf.albumHint || ""; onAccepted: sGo.clicked() }
+            LoomTextField { id: sArtist; width: (parent.width - sGo.width - Style.spacingS * 2) / 2; labelText: "Artist"; text: root.idf.artistHint || ""; onAccepted: sGo.clicked() }
+            LoomTextField { id: sAlbum; width: (parent.width - sGo.width - Style.spacingS * 2) / 2; labelText: "Album"; text: root.idf.albumHint || ""; onAccepted: sGo.clicked() }
             LoomButton { id: sGo; anchors.verticalCenter: parent.verticalCenter; variant: "filled"; iconName: "search"; text: "Search"
                 onClicked: { if (sArtist.text.trim() === "" && sAlbum.text.trim() === "") sErr.text = "Search for an album or artist."; else { sErr.text = ""; Roon.muse("identifySearch", { album: sAlbum.text.trim(), artist: sArtist.text.trim() }); } } }
         }
@@ -157,9 +157,9 @@ DDialog {
                             Row {
                                 visible: !rr.t && !!rr.modelData.editable
                                 spacing: Style.spacingXS
-                                DTextField { width: 52; placeholder: "Disc"; inputMethodHints: Qt.ImhDigitsOnly; onAccepted: Roon.muse("identifyEditRow", { row: rr.index, mediaNumber: parseInt(text) || null }) }
-                                DTextField { width: 52; placeholder: "Track"; inputMethodHints: Qt.ImhDigitsOnly; onAccepted: Roon.muse("identifyEditRow", { row: rr.index, trackNumber: parseInt(text) || null }) }
-                                DTextField { width: parent.parent.width - 112; placeholder: "Untitled"; label: "Title"; onAccepted: Roon.muse("identifyEditRow", { row: rr.index, title: text }) }
+                                LoomTextField { width: 76; placeholderText: "Disc"; inputMethodHints: Qt.ImhDigitsOnly; onAccepted: Roon.muse("identifyEditRow", { row: rr.index, mediaNumber: parseInt(text) || null }) }
+                                LoomTextField { width: 76; placeholderText: "Track"; inputMethodHints: Qt.ImhDigitsOnly; onAccepted: Roon.muse("identifyEditRow", { row: rr.index, trackNumber: parseInt(text) || null }) }
+                                LoomTextField { width: parent.parent.width - 160; placeholderText: "Untitled"; labelText: "Title"; onAccepted: Roon.muse("identifyEditRow", { row: rr.index, title: text }) }
                             }
                         }
                         LineText { width: parent.half; anchors.verticalCenter: parent.verticalCenter; color: rr.modelData.badLength ? Theme.error : Theme.onSurface

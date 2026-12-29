@@ -57,7 +57,7 @@ DDialog {
     }
 
     LoomButton { visible: !root.top; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "arrow_back"; text: root.product && root.vendor ? root.vendor.name : "All headphones"; onClicked: root.back() }
-    DTextField { id: search; visible: root.top; width: parent.width; toolbar: true; placeholder: "Model or manufacturer"; onAccepted: root.find() }
+    DSearchField { id: search; fieldHeight: Style.buttonHeightS; visible: root.top; width: parent.width; placeholderText: "Model or manufacturer"; onAccepted: root.find() }
     LineText { visible: root.error !== ""; width: parent.width; text: root.error; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     LoadingState { visible: root.loading; compact: true; width: parent.width; running: visible && root.opened }
 

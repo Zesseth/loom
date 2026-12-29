@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -161,7 +162,7 @@ Item {
                                                                  : Ui.countOf(Roon.albums.total, "albums")
             }
             LibraryEmpty { width: grid.width - grid.gap; noun: "albums"; empty: Roon.albums.count === 0 && !Roon.albums.loading; narrowed: root.narrowed }
-            DSplitButton {
+            LoomSplitButton {
                 text: "Play now"
                 iconName: "play_arrow"
                 onClicked: Roon.playAlbumsView("now")

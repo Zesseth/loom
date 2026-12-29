@@ -25,7 +25,7 @@ qt_add_qml_module(loom-dms
         qml/widgets/DTooltip.qml
         qml/widgets/PopupSurface.qml
         qml/widgets/LoomButton.qml
-        qml/widgets/DSplitButton.qml
+        qml/widgets/LoomSplitButton.qml
         qml/widgets/DMenu.qml
         qml/widgets/TooltipOnce.qml
         qml/widgets/TouchArea.qml
@@ -46,7 +46,6 @@ qt_add_qml_module(loom-dms
         qml/widgets/LyricsView.qml
         qml/widgets/LyricsLine.qml
         qml/widgets/LyricsModel.js
-        qml/widgets/CircularWavyProgress.qml
         qml/widgets/SmoothWheel.qml
         qml/widgets/Snackbar.qml
         qml/widgets/CreditLine.qml
@@ -73,13 +72,61 @@ qt_add_qml_module(loom-dms
         qml/widgets/ContextTap.qml
         qml/widgets/ClipboardHelper.qml
         qml/widgets/DDialog.qml
-        qml/widgets/DTextField.qml
+        qml/widgets/LoomTextField.qml
         qml/widgets/NumberField.qml
         qml/widgets/ChoiceField.qml
         qml/widgets/DCheck.qml
         qml/widgets/TextPrompt.qml
         qml/widgets/CallResultWatcher.qml
         qml/widgets/ConfirmDialog.qml
+        qml/routes/AlbumRoute.qml
+        qml/routes/AlbumsRoute.qml
+        qml/routes/ArcDownloadsRoute.qml
+        qml/routes/ArcMuseDetailRoute.qml
+        qml/routes/ArcMusePresetsRoute.qml
+        qml/routes/ArcMuseRoute.qml
+        qml/routes/ArcSmartDownloadsRoute.qml
+        qml/routes/ArtistRoute.qml
+        qml/routes/ArtistsRoute.qml
+        qml/routes/BookmarkLoadingRoute.qml
+        qml/routes/ComposersRoute.qml
+        qml/routes/DailyPicksRoute.qml
+        qml/routes/DiscoverRoute.qml
+        qml/routes/ExploreGenreRoute.qml
+        qml/routes/FolderRoute.qml
+        qml/routes/FoldersRoute.qml
+        qml/routes/GenreAlbumsRoute.qml
+        qml/routes/GenreArtistsRoute.qml
+        qml/routes/GenreRoute.qml
+        qml/routes/GenresRoute.qml
+        qml/routes/HistoryRoute.qml
+        qml/routes/HomeMoreRoute.qml
+        qml/routes/HomeRoute.qml
+        qml/routes/ListenLaterRoute.qml
+        qml/routes/MixRoute.qml
+        qml/routes/MyRadioRoute.qml
+        qml/routes/NowPlayingRoute.qml
+        qml/routes/NugsRoute.qml
+        qml/routes/NugsSearchRoute.qml
+        qml/routes/NugsTracksRoute.qml
+        qml/routes/PlaceholderRoute.qml
+        qml/routes/PlaylistRoute.qml
+        qml/routes/PlaylistsRoute.qml
+        qml/routes/RadioAllRoute.qml
+        qml/routes/RadioCategoryRoute.qml
+        qml/routes/RadioRoute.qml
+        qml/routes/RadioStationRoute.qml
+        qml/routes/SearchRoute.qml
+        qml/routes/ServiceGenreRoute.qml
+        qml/routes/ServiceMoreRoute.qml
+        qml/routes/ServiceRoute.qml
+        qml/routes/SettingsRoute.qml
+        qml/routes/TagRoute.qml
+        qml/routes/TagsRoute.qml
+        qml/routes/TracksRoute.qml
+        qml/routes/ViewAllRoute.qml
+        qml/routes/WorkRoute.qml
+        qml/routes/WorksRoute.qml
         qml/shell/NavRail.qml
         qml/shell/RailItem.qml
         qml/shell/TopBar.qml

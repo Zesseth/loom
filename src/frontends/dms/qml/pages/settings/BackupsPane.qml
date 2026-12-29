@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -227,16 +228,16 @@ Column {
         LineText { text: "Backup period"; font.weight: Style.fontWeightMedium }
         LineText { width: parent.width; text: "How often to conduct the backup. If the backup fails, Roon will try again the next day. If the backup succeeds, Roon will try again after this period."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         Row { spacing: Style.spacingS
-            DTextField { id: periodField; width: 80; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly }
+            LoomTextField { id: periodField; width: 80; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly }
             LineText { anchors.verticalCenter: parent.verticalCenter; text: periodField.text === "1" ? "Day" : "Days" } }
         LineText { text: "Time to start backups"; font.weight: Style.fontWeightMedium }
         LineText { width: parent.width; text: "Backups will always start at this time."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         Row { spacing: Style.spacingS
-            DTextField { id: hourField; width: 80; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly }
+            LoomTextField { id: hourField; width: 80; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly }
             ConnectedButtonGroup { anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; value: editDlg.pm ? "pm" : "am"; options: [{ text: "AM", value: "am" }, { text: "PM", value: "pm" }]; onSelected: v => editDlg.pm = v === "pm" } }
         LineText { text: "Number of backups to keep"; font.weight: Style.fontWeightMedium }
         LineText { width: parent.width; text: "These backups are incremental, so they shouldn't consume a lot of disk storage. Valid values are 2 - 99"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        DTextField { id: keptField; width: 80; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly }
+        LoomTextField { id: keptField; width: 80; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly }
         LineText { text: "Backup location"; font.weight: Style.fontWeightMedium }
         LineText { width: parent.width; text: "This is where you want your database to be backed up to. We will create a folder called \"RoonBackups\" in the folder you choose, and that folder can support backing up multiple Roon Servers."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText { visible: editDlg.locationPath !== ""; width: parent.width; text: editDlg.locationPath; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }

@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -34,12 +35,12 @@ DDialog {
     }
     onOpened: field.focusAndSelect()
 
-    DTextField {
+    LoomTextField {
         id: field
         width: parent.width
-        label: root.label
-        placeholder: root.placeholder
-        error: root.errorText !== ""
+        labelText: root.label
+        placeholderText: root.placeholder
+        isError: root.errorText !== ""
         onAccepted: root.submit()
         onEdited: root.errorText = ""
     }

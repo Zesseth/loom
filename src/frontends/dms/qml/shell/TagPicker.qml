@@ -45,7 +45,7 @@ Popup {
             value: root.group
             onChoose: v => root.group = v
         }
-        DTextField { id: tagFilter; width: parent.width; placeholder: "Filter" }
+        DSearchField { id: tagFilter; width: parent.width; placeholderText: "Filter" }
         // New tag: type a name, Enter or Add creates it and tags the target.
         Rectangle {
             visible: !root.forQueue

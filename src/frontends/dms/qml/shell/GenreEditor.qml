@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -52,7 +53,7 @@ Popup {
             }
             return false;
         }
-        DTextField { width: parent.width; label: "Filter Roon genres"; placeholder: "Genre"; onEdited: Roon.muse("editPicker", { kind: "genres", filter: text.trim() }) }
+        LoomTextField { width: parent.width; labelText: "Filter Roon genres"; placeholderText: "Genre"; onEdited: Roon.muse("editPicker", { kind: "genres", filter: text.trim() }) }
         Repeater {
             model: parentPicker.items
             delegate: ListRow {

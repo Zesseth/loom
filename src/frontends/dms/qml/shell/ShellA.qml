@@ -137,184 +137,29 @@ Item {
             else root.win.setArgs({ id: String(o.id), failed: true });
         }
     }
-    Component {
-        id: bookmarkLoadingPage
-        Item {
-            readonly property bool failed: !!root.win.current.args.failed
-            LoadingState { visible: !parent.failed; anchors.centerIn: parent; width: Math.min(parent.width - (Style.spacingXL + Style.spacingS) * 2, 360); text: "Loading…" }
-            EmptyState { visible: parent.failed; anchors.centerIn: parent; width: Math.min(parent.width - (Style.spacingXL + Style.spacingS) * 2, 360); icon: "error"; text: "Error loading saved page" }
-        }
-    }
 
-    // ---- Pages this file adds (Main.pageComponent asks here first) ----------------------------------
+    // ---- Pages this file adds (Main.pageRoute asks here first) ----------------------------------
     function pageFor(page) {
         if (Roon.arcMode) {
-            const c = ({ downloads: arcDownloadsPage, smartdownloads: arcSmartDownloadsPage, muse: arcMusePage, musedetail: arcMuseDetailPage, musepresets: arcMusePresetsPage })[page];
+            const c = ({ downloads: "ArcDownloadsRoute", smartdownloads: "ArcSmartDownloadsRoute", muse: "ArcMuseRoute", musedetail: "ArcMuseDetailRoute", musepresets: "ArcMusePresetsRoute" })[page];
             if (c) return c;
         }
         switch (page) {
-        case "bookmarkloading": return bookmarkLoadingPage;
-        case "dailypicks": return dailyPicksPage;
-        case "exploregenre": return exploreGenrePage;
-        case "radiostation": return radioStationPage;
-        case "radiocategory": return radioCategoryPage;
-        case "radioall": return radioAllPage;
-        case "nugsyear": case "nugssong": case "nugsvenue": return nugsPage;
-        case "nugssearch": return nugsSearchPage;
+        case "bookmarkloading": return "BookmarkLoadingRoute";
+        case "dailypicks": return "DailyPicksRoute";
+        case "exploregenre": return "ExploreGenreRoute";
+        case "radiostation": return "RadioStationRoute";
+        case "radiocategory": return "RadioCategoryRoute";
+        case "radioall": return "RadioAllRoute";
+        case "nugsyear": case "nugssong": case "nugsvenue": return "NugsRoute";
+        case "nugssearch": return "NugsSearchRoute";
         }
         return null;
     }
-    // Loom ARC's own pages (qml/arc).
-    Component { id: arcDownloadsPage; DownloadsPage {} }
-    Component { id: arcSmartDownloadsPage; SmartDownloadsPage {} }
-    Component { id: arcMusePage; ArcMusePage {} }
-    Component { id: arcMuseDetailPage; ArcMuseDetailPage { block: root.win.current.args.block || "eq" } }
-    Component { id: arcMusePresetsPage; ArcMusePresetsPage {} }
     // Its sign-in and its questions lie over the window.
     Loader { id: arcOverlays; active: Roon.arcMode; sourceComponent: ArcOverlays {} }
-    // nugs: artists of a year (SV-43), a song's and a venue's shows (SV-45, SV-46).
-    Component {
-        id: nugsPage
-        NugsPage {
-            mode: root.win.current.page === "nugsyear" ? "year" : root.win.current.page === "nugssong" ? "song" : "venue"
-            args: root.win.current.args
-            onOpenAlbum: key => root.win.openAlbum(key)
-            onOpenArtist: key => root.win.openArtist(key)
-        }
-    }
-    // View all nugs search results (SV-47): Venues / Songs with their counts, the Filter, Roon's titles and empties.
-    Component {
-        id: nugsSearchPage
-        Flickable {
-            id: ns
-            readonly property var a: root.win.current.args
-            property string tab: a.tab || "venues"
-            property string filter: ""
-            function focusFilter() { nsFilter.open = true; }
-            readonly property var venues: Roon.searchView.nugsVenues || []
-            readonly property var songs: Roon.searchView.nugsSongs || []
-            readonly property var all: tab === "venues" ? venues : songs
-            readonly property var shown: all.filter(x => filter === "" || String(x.title || "").toLowerCase().indexOf(filter.toLowerCase()) >= 0)
-            contentHeight: nsCol.height + (Style.spacingXL + Style.spacingS)
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
-            Column {
-                id: nsCol
-                x: Style.spacingXL
-                width: parent.width - Style.spacingXL * 2
-                spacing: Style.spacingL
-                PageHeader { title: (ns.tab === "venues" ? "All show location search results for \"" : "All show song search results for \"") + (ns.a.terms || "") + "\""; titleSize: Style.fontSizeXXLarge }
-                Row {
-                    spacing: Style.spacingM
-                    ConnectedButtonGroup {
-                        buttonHeight: Style.buttonHeightXS
-                        value: ns.tab
-                        options: [{ text: "Venues (" + ns.venues.length + ")", value: "venues" }, { text: "Songs (" + ns.songs.length + ")", value: "songs" }]
-                        onSelected: v => ns.tab = v
-                    }
-                    FilterField { id: nsFilter; anchors.verticalCenter: parent.verticalCenter; text: ns.filter; onChanged: t => ns.filter = t }
-                }
-                EmptyState {
-                    visible: ns.shown.length === 0
-                    width: parent.width
-                    icon: "search_off"
-                    text: ns.filter !== "" ? (ns.tab === "venues" ? "No venues match \"" : "No songs match \"") + ns.filter + "\"" : ns.tab === "venues" ? "No venues found." : "No songs found."
-                }
-                Flow {
-                    width: parent.width
-                    spacing: Style.spacingS
-                    Repeater {
-                        model: ns.shown
-                        delegate: DChip {
-                            required property var modelData
-                            iconName: ns.tab === "venues" ? "location_on" : "music_note"
-                            text: modelData.title || ""
-                            onClicked: ns.tab === "venues" ? root.win.navigate("nugsvenue", { venue: modelData.id || modelData.key, name: modelData.title }) : root.win.navigate("nugssong", { song: modelData.title })
-                        }
-                    }
-                }
-            }
-        }
-    }
-    // Daily Picks view all (HM-12): the box's whole album list.
-    Component {
-        id: dailyPicksPage
-        ViewAllAlbumsPage {
-            readonly property var box: (Roon.home.dailyPicksBoxes || []).find(b => b.id === root.win.current.args.id) || ({})
-            title: box.viewAllTitle || "Your Daily Picks"
-            subtitle: box.date ? Qt.formatDate(new Date(box.date), "MMMM d, yyyy") : Qt.formatDate(new Date(), "MMMM d, yyyy")
-            albums: box.albums || []
-            onOpenAlbum: key => root.win.openAlbum(key)
-        }
-    }
-    // Discover's genre / decade view all (HM-57).
-    Component {
-        id: exploreGenrePage
-        ViewAllAlbumsPage {
-            header: root.win.current.args.header || ""
-            title: root.win.current.args.title || ""
-            albums: root.win.current.args.albums || []
-            byYear: true
-            onOpenAlbum: key => root.win.openAlbum(key)
-        }
-    }
     function openStation(row) { if (row && row.key) win.navigate("radiostation", { key: String(row.key) }); }
     function openCategory(row) { if (row && row.key) win.navigate("radiocategory", { key: String(row.key) }); }
-    Component {
-        id: radioStationPage
-        RadioStationPage {
-            key: root.win.current.args.key || ""
-            onOpenCategory: row => root.openCategory(row)
-            onToast: text => root.snackbar.show(text)
-        }
-    }
-    Component {
-        id: radioCategoryPage
-        RadioCategoryPage {
-            key: root.win.current.args.key || ""
-            onOpenStation: row => root.openStation(row)
-            onOpenCategory: row => root.openCategory(row)
-            onOpenAll: (list, title, args) => root.win.navigate("radioall", { list: list, title: title, args: args })
-        }
-    }
-    // A Live Radio section's "More": the whole list, with the section's sort.
-    Component {
-        id: radioAllPage
-        Flickable {
-            id: ra
-            readonly property var a: root.win.current.args
-            contentHeight: allCol.height + (Style.spacingXL + Style.spacingS)
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
-            Component.onCompleted: Roon.loadList(a.list, a.args || {})
-            property string sort: "popularity"
-            property bool flipped: false
-            RowsArray { id: allRows; source: Roon.list(ra.a.list); byName: ra.sort === "name"; reversed: ra.flipped }
-            Column {
-                id: allCol
-                x: Style.spacingXL
-                width: parent.width - Style.spacingXL * 2
-                spacing: Style.spacingL
-                PageHeader { title: ra.a.title || ""; subtitle: Ui.countOf(allRows.rows.length, "stations") }
-                RadioSection {
-                    width: parent.width
-                    title: ""
-                    rows: allRows.rows
-                    maxRows: 0
-                    sortOptions: ra.a.list === "recentradio" ? [] : [{ value: "popularity", label: "Popularity" }, { value: "name", label: "Name" }]
-                    sortValue: ra.sort
-                    flipped: ra.flipped
-                    onSortChosen: v => ra.sort = v
-                    onFlip: ra.flipped = !ra.flipped
-                    onOpenStation: row => root.openStation(row)
-                }
-                LoadingState { visible: allRows.rows.length === 0 && !!Roon.list(ra.a.list).loading; width: parent.width }
-                EmptyState { visible: allRows.rows.length === 0 && !Roon.list(ra.a.list).loading; width: parent.width; icon: "radio"; text: "No stations to show." }
-            }
-        }
-    }
 
     // ---- Keys (SH-02, SH-06, SH-20, SH-23, SH-24, SH-25, SH-26, SH-29, HM-54) ------------------------
     Shortcut { sequences: ["Ctrl+Return", "Ctrl+Enter"]; onActivated: root.win.toggleFullScreen() }
@@ -458,7 +303,7 @@ Item {
         Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
         contentItem: Row {
             spacing: Style.spacingL
-            BusyIndicator { running: busyWindow.visible; anchors.verticalCenter: parent.verticalCenter; width: 40; height: 40 }
+            DLoadingIndicator { visible: running; running: busyWindow.visible; anchors.verticalCenter: parent.verticalCenter; size: 40; }
             LineText { anchors.verticalCenter: parent.verticalCenter; text: busyWindow.text; font.pixelSize: Style.fontSizeLarge }
         }
         onOpened: busyGuard.restart()

@@ -26,7 +26,7 @@ DDialog {
     LineText { width: parent.width; text: ((root.info.header || {}).title || "") + " · " + ((root.info.header || {}).performedBy || ""); font.weight: Style.fontWeightMedium }
     LineText { width: parent.width; text: root.info.discStatus || ""; color: Theme.onSurfaceVariant; bottomPadding: Style.spacingS }
     LineText { visible: root.noDetails; width: parent.width; text: "Loom has no per-disc details for this set yet. Open a disc to add a title, year or artwork, or to identify it."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Style.spacingS }
-    DTextField { width: parent.width; placeholder: "Filter"; onEdited: root.filter = text.trim() }
+    DSearchField { width: parent.width; placeholderText: "Filter"; onTextEdited: root.filter = text.trim() }
     Row {
         width: parent.width
         topPadding: Style.spacingS
@@ -82,8 +82,8 @@ DDialog {
             LoomButton { variant: "tonal"; iconName: "manage_search"; text: "Identify disc"; buttonHeight: Style.buttonHeightXS; onClicked: ident.begin(disc.d) }
         }
         LineText { text: "Or edit manually"; color: Theme.onSurfaceVariant; topPadding: Style.spacingS }
-        DTextField { width: parent.width; label: "Disc title"; text: disc.e.title !== undefined ? disc.e.title : (disc.d.title || ""); onEdited: disc.put("title", text) }
-        DTextField { width: 120; label: "Release date"; placeholder: "YYYY"; inputMethodHints: Qt.ImhDigitsOnly; text: disc.e.releaseDate !== undefined ? disc.e.releaseDate : String(disc.d.releaseDate || "").slice(0, 4); onEdited: disc.put("releaseDate", text.trim()) }
+        LoomTextField { width: parent.width; labelText: "Disc title"; text: disc.e.title !== undefined ? disc.e.title : (disc.d.title || ""); onEdited: disc.put("title", text) }
+        LoomTextField { width: 120; labelText: "Release date"; placeholderText: "YYYY"; inputMethodHints: Qt.ImhDigitsOnly; text: disc.e.releaseDate !== undefined ? disc.e.releaseDate : String(disc.d.releaseDate || "").slice(0, 4); onEdited: disc.put("releaseDate", text.trim()) }
         LayeredField {
             visible: !!disc.d.artwork
             width: parent.width
@@ -134,8 +134,8 @@ DDialog {
         Row {
             width: parent.width
             spacing: Style.spacingS
-            DTextField { id: dArtist; width: (parent.width - dGo.width - Style.spacingS * 2) / 2; label: "Artist"; text: ident.idf.artistHint || ""; onAccepted: dGo.clicked() }
-            DTextField { id: dAlbum; width: (parent.width - dGo.width - Style.spacingS * 2) / 2; label: "Album"; text: ident.idf.albumHint || ""; onAccepted: dGo.clicked() }
+            LoomTextField { id: dArtist; width: (parent.width - dGo.width - Style.spacingS * 2) / 2; labelText: "Artist"; text: ident.idf.artistHint || ""; onAccepted: dGo.clicked() }
+            LoomTextField { id: dAlbum; width: (parent.width - dGo.width - Style.spacingS * 2) / 2; labelText: "Album"; text: ident.idf.albumHint || ""; onAccepted: dGo.clicked() }
             LoomIconButton { id: dGo; anchors.verticalCenter: parent.verticalCenter; iconName: "search"; tooltipText: "Search"; onClicked: Roon.muse("discIdentifySearch", { album: dAlbum.text, artist: dArtist.text }) }
         }
         Row {

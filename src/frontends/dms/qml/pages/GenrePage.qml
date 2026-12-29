@@ -129,7 +129,7 @@ Flickable {
                 Row {
                     visible: root.linked && !root.genre.loading && !root.genre.missing
                     spacing: Style.spacingS
-                    DSplitButton {
+                    LoomSplitButton {
                         objectName: "genrePlay"
                         text: "Play now"
                         iconName: "play_arrow"

@@ -256,7 +256,7 @@ Flickable {
             Row {
                 width: parent.width
                 spacing: Style.spacingS
-                DTextField { id: skipFilter; width: parent.width - skipMore.width - Style.spacingS; placeholder: "Filter tracks"; onEdited: skippedDlg.filter = text }
+                DSearchField { id: skipFilter; width: parent.width - skipMore.width - Style.spacingS; placeholderText: "Filter tracks"; onTextEdited: skippedDlg.filter = text }
                 LoomIconButton {
                     id: skipMore; iconName: "more_vert"; tooltipText: "More"; anchors.verticalCenter: parent.verticalCenter
                     onClicked: skipMenu.open()
@@ -525,7 +525,7 @@ Flickable {
                 title: "Roon Server name"
                 detail: root.setup.name ? "" : "Appears once Loom is connected to your Roon Core."
                 trailing: [
-                    DTextField {
+                    LoomTextField {
                         id: srvName
                         width: 220
                         anchors.verticalCenter: parent.verticalCenter
@@ -1456,7 +1456,7 @@ Flickable {
                     title: "Roon Server name"
                     detail: root.serverInfo.nameDefault ? "Default: " + root.serverInfo.nameDefault : ""
                     trailing: [
-                        DTextField {
+                        LoomTextField {
                             id: setupName
                             width: 220
                             anchors.verticalCenter: parent.verticalCenter
@@ -1588,15 +1588,15 @@ Flickable {
                     detail: "Set the local port your Roon Server will listen on. This port is used for a secure connection between Roon ARC and your Roon Server."
                     trailing: [
                         LineText { anchors.verticalCenter: parent.verticalCenter; text: "Port"; color: Theme.onSurfaceVariant },
-                        DTextField {
+                        LoomTextField {
                             id: portField
                             anchors.verticalCenter: parent.verticalCenter
                             width: 96
                             horizontalAlignment: TextInput.AlignHCenter
                             inputMethodHints: Qt.ImhDigitsOnly
-                            error: root.arc.status === "ManualPortInUse"
+                            isError: root.arc.status === "ManualPortInUse"
                             text: root.arc.port === null || root.arc.port === undefined ? "" : String(root.arc.port)
-                            placeholder: "Auto"
+                            placeholderText: "Auto"
                             onAccepted: { const t = text.trim(); Roon.muse("arcSetPort", { port: t === "" ? null : parseInt(t) }); }
                         },
                         LoomButton { anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; variant: "text"; text: "Reset"; onClicked: Roon.muse("arcSetPort", { port: null }) }

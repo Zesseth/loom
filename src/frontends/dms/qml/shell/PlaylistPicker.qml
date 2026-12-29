@@ -158,7 +158,7 @@ Popup {
             spacing: Style.spacingS
             Repeater { model: [{ id: "recent", t: "Recent" }, { id: "all", t: "All" }, { id: "search", t: "Search" }]; delegate: DChip { required property var modelData; text: modelData.t; selected: root.tab === modelData.id; onClicked: { root.tab = modelData.id; root.folder = ""; } } }
         }
-        DTextField { visible: root.tab === "search"; width: parent.width; placeholder: "Filter"; onEdited: root.filter = text.trim() }
+        DSearchField { visible: root.tab === "search"; width: parent.width; placeholderText: "Filter"; onTextEdited: root.filter = text.trim() }
         Row {
             visible: root.tab === "all" && root.folder !== ""
             spacing: Style.spacingS

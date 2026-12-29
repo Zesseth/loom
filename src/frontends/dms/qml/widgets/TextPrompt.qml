@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -39,20 +40,14 @@ DDialog {
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
-    DTextField {
+    LoomTextField {
         id: field
         width: parent.width
-        label: root.label
-        error: root.errorText !== ""
+        labelText: root.label
+        isError: root.errorText !== ""
+        supportingText: root.errorText
         onAccepted: root.submit()
         onEdited: root.errorText = ""
-    }
-    LineText {
-        visible: root.errorText !== ""
-        width: parent.width
-        text: root.errorText
-        color: Theme.error
-        font.pixelSize: Style.fontSizeSmall
     }
     buttons: [
         LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() },

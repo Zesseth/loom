@@ -11,11 +11,12 @@ state when its page has been checked in light and dark, desktop and phone width.
 | `Ui` spacing, type, icon sizes, motion, state opacities | `Style` (`Ui` keeps prefs, signals, text and share helpers) |
 | StyledText | `LineText`: the library's StyledText plus Loom's fixed line height, since a CJK line is 4 px taller there |
 | DIcon, StateLayer, DButton, DIconButton, DToggle, DTooltip | library DIcon, StateLayer and DToggle; `LoomButton` and `LoomIconButton` are the library's DButton and DIconButton plus a trailing icon, the profile picture, a 44 px touch area on phones (`TouchArea`) and a tooltip that a click hides; `tooltipText` |
-| DTextField, FilterField, NumberField, TextPrompt | library DTextField (the last three stay as thin compositions of it) |
+| DTextField, FilterField, NumberField, TextPrompt | `LoomTextField` is the library's outlined DTextField plus `edited()` for the user's own typing only, keyboard hints and centred digits; filters and searches are DSearchField; the last three are compositions of them |
 | DSlider, DSeekbar | library DSlider where values are whole; fractional volumes and DSP stay on Loom's; seekbar: dux-music MediaSeekbar |
 | DMenu, OptionMenu | one Loom `ActionMenu` over library DMenu + DMenuItem, so model-based call sites stay |
 | DDialog, ConfirmDialog | library DDialog in Loom's overlay |
-| DChip, FocusChip, SortButton, ConnectedButtonGroup, DSplitButton | library DFilterChips/DInputChip, DButtonGroup, DSplitButton |
+| ConnectedButtonGroup, DSplitButton | library DButtonGroup by value; `LoomSplitButton` is the library's DSplitButton with its menu |
+| DChip, FocusChip, SortButton | the library has only whole chip rows (DFilterChips), so single chips stay Loom's on its StyledButton |
 | ListRow, SettingRow, ToggleRow, ChoiceRow, ChoiceField, SettingsSection, SettingsNote | library DListRow/DListItem, Settings* rows, DDropdown |
 | SmoothWheel | library DFlickable, DListView, DGridView |
 | CircularWavyProgress, LoadingState, Snackbar, PopupSurface | library DCircularWavyProgress, DLoadingIndicator; dux-music Snackbar; ElevationShadow |
@@ -30,6 +31,7 @@ toggles never flip themselves. A DSlider writes its own `value`, so that is set 
 | Loom | pattern |
 |---|---|
 | Main, ShellA | MainWindow, PageHost, SidePanelHost |
+| page components in Main and ShellA | done: one file per page in `qml/routes/`, loaded by name. Main's static object tree must stay well under 524,288 objects, or Qt 6.8 crashes at startup |
 | TopBar, SearchPopup | window header with centred search, SearchPopup |
 | NavRail, RailItem | NavRail / DExpandedRail with every Roon destination, playlists, sort and new menu; phone: DFlexibleNavigationBar with Home, Search, Albums, Playlists, More |
 | PlayerBar, VolumePopup, ZonePicker, SignalPathPopup | FloatingPlayer (default) or NowPlayingBar card (setting), plus zone, volume and signal path |

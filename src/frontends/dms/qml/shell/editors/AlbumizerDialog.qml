@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -92,7 +93,7 @@ DDialog {
                 spacing: Style.spacingS
                 LineText { height: 40; text: root.cur.title || ""; font.weight: Style.fontWeightMedium; color: Theme.primary }
                 LineText { height: 40; text: "Disc number"; color: Theme.onSurfaceVariant }
-                DTextField { width: 60; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; text: String(root.cur.mediaNumber || ""); onAccepted: Roon.muse("albumizerSetDisc", { disc: root.cur.mediaNumber, mediaNumber: parseInt(text) }) }
+                LoomTextField { width: 60; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; text: String(root.cur.mediaNumber || ""); onAccepted: Roon.muse("albumizerSetDisc", { disc: root.cur.mediaNumber, mediaNumber: parseInt(text) }) }
                 LoomIconButton { iconName: "format_list_numbered"; tooltipText: "Re-number tracks"; enabled: !!root.cur.canRenumberTracks; onClicked: Roon.muse("albumizerRenumberTracks", { disc: root.cur.mediaNumber }) }
                 LoomIconButton { iconName: "sort"; tooltipText: "Sort tracks"; enabled: !!root.cur.canSortTracks; onClicked: Roon.muse("albumizerSortTracks", { disc: root.cur.mediaNumber }) }
                 LoomIconButton { iconName: "drive_file_move"; tooltipText: "Move"; enabled: root.pickedTracks.length > 0; onClicked: move.open() }
@@ -111,7 +112,7 @@ DDialog {
                     last: index === (root.cur.tracks || []).length - 1
                     restColor: modelData.duplicate ? Theme.errorContainer : modelData.edited ? Theme.secondaryContainer : Theme.surfaceContainerLow
                     DCheck { id: tck; width: 32; anchors.verticalCenter: parent.verticalCenter; checked: root.pickedTracks.indexOf(tr.modelData.oid) >= 0; onToggled: root.pickedTracks = root.togglePick(root.pickedTracks, tr.modelData.oid) }
-                    DTextField {
+                    LoomTextField {
                         id: tnum
                         anchors.left: tck.right; anchors.verticalCenter: parent.verticalCenter
                         width: 52; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly
@@ -216,7 +217,7 @@ DDialog {
         bodySpacing: 2
         function begin() { picked = []; findText.text = ""; open(); }
         LineText { width: parent.width; bottomPadding: Style.spacingS; text: "Search tracks in your library by file name, artist, album, and track tags. This search can take a few seconds, so please be patient."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        DTextField { id: findText; width: parent.width; placeholder: "Search for tracks in your library"; onAccepted: Roon.muse("albumizerFindMissing", { text: text.trim() }) }
+        DSearchField { id: findText; width: parent.width; placeholderText: "Search for tracks in your library"; onAccepted: Roon.muse("albumizerFindMissing", { text: text.trim() }) }
         LoadingState { compact: true; visible: !!findMissing.fm.loading; text: "Searching…"; width: parent.width }
         LineText { visible: !!findMissing.fm.countText; text: findMissing.fm.countText || ""; color: Theme.onSurfaceVariant; topPadding: Style.spacingS }
         Row {
@@ -260,7 +261,7 @@ DDialog {
         Row {
             spacing: Style.spacingS
             DCheck { width: 220; text: "Add tracks to new disc"; checked: addTracks.where === "new"; onToggled: addTracks.where = "new" }
-            DTextField { id: newDiscNo; width: 64; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; text: String(move.newDisc) }
+            LoomTextField { id: newDiscNo; width: 64; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; text: String(move.newDisc) }
         }
         buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: addTracks.close() },
                    LoomButton { variant: "filled"; text: addTracks.tracks.length === 1 ? "Add 1 track" : "Add " + addTracks.tracks.length + " tracks"

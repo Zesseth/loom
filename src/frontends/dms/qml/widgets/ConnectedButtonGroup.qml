@@ -1,13 +1,11 @@
 import QtQuick
-import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
-// M3 Expressive connected button group (S): buttons 2 px apart, outer corners
-// full, inner corners 8 (4 while pressed), the selected button becomes a full pill.
-// Replaces segmented buttons. options: [{ text, icon, value, name }] (name: accessible name
-// for an icon-only segment).
-Row {
+// The library's DButtonGroup by value instead of by index. options: [{ text, icon, value, name }] (name: what an
+// icon-only segment is called). `value` stays the caller's binding: selected() asks, the binding answers.
+Item {
     id: root
     property var options: []
     property var value
@@ -17,66 +15,27 @@ Row {
     property string labelMode: "all"
     signal selected(var value)
 
-    spacing: 2
+    implicitWidth: group.implicitWidth
+    implicitHeight: buttonHeight
 
-    Repeater {
-        model: root.options
-        delegate: Rectangle {
-            id: seg
-            required property var modelData
-            required property int index
-            readonly property bool isFirst: index === 0
-            readonly property bool isLast: index === root.options.length - 1
-            readonly property bool isSelected: root.value === modelData.value
-            readonly property real full: height / 2
-            readonly property real inner: isSelected ? full : mouse.pressed ? Style.cornerRadiusXS : Style.cornerRadiusS
-
-            height: root.buttonHeight
-            readonly property bool showText: !!modelData.text && (root.labelMode === "all" || (root.labelMode === "selected" && isSelected) || !modelData.icon)
-            width: Math.max(Ui.compact ? 40 : 48, content.implicitWidth + (showText ? (Ui.compact ? Style.spacingM : Style.spacingL) : Style.spacingM) * 2)
-            Behavior on width { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
-            color: isSelected ? Theme.secondary : Theme.secondaryContainer
-            topLeftRadius: isFirst ? full : inner
-            bottomLeftRadius: topLeftRadius
-            topRightRadius: isLast ? full : inner
-            bottomRightRadius: topRightRadius
-            Behavior on topLeftRadius { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
-            Behavior on topRightRadius { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
-            // Only the newly selected segment animates; the old one changes at once (no double highlight).
-            Behavior on color { enabled: isSelected; ColorAnimation { duration: Style.expressiveDurations.expressiveEffects } }
-            Accessible.role: Accessible.RadioButton
-            Accessible.checked: isSelected
-            Accessible.name: modelData.name || modelData.text || modelData.icon
-
-            Row {
-                id: content
-                anchors.centerIn: parent
-                spacing: Style.spacingS
-                DIcon {
-                    visible: !!seg.modelData.icon
-                    name: seg.modelData.icon || ""
-                    size: Style.iconSizeMedium
-                    filled: seg.isSelected
-                    color: seg.isSelected ? Theme.onSecondary : Theme.onSecondaryContainer
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-                LineText {
-                    visible: seg.showText
-                    text: seg.modelData.text || ""
-                    font.weight: Style.fontWeightMedium
-                    color: seg.isSelected ? Theme.onSecondary : Theme.onSecondaryContainer
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-            }
-            StateLayer {
-                id: mouse
-                stateColor: seg.isSelected ? Theme.onSecondary : Theme.onSecondaryContainer
-                anchors.fill: parent
-                anchors.topMargin: Ui.compact ? Math.min(0, (44 - seg.height) / 2) : 0
-                anchors.bottomMargin: anchors.topMargin
-                // `value` stays the caller's binding: selected() asks, the binding answers.
-                onClicked: root.selected(seg.modelData.value)
-            }
-        }
+    // Compact windows: a touch just above or below a low group lands on the segment next to it.
+    MouseArea {
+        anchors.fill: parent
+        anchors.topMargin: Math.min(0, (root.buttonHeight - 44) / 2)
+        anchors.bottomMargin: anchors.topMargin
+        enabled: Ui.compact && root.buttonHeight < 44
+        onClicked: mouse => group.childAt(mouse.x, root.buttonHeight / 2)?.click()
+    }
+    DButtonGroup {
+        id: group
+        model: root.options.map(o => ({ text: o.text || o.name || "", icon: o.icon || "" }))
+        currentIndex: root.options.findIndex(o => o.value === root.value)
+        size: root.buttonHeight <= Style.buttonHeightXS ? "small" : "medium"
+        buttonHeight: root.buttonHeight
+        optionIconSize: Style.iconSizeMedium
+        checkEnabled: false
+        iconOnly: root.labelMode === "none" || root.options.every(o => !o.text)
+        labelOnlySelected: root.labelMode === "selected"
+        onSelectionChanged: (index, on) => { if (on) root.selected(root.options[index].value); }
     }
 }

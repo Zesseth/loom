@@ -392,7 +392,7 @@ Popup {
             anchors.centerIn: root.parent
             heading: "Choose a zone"
             dialogWidth: 400
-            DTextField { id: chooseFilter; width: parent.width; placeholder: "Filter" }
+            DSearchField { id: chooseFilter; width: parent.width; placeholderText: "Filter" }
             Repeater {
                 model: root.endpoints.filter(e => chooseFilter.text === "" || (e.name || "").toLowerCase().indexOf(chooseFilter.text.toLowerCase()) >= 0)
                 delegate: ListRow {

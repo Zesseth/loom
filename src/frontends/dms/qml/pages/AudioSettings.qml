@@ -123,7 +123,7 @@ Column {
                     id: scan
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Style.spacingXS
-                    BusyIndicator { visible: !!srv.modelData.refreshing; running: visible; width: 28; height: 28; anchors.verticalCenter: parent.verticalCenter }
+                    DLoadingIndicator { visible: !!srv.modelData.refreshing; running: visible; size: 28; anchors.verticalCenter: parent.verticalCenter }
                     LoomButton {
                         variant: "text"
                         buttonHeight: Style.buttonHeightXS
@@ -398,7 +398,7 @@ Column {
             onLinkActivated: link => Ui.openWeb(link)
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
         }
-        DTextField { id: hqHost; width: parent.width; label: "Host name or IP address"; placeholder: "Enter a network address"; error: hqAdd.tried && text.trim() === ""; onAccepted: hqAdd.submit() }
+        LoomTextField { id: hqHost; width: parent.width; labelText: "Host name or IP address"; placeholderText: "Enter a network address"; isError: hqAdd.tried && text.trim() === ""; onAccepted: hqAdd.submit() }
         LineText { visible: hqAdd.tried && hqHost.text.trim() === ""; text: "Enter a network address"; color: Theme.error }
         LineText { width: parent.width; text: "Requires HQPlayer Desktop 4.16.2+ or HQPlayer Embedded 4.29.3+"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [

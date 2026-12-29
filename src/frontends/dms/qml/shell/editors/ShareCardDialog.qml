@@ -84,8 +84,8 @@ DDialog {
         spacing: Style.spacingS
         LoadingState { compact: true; visible: !!root.sc.loading; width: parent.width }
         LineText { visible: !!root.sc.error; width: parent.width; text: root.sc.error || ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        DTextField { width: parent.width; label: "Comment"; placeholder: "Say something about this " + (root.isShow ? "show" : root.kind) + "!"; text: root.comment; onEdited: root.comment = text }
-        DTextField { width: parent.width; label: "Your name"; text: root.author; onEdited: root.author = text }
+        LoomTextField { width: parent.width; labelText: "Comment"; placeholderText: "Say something about this " + (root.isShow ? "show" : root.kind) + "!"; text: root.comment; onEdited: root.comment = text }
+        LoomTextField { width: parent.width; labelText: "Your name"; text: root.author; onEdited: root.author = text }
         // share_rating_popup
         Row {
             visible: root.kind !== "artist"

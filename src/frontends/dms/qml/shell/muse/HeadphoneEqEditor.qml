@@ -87,12 +87,12 @@ Column {
         DIcon { visible: !!root.product; name: "chevron_right"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; height: 20 }
         LineText { visible: !!root.product; text: root.product ? root.product.name : "" }
     }
-    DTextField {
+    DSearchField {
         id: search
         visible: !root.product
         width: parent.width
-        placeholder: root.vendorOid !== "" ? "Search by model name" : "Search by model name or manufacturer"
-        onEdited: delay.restart()
+        placeholderText: root.vendorOid !== "" ? "Search by model name" : "Search by model name or manufacturer"
+        onTextEdited: delay.restart()
         onAccepted: { delay.stop(); root.runSearch(); }
         Timer { id: delay; interval: 350; onTriggered: root.runSearch() }
     }

@@ -211,7 +211,7 @@ Popup {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 160; height: 160
                 YorShape { anchors.fill: parent; lobes: 10; depth: 0.035; color: root.c.accent }
-                BusyIndicator { anchors.centerIn: parent; width: 64; height: 64; visible: root.status === "loading"; running: visible && root.visible; palette.dark: root.c.onAccent }
+                DLoadingIndicator { anchors.centerIn: parent; size: 64; visible: root.status === "loading"; running: visible && root.visible; color: root.c.onAccent }
                 DIcon { anchors.centerIn: parent; visible: root.status !== "loading"; size: 72; color: root.c.onAccent; name: root.status === "pending" ? "hourglass_top" : root.status === "none" ? "music_off" : "sentiment_dissatisfied" }
             }
             YorText { k: pg; width: parent.width; horizontalAlignment: Text.AlignHCenter; px: root.tall ? 34 : 48; display: true; tint: root.c.fg; value: root.status === "loading" || root.status === "" ? "Getting your Year On Record…" : root.data_.title || "" }

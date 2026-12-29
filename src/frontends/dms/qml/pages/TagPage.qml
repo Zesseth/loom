@@ -146,7 +146,7 @@ Item {
                         Row {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: Style.spacingS
-                            DSplitButton {
+                            LoomSplitButton {
                                 // Settings > Play actions, "Tags".
                                 readonly property var spec: Ui.playButton("tags")
                                 visible: (root.info.smart || root.info.count > 0) && !spec.empty

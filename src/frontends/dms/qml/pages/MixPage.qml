@@ -34,7 +34,7 @@ Flickable {
         Item { width: 1; height: Style.spacingL }
         LoadingState { visible: !!root.mix.loading; width: parent.width }
         EmptyState {
-            visible: !root.mix.loading && (!!root.mix.error || (!root.mix.title && root.mix.status && root.mix.status !== "ok"))
+            visible: !root.mix.loading && (!!root.mix.error || (!root.mix.title && !!root.mix.status && root.mix.status !== "ok"))
             width: parent.width
             icon: "error"
             text: root.mix.error || "There was an error loading your mix."
@@ -85,7 +85,7 @@ Flickable {
                     width: parent.width
                     spacing: Style.spacingS
                     topPadding: Style.spacingS
-                    DSplitButton {
+                    LoomSplitButton {
                         // Settings > Play actions, "Playlists and mixes".
                         readonly property var spec: Ui.playButton("playlists")
                         visible: !spec.empty
@@ -184,7 +184,7 @@ Flickable {
         property string folderName: "All playlists"
         property bool asked: false
         function begin() { nameField.text = root.mix.saveName || ("Daily Mix: " + (root.mix.subject || "")); folder = ""; folderName = "All playlists"; asked = false; open(); }
-        DTextField { id: nameField; width: parent.width; label: "Name"; error: saveDlg.asked && text.trim() === "" }
+        LoomTextField { id: nameField; width: parent.width; labelText: "Name"; isError: saveDlg.asked && text.trim() === "" }
         LineText { visible: saveDlg.asked && nameField.text.trim() === ""; text: "Enter a valid name"; color: Theme.error }
         LineText { visible: !!root.mix.saveError; width: parent.width; text: root.mix.saveError || ""; color: Theme.error; wrapMode: Text.WordWrap }
         Row {

@@ -81,7 +81,7 @@ Item {
         heading: kind === "artist" ? "Un-merge artists" : "Un-merge compositions"
         dialogWidth: 640
         bodySpacing: 2
-        DTextField { width: parent.width; placeholder: unmerge.kind === "artist" ? "Filter artists" : "Filter compositions"; onEdited: unmerge.filter = text }
+        DSearchField { width: parent.width; placeholderText: unmerge.kind === "artist" ? "Filter artists" : "Filter compositions"; onTextEdited: unmerge.filter = text }
         LoadingState { compact: true; visible: !!root.lm.loading; width: parent.width }
         Repeater {
             model: unmerge.rows
@@ -116,7 +116,7 @@ Item {
         Row {
             width: parent.width
             spacing: Style.spacingS
-            DTextField { width: parent.width - helpBtn.width - Style.spacingS; placeholder: "Filter genres"; onEdited: genres.filter = text }
+            DSearchField { width: parent.width - helpBtn.width - Style.spacingS; placeholderText: "Filter genres"; onTextEdited: genres.filter = text }
             LoomIconButton { id: helpBtn; iconName: "help"; tooltipText: "Help"; anchors.verticalCenter: parent.verticalCenter; onClicked: genreHelp.open() }
         }
         Row {
@@ -173,7 +173,7 @@ Item {
             LoomButton { visible: !!editMapping.row && !!editMapping.row.edited; variant: "text"; text: "Set to default"; buttonHeight: Style.buttonHeightXS
                 onClicked: { Roon.muse("genreMappingReset", { fileGenre: editMapping.row.fileGenre, genre: editMapping.row.genre && editMapping.row.genre.oid ? editMapping.row.genre.oid : editMapping.row.genre }); editMapping.close(); } }
         }
-        DTextField { width: parent.width; placeholder: "Filter Roon genres"; onEdited: Roon.muse("editPicker", { kind: "genres", filter: text }) }
+        DSearchField { width: parent.width; placeholderText: "Filter Roon genres"; onTextEdited: Roon.muse("editPicker", { kind: "genres", filter: text }) }
         Column {
             width: parent.width
             spacing: 2

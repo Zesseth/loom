@@ -186,10 +186,10 @@ DDialog {
                 }
             }
         }
-        DTextField {
+        LoomTextField {
             id: patternField
             width: parent.width
-            label: "Add a pattern"
+            labelText: "Add a pattern"
             onAccepted: { root.addPatterns(text); text = ""; }
         }
         // Roon's hint under the field, counting what Enter would add.
@@ -442,10 +442,10 @@ DDialog {
                 call: "storageAddShare"
                 onGot: (ok, text) => { if (ok) { root.listDrives(); share.close(); } else share.problem = text; }
             }
-            DTextField { id: netPath; width: parent.width; label: "Network share location"; placeholder: "ex: \\\\host\\share or smb://host/share" }
-            DTextField { id: netUser; width: parent.width; label: "Username"; placeholder: "only if required" }
-            DTextField { id: netPass; width: parent.width; label: "Password"; password: true }
-            DTextField { id: netGroup; width: parent.width; label: "Workgroup"; placeholder: "only if required" }
+            LoomTextField { id: netPath; width: parent.width; labelText: "Network share location"; placeholderText: "ex: \\\\host\\share or smb://host/share" }
+            LoomTextField { id: netUser; width: parent.width; labelText: "Username"; placeholderText: "only if required" }
+            LoomTextField { id: netPass; width: parent.width; labelText: "Password"; echoMode: TextInput.Password }
+            LoomTextField { id: netGroup; width: parent.width; labelText: "Workgroup"; placeholderText: "only if required" }
             buttons: [
                 LoomButton { variant: "text"; text: "Cancel"; onClicked: share.close() },
                 LoomButton {

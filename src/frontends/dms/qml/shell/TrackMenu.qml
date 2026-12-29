@@ -638,7 +638,7 @@ Popup {
                 visible: !root.menu
                 width: parent.width
                 height: visible ? 56 : 0
-                BusyIndicator { anchors.centerIn: parent; width: 32; height: 32; visible: !root.gaveUp; running: visible }
+                DLoadingIndicator { anchors.centerIn: parent; size: 32; visible: !root.gaveUp; running: visible }
                 LineText { anchors.centerIn: parent; visible: root.gaveUp; text: "Your Roon Server didn't send this menu."; color: Theme.onSurfaceVariant }
             }
         }

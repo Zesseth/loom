@@ -81,11 +81,11 @@ Rectangle {
             text: root.key === "composers" ? "Add composer" : "Add primary artist"
             onClicked: root.addPerformer()
         }
-        DTextField {
+        LoomTextField {
             id: entryField
             visible: !root.people
             width: parent.width
-            placeholder: root.key === "labels" ? "Additional labels?" : "Search for genre"
+            placeholderText: root.key === "labels" ? "Additional labels?" : "Search for genre"
             onEdited: if (root.pickKind !== "") Roon.muse("editPicker", { kind: root.pickKind, filter: text.trim() })
             onAccepted: { root.add(text); text = ""; }
         }

@@ -91,13 +91,13 @@ DDialog {
             LoomButton { visible: root.imagePath !== "" || (!!root.profile && !!root.profile.image && !root.removeImage); variant: "text"; text: "Remove photo"; buttonHeight: Style.buttonHeightXS; onClicked: { root.imagePath = ""; root.removeImage = true; } }
         }
     }
-    DTextField { id: nameField; width: parent.width; label: "Name"; onAccepted: root.save(); onEdited: root.errorText = "" }
+    LoomTextField { id: nameField; width: parent.width; labelText: "Name"; onAccepted: root.save(); onEdited: root.errorText = "" }
     LineText { text: "Birthdate"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
     Row {
         spacing: Style.spacingS
-        DTextField { id: dayField; width: 64; placeholder: "DD"; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; onEdited: root.errorText = "" }
-        DTextField { id: monthField; width: 64; placeholder: "MM"; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; onEdited: root.errorText = "" }
-        DTextField { id: yearField; width: 96; placeholder: "YYYY"; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; onEdited: root.errorText = ""; onAccepted: root.save() }
+        LoomTextField { id: dayField; width: 64; placeholderText: "DD"; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; onEdited: root.errorText = "" }
+        LoomTextField { id: monthField; width: 64; placeholderText: "MM"; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; onEdited: root.errorText = "" }
+        LoomTextField { id: yearField; width: 96; placeholderText: "YYYY"; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; onEdited: root.errorText = ""; onAccepted: root.save() }
     }
     LineText {
         width: parent.width

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -149,7 +150,7 @@ Flickable {
                 Row {
                     visible: !!root.work.title
                     spacing: Style.spacingS
-                    DSplitButton {
+                    LoomSplitButton {
                         // Settings > Play actions, "Compositions".
                         readonly property var spec: Ui.playButton("compositions")
                         anchors.verticalCenter: parent.verticalCenter

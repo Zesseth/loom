@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -12,9 +13,9 @@ DDialog {
     readonly property var rows: Roon.artistPicker.rows || []
     heading: "Choose artist"
     dialogWidth: 480
-    function begin() { filter.text = ""; Roon.muse("artistPicker", { filter: "" }); open(); filter.focusAndSelect(); }
+    function begin() { filter.text = ""; Roon.muse("artistPicker", { filter: "" }); open(); filter.forceActiveFocus(); }
     onClosed: Roon.muse("artistPickerClear")
-    DTextField { id: filter; width: parent.width; placeholder: "Filter"; onEdited: delay.restart(); Timer { id: delay; interval: 300; onTriggered: Roon.muse("artistPicker", { filter: filter.text.trim() }) } }
+    DSearchField { id: filter; width: parent.width; placeholderText: "Filter"; onTextEdited: delay.restart(); Timer { id: delay; interval: 300; onTriggered: Roon.muse("artistPicker", { filter: filter.text.trim() }) } }
     ListView {
         width: parent.width
         height: Math.min(360, Math.max(48, contentHeight))
@@ -45,7 +46,7 @@ DDialog {
     DDialog {
         id: create
         heading: "Create artist"
-        DTextField { id: createName; width: parent.width; label: "Name"; onAccepted: create.ok() }
+        LoomTextField { id: createName; width: parent.width; labelText: "Name"; onAccepted: create.ok() }
         LineText { id: createErr; visible: text !== ""; color: Theme.error }
         function ok() { const n = createName.text.trim(); if (n === "") { createErr.text = "Invalid artist name"; return; } create.close(); root.close(); root.picked({ name: n }); }
         buttons: [

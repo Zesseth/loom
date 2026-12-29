@@ -158,7 +158,7 @@ Popup {
                 visible: scr.step === "login" && (scr.state_ === "loggingIn" || scr.state_ === "awaitingBrowser")
                 width: parent.width
                 spacing: Style.spacingM
-                BusyIndicator { visible: scr.state_ === "loggingIn"; running: visible && scr.opened; anchors.horizontalCenter: parent.horizontalCenter }
+                DLoadingIndicator { visible: scr.state_ === "loggingIn"; running: visible && scr.opened; anchors.horizontalCenter: parent.horizontalCenter }
                 Para {
                     color: Theme.onSurface
                     text: scr.state_ !== "loggingIn" ? "Finish signing in in your browser. Loom ARC continues by itself."

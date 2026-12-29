@@ -91,7 +91,7 @@ Popup {
             Para { visible: scr.step === "login" && !scr.waiting && !scr.busy; text: (scr.login.text || "") + " If you already have a Roon account, log in now." }
             ErrorNote { text: scr.step === "login" ? scr.login.error || "" : scr.license.error || "" }
             Para { visible: scr.step === "login" && scr.login.supported === false; text: "This Roon Server is too old for signing in from Loom. Update it first." }
-            BusyIndicator { visible: scr.step === "login" ? scr.busy : !!scr.license.busy; running: visible && scr.opened; anchors.horizontalCenter: parent.horizontalCenter }
+            DLoadingIndicator { visible: scr.step === "login" ? scr.busy : !!scr.license.busy; running: visible && scr.opened; anchors.horizontalCenter: parent.horizontalCenter }
             Para { visible: scr.step === "login" && scr.login.state === "checking"; text: "Logging in…"; color: Theme.onSurface }
             LoomButton {
                 visible: scr.step === "login" && !scr.waiting && !scr.busy
@@ -119,7 +119,7 @@ Popup {
                     width: parent.width
                     spacing: Style.spacingS
                     Para { text: "Copy the address the browser stopped at (it starts with roon://login) and paste it here." }
-                    DTextField { id: pasteField; width: parent.width; label: "roon://login?code=…"; onAccepted: pasteButton.clicked() }
+                    LoomTextField { id: pasteField; width: parent.width; labelText: "roon://login?code=…"; onAccepted: pasteButton.clicked() }
                     LoomButton { id: pasteButton; anchors.right: parent.right; variant: "tonal"; text: "Continue"; enabled: pasteField.text.trim() !== ""; onClicked: { Roon.muse("accountSignInCode", { url: pasteField.text.trim() }); pasteField.text = ""; } }
                 }
             }

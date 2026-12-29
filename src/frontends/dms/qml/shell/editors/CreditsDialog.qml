@@ -84,7 +84,7 @@ DDialog {
         dialogWidth: 400
         bodySpacing: 2
         function begin() { roleFilter.text = ""; Roon.muse("editPicker", { kind: "roles", filter: "" }); open(); }
-        DTextField { id: roleFilter; width: parent.width; placeholder: "Filter"; onEdited: Roon.muse("editPicker", { kind: "roles", filter: text.trim() }) }
+        DSearchField { id: roleFilter; width: parent.width; placeholderText: "Filter"; onTextEdited: Roon.muse("editPicker", { kind: "roles", filter: text.trim() }) }
         Repeater {
             model: roles.items
             delegate: ListRow {

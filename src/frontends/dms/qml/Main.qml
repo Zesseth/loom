@@ -92,42 +92,42 @@ ApplicationWindow {
         else if (page === "tag" && args.id) openTag(args.id);
         else navigate(page, args);
     }
-    function pageComponent() {
+    function pageRoute() {
         switch (win.current.page) {
-        case "home": return homePage;
-        case "albums": return albumsPage;
-        case "artists": return artistsPage;
-        case "artist": return artistPage;
-        case "work": return workPage;
-        case "tracks": return tracksPage;
-        case "compositions": return worksPage;
-        case "history": return historyPage;
-        case "listenlater": return listenLaterPage;
-        case "tags": return tagsPage;
-        case "tag": return tagPage;
-        case "myliveradio": return myRadioPage;
-        case "liveradio": return radioPage;
-        case "homemore": return homeMorePage;
-        case "discover": return discoverPage;
-        case "genres": return genresPage;
-        case "nugstracks": return nugsTracksPage;
-        case "genre": return genrePage;
-        case "genrealbums": return genreAlbumsPage;
-        case "genreartists": return genreArtistsPage;
-        case "playlist": return playlistPage;
-        case "composers": return composersPage;
-        case "album": return albumPage;
-        case "search": return searchPage;
-        case "playlists": return playlistsPage;
-        case "nowplaying": return nowPlayingPage;
-        case "settings": return settingsPage;
-        case "mix": return mixPage;
-        case "viewall": return viewAllPage;
-        case "folders": return foldersPage;
-        case "folder": return folderPage;
-        case "servicemore": return serviceMorePage;
-        case "servicegenre": return serviceGenrePage;
-        default: return shellA.pageFor(win.current.page) || (win.current.page.startsWith("service:") ? servicePage : placeholderPage);
+        case "home": return "HomeRoute";
+        case "albums": return "AlbumsRoute";
+        case "artists": return "ArtistsRoute";
+        case "artist": return "ArtistRoute";
+        case "work": return "WorkRoute";
+        case "tracks": return "TracksRoute";
+        case "compositions": return "WorksRoute";
+        case "history": return "HistoryRoute";
+        case "listenlater": return "ListenLaterRoute";
+        case "tags": return "TagsRoute";
+        case "tag": return "TagRoute";
+        case "myliveradio": return "MyRadioRoute";
+        case "liveradio": return "RadioRoute";
+        case "homemore": return "HomeMoreRoute";
+        case "discover": return "DiscoverRoute";
+        case "genres": return "GenresRoute";
+        case "nugstracks": return "NugsTracksRoute";
+        case "genre": return "GenreRoute";
+        case "genrealbums": return "GenreAlbumsRoute";
+        case "genreartists": return "GenreArtistsRoute";
+        case "playlist": return "PlaylistRoute";
+        case "composers": return "ComposersRoute";
+        case "album": return "AlbumRoute";
+        case "search": return "SearchRoute";
+        case "playlists": return "PlaylistsRoute";
+        case "nowplaying": return "NowPlayingRoute";
+        case "settings": return "SettingsRoute";
+        case "mix": return "MixRoute";
+        case "viewall": return "ViewAllRoute";
+        case "folders": return "FoldersRoute";
+        case "folder": return "FolderRoute";
+        case "servicemore": return "ServiceMoreRoute";
+        case "servicegenre": return "ServiceGenreRoute";
+        default: return shellA.pageFor(win.current.page) || (win.current.page.startsWith("service:") ? "ServiceRoute" : "PlaceholderRoute");
         }
     }
     function forward() { if (historyIndex < history.length - 1) historyIndex++; }
@@ -1467,7 +1467,10 @@ ApplicationWindow {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            sourceComponent: win.pageComponent()
+            // By file, not by Component: a page is compiled when it is first opened, and Main's own object tree stays small
+            // enough for Qt 6.8, which keeps a slot on its 4 MB JS stack for every object a file can create. A route file
+            // sees the ids of this one.
+            source: Qt.resolvedUrl("routes/" + win.pageRoute() + ".qml")
             opacity: status === Loader.Ready ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
             // The page it showed before: dropped with its context cleared, deleted later (DmsTools.releaseViews).
@@ -1543,57 +1546,6 @@ ApplicationWindow {
     }
     QueuePartsDialog { id: queuePartsDlg; onOpenArtist: key => win.openArtist(key, "") }
 
-    Component {
-        id: homePage
-        HomePage {
-            onOpenAlbum: key => win.openAlbum(key)
-            onOpenArtist: key => win.openArtist(key)
-            onOpenPlaylist: oid => win.openPlaylist(oid)
-            onNavigateTo: page => win.navigate(page, {})
-            onOpenGenre: name => win.navigate("genre", { name: name })
-            onOpenMore: (title, rows) => win.navigate("homemore", { title: title, rows: rows })
-            onOpenPage: (page, args) => win.go(page, args)
-        }
-    }
-    Component {
-        id: discoverPage
-        DiscoverPage {
-            onOpenAlbum: key => win.openAlbum(key)
-            onOpenArtist: key => win.openArtist(key)
-            onOpenWork: key => win.openWork(key)
-            onAddMusic: shellA.openAddMusic()
-            onOpenGenre: name => win.navigate("genre", { name: name })
-            onOpenViewAll: (header, title, albums) => win.navigate("exploregenre", { header: header, title: title, albums: albums })
-        }
-    }
-    Component {
-        id: homeMorePage
-        HomeMorePage {
-            title: win.current.args.title || ""
-            rows: win.current.args.rows || []
-            onOpenAlbum: key => win.openAlbum(key)
-            onOpenArtist: key => win.openArtist(key)
-            onOpenPlaylist: oid => win.openPlaylist(oid)
-        }
-    }
-    Component { id: albumsPage; AlbumsPage { onOpenAlbum: key => win.openAlbum(key) } }
-    Component { id: artistsPage; ArtistsPage { browserPage: "artists"; onOpenArtist: key => win.openArtist(key) } }
-    Component { id: artistPage; ArtistPage { entry: win.current.args.entry || ({}); onOpenArtistAt: (key, e) => win.openArtistAt(key, e); onOpenAlbum: key => win.openAlbum(key); onOpenArtist: key => win.openArtist(key); onOpenWork: key => win.openWork(key); onOpenGenre: name => win.openGenre(name); onItemMenu: (kind, oid, item, hint) => win.openItemMenu(kind, oid, item, hint); onOpenSearch: terms => { win.navigate("search", { terms: terms }); Roon.search(terms); }; onOpenPeople: (title, rows) => win.navigate("viewall", { title: title, rows: rows }) } }
-    Component {
-        id: workPage
-        WorkPage {
-            onOpenAlbum: key => win.openAlbum(key)
-            onOpenArtist: key => win.openArtist(key)
-            onOpenWork: key => win.openWork(key)
-            onTrackMenu: (oid, item) => win.openTrackMenu(oid, item)
-            onItemMenu: (kind, oid, item, hint) => win.openItemMenu(kind, oid, item, hint)
-        }
-    }
-    // Row browsers. Tracks and history rows: click plays the track, ⋯ is the track menu.
-    Component {
-        id: tracksPage
-        TracksPage { onTrackMenu: (oid, item, hint) => win.openTrackMenu(oid, item, hint) }
-    }
     // Row browsers loaded on open: Listen Later, Tags, radio, genres.
     function activate(row) {
         switch (row.kind) {
@@ -1604,278 +1556,6 @@ ApplicationWindow {
         default: Roon.activateRow(row); break;
         }
     }
-    Component {
-        id: listenLaterPage
-        ListenLaterPage {
-            onEmptyAction: win.navigate("albums", {})
-            onOpenRow: row => win.activate(row)
-        }
-    }
-    Component { id: tagsPage; TagsPage { onOpenTag: id => win.openTag(id); onNewTag: createTagDialog.open() } }
-    Component {
-        id: tagPage
-        TagPage {
-            tagId: win.current.args.id || ""
-            onOpenAlbum: key => win.openAlbum(key)
-            onOpenArtist: key => win.openArtist(key)
-            onOpenPlaylist: oid => win.openPlaylist(oid)
-            onOpenGenre: name => { Roon.openGenre(name); win.navigate("genre", { name: name }); }
-            onOpenTag: id => win.openTag(id)
-            onTrackMenu: (oid, item, hint) => win.openTrackMenu(oid, item, hint)
-            onItemMenu: (kind, oid, item, hint) => win.openItemMenu(kind, oid, item, hint)
-        }
-    }
-    Component {
-        id: myRadioPage
-        LibraryListPage {
-            id: myRadioList
-            FilteredRows { id: myRadioFiltered; source: Roon.list("myliveradio") }
-            StationActions { id: myStationActions; onBrowse: win.navigate("liveradio", {}); onToast: text => snackbar.show(text) }
-            function openAddStation() { myStationActions.add(); }
-            function focusFilter() { myRadioFiltered.focusRequested(); }
-            function openStationEdit(key) { myStationActions.edit(key); }
-            showMore: true
-            onMoreRequested: (row, anchor) => Ui.itemMenu("station", row.oid || "", anchor, { context: "stationPage", title: row.title || "", subtitle: row.subtitle || "", image: row.image || "", key: row.key || "" })
-            rows: myRadioFiltered.model; title: "My Live Radio"; noun: "stations"; placeholderIcon: "podcasts"
-            emptyTitle: "You have no radio stations"; emptyText: ""
-            emptyActionText: "Browse Live Radio"; onEmptyAction: win.navigate("liveradio", {})
-            headerExtra: Component {
-                Row {
-                    spacing: Style.spacingS
-                    LoomButton { variant: "tonal"; iconName: "add"; text: "Add station"; buttonHeight: Style.buttonHeightS; onClicked: addOrBrowse.open() }
-                    AddOrBrowseDialog { id: addOrBrowse; onBrowse: win.navigate("liveradio", {}); onManual: myStationActions.add() }
-                    FilterField {
-                        id: myRadioFilterField
-                        anchors.verticalCenter: parent.verticalCenter; text: myRadioFiltered.text; onChanged: t => myRadioFiltered.text = t
-                        Connections { target: myRadioFiltered; function onFocusRequested() { myRadioFilterField.open = true; } }
-                    }
-                }
-            }
-            Component.onCompleted: Roon.loadList("myliveradio")
-            onActivated: row => win.activate(row)
-        }
-    }
-    Component {
-        id: radioPage
-        LiveRadioPage {
-            onActivated: row => win.activate(row)
-            onOpenStation: row => shellA.openStation(row)
-            onOpenCategory: row => shellA.openCategory(row)
-            onOpenAll: (list, title, args) => win.navigate("radioall", { list: list, title: title, args: args })
-        }
-    }
-    Component {
-        id: nugsTracksPage
-        NugsTracksPage { tracks: win.current.args.tracks || []; onTrackMenu: (oid, item) => win.openTrackMenu(oid, item, { context: "search" }) }
-    }
-    Component {
-        id: genresPage
-        // Roon's genre browser: photo tiles (pages/GenresGridPage.qml).
-        GenresGridPage { onOpenGenre: name => win.navigate("genre", { name: name }) }
-    }
-    // Genre pages load from their own args, so back / forward between genres shows the right one.
-    Component {
-        id: genrePage
-        GenrePage {
-            name: win.current.args.name || ""
-            onOpenAlbum: key => win.openAlbum(key)
-            onOpenArtist: key => win.openArtist(key)
-            onOpenGenre: name => win.navigate("genre", { name: name })
-            onShowAlbums: name => win.navigate("genrealbums", { name: name })
-            onShowArtists: name => win.navigate("genreartists", { name: name })
-            onOpenWork: key => win.openWork(key)
-            onOpenMore: (title, rows) => win.navigate("homemore", { title: title, rows: rows })
-        }
-    }
-    Component {
-        id: genreAlbumsPage
-        AlbumGridPage {
-            readonly property string genreName: win.current.args.name || ""
-            property bool shown: false
-            onGenreNameChanged: if (shown) Roon.loadGenreAlbums(genreName)
-            Component.onCompleted: { shown = true; Roon.loadGenreAlbums(genreName); }
-            readonly property bool linked: Roon.internalLink === "connected"
-            onLinkedChanged: if (shown && linked) Roon.loadGenreAlbums(genreName)
-            albums: Roon.library("genreAlbums"); title: genreName
-            emptyText: genreName !== "" ? "The genre \"" + genreName + "\" was not found in your library." : ""
-            onOpenAlbum: key => win.openAlbum(key)
-        }
-    }
-    Component {
-        id: genreArtistsPage
-        ArtistsPage {
-            readonly property string genreName: win.current.args.name || ""
-            property bool shown: false
-            onGenreNameChanged: if (shown) Roon.loadGenreArtists(genreName)
-            Component.onCompleted: { shown = true; Roon.loadGenreArtists(genreName); }
-            readonly property bool linked: Roon.internalLink === "connected"
-            onLinkedChanged: if (shown && linked) Roon.loadGenreArtists(genreName)
-            artists: Roon.library("genreArtists"); title: genreName; sortPage: ""; onOpenArtist: key => win.openArtist(key)
-        }
-    }
-    Component {
-        id: worksPage
-        TablePage {
-            rows: Roon.library("works"); noun: "compositions"; placeholderIcon: "library_music"; sortPage: "works"
-            // Roon's classical switch (workbrowser_classical_toggle; "Show Only classical compositions" is Roon's casing).
-            readonly property bool classicalOnly: !!(Roon.browserViews.works && Roon.browserViews.works.classical)
-            title: classicalOnly ? "My Classical Compositions" : "My Compositions"
-            titleExtra: Component {
-                LoomButton {
-                    variant: "text"; buttonHeight: Style.buttonHeightXS
-                    text: Roon.browserViews.works && Roon.browserViews.works.classical ? "Show all compositions" : "Show Only classical compositions"
-                    onClicked: Roon.setBrowserView("works", Object.assign({}, Roon.browserViews.works || {}, { classical: !(Roon.browserViews.works && Roon.browserViews.works.classical) }))
-                }
-            }
-            browserPage: "works"
-            selectRole: "oid"; selSurface: "works"; selKind: "work"; selPage: "works"; selContext: "grid"
-            // [N5b]: Composition ascending by default. filterKey: Roon's per-column search (view.columns).
-            columns: [
-                { role: "title", title: "Composition", sort: "title", flex: 3, art: true, heart: true, filterKey: "title" },
-                { role: "subtitle", title: "Composer", sort: "composer", flex: 2, filterKey: "composer" },
-                { role: "date", title: "Date", sort: "date", width: 104, tnum: true },
-                { role: "period", title: "Period", sort: "period", flex: 1, filterKey: "period" },
-                { role: "form", title: "Form", sort: "form", flex: 1, filterKey: "form" },
-                { role: "instrumentation", title: "Instrumentation", sort: "instrumentation", flex: 1.5, filterKey: "instrumentation" },
-                { role: "trailing", title: "Recordings", sort: "recordings", width: 120, tnum: true }
-            ]
-            onActivated: row => win.openWork(row.key)
-            onHeartClicked: row => Roon.itemAction("work", String(row.oid || ""), row.favorite ? "unfavorite" : "favorite")
-            showMore: true
-            onMoreRequested: (row, anchor) => Ui.itemMenu("work", row.oid || "", anchor, { context: "grid", title: row.title || "", subtitle: row.subtitle || "", image: row.image || "" })
-        }
-    }
-    Component {
-        id: historyPage
-        HistoryPage {
-            onPlayTrack: oid => Roon.trackAction(oid, "now")
-            onTrackMenu: (oid, item, hint) => win.openTrackMenu(oid, item, hint)
-            onOpenArtist: key => win.openArtist(key)
-            onOpenAlbum: key => win.openAlbum(key)
-            onToast: text => snackbar.show(text)
-        }
-    }
-    // Roon's composer browser: classical composers by default, "Show all composers" switches (remembered).
-    Component {
-        id: composersPage
-        ArtistsPage {
-            readonly property bool classical: Roon.composersClassicalOnly
-            artists: Roon.library("composers")
-            title: classical ? "My Classical Composers" : "My Composers"
-            noun: "composers"
-            sortPage: "composers"
-            browserPage: "composers"
-            countText: classical && Roon.composerCounts.all !== undefined
-                ? artists.count + " of " + Roon.composerCounts.all + " composers" : artists.count + " composers"
-            toggleText: classical ? "Show all composers" : "Show only classical composers"
-            emptyText: classical ? "You don't have any classical composers" : "You don't have any composers in your library"
-            onToggled: Roon.composersClassicalOnly = !classical
-            onOpenArtist: key => win.openArtist(key)
-        }
-    }
-    Component { id: albumPage; AlbumPage { highlight: win.current.args.highlight || []; onOpenPlaylist: oid => win.openPlaylist(oid); onOpenTag: id => win.openTag(id); onOpenAlbum: key => win.openAlbum(key); onOpenWork: key => win.openWork(key); onOpenGenre: name => win.navigate("genre", { name: name }); onOpenArtist: key => win.openArtist(key); onTrackMenu: (oid, item, hint) => win.openTrackMenu(oid, item, hint); onShowImages: { if (Roon.album.oid) albumImagesDlg.openFor(String(Roon.album.oid), Roon.album.title); } onItemMenu: (kind, oid, item, hint) => win.openItemMenu(kind, oid, item, hint) } }
-    Component {
-        id: searchPage
-        SearchPage {
-            terms: win.current.args.terms || ""
-            section: win.current.args.section || ""
-            onOpenAlbum: key => win.openAlbum(key)
-            onOpenArtist: key => win.openArtist(key)
-            onOpenWork: key => win.openWork(key)
-            onOpenPlaylist: oid => win.openPlaylist(oid)
-            onOpenGenre: name => win.navigate("genre", { name: name })
-            onOpenTag: id => win.openTag(id)
-            onOpenTags: win.navigate("tags", {})
-            onTrackMenu: (oid, item) => win.openTrackMenu(oid, item)
-            onShowSection: (terms, section) => win.navigate("search", { terms: terms, section: section })
-            onOpenPage: (page, args) => win.go(page, args)
-            fromRadio: win.historyIndex > 0 && ["liveradio", "myliveradio", "radiocategory", "radiostation"].indexOf(win.history[win.historyIndex - 1].page) >= 0
-            onRemember: (terms, section) => win.setArgs({ terms: terms, section: section })
-        }
-    }
-    Component {
-        id: playlistsPage
-        PlaylistsPage {
-            onOpenPlaylist: oid => win.openPlaylist(oid)
-            onItemMenu: (kind, oid, item, hint) => win.openItemMenu(kind, oid, item, hint)
-            onPlaylistMenu: (oid, item) => playlistActions.openMenu(oid, item, true)
-            onNewPlaylist: playlistActions.newPlaylist()
-            onNewSmartPlaylist: playlistActions.newSmartPlaylist()
-            onNewFolder: parentId => playlistActions.newFolder(parentId)
-            onRenameFolder: (fid, name) => playlistActions.renameFolder(fid, name)
-        }
-    }
-    Component {
-        id: playlistPage
-        PlaylistPage {
-            onTrackMenu: (oid, item, hint) => win.openTrackMenu(oid, item, hint)
-            onItemMenu: (kind, oid, item, hint) => win.openItemMenu(kind, oid, item, hint)
-            onPlaylistMenu: (oid, item) => playlistActions.openMenu(oid, item, false)
-        }
-    }
-    Component {
-        id: nowPlayingPage
-        NowPlayingPage {
-            topInset: topBar.height
-            page: win.npPage
-            onPageChosen: p => win.npPage = p
-            onOpenAlbum: key => win.openAlbum(key)
-            onOpenArtist: key => win.openArtist(key)
-            onTrackMenu: (oid, item) => win.openTrackMenu(oid, item)
-            onViewParts: id => queuePartsDlg.openFor(id)
-        }
-    }
-    Component { id: mixPage; MixPage { oid: win.current.args.oid || "" } }
-    Component { id: viewAllPage; ViewAllPage { title: win.current.args.title || ""; rows: win.current.args.rows || []; onOpenAlbum: key => win.openAlbum(key); onOpenArtist: key => win.openArtist(key); onOpenPlaylist: oid => win.openPlaylist(oid) } }
-    Component { id: settingsPage; SettingsPage { target: win.current.args.tab || ""; onShowShortcuts: shortcutsDlg.open(); onSignInTo: service => shellA.signInTo(service) } }
-    Component { id: foldersPage; FoldersPage { onOpenFolder: (location, path) => win.openFolder(location, path) } }
-    Component {
-        id: folderPage
-        FolderPage {
-            args: win.current.args
-            onOpenFolder: (location, path) => win.openFolder(location, path)
-            onOpenFolders: win.navigate("folders", {})
-            onTrackMenu: (oid, item) => win.openTrackMenu(oid, item)
-        }
-    }
-    Component {
-        id: servicePage
-        ServicePage {
-            service: win.current.page.slice(8)
-            section: win.current.args.section || "new"
-            serviceName: (Roon.services.find(s => s.id === service) || { name: service }).name
-            onSectionSelected: s => win.setArgs({ section: s })
-            onOpenAlbum: key => win.openAlbum(key)
-            onOpenArtist: key => win.openArtist(key)
-            onOpenPlaylist: oid => win.openPlaylist(oid)
-            onOpenMore: spec => win.navigate("servicemore", { spec: spec })
-            onOpenGenre: spec => win.navigate("servicegenre", { spec: spec })
-            onTrackMenu: (oid, item) => win.openTrackMenu(oid, item)
-            onOpenPage: (page, args) => win.go(page, args)
-        }
-    }
-    Component {
-        id: serviceMorePage
-        ServiceMorePage {
-            spec: win.current.args.spec || {}
-            onOpenAlbum: key => win.openAlbum(key)
-            onOpenArtist: key => win.openArtist(key)
-            onOpenPlaylist: oid => win.openPlaylist(oid)
-            onTrackMenu: (oid, item) => win.openTrackMenu(oid, item)
-        }
-    }
-    Component {
-        id: serviceGenrePage
-        ServiceGenrePage {
-            spec: win.current.args.spec || {}
-            onOpenAlbum: key => win.openAlbum(key)
-            onOpenArtist: key => win.openArtist(key)
-            onOpenPlaylist: oid => win.openPlaylist(oid)
-            onOpenMore: spec => win.navigate("servicemore", { spec: spec })
-            onTrackMenu: (oid, item) => win.openTrackMenu(oid, item)
-        }
-    }
-    Component { id: placeholderPage; PlaceholderPage { page: win.current.page } }
 
     ShotsC { id: cShots; win: win; player: player; pageLoader: pageLoader; exportDlg: exportDlg; shareDlg: shareDlg; shareCardDlg: shareCardDlg; importDlgs: importDlgs; editorDlg: editorDlg; multiEditDlg: multiEditDlg }
     ShareCardDialog { id: shareCardDlg }
