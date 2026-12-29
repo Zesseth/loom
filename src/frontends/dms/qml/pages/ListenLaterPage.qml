@@ -57,7 +57,7 @@ LibraryListPage {
             if (rows.get(i).played) out.push(i);
         return out;
     }
-    readonly property var headerImages: {
+    headerImages: {
         rev;
         const out = [];
         for (let i = 0; i < source.count && out.length < 4; i++)

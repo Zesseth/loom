@@ -9,7 +9,6 @@ LoomDialog {
     property string kind
     property string oid
     property string action          // "rename" | "copy" | "delete"
-    property string heading
     property string message         // the delete question
     property string confirmText: "Save"
     readonly property bool asksName: action !== "delete" && action !== "confirm"
@@ -78,7 +77,6 @@ LoomDialog {
 
     dialogWidth: 440
 
-    heading: root.heading
     bodySpacing: Style.spacingL
     LineText {
         visible: !root.asksName

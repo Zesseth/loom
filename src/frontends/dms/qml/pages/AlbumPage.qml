@@ -662,7 +662,7 @@ DFlickable {
                                 anchors.verticalCenter: parent.verticalCenter
                                 iconName: "more_horiz"; tooltipText: "More"
                                 onClicked: {
-                                    versionMenu.row = vrow.modelData;
+                                    versionMenu.version = vrow.modelData;
                                     versionMenu.parent = vmore;
                                     versionMenu.y = vmore.height;
                                     versionMenu.x = vmore.width - versionMenu.width;
@@ -676,16 +676,16 @@ DFlickable {
         }
         ActionMenu {
             id: versionMenu
-            property var row: ({})
+            property var version: ({})
             // Roon's row menu: Make primary / Remove from group, only for versions grouped with this album.
-            items: [{ text: "Make primary", icon: "star", action: "primary", enabled: !!versionMenu.row.grouped },
-                    { text: "Remove from group", icon: "link_off", action: "remove", enabled: !!versionMenu.row.grouped },
-                    { text: "Open album", icon: "album", action: "open", enabled: !versionMenu.row.current }]
+            items: [{ text: "Make primary", icon: "star", action: "primary", enabled: !!versionMenu.version.grouped },
+                    { text: "Remove from group", icon: "link_off", action: "remove", enabled: !!versionMenu.version.grouped },
+                    { text: "Open album", icon: "album", action: "open", enabled: !versionMenu.version.current }]
             onTriggered: a => {
                 close();
-                if (a === "primary") Roon.muse("versionsMakePrimary", { oid: versionMenu.row.oid });
-                else if (a === "remove") Roon.muse("versionsRemove", { oid: versionMenu.row.oid });
-                else if (a === "open") root.openAlbum(versionMenu.row.key);
+                if (a === "primary") Roon.muse("versionsMakePrimary", { oid: versionMenu.version.oid });
+                else if (a === "remove") Roon.muse("versionsRemove", { oid: versionMenu.version.oid });
+                else if (a === "open") root.openAlbum(versionMenu.version.key);
             }
         }
 

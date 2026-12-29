@@ -399,7 +399,8 @@ DFlickable {
                     width: recs.width
                     first: index === 0
                     last: index === count - 1
-                    height: Math.max(cover.height, titleCol.implicitHeight, perfCol.implicitHeight, albumCol.implicitHeight, whenCol.implicitHeight) + Style.spacingM * 2
+                    height: (stacked ? Math.max(cover.y + cover.height, whenCol.visible ? whenCol.y + whenCol.implicitHeight : albumCol.y + albumCol.implicitHeight) - Style.spacingM
+                                    : Math.max(cover.height, titleCol.implicitHeight, perfCol.implicitHeight, albumCol.implicitHeight, whenCol.implicitHeight)) + Style.spacingM * 2
                     selected: !!modelData.trackKey && modelData.trackKey === Roon.nowPlayingInfo.trackKey
                     onClicked: Roon.playRecording(modelData.index, "now")
                     // Roon's recording menu (kind performance): the same at the pointer and on the ⋯. recIndex is the row's place, for its play actions.
@@ -408,12 +409,15 @@ DFlickable {
                     menuOid: rr.modelData.oid || ""
                     menuHint: rr.menuHintFor()
                     readonly property real colWidth: (width - Style.spacingL * 2 - 56 - Style.spacingM - recs.lead - tail.width - Style.spacingL * 4) / 3
+                    // Too narrow for the columns (a phone): the facts go under the title instead.
+                    readonly property bool stacked: colWidth < 110
+                    readonly property real stackWidth: width - Style.spacingL * 2 - 56 - Style.spacingM * 2 - tail.width
                     CoverArt { id: cover; y: Style.spacingM; width: 56; height: 56; imageKey: rr.modelData.image || ""; requestSize: 120; radius: Style.cornerRadiusS }
                     Column {
                         id: titleCol
                         x: cover.width + Style.spacingM
                         y: Style.spacingM
-                        width: recs.lead
+                        width: rr.stacked ? rr.stackWidth : recs.lead
                         spacing: 2
                         LineText { width: parent.width; visible: text !== ""; text: rr.modelData.released || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         LineText { width: parent.width; text: rr.modelData.title || ""; font.weight: Style.fontWeightMedium; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight }
@@ -427,9 +431,9 @@ DFlickable {
                     component Label: LineText { font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; font.letterSpacing: 0.5; color: Style.onSurfaceVariant }
                     Column {
                         id: perfCol
-                        x: titleCol.x + titleCol.width + Style.spacingL
-                        y: Style.spacingM
-                        width: rr.colWidth
+                        x: rr.stacked ? titleCol.x : titleCol.x + titleCol.width + Style.spacingL
+                        y: rr.stacked ? titleCol.y + titleCol.implicitHeight + Style.spacingS : Style.spacingM
+                        width: rr.stacked ? rr.stackWidth : rr.colWidth
                         spacing: 2
                         Label { text: "PERFORMED BY" }
                         CreditLine {
@@ -451,9 +455,9 @@ DFlickable {
                     }
                     Column {
                         id: albumCol
-                        x: perfCol.x + perfCol.width + Style.spacingL
-                        y: Style.spacingM
-                        width: rr.colWidth
+                        x: rr.stacked ? titleCol.x : perfCol.x + perfCol.width + Style.spacingL
+                        y: rr.stacked ? perfCol.y + perfCol.implicitHeight + Style.spacingS : Style.spacingM
+                        width: rr.stacked ? rr.stackWidth : rr.colWidth
                         spacing: 2
                         Label { text: "APPEARS ON" }
                         LinkText {
@@ -468,9 +472,9 @@ DFlickable {
                     }
                     Column {
                         id: whenCol
-                        x: albumCol.x + albumCol.width + Style.spacingL
-                        y: Style.spacingM
-                        width: rr.colWidth
+                        x: rr.stacked ? titleCol.x : albumCol.x + albumCol.width + Style.spacingL
+                        y: rr.stacked ? albumCol.y + albumCol.implicitHeight + Style.spacingS : Style.spacingM
+                        width: rr.stacked ? rr.stackWidth : rr.colWidth
                         spacing: 2
                         visible: (rr.modelData.performed || "") !== ""
                         Label { text: "PERFORMED" }
