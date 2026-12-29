@@ -227,7 +227,7 @@ Item {
                         text: "Ag"
                         font.family: Ui.displayFamily(text)
                         font.weight: Ui.displayWeight(text)
-                        font.pixelSize: Style.fontSizeDisplayLarge
+                        font.pixelSize: Ui.titleSize
                         renderType: Text.QtRendering
                     }
                     LineText {
@@ -236,7 +236,7 @@ Item {
                         text: "あ漢한"
                         font.family: Ui.displayFamily(text)
                         font.weight: Ui.displayWeight(text)
-                        font.pixelSize: Style.fontSizeDisplayLarge
+                        font.pixelSize: Ui.titleSize
                         renderType: Text.QtRendering
                     }
                     PageHeader {

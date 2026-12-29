@@ -5,6 +5,7 @@ import Loom
 import qs.DCommon.Common
 
 SearchPage {
+    fieldSlot: win.searchSlot
     terms: win.pageEntry.args.terms || ""
     section: win.pageEntry.args.section || ""
     onOpenAlbum: key => win.openAlbum(key)

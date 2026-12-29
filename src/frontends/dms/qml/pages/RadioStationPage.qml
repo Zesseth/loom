@@ -41,9 +41,9 @@ DFlickable {
             visible: !root.failed && root.s.key === root.key && !root.s.loading
             width: parent.width
             spacing: Style.spacingXL
-            CoverArt { width: Ui.compact ? parent.width : 220; height: width; imageKey: root.s.image || ""; radius: Style.cornerRadiusXL; placeholderIcon: "radio"; requestSize: 440 }
+            CoverArt { width: Ui.compact ? parent.width : Ui.heroCover; height: width; imageKey: root.s.image || ""; radius: Style.cornerRadiusXL; placeholderIcon: "radio"; requestSize: 440 }
             Column {
-                width: Ui.compact ? parent.width : parent.width - 220 - Style.spacingXL
+                width: Ui.compact ? parent.width : parent.width - Ui.heroCover - Style.spacingXL
                 spacing: Style.spacingS
                 LineText {
                     id: nameText
@@ -51,7 +51,7 @@ DFlickable {
                     text: root.s.name || ""
                     font.family: Ui.displayFamily(text)
                     font.weight: Ui.displayWeight(text)
-                    font.pixelSize: Ui.compact ? Style.fontSizeXXLarge : Style.fontSizeDisplay
+                    font.pixelSize: Ui.titleSize
                     renderType: Text.QtRendering
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone

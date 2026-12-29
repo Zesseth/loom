@@ -69,7 +69,6 @@ Item {
                     TidalMark { visible: (root.spec.service || "tidal") === "tidal"; size: 36; anchors.verticalCenter: parent.verticalCenter }
                     PageHeader {
                         title: root.spec.title || ""
-                        titleSize: Style.fontSizeDisplay
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
@@ -115,12 +114,16 @@ Item {
         id: gridView
         visible: root.kind !== "tracks"
         anchors.fill: parent
-        anchors.leftMargin: root.margin
-        // Every cell leaves a spacingL gap on its right, so the grid runs spacingL past the gutter and the last column ends on it.
-        anchors.rightMargin: root.margin - Style.spacingL
+        // Half of every cell's gap on each side, so a tile's surface has room at the view's edge.
+        anchors.leftMargin: root.margin - Style.spacingS
+        anchors.rightMargin: root.margin - Style.spacingS
         clip: true
         model: visible ? root.model : null
-        header: header
+        header: Item {
+            width: gridView.width
+            height: gridHead.height
+            Loader { id: gridHead; x: Style.spacingS; width: parent.width - x * 2; sourceComponent: header }
+        }
         footer: Item { width: 1; height: Style.spacingXL + Style.spacingS + Ui.pageEndInset }
         readonly property int columns: root.kind === "playlists"
             ? (Ui.compact ? 2 : 3) : Math.max(2, Math.floor((width + Style.spacingL) / (Ui.coverCell + Style.spacingL)))
@@ -139,6 +142,7 @@ Item {
             height: gridView.cellHeight
             readonly property real inner: width - Style.spacingL
             Loader {
+                x: Style.spacingS
                 width: cell.inner
                 sourceComponent: root.kind === "playlists" ? playlistCell : root.kind === "mixes" ? mixCell : albumCell
             }
@@ -147,6 +151,7 @@ Item {
             readonly property bool ticked: pickable && moreSel.ticked(String(cell.model.oid || ""))
             Rectangle {
                 visible: cell.pickable
+                x: Style.spacingS
                 width: cell.inner; height: cell.height - Style.spacingL
                 radius: Style.cornerRadiusL; color: "transparent"
                 border.width: cell.ticked ? 3 : 0; border.color: Style.primary

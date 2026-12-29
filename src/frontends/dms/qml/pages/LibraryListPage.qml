@@ -48,6 +48,7 @@ Item {
     property var headerImages: []
     // Extra header content under the title (a playlist's play buttons...).
     property Component headerExtra: null
+    property bool ownTitle: false   // headerExtra shows the title (a playlist's hero)
     property var rowFilter: null     // page hooks: which rows show, and the line under the title
     property var subtitleOf: null
     // Optional per-row links in the line under the title (History's artist and album): [{text, kind: "artist" | "album", key}].
@@ -123,13 +124,13 @@ Item {
                 }
             }
             PageHeader {
-                visible: root.title !== ""
+                visible: root.title !== "" && !root.ownTitle
                 title: root.title
                 subtitle: root.subtitleText !== "" ? root.subtitleText
                         : root.rows && root.rows.count > 0 ? Ui.countOf(root.rows.count, root.noun)
                         : root.rows && root.rows.loading ? "" : root.emptyTitle !== "" ? "" : root.emptyText
             }
-            LoadingState { visible: root.title !== "" && !!root.rows && !!root.rows.loading && root.rows.count === 0; width: parent.width }
+            LoadingState { visible: root.title !== "" && !root.ownTitle && !!root.rows && !!root.rows.loading && root.rows.count === 0; width: parent.width }
             Loader { sourceComponent: root.headerExtra; active: root.headerExtra !== null }
             Rectangle {
                 readonly property bool empty: !!root.rows && root.rows.count === 0 && !root.rows.loading && root.emptyTitle !== ""

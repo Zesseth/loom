@@ -70,6 +70,9 @@ QtObject {
     // Layout.
     readonly property real sidebarWidth: 248
     readonly property real footerHeight: 88
+    // Page and detail titles (dux-music: the display size; a step down on a phone), and a detail page's cover.
+    readonly property int titleSize: compact ? Style.fontSizeXXLarge : Style.fontSizeDisplay
+    readonly property real heroCover: 232
     readonly property real coverCell: Roon.prefs.allowMoreCovers ? 140 : 184
 
     // Any CJK in a string (kana, kanji, hangul, CJK punctuation, fullwidth forms,

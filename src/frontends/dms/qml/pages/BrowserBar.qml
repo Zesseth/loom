@@ -17,6 +17,8 @@ Column {
     property bool hasFilter: true
     property bool hasPlay: true
     property bool hasSmart: false
+    // The page's header, which takes the play button on its title line.
+    property PageHeader header: null
     property string noun: "items"
     // Page tools that sit left of Filter (the page's sort).
     property Component tools: null
@@ -86,7 +88,8 @@ Column {
 
     spacing: Style.spacingL
     LoomSplitButton {
-        visible: root.hasPlay
+        parent: root.header ? root.header.actionSlot : root
+        visible: root.hasPlay && root.visible
         text: "Play now"
         iconName: "play_arrow"
         onClicked: Roon.playBrowserView(root.page, "now")

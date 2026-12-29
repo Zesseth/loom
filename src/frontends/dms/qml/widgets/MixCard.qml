@@ -16,39 +16,32 @@ Item {
     property var menuHint: ({})
     signal contextRequested(real x, real y)
     signal clicked
-    // Keyboard: Tab reaches it, Enter or Space opens it.
-    activeFocusOnTab: true
-    Keys.onPressed: ev => { if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_Space) { root.clicked(); ev.accepted = true; } }
-    Rectangle { visible: root.activeFocus; z: 5; anchors.fill: parent; anchors.margins: -3; radius: 12; color: "transparent"; border.width: 2; border.color: Style.primary }
     signal playClicked
 
     implicitWidth: Ui.coverCell
     implicitHeight: cover.height + Style.spacingS + texts.implicitHeight
 
-    // The click target sits under the content: buttons and links on top take their own
-    // clicks (a root TapHandler would fire for them too).
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { if (!ctx.consumeClick()) root.clicked(); } }
-    ContextTap {
-        id: ctx
-        onRequested: (x, y) => {
-            root.contextRequested(x, y);
-            if (root.menuKind !== "")
-                Ui.contextMenu(root.menuKind, root.menuOid, root, x, y, root.menuHint);
-        }
+    TileSurface {
+        id: surface
+        lit: hover.hovered
+        menuKind: root.menuKind
+        menuOid: root.menuOid
+        menuHint: root.menuHint
+        Accessible.name: root.title
+        onActivated: root.clicked()
+        onContextRequested: (x, y) => root.contextRequested(x, y)
     }
-    CoverArt {
+    Item {
         id: cover
         width: parent.width
         height: width
-        imageKey: root.imageKey
-        requestSize: 480
-        placeholderIcon: "queue_music"
-        Rectangle {
+        CoverArt {
             anchors.fill: parent
-            radius: cover.radius
-            color: Style.onSurface
-            opacity: hover.hovered ? Style.stateLayerHover : 0
-            Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
+            anchors.margins: surface.drawIn
+            radius: Style.cornerRadiusL
+            imageKey: root.imageKey
+            requestSize: 480
+            placeholderIcon: "queue_music"
         }
         LoomIconButton {
             anchors.centerIn: parent
@@ -75,5 +68,5 @@ Item {
             maximumLineCount: 2
         }
     }
-    HoverHandler { id: hover }
+    HoverHandler { id: hover; margin: Style.spacingS }
 }

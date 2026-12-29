@@ -102,7 +102,7 @@ Item {
                 spacing: Style.spacingXL
                 Rectangle {
                     id: badge
-                    width: Ui.compact ? 96 : 160; height: width
+                    width: Ui.compact ? 96 : 184; height: width
                     radius: Style.cornerRadiusXL
                     color: Style.secondaryContainer
                     clip: true

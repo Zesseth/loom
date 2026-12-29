@@ -118,10 +118,10 @@ DFlickable {
             readonly property bool stacked: Ui.compact
             readonly property real bannerHeight: Math.min(width * 7 / 16, 480)
             height: stacked ? heroText.y + heroText.height + Style.spacingL
-                            : banner ? bannerHeight : portrait.height + Style.spacingL * 2
+                            : banner ? bannerHeight : portrait.height
             radius: Style.cornerRadiusXL
-            color: Style.hostChipSurface
-            clip: true
+            color: "transparent"
+            clip: hero.banner
 
             CoverArt {
                 visible: hero.banner
@@ -157,9 +157,9 @@ DFlickable {
             CoverArt {
                 id: portrait
                 visible: hero.showPortrait
-                x: Style.spacingL
-                y: hero.banner && !hero.stacked ? hero.height - height - Style.spacingL : Style.spacingL
-                width: hero.stacked ? Math.min(160, hero.width * 0.4) : hero.banner ? Math.min(160, hero.width * 0.16) : Math.min(240, hero.width * 0.28)
+                x: 0
+                y: 0
+                width: hero.stacked ? Math.min(160, hero.width * 0.4) : hero.banner ? Math.min(160, hero.width * 0.16) : Math.min(Ui.heroCover, hero.width / 3)
                 height: width
                 circle: true
                 requestSize: 480
@@ -171,7 +171,7 @@ DFlickable {
                 id: heroText
                 readonly property color fg: hero.banner && !hero.stacked ? "#ffffff" : Style.onSurface
                 readonly property color fgDim: hero.banner && !hero.stacked ? Style.withAlpha("#ffffff", 0.82) : Style.onSurfaceVariant
-                x: hero.stacked ? Style.spacingL : hero.showPortrait ? portrait.x + portrait.width + Style.spacingXL : Style.spacingXL
+                x: hero.stacked ? (hero.banner ? Style.spacingL : 0) : hero.showPortrait ? portrait.x + portrait.width + Style.spacingXL : Style.spacingXL
                 width: hero.width - x - Style.spacingL
                 y: hero.stacked ? (hero.banner ? hero.bannerHeight : portrait.y + portrait.height) + Style.spacingL
                    : hero.banner ? hero.height - height - Style.spacingL : portrait.y + (portrait.height - height) / 2
@@ -181,7 +181,7 @@ DFlickable {
                     text: root.artist.name || ""
                     font.family: Ui.displayFamily(text)
                     font.weight: Ui.displayWeight(text)
-                    font.pixelSize: Ui.compact ? Style.fontSizeDisplay : Style.fontSizeDisplayLarge
+                    font.pixelSize: hero.banner && !hero.stacked ? Style.fontSizeDisplayLarge : Ui.titleSize
                     color: heroText.fg
                     renderType: Text.QtRendering
                     wrapMode: Text.WordWrap

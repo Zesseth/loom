@@ -104,9 +104,10 @@ Item {
             bottomPadding: Style.spacingXL
             spacing: Style.spacingL
             property alias browserBar: bar
-            PageHeader { title: root.title; subtitle: root.toggleText === "" ? root.countText : "" }
+            PageHeader { id: head; width: grid.width - grid.gap; title: root.title; subtitle: root.toggleText === "" ? root.countText : "" }
             BrowserBar {
                 id: bar
+                header: head
                 visible: root.browserPage !== ""
                 page: root.browserPage
                 noun: root.noun

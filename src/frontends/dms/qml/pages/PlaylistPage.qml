@@ -46,6 +46,7 @@ LibraryListPage {
         return n;
     }
     title: info.title || ""
+    ownTitle: true
     noun: "tracks"
     subtitleText: info.subtitle || ""
     showMore: true
@@ -60,87 +61,91 @@ LibraryListPage {
     headerExtra: Component {
       Column {
         spacing: Style.spacingM
-        PlaylistHead { width: root.width - Style.spacingXL * 2 }
-        // The toolbar wraps on a phone instead of running off the edge (all its controls are 40 px high).
-        Flow {
-            width: root.width - Style.spacingXL * 2
-            spacing: Style.spacingS
-            LoomSplitButton {
-                id: play
-                // Settings > Play actions, "Playlists and mixes".
-                readonly property var spec: Ui.playButton("playlists")
-                visible: !spec.empty
-                text: spec.text
-                iconName: spec.icon
-                hasMenu: spec.hasMenu
-                menuItems: spec.menu
-                onClicked: Roon.playPlaylist(spec.first)
-                onMenuTriggered: a => Roon.playPlaylist(a)
-            }
-            LoomButton {
-                visible: !!root.info.editable && !root.info.smart && Roon.features.playlistTools
-                variant: "tonal"
-                buttonHeight: Style.buttonHeightS
-                iconName: "auto_fix_high"
-                text: (root.improver.total || 0) > 0 ? "Improve (" + root.improver.total + ")" : "Improve"
-                onClicked: improveDialog.open()
-            }
-            LoomButton {
-                Accessible.name: "Select"
-                variant: root.selecting ? "filled" : "tonal"
-                buttonHeight: Style.buttonHeightS
-                iconName: "checklist"
-                text: !Ui.compact ? "Select" : ""
-                tooltipText: "Select"
-                onClicked: root.sel.toggleMode()
-            }
-            DSearchField {
-                fieldHeight: Style.buttonHeightS
-                width: Ui.compact ? 140 : 200   // leaves the line room for Download and "•••" on a phone
-                placeholderText: "Filter"
-                onTextEdited: root.filterText = text.trim().toLowerCase()
-            }
-            LineText {
-                visible: root.filterText !== ""
-                height: Style.buttonHeightS
-                verticalAlignment: Text.AlignVCenter
-                text: root.shownCount() + " of " + (root.rows ? root.rows.count : 0) + " Tracks"
-                color: Style.onSurfaceVariant
-            }
-            // playlist_spreadsheet_menu: the columns the rows carry, and Restore defaults.
-            LoomIconButton {
-                id: colsBtn
-                iconName: "view_column"
-                tooltipText: "Columns"
-                onClicked: colsMenu.open()
-                ActionMenu {
-                    id: colsMenu
-                    y: colsBtn.height
-                    items: [{ text: "Track name", checked: true, enabled: false, action: "title" },
-                            { text: "Artist", checked: !!root.columns.artist, action: "artist" },
-                            { text: "Album", checked: !!root.columns.album, action: "album" },
-                            { text: "Length", checked: !!root.columns.length, action: "length" }]
-                        .concat(root.extraColumns.map(c => ({ text: c.text, checked: !!root.columns[c.key], action: c.key })))
-                        .concat([{ separator: true },
-                            { text: "Only show duplicates", checked: !!root.info.onlyDuplicates, action: "dups" },
-                            { text: "Restore defaults", action: "reset" }])
-                    onTriggered: a => {
-                        if (a === "reset") { root.columns = { artist: true, album: true, length: true }; if (root.info.onlyDuplicates) Roon.muse("openPlaylist", { oid: root.info.oid, onlyDuplicates: false }); }
-                        else if (a === "dups") Roon.muse("openPlaylist", { oid: root.info.oid, onlyDuplicates: !root.info.onlyDuplicates });
-                        else { const c = Object.assign({}, root.columns); c[a] = !c[a]; root.columns = c; }
-                    }
-                }
-            }
-            ArcDownloadButton { type: "playlist"; itemId: String(root.info.oid || ""); downloadable: !!root.info.downloadable }
-            LoomIconButton {
-                id: plMore
-                iconName: "more_horiz"
-                variant: "tonal"
-                tooltipText: "More"
-                Component.onCompleted: root.moreButton = plMore
-                onClicked: root.itemMenu("playlist", root.info.oid || "", plMore, { play: false, title: root.info.title })
-            }
+        PlaylistHead {
+          width: root.width - Style.spacingXL * 2
+          // The toolbar wraps on a phone instead of running off the edge (all its controls are 40 px high).
+          Flow {
+              width: parent.width
+              topPadding: Style.spacingS
+              spacing: Style.spacingS
+              LoomSplitButton {
+                  id: play
+                  // Settings > Play actions, "Playlists and mixes".
+                  readonly property var spec: Ui.playButton("playlists")
+                  visible: !spec.empty
+                  text: spec.text
+                  iconName: spec.icon
+                  hasMenu: spec.hasMenu
+                  menuItems: spec.menu
+                  onClicked: Roon.playPlaylist(spec.first)
+                  onMenuTriggered: a => Roon.playPlaylist(a)
+              }
+              LoomButton {
+                  visible: !!root.info.editable && !root.info.smart && Roon.features.playlistTools
+                  variant: "tonal"
+                  buttonHeight: Style.buttonHeightS
+                  iconName: "auto_fix_high"
+                  text: (root.improver.total || 0) > 0 ? "Improve (" + root.improver.total + ")" : "Improve"
+                  onClicked: improveDialog.open()
+              }
+              LoomButton {
+                  Accessible.name: "Select"
+                  variant: root.selecting ? "filled" : "tonal"
+                  buttonHeight: Style.buttonHeightS
+                  iconName: "checklist"
+                  text: !Ui.compact ? "Select" : ""
+                  tooltipText: "Select"
+                  onClicked: root.sel.toggleMode()
+              }
+              DSearchField {
+                  fieldHeight: Style.buttonHeightS
+                  width: Ui.compact ? 140 : 160   // leaves the line room for Download and "•••" on a phone
+                  placeholderText: "Filter"
+                  onTextEdited: root.filterText = text.trim().toLowerCase()
+              }
+              LineText {
+                  visible: root.filterText !== ""
+                  height: Style.buttonHeightS
+                  verticalAlignment: Text.AlignVCenter
+                  text: root.shownCount() + " of " + (root.rows ? root.rows.count : 0) + " Tracks"
+                  color: Style.onSurfaceVariant
+              }
+              // playlist_spreadsheet_menu: the columns the rows carry, and Restore defaults.
+              LoomIconButton {
+                  id: colsBtn
+                  iconName: "view_column"
+                  tooltipText: "Columns"
+                  onClicked: colsMenu.open()
+                  ActionMenu {
+                      id: colsMenu
+                      y: colsBtn.height
+                      items: [{ text: "Track name", checked: true, enabled: false, action: "title" },
+                              { text: "Artist", checked: !!root.columns.artist, action: "artist" },
+                              { text: "Album", checked: !!root.columns.album, action: "album" },
+                              { text: "Length", checked: !!root.columns.length, action: "length" }]
+                          .concat(root.extraColumns.map(c => ({ text: c.text, checked: !!root.columns[c.key], action: c.key })))
+                          .concat([{ separator: true },
+                              { text: "Only show duplicates", checked: !!root.info.onlyDuplicates, action: "dups" },
+                              { text: "Restore defaults", action: "reset" }])
+                      onTriggered: a => {
+                          if (a === "reset") { root.columns = { artist: true, album: true, length: true }; if (root.info.onlyDuplicates) Roon.muse("openPlaylist", { oid: root.info.oid, onlyDuplicates: false }); }
+                          else if (a === "dups") Roon.muse("openPlaylist", { oid: root.info.oid, onlyDuplicates: !root.info.onlyDuplicates });
+                          else { const c = Object.assign({}, root.columns); c[a] = !c[a]; root.columns = c; }
+                      }
+                  }
+              }
+              ArcDownloadButton { type: "playlist"; itemId: String(root.info.oid || ""); downloadable: !!root.info.downloadable }
+              LoomIconButton {
+                  id: plMore
+                  iconName: "more_horiz"
+                  variant: "tonal"
+                  tooltipText: "More"
+                  Component.onCompleted: root.moreButton = plMore
+                  onClicked: root.itemMenu("playlist", root.info.oid || "", plMore, { play: false, title: root.info.title })
+              }
+          }
         }
+        LoadingState { visible: !!root.rows && !!root.rows.loading && root.rows.count === 0 && !!root.info.oid; width: root.width - Style.spacingXL * 2 }
       }
     }
     ImproverDialog { id: improverItems }

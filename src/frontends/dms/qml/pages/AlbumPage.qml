@@ -160,19 +160,14 @@ DFlickable {
             id: hero
             visible: !root.album.status || root.album.status === "Loaded" || root.album.status === "InProgress"
             width: parent.width
-            // Grows with the text: a two-line title, the artist line and the chips can be
-            // taller than the cover, and then the card grows instead of the text running out.
-            // Compact windows stack the card: the cover, then the text under it.
-            height: Ui.compact ? cover.height + Style.spacingL * 3 + heroText.height
-                               : Math.max(cover.height, heroText.height) + Style.spacingL * 2
-            radius: Style.cornerRadiusXL
-            color: Style.hostChipSurface
+            // dux-music's detail hero: the cover, the text beside it in its middle, taller text growing down. Compact
+            // windows put the text under the cover.
+            height: Ui.compact ? cover.height + Style.spacingL + heroText.height : Math.max(cover.height, heroText.height)
+            color: "transparent"
 
             CoverArt {
                 id: cover
-                x: Style.spacingL
-                y: Style.spacingL
-                width: Ui.compact ? Math.min(240, hero.width - Style.spacingL * 2) : Math.min(280, hero.width * 0.32)
+                width: Ui.compact ? Math.min(Ui.heroCover, hero.width) : Math.min(Ui.heroCover, hero.width / 3)
                 height: width
                 imageKey: root.album.image || ""
                 requestSize: 600
@@ -190,19 +185,20 @@ DFlickable {
             }
             // Roon's "1 PDF" / "N PDFs" and its documents picker (shell/DocumentPicker.qml; group A, SH-90).
             DocumentPicker { id: docPicker; x: cover.x + Style.spacingS; y: cover.y + cover.height - height - Style.spacingS; documents: root.album.documents || [] }
-            // Bottom-aligned with the cover when it fits, top-aligned at the card's padding when not.
             Column {
                 id: heroText
-                x: Ui.compact ? Style.spacingL : cover.x + cover.width + Style.spacingXL
-                width: hero.width - x - Style.spacingL
-                y: Ui.compact ? cover.y + cover.height + Style.spacingL : Style.spacingL + Math.max(0, cover.height - height)
-                spacing: Style.spacingM
+                x: Ui.compact ? 0 : cover.width + Style.spacingXL
+                width: hero.width - x
+                y: Ui.compact ? cover.height + Style.spacingL : Math.max(0, (cover.height - height) / 2)
+                spacing: Style.spacingS
                 // Roon puts the release date above the title.
                 LineText {
                     width: parent.width
                     visible: text !== ""
                     text: root.album.date || ""
-                    color: Style.onSurfaceVariant
+                    font.pixelSize: Style.fontSizeSmall
+                    font.weight: Style.fontWeightMedium
+                    color: Style.primary
                 }
                 LineText {
                     id: albumTitle
@@ -210,7 +206,7 @@ DFlickable {
                     text: root.album.title || ""
                     font.family: Ui.displayFamily(text)
                     font.weight: Ui.displayWeight(text)
-                    font.pixelSize: Ui.compact ? Style.fontSizeXXLarge : Style.fontSizeDisplayLarge
+                    font.pixelSize: Ui.titleSize
                     renderType: Text.QtRendering
                     wrapMode: Text.WordWrap
                     maximumLineCount: Ui.compact ? 3 : 2
@@ -237,7 +233,7 @@ DFlickable {
                 CreditLine {
                     width: parent.width
                     people: (root.album.artists || []).slice(0, 3)
-                    fontSize: Style.fontSizeXLarge
+                    fontSize: Style.fontSizeLarge
                     nameColor: Style.onSurfaceVariant
                     onOpenArtist: key => root.openArtist(key)
                 }

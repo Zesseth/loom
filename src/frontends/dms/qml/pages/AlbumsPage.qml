@@ -155,23 +155,24 @@ Item {
             spacing: Style.spacingL
             bottomPadding: Style.spacingL
             PageHeader {
+                width: grid.width - grid.gap
                 title: "My Albums"
                 subtitle: root.narrowed && root.albumsTotal > 0 ? Ui.countOf(Roon.albums.total, "albums").replace(/ albums?$/, "") + " of " + Ui.countOf(root.albumsTotal, "albums")
                                                                  : Ui.countOf(Roon.albums.total, "albums")
+                LoomSplitButton {
+                    text: "Play now"
+                    iconName: "play_arrow"
+                    onClicked: Roon.playAlbumsView("now")
+                    onMenuTriggered: a => Roon.playAlbumsView(a)
+                    menuItems: [
+                        { text: "Shuffle", icon: "shuffle", action: "shuffle" },
+                        { text: "Add next", icon: "playlist_play", action: "next" },
+                        { text: "Queue", icon: "queue_music", action: "queue" },
+                        { text: "Start radio", icon: "radio", action: "radio" }
+                    ]
+                }
             }
             LibraryEmpty { width: grid.width - grid.gap; noun: "albums"; empty: Roon.albums.count === 0 && !Roon.albums.loading; narrowed: root.narrowed }
-            LoomSplitButton {
-                text: "Play now"
-                iconName: "play_arrow"
-                onClicked: Roon.playAlbumsView("now")
-                onMenuTriggered: a => Roon.playAlbumsView(a)
-                menuItems: [
-                    { text: "Shuffle", icon: "shuffle", action: "shuffle" },
-                    { text: "Add next", icon: "playlist_play", action: "next" },
-                    { text: "Queue", icon: "queue_music", action: "queue" },
-                    { text: "Start radio", icon: "radio", action: "radio" }
-                ]
-            }
             // One toolbar, one shape language: XS pills (DButton) and chips of the same height.
             Item {
                 id: toolbar

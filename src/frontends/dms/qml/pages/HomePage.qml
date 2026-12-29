@@ -76,6 +76,7 @@ DFlickable {
         id: card
         property var row: ({})
         property bool round: false
+        property bool onAccent: false
         property var play: null
         property string menuAs: ""
         property var extraHint: ({})
@@ -84,6 +85,7 @@ DFlickable {
         height: 184 + 72
         AlbumCell {
             width: parent.width
+            onAccent: card.onAccent
             imageKey: card.row.image || ""
             row: card.row.kind === "album" ? card.row : null
             rating: card.row.rating !== undefined && card.row.kind === "album" ? card.row.rating : -1
@@ -118,13 +120,13 @@ DFlickable {
         // --- Greeting + library tiles ----------------------------------------------------
         Column {
             width: parent.width
-            spacing: Style.spacingM   // the greeting's line box is tall: 12 here reads as the 24 under every other page title
+            spacing: Style.spacingL
             topPadding: Style.spacingM
             LineText {
                 text: root.h.greeting || "Home"
                 font.family: Ui.displayFamily(text)
                 font.weight: Ui.displayWeight(text)
-                font.pixelSize: Style.fontSizeDisplayLarge
+                font.pixelSize: Ui.titleSize
                 renderType: Text.QtRendering
             }
             Grid {
@@ -409,14 +411,17 @@ DFlickable {
                     width: parent.width
                     height: 184 + 72
                     orientation: ListView.Horizontal
-                    spacing: Style.spacingM
-                    clip: true
+                    spacing: Style.spacingL
+                    // Runs to the card's own edge, which clips it.
+                    displayMarginBeginning: Style.spacingXL
+                    displayMarginEnd: Style.spacingXL
                     boundsBehavior: Flickable.StopAtBounds
                     model: picks.cells
                     delegate: CoverCard {
                         required property var modelData
                         row: Object.assign({ kind: picks.performerBox ? "artist" : "album" }, modelData)
                         round: picks.performerBox
+                        onAccent: true
                         onActivated: picks.performerBox ? root.openArtist(modelData.key) : root.openAlbum(modelData.key)
                         play: picks.performerBox ? null : () => Roon.playAlbum(modelData.key, "now")
                     }

@@ -31,7 +31,7 @@ Item {
         LineText {
             id: titleText
             text: root.title
-            font.pixelSize: Style.fontSizeXLarge
+            font.pixelSize: Math.round(Style.fontSizeXLarge * 1.1)
             font.weight: Style.fontWeightMedium
             y: (40 - height) / 2
             width: Math.min(implicitWidth, parent.width - 90)
@@ -45,8 +45,8 @@ Item {
             anchors.right: parent.right
             y: (40 - height) / 2
             spacing: 2
-            LoomIconButton { iconName: "chevron_left"; variant: "tonal"; visible: !Ui.compact && root.showArrows && view.contentWidth > view.width; enabled: !view.atXBeginning; tooltipText: "Previous"; onClicked: view.flick(2400, 0) }
-            LoomIconButton { iconName: "chevron_right"; variant: "tonal"; visible: !Ui.compact && root.showArrows && view.contentWidth > view.width; enabled: !view.atXEnd; tooltipText: "Next"; onClicked: view.flick(-2400, 0) }
+            LoomIconButton { iconName: "chevron_left"; variant: "tonal"; visible: !Ui.compact && root.showArrows && view.contentWidth > view.width; enabled: !view.atXBeginning; tooltipText: "Previous"; onClicked: view.page(-1) }
+            LoomIconButton { iconName: "chevron_right"; variant: "tonal"; visible: !Ui.compact && root.showArrows && view.contentWidth > view.width; enabled: !view.atXEnd; tooltipText: "Next"; onClicked: view.page(1) }
             Item { width: Style.spacingS - 2; height: 1; visible: root.showMore }
             LoomButton {
                 visible: root.showMore
@@ -58,18 +58,37 @@ Item {
             }
         }
     }
-    ListView {
-        id: view
+    // Clipped a little outside the row: a tile's surface reaches past its art.
+    Item {
         anchors.top: head.bottom
-        anchors.topMargin: Style.spacingM
-        width: parent.width
-        height: root.itemHeight
-        orientation: ListView.Horizontal
-        spacing: Style.spacingL
+        anchors.topMargin: Style.spacingM - Style.spacingS
+        x: -Style.spacingS
+        width: parent.width + Style.spacingS * 2
+        height: root.itemHeight + Style.spacingS * 2
         clip: true
-        snapMode: ListView.SnapToItem
-        boundsBehavior: Flickable.StopAtBounds
-        flickDeceleration: 4000
-        highlightRangeMode: ListView.NoHighlightRange
+        ListView {
+            id: view
+            x: Style.spacingS
+            y: Style.spacingS
+            width: root.width
+            height: root.itemHeight
+            orientation: ListView.Horizontal
+            spacing: Style.spacingL
+            displayMarginBeginning: Style.spacingS
+            displayMarginEnd: Style.spacingS
+            snapMode: ListView.SnapToItem
+            boundsBehavior: Flickable.StopAtBounds
+            flickDeceleration: 4000
+            highlightRangeMode: ListView.NoHighlightRange
+            // The arrows go on by what is in view, onto a whole item.
+            function page(dir) {
+                const step = root.itemWidth + spacing, from = pager.running ? pager.to : contentX;
+                const at = Math.round((from - originX) / step) + dir * root.fitCount;
+                pager.stop();
+                pager.to = Math.max(originX, Math.min(originX + contentWidth - width, originX + at * step));
+                if (Style.reduceMotion) contentX = pager.to; else pager.start();
+            }
+            NumberAnimation { id: pager; target: view; property: "contentX"; duration: Ui.moveNormal; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curves.emphasized }
+        }
     }
 }

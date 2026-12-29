@@ -57,10 +57,10 @@ DFlickable {
             id: hero
             width: parent.width
             readonly property bool photo: !!root.genre.image
-            height: photo ? Math.min(width * 7 / 16, 440) : heroText.height + Style.spacingL * 2
+            height: photo ? Math.min(width * 7 / 16, 440) : heroText.height
             radius: Style.cornerRadiusXL
-            color: Style.hostChipSurface
-            clip: true
+            color: "transparent"
+            clip: photo
 
             CoverArt {
                 visible: hero.photo
@@ -84,9 +84,9 @@ DFlickable {
                 id: heroText
                 readonly property color fg: hero.photo ? "#ffffff" : Style.onSurface
                 readonly property color fgDim: hero.photo ? Style.withAlpha("#ffffff", 0.82) : Style.onSurfaceVariant
-                x: Style.spacingXL
-                width: parent.width - Style.spacingXL * 2
-                y: hero.photo ? hero.height - height - Style.spacingL : Style.spacingL
+                x: hero.photo ? Style.spacingXL : 0
+                width: parent.width - x * 2
+                y: hero.photo ? hero.height - height - Style.spacingL : 0
                 spacing: Style.spacingS
                 // Roon: "Subgenre of <parent>" above the name, a link to the parent genre.
                 Row {
@@ -105,7 +105,7 @@ DFlickable {
                     text: root.name
                     font.family: Ui.displayFamily(text)
                     font.weight: Ui.displayWeight(text)
-                    font.pixelSize: Style.fontSizeDisplayLarge
+                    font.pixelSize: hero.photo && !Ui.compact ? Style.fontSizeDisplayLarge : Ui.titleSize
                     color: heroText.fg
                     renderType: Text.QtRendering
                     wrapMode: Text.WordWrap

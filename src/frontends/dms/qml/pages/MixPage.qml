@@ -39,13 +39,11 @@ DFlickable {
         Rectangle {
             visible: !!root.mix.title
             width: parent.width
-            height: Ui.compact ? hc.height + head.height + Style.spacingL * 3 : Math.max(hc.height, head.height) + Style.spacingL * 2
-            radius: Style.cornerRadiusXL
-            color: Style.hostChipSurface
+            height: Ui.compact ? hc.height + head.height + Style.spacingL : Math.max(hc.height, head.height)
+            color: "transparent"
             CoverArt {
                 id: hc
-                x: Style.spacingL; y: Style.spacingL
-                width: Ui.compact ? Math.min(220, parent.width - Style.spacingL * 2) : 240
+                width: Ui.compact ? Math.min(Ui.heroCover, parent.width) : Ui.heroCover
                 height: width
                 imageKey: root.mix.image || (root.mix.images || [])[0] || ""
                 requestSize: 600
@@ -54,9 +52,9 @@ DFlickable {
             }
             Column {
                 id: head
-                x: Ui.compact ? Style.spacingL : hc.x + hc.width + Style.spacingXL
-                y: Ui.compact ? hc.y + hc.height + Style.spacingL : Style.spacingL + Math.max(0, hc.height - height)
-                width: parent.width - x - Style.spacingL
+                x: Ui.compact ? 0 : hc.width + Style.spacingXL
+                y: Ui.compact ? hc.height + Style.spacingL : Math.max(0, (hc.height - height) / 2)
+                width: parent.width - x
                 spacing: Style.spacingS
                 LineText { text: (root.mix.label || "Daily Mix").toUpperCase(); font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; font.letterSpacing: 1; color: Style.primary }
                 LineText {
@@ -64,7 +62,7 @@ DFlickable {
                     text: root.mix.title || ""
                     font.family: Ui.displayFamily(text)
                     font.weight: Ui.displayWeight(text)
-                    font.pixelSize: Ui.compact ? Style.fontSizeXXLarge : (Style.fontSizeDisplay * 1.25)
+                    font.pixelSize: Ui.titleSize
                     wrapMode: Text.WordWrap
                 }
                 LineText {

@@ -117,11 +117,19 @@ Item {
     readonly property real margin: Style.spacingXL
     readonly property var sort: Roon.sorts[sortPage] || ({})
     readonly property real moreWidth: (showMore ? 40 + Style.spacingS : 0) + (selecting ? 44 : 0)
-    // The least width the active columns need: fixed ones as they are, every flex column at least 120 (260 with a cover). A wider table than
+    // The least width of a column with a cover (the title): 260, and on a phone what is left before the pinned ⋯, so the
+    // heart at the column's end stays clear of it.
+    readonly property real artMin: {
+        if (!Ui.compact) return 260;
+        let before = 0;
+        for (const c of root.activeColumns) { if (c.art) break; before += (root.colW(c) || 120) + Style.spacingL; }
+        return Math.max(180, Math.min(260, root.width - root.margin * 2 - Style.spacingL * 2 - before - root.moreWidth));
+    }
+    // The least width the active columns need: fixed ones as they are, every flex column at least 120 (artMin with a cover). A wider table than
     // the page scrolls sideways (the header and the rows move together).
     readonly property real neededWidth: {
         let w = root.moreWidth + Style.spacingL * (root.activeColumns.length + 1);
-        for (const c of root.activeColumns) w += root.colW(c) ? root.colW(c) : (c.art ? 260 : 120);   // a title column keeps room for its cover and a readable line
+        for (const c of root.activeColumns) w += root.colW(c) ? root.colW(c) : (c.art ? root.artMin : 120);   // a title column keeps room for its cover and a readable line
         return w;
     }
     // Fixed columns keep their width, the rest share what's left by flex.
@@ -130,13 +138,13 @@ Item {
         let fixed = 0, flex = 0;
         for (const c of root.activeColumns) { if (root.colW(c)) fixed += root.colW(c); else flex += c.flex || 1; }
         let room = Math.max(0, total - fixed - gaps - root.moreWidth - Style.spacingL * 2);
-        // A column with a cover (the title) keeps at least 260; the others share what is left.
+        // A column with a cover (the title) keeps at least artMin; the others share what is left.
         let keep = 0, rest = flex;
-        for (const c of root.activeColumns) if (!root.colW(c) && c.art && room * (c.flex || 1) / flex < 260) { keep += 260; rest -= (c.flex || 1); }
+        for (const c of root.activeColumns) if (!root.colW(c) && c.art && room * (c.flex || 1) / flex < root.artMin) { keep += root.artMin; rest -= (c.flex || 1); }
         const share = Math.max(0, room - keep);
         return root.activeColumns.map(c => {
             if (root.colW(c)) return root.colW(c);
-            if (c.art && room * (c.flex || 1) / flex < 260) return 260;
+            if (c.art && room * (c.flex || 1) / flex < root.artMin) return root.artMin;
             return share * (c.flex || 1) / Math.max(1, rest);
         });
     }
@@ -181,15 +189,18 @@ Item {
             spacing: Style.spacingL
             property alias browserBar: bar
             PageHeader {
+                id: head
+                width: list.width
                 title: root.title
                 subtitle: root.rows && root.rows.count > 0 ? (root.narrowed && root.totalCount > 0 ? root.rows.count.toLocaleString(Qt.locale(), "f", 0) + " of " + Ui.countOf(root.totalCount, root.noun) : Ui.countOf(root.rows.count, root.noun))
                         : root.rows && root.rows.loading ? "" : "Nothing here yet."
             }
-            LoadingState { visible: !!root.rows && !!root.rows.loading && root.rows.count === 0; width: parent.width }
+            LoadingState { visible: !!root.rows && !!root.rows.loading && root.rows.count === 0; width: list.width }
             Loader { active: root.titleExtra !== null; sourceComponent: root.titleExtra }
             LibraryEmpty { width: list.width; noun: root.noun; empty: (root.browserPage === "tracks" || root.browserPage === "works") && !!root.rows && root.rows.count === 0 && !root.rows.loading; narrowed: root.narrowed }
             BrowserBar {
                 id: bar
+                header: head
                 visible: root.browserPage !== ""
                 page: root.browserPage
                 hasFilter: false
@@ -272,41 +283,21 @@ Item {
                             }
                             readonly property string fkey: modelData.filterKey || ""
                             readonly property bool searching: fkey !== "" && (root.searchOpen === fkey || !!root.colFilters[fkey])
-                            Rectangle {
+                            FilterInput {
+                                id: fInput
                                 visible: head.searching
-                                anchors.fill: parent
-                                anchors.topMargin: 2
-                                anchors.bottomMargin: 2
-                                radius: height / 2
-                                color: Style.chipSurfaceNested
-                                DIcon { id: fIcon; x: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: Style.iconSizeSmall; color: Style.primary }
-                                TextInput {
-                                    id: fInput
-                                    anchors.left: fIcon.right
-                                    anchors.leftMargin: Style.spacingXS
-                                    anchors.right: fClose.left
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    font.family: Style.fontFamily
-                                    font.pixelSize: Style.fontSizeMedium
-                                    color: Style.onSurface
-                                    clip: true
-                                    text: root.colFilters[head.fkey] || ""
-                                    onVisibleChanged: if (visible && root.searchOpen === head.fkey) forceActiveFocus()
-                                    onTextEdited: fDelay.restart()
-                                    Keys.onEscapePressed: { text = ""; root.searchOpen = ""; root.setColumnFilter(head.fkey, ""); }
-                                    Accessible.name: "Search " + head.modelData.title
-                                    Timer { id: fDelay; interval: 300; onTriggered: root.setColumnFilter(head.fkey, fInput.text) }
-                                }
-                                LoomIconButton {
-                                    id: fClose
-                                    anchors.right: parent.right
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    buttonSize: 24
-                                    iconSize: Style.iconSizeSmall
-                                    iconName: "close"
-                                    tooltipText: "Clear"
-                                    onClicked: { fInput.text = ""; root.searchOpen = ""; root.setColumnFilter(head.fkey, ""); }
-                                }
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width
+                                fieldHeight: 28
+                                height: 28
+                                placeholderText: ""
+                                text: root.colFilters[head.fkey] || ""
+                                Accessible.name: "Search " + head.modelData.title
+                                onVisibleChanged: if (visible && root.searchOpen === head.fkey) forceActiveFocus()
+                                onEdited: fDelay.restart()
+                                onCleared: { fDelay.stop(); root.searchOpen = ""; root.setColumnFilter(head.fkey, ""); }
+                                Keys.onEscapePressed: { fDelay.stop(); text = ""; root.searchOpen = ""; root.setColumnFilter(head.fkey, ""); }
+                                Timer { id: fDelay; interval: 300; onTriggered: root.setColumnFilter(head.fkey, fInput.text) }
                             }
                             LoomIconButton {
                                 visible: head.fkey !== "" && !head.searching
@@ -474,13 +465,14 @@ Item {
                                         width: parent.width
                                         text: root.cellText(row.model, cell.modelData)
                                         font.pixelSize: Style.fontSizeLarge
-                                        maximumLineCount: 2
+                                        maximumLineCount: marksLine.visible ? 1 : 2
                                         wrapMode: Text.Wrap
                                         elide: Text.ElideRight
                                     }
                                     // Roon's marks on a track row: red "Unavailable" / "Corrupt" / "Live", the lyrics marks, and the
                                     // source ("Local" or the streaming service).
                                     LineText {
+                                        id: marksLine
                                         readonly property var r: row.rowData
                                         readonly property var marks: [].concat(r.available === false ? ["Unavailable"] : [], r.corrupt ? ["Corrupt"] : [], r.isLive ? ["Live"] : [])
                                         readonly property var info: [].concat(r.hasLrc ? ["LRC"] : r.hasLyrics ? ["Lyrics"] : [], r.service !== undefined ? [r.service || "Local"] : [])
@@ -552,6 +544,19 @@ Item {
                             }
                         }
                     }
+                }
+            }
+            // What scrolls sideways goes under the pinned buttons, not through them.
+            Rectangle {
+                visible: list.contentWidth - list.contentX > list.width + 1 && (root.showMore || root.selecting)
+                x: list.contentX + list.width - width - Style.spacingL
+                y: Style.layerOutlineWidth
+                width: root.moreWidth + Style.spacingL
+                height: parent.height - y * 2
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: Style.withAlpha(row.background.color, 0) }
+                    GradientStop { position: 0.3; color: row.background.color }
                 }
             }
             LoomIconButton {

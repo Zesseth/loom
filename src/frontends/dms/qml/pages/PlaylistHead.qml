@@ -16,7 +16,9 @@ Column {
     readonly property var sf: Roon.smartPlaylistFocus || ({})
     readonly property var mosaic: Roon.list("playlist")
     property bool descOpen: false
-    spacing: Style.spacingS
+    // The page's buttons, under the texts beside the cover.
+    default property alias actions: actionCol.data
+    spacing: Style.spacingL
     function load() {
         if (!info.oid) return;
         Roon.muse("playlistExtras", { oid: info.oid });
@@ -42,11 +44,19 @@ Column {
         icon: "error"
         text: root.info.statusText || ""
     }
-    Row {
-        spacing: Style.spacingL
+    // dux-music's detail hero: the cover, the texts and buttons in its middle; under it on a phone.
+    Grid {
+        id: heroRow
+        visible: !!root.info.oid && root.info.status !== "InProgress"
+        width: parent.width
+        columns: Ui.compact ? 1 : 2
+        spacing: Ui.compact ? Style.spacingL : Style.spacingXL
+        verticalItemAlignment: Grid.AlignVCenter
         Item {
-            width: 112; height: 112
-            CoverArt { visible: root.mine && !!root.ex.hasCustomCover; anchors.fill: parent; imageKey: root.ex.cover || ""; radius: Style.cornerRadiusL }
+            id: art
+            width: Ui.compact ? Math.min(Ui.heroCover, heroRow.width) : Math.min(Ui.heroCover, heroRow.width / 3)
+            height: width
+            CoverArt { visible: root.mine && !!root.ex.hasCustomCover; anchors.fill: parent; requestSize: 600; imageKey: root.ex.cover || ""; radius: Style.cornerRadiusL }
             Grid {
                 visible: !(root.mine && root.ex.hasCustomCover)
                 anchors.fill: parent
@@ -55,7 +65,7 @@ Column {
                     model: 4
                     delegate: CoverArt {
                         required property int index
-                        width: 56; height: 56; radius: 0
+                        width: art.width / 2; height: width; radius: 0
                         imageKey: { root.mosaic.count; const r = root.mosaic.get(index);   // count: the rows can arrive after the page
                              return r ? r.image || "" : ""; }
                     }
@@ -77,8 +87,19 @@ Column {
             }
         }
         Column {
-            anchors.verticalCenter: parent.verticalCenter
+            id: actionCol
+            width: Ui.compact ? heroRow.width : heroRow.width - art.width - Style.spacingXL
             spacing: Style.spacingXS
+            LineText {
+                width: parent.width
+                text: root.info.title || ""
+                font.family: Ui.displayFamily(text)
+                font.weight: Ui.displayWeight(text)
+                font.pixelSize: Ui.titleSize
+                renderType: Text.QtRendering
+                wrapMode: Text.WordWrap
+                maximumLineCount: 3
+            }
             LineText {
                 text: [(root.info.tracks === 1 ? "1 Track" : (root.info.tracks || 0) + " Tracks"), root.info.length ? root.lengthText(root.info.length) : "", root.serviceName].filter(x => !!x).join(" / ")
                 color: Style.onSurfaceVariant
@@ -90,7 +111,7 @@ Column {
                 color: Style.primary
                 onActivated: { const id = String(root.ex.folder.id || ""); Window.window.navigate("playlists", {}); Roon.playlistFolderId = id; }
             }
-            LineText { visible: root.mine && !!root.ex.readOnlyNote; width: 480; text: root.ex.readOnlyNote || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap }
+            LineText { visible: root.mine && !!root.ex.readOnlyNote; width: Math.min(480, parent.width); text: root.ex.readOnlyNote || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap }
             LineText { visible: !!root.ex.coverError; text: root.ex.coverError || ""; color: Style.error; font.pixelSize: Style.fontSizeSmall }
         }
     }

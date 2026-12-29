@@ -552,72 +552,45 @@ Item {
     }
 
     // --- The field --------------------------------------------------------------------------
-    Rectangle {
-        id: field
-        x: root.margin
-        width: root.width - root.margin * 2
-        height: 56
-        radius: height / 2
-        color: Style.chipSurfaceNested
-        DIcon { id: fieldIcon; size: Style.iconSize; color: Style.onSurfaceVariant; name: "search"; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter }
-        TextInput {
-            id: input
-            anchors.left: fieldIcon.right
-            anchors.leftMargin: Style.spacingM
-            anchors.right: clearButton.visible ? clearButton.left : filterToggle.left
-            anchors.rightMargin: Style.spacingS
-            anchors.verticalCenter: parent.verticalCenter
-            color: Style.onSurface
-            font.family: Style.fontFamily
-            font.pixelSize: Style.fontSizeLarge
-            selectionColor: Style.primaryContainer
-            selectedTextColor: Style.onPrimaryContainer
-            focus: true
-            clip: true
-            onAccepted: root.submit()
-            onTextEdited: {
-                if (root.section !== "")
-                    root.remember(text, "");   // editing a view-all page goes back to all results
-                if (text.trim() === "") {
-                    root.closeSuggest();
-                    root.runSearch("");
-                    root.remember("", "");
-                } else {
-                    root.suggesting = true;
-                    debounce.restart();
-                }
-            }
-            Keys.onEscapePressed: event => { if (root.suggesting) { root.closeSuggest(); event.accepted = true; } else event.accepted = false; }
-            Keys.onDownPressed: if (root.suggesting) sugList.forceActiveFocus()
-            LineText {
-                anchors.fill: parent
-                text: "Artists, albums, tracks, composers…"
-                color: Style.onSurfaceVariant
-                font.pixelSize: Style.fontSizeLarge
-                visible: input.text === ""
-            }
-        }
-        LoomIconButton {
-            id: clearButton
-            visible: input.text !== ""
-            anchors.right: filterToggle.left
-            anchors.rightMargin: Style.spacingS
-            anchors.verticalCenter: parent.verticalCenter
-            iconName: "close"
-            tooltipText: "Clear"
-            onClicked: {
-                input.text = "";
+    // In the window header's place for it where there is one, over the results otherwise.
+    property Item fieldSlot: null
+    FilterInput {
+        id: input
+        parent: root.fieldSlot || root
+        x: root.fieldSlot ? 0 : root.margin
+        y: root.fieldSlot ? 0 : Style.spacingS
+        width: root.fieldSlot ? root.fieldSlot.width : root.width - root.margin * 2 - toggles.width - Style.spacingS
+        fieldHeight: Style.buttonHeightS
+        height: Style.buttonHeightS
+        leftIconSize: Style.iconSize
+        focus: true
+        placeholderText: "Artists, albums, tracks, composers…"
+        Accessible.name: "Search"
+        onAccepted: root.submit()
+        onEdited: {
+            if (root.section !== "")
+                root.remember(text, "");   // editing a view-all page goes back to all results
+            if (text.trim() === "") {
                 root.closeSuggest();
                 root.runSearch("");
                 root.remember("", "");
-                input.forceActiveFocus();
+            } else {
+                root.suggesting = true;
+                debounce.restart();
             }
         }
+        Keys.onEscapePressed: event => { if (root.suggesting) { root.closeSuggest(); event.accepted = true; } else event.accepted = false; }
+        Keys.onDownPressed: if (root.suggesting) sugList.forceActiveFocus()
+    }
+    Row {
+        id: toggles
+        anchors.right: parent.right
+        anchors.rightMargin: root.margin
+        y: Style.spacingS + (Style.buttonHeightS - height) / 2
+        z: 1
+        spacing: Style.spacingS
         LoomChip {
             id: filterToggle
-            anchors.right: libToggle.left
-            anchors.rightMargin: Style.spacingS
-            anchors.verticalCenter: parent.verticalCenter
             text: root.width > 720 ? "Filter" : ""
             iconName: "filter_list"
             selected: root.filtering
@@ -625,9 +598,6 @@ Item {
         }
         LoomChip {
             id: libToggle
-            anchors.right: parent.right
-            anchors.rightMargin: Style.spacingM
-            anchors.verticalCenter: parent.verticalCenter
             visible: (Roon.services || []).length > 0
             text: root.width > 720 ? "Library only" : ""
             iconName: "library_music"
@@ -638,8 +608,8 @@ Item {
 
     DFlickable {
         id: scroller
-        anchors.top: field.bottom
-        anchors.topMargin: Style.spacingL
+        anchors.top: toggles.bottom
+        anchors.topMargin: Style.spacingM
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
@@ -914,14 +884,16 @@ Item {
         id: suggestPanel
         visible: root.suggesting && root.typed
         z: 20
-        x: root.margin
-        y: field.y + field.height + Style.spacingXS
-        width: field.width
+        // Under the field, wherever it is.
+        readonly property real fieldX: { void [visible, root.width, input.x, input.width, root.fieldSlot ? root.fieldSlot.x : 0]; return input.mapToItem(root, 0, 0).x; }
+        width: Math.min(root.width - root.margin * 2, Math.max(400, input.width))
+        x: Math.max(root.margin, Math.min(root.width - root.margin - width, fieldX + (input.width - width) / 2))
+        y: root.fieldSlot ? Style.spacingXS : input.y + input.height + Style.spacingXS
         height: Math.min(sugCol.implicitHeight + Style.spacingS * 2, root.height - y - Style.spacingL)
         radius: Style.cornerRadiusXL
-        color: Style.chipSurfaceNested
-        border.width: 1
-        border.color: Style.outlineVariant
+        color: Style.cardSurface
+        border.width: Style.layerOutlineWidth
+        border.color: Style.outlineMedium
         clip: true
         DFlickable {
             id: sugFlick

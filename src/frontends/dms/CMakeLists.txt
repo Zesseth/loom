@@ -253,6 +253,7 @@ qt_add_qml_module(loom-dms
         qml/shell/PlayerPill.qml
         qml/shell/PlayButton.qml
         qml/widgets/TextSlide.qml
+        qml/widgets/TileSurface.qml
         qml/widgets/TrackHeart.qml
         qml/shell/QueuePane.qml
         qml/shell/RadioFeedbackMenu.qml

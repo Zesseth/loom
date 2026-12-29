@@ -32,15 +32,49 @@ DFlickable {
     // Roon's tab list and order (settings.broo:3969); Displays only when the Core has zone displays.
     // Loom ARC: its own two first, then what of Loom's settings is about this app.
     readonly property var tabs: Roon.arcMode ? [
-        { id: "account", text: "Account" }, { id: "playback", text: "Playback and downloads" }, { id: "general", text: "General" },
-        { id: "playactions", text: "Play actions" }, { id: "about", text: "About" }, { id: "shortcuts", text: "Keyboard shortcuts" }
+        { id: "account", icon: "account_circle", text: "Account" }, { id: "playback", icon: "download", text: "Playback and downloads" }, { id: "general", icon: "tune", text: "General" },
+        { id: "playactions", icon: "play_circle", text: "Play actions" }, { id: "about", icon: "info", text: "About" }, { id: "shortcuts", icon: "keyboard", text: "Keyboard shortcuts" }
     ] : [
-        { id: "general", text: "General" }, { id: "storage", text: "Storage" }, { id: "services", text: "Services" },
-        { id: "setup", text: "Setup" }, { id: "arc", text: "Roon ARC" }, { id: "profiles", text: "Profiles" },
-        { id: "playactions", text: "Play actions" }, { id: "library", text: "Library" }, { id: "audio", text: "Audio" },
-        { id: "displays", text: "Displays" }, { id: "backups", text: "Backups" }, { id: "extensions", text: "Extensions" },
-        { id: "about", text: "About" }, { id: "shortcuts", text: "Keyboard shortcuts" }
+        { id: "general", icon: "tune", text: "General" }, { id: "storage", icon: "hard_drive", text: "Storage" }, { id: "services", icon: "cloud", text: "Services" },
+        { id: "setup", icon: "construction", text: "Setup" }, { id: "arc", icon: "phone_iphone", text: "Roon ARC" }, { id: "profiles", icon: "group", text: "Profiles" },
+        { id: "playactions", icon: "play_circle", text: "Play actions" }, { id: "library", icon: "library_music", text: "Library" }, { id: "audio", icon: "speaker", text: "Audio" },
+        { id: "displays", icon: "tv", text: "Displays" }, { id: "backups", icon: "backup", text: "Backups" }, { id: "extensions", icon: "extension", text: "Extensions" },
+        { id: "about", icon: "info", text: "About" }, { id: "shortcuts", icon: "keyboard", text: "Keyboard shortcuts" }
     ]
+    // dux-music's settings sidebar where the page has the width for it: the tabs with their icons, which stay while the
+    // section scrolls. Narrower, they are chips over the section.
+    readonly property bool sided: width >= 820
+    readonly property real sideWidth: sided ? 232 + Style.spacingXL : 0
+    DFlickable {
+        parent: root
+        visible: root.sided
+        x: root.margin - Style.spacingXS
+        width: 232 + Style.spacingXS * 2
+        height: root.height
+        clip: true
+        contentHeight: sideCol.height + Ui.pageEndInset
+        Column {
+            id: sideCol
+            x: Style.spacingXS
+            width: 232
+            spacing: Style.spacingXXS
+            bottomPadding: Style.spacingL
+            PageHeader { title: "Settings"; bottomPadding: Style.spacingL }
+            Repeater {
+                model: root.sided ? root.tabs : []
+                delegate: SettingsSidebarItem {
+                    required property var modelData
+                    required property int index
+                    iconName: modelData.icon
+                    title: modelData.text
+                    active: root.tab === modelData.id
+                    isFirstInGroup: index === 0
+                    isLastInGroup: index === root.tabs.length - 1
+                    onClicked: root.setTab(modelData.id)
+                }
+            }
+        }
+    }
     // docs: Core settings. The server settings, backups, library counts and logins arrive as props after coreLoad.
     readonly property var server: Roon.serverSettings || ({})
     readonly property var serverInfo: server.server || ({})
@@ -465,15 +499,16 @@ DFlickable {
 
     Column {
         id: col
-        x: root.margin
-        width: root.width - root.margin * 2
+        x: root.margin + root.sideWidth
+        width: root.width - root.margin - x
         spacing: 2
 
-        PageHeader { id: settingsHead; width: parent.width; title: "Settings"; bottomPadding: Style.spacingL }
+        PageHeader { id: settingsHead; visible: !root.sided; width: parent.width; title: "Settings"; bottomPadding: Style.spacingL }
         // The tabs wrap onto more lines when the window is too narrow for one (M3 chips wrap or scroll; a
         // wrapped row never hides a tab behind its edge).
         Item {
             id: tabBar
+            visible: !root.sided
             width: parent.width
             height: tabRow.height + Style.spacingM
             Flow {

@@ -23,8 +23,9 @@ Item {
     property bool canForward: false
     property bool showRefresh: false
     property bool compact: false
-    // The Search page has a field of its own.
+    // The Search page puts its own field in the header field's place (searchSlot).
     property bool searchShown: true
+    readonly property Item searchSlot: search.room >= 160 && !compact ? slot : null
     signal toggleRail
     signal back
     signal forward
@@ -128,6 +129,7 @@ Item {
         onOpenItem: it => root.openItem(it)
         onLeave: root.leaveSearch()
     }
+    Item { id: slot; x: search.x; anchors.verticalCenter: parent.verticalCenter; width: search.width; height: search.height }
     Row {
         id: right
         anchors.right: parent.right

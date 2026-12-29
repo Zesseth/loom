@@ -70,20 +70,17 @@ DFlickable {
         Rectangle {
             id: hero
             width: parent.width
-            height: heroCol.height + Style.spacingXL * 2
-            radius: Style.cornerRadiusXL
-            color: Style.hostChipSurface
+            height: heroCol.height
+            color: "transparent"
             Column {
                 id: heroCol
-                x: Style.spacingXL
-                y: Style.spacingXL
-                width: parent.width - Style.spacingXL * 2
+                width: parent.width
                 spacing: Style.spacingS
                 LineText {
                     visible: text !== ""
                     text: root.work.compositionDates || root.work.year || ""
-                    color: Style.onSurfaceVariant
-                    font.pixelSize: Style.fontSizeMedium
+                    color: Style.primary
+                    font.pixelSize: Style.fontSizeSmall
                     font.weight: Style.fontWeightMedium
                 }
                 LineText {
@@ -91,7 +88,7 @@ DFlickable {
                     text: root.work.title || (root.work.error || "")
                     font.family: Ui.displayFamily(text)
                     font.weight: Ui.displayWeight(text)
-                    font.pixelSize: text.length > 48 ? Style.fontSizeDisplay : Style.fontSizeDisplayLarge
+                    font.pixelSize: Ui.titleSize
                     renderType: Text.QtRendering
                     wrapMode: Text.WordWrap
                     maximumLineCount: 4

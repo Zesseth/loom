@@ -1371,6 +1371,7 @@ ApplicationWindow {
         onRefresh: { Roon.refreshShelves(); pageLoader.active = false; pageLoader.active = true; }
     }
     readonly property alias searchPopup: topBar.search
+    readonly property Item searchSlot: topBar.searchSlot
 
     NavRail {
         id: rail
