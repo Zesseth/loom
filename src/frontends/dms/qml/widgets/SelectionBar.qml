@@ -150,7 +150,7 @@ Rectangle {
                 enabled: root.hasSelectMenu
                 onClicked: selectMenu.open()
             }
-            DMenu {
+            ActionMenu {
                 id: selectMenu
                 y: -height - Style.spacingXS
                 items: (root.bar.selectMenu || []).map(m => ({ text: m.label, icon: m.id === "selectAll" ? "select_all" : "deselect", action: m.id }))

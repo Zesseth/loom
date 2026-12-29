@@ -195,7 +195,7 @@ Flickable {
                 id: folderBtn
                 variant: "text"; text: "Select Folder"
                 onClicked: folderMenu.open()
-                DMenu {
+                ActionMenu {
                     id: folderMenu
                     y: folderBtn.height
                     items: [{ text: "All playlists", action: "" }].concat((Roon.playlistFolders || []).map(f => ({ text: f.name || f.title || "", action: String(f.id || f.oid || "") })))

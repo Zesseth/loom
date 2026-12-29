@@ -230,7 +230,7 @@ Item {
     }
 
     SelectionBar { sel: tagSel; visible: tagSel.active }
-    DMenu {
+    ActionMenu {
         id: scopeMenu
         items: {
             const out = [{ text: "My Tags", icon: !root.view.profile ? "check" : "", action: "profile:" }];
@@ -250,7 +250,7 @@ Item {
                 Roon.setTagsView({ profile: action.substring(8) });
         }
     }
-    DMenu {
+    ActionMenu {
         id: sortMenu
         // Roon marks the chosen order with its direction: Name A to Z, the dates newest first.
         items: root.sortOptions.map(o => ({ text: o.text, action: o.key,

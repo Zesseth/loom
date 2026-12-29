@@ -68,93 +68,13 @@ Row {
         onClicked: Roon.chooseSort(root.page, "random")
     }
 
-    Popup {
+    ActionMenu {
         id: menu
-        focus: true
-        padding: Style.spacingXS
-        implicitWidth: Math.max(220, column.implicitWidth + padding * 2)
-        background: Rectangle {
-            color: Theme.surfaceContainerLow
-            radius: Style.cornerRadiusL
-            border.width: 1
-            border.color: Theme.withAlpha(Theme.outlineVariant, 0.5)
-        }
-        enter: Transition {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
-        }
-        exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Style.expressiveDurations.expressiveFastEffects } }
-
-        contentItem: Column {
-            Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            id: column
-            spacing: 2
-            LineText {
-                text: "SORT BY"
-                leftPadding: Style.spacingM
-                topPadding: Style.spacingS
-                bottomPadding: Style.spacingXS
-                font.pixelSize: Style.fontSizeSmall
-                font.weight: Style.fontWeightBold
-                font.letterSpacing: 0.8
-                color: Theme.onSurfaceVariant
-            }
-            Repeater {
-                id: rep
-                model: root.options
-                delegate: Rectangle {
-                    id: row
-                    required property var modelData
-                    required property int index
-                    readonly property bool isSelected: modelData.key === root.selected.key
-                    width: Math.max(column.width, rowContent.implicitWidth + Style.spacingM * 2)
-                    height: 40
-                    topLeftRadius: index === 0 ? Style.cornerRadiusM : Style.cornerRadiusXS
-                    topRightRadius: topLeftRadius
-                    bottomLeftRadius: index === rep.count - 1 ? Style.cornerRadiusM : Style.cornerRadiusXS
-                    bottomRightRadius: bottomLeftRadius
-                    color: isSelected ? Theme.secondaryContainer : "transparent"
-                    Row {
-                        id: rowContent
-                        x: Style.spacingM
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Style.spacingS
-                        LineText {
-                            text: row.modelData.text
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: row.isSelected ? Theme.primary : Theme.onSurface
-                            font.weight: row.isSelected ? Style.fontWeightBold : Theme.fontWeight
-                        }
-                        DIcon {
-                            visible: row.isSelected && row.modelData.dir
-                            name: root.current.asc ? "arrow_upward" : "arrow_downward"
-                            size: Style.iconSizeSmall
-                            color: Theme.primary
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                    }
-                    Rectangle {
-                        anchors.fill: parent
-                        topLeftRadius: parent.topLeftRadius
-                        topRightRadius: parent.topRightRadius
-                        bottomLeftRadius: parent.bottomLeftRadius
-                        bottomRightRadius: parent.bottomRightRadius
-                        color: Theme.onSurface
-                        opacity: itemMouse.pressed ? Style.stateLayerPressed : itemMouse.containsMouse ? Style.stateLayerHover : 0
-                    }
-                    MouseArea {
-                        id: itemMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            menu.close();
-                            Roon.chooseSort(root.page, row.modelData.key);
-                        }
-                    }
-                }
-            }
-        }
+        items: [{ header: true, text: "SORT BY" }].concat(root.options.map(o => ({
+            text: o.text, action: o.key, checked: o.key === root.selected.key,
+            trailingIcon: o.key === root.selected.key && o.dir ? (root.current.asc ? "arrow_upward" : "arrow_downward") : ""
+        })))
+        onTriggered: key => Roon.chooseSort(root.page, key)
     }
     // Screenshot hook (--screenshot <page>sort): open the menu.
     function openMenu() { btn.clicked(); }

@@ -72,7 +72,7 @@ ListView {
                     iconName: "more_horiz"
                     tooltipText: "More"
                     onClicked: moreMenu.open()
-                    DMenu {
+                    ActionMenu {
                         id: moreMenu
                         x: moreButton.width - width
                         y: moreButton.height + Style.spacingXS
@@ -130,7 +130,7 @@ ListView {
                 iconName: "sort"
                 text: page.sorts.find(s => s.key === page.sortKey).text
                 onClicked: sortMenu.open()
-                DMenu {
+                ActionMenu {
                     id: sortMenu
                     x: sortButton.width - width
                     y: sortButton.height + Style.spacingXS
@@ -227,7 +227,7 @@ ListView {
                     if (d.done) Window.window.openItemMenu(d.r.objectType, d.r.objectId, more, d.hint);
                     else rowMenu.open();
                 }
-                DMenu {
+                ActionMenu {
                     id: rowMenu
                     x: more.width - width
                     y: more.height

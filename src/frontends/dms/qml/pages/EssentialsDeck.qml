@@ -138,7 +138,7 @@ Popup {
                 tooltipText: "More"
                 onClicked: cardMenu.open()
                 // menu_essentials_card.
-                DMenu {
+                ActionMenu {
                     id: cardMenu
                     y: cardMore.height
                     items: root.card.albumKnown ? [{ text: "Go to album", icon: "album", action: "album" }] : []

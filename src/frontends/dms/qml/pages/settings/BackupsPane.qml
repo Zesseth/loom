@@ -158,7 +158,7 @@ Column {
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                     iconName: "more_vert"; tooltipText: "More"
                     onClicked: srMenu.open()
-                    DMenu {
+                    ActionMenu {
                         id: srMenu
                         y: parent.height + 2; x: parent.width - width
                         items: [{ text: "Force backup now", icon: "backup", action: "now" }, { text: "Edit", icon: "edit", action: "edit" }, { text: "Clean/restore", icon: "settings_backup_restore", action: "restore" }]

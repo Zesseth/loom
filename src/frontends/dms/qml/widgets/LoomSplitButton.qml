@@ -43,7 +43,7 @@ Item {
         iconName: root.iconName
         onClicked: root.clicked()
     }
-    DMenu {
+    ActionMenu {
         id: menu
         y: root.menuAbove ? -height - Style.spacingXS : root.height + Style.spacingXS
         items: root.menuItems

@@ -33,7 +33,7 @@ DDialog {
             iconName: "arrow_drop_down"
             iconTrailing: true
             onClicked: periodMenu.open()
-            DMenu {
+            ActionMenu {
                 id: periodMenu
                 y: periodBtn.height + Style.spacingXS
                 items: ((root.mine && root.info.periods) || ["week", "month", "year", "alltime"]).map(k => ({ text: root.periodNames[k] || k, icon: root.mine && k === root.info.period ? "check" : "", action: k }))

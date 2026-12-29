@@ -38,7 +38,7 @@ ArcPage {
                     iconName: "more_horiz"
                     tooltipText: "More"
                     onClicked: menu.open()
-                    DMenu {
+                    ActionMenu {
                         id: menu
                         x: more.width - width
                         y: more.height

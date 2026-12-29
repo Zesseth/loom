@@ -238,7 +238,7 @@ Popup {
                 }
             }
         }
-        DMenu {
+        ActionMenu {
             id: genreSortMenu
             onTriggered: action => root.genreSort = action
         }

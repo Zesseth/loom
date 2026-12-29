@@ -260,7 +260,7 @@ Flickable {
                 LoomIconButton {
                     id: skipMore; iconName: "more_vert"; tooltipText: "More"; anchors.verticalCenter: parent.verticalCenter
                     onClicked: skipMenu.open()
-                    DMenu { id: skipMenu; y: parent.height + 2; x: parent.width - width; items: [{ text: "Refresh list", icon: "refresh", action: "refresh" }, { text: "Export to Excel", icon: "table_view", action: "export" }]; onTriggered: a => { if (a === "export") { skippedDlg.exporting = true; Roon.muse("skippedFilesExport", { indexes: skippedDlg.rows.map(r => r.idx) }); } else Roon.muse("skippedFilesLoad"); } }
+                    ActionMenu { id: skipMenu; y: parent.height + 2; x: parent.width - width; items: [{ text: "Refresh list", icon: "refresh", action: "refresh" }, { text: "Export to Excel", icon: "table_view", action: "export" }]; onTriggered: a => { if (a === "export") { skippedDlg.exporting = true; Roon.muse("skippedFilesExport", { indexes: skippedDlg.rows.map(r => r.idx) }); } else Roon.muse("skippedFilesLoad"); } }
                 }
             }
             // Desktop: Roon's table with its sortable column heads. Phone (compact): five columns don't fit a phone's width,
@@ -293,7 +293,7 @@ Flickable {
                     iconTrailing: true
                     buttonHeight: Style.buttonHeightXS
                     onClicked: skipSortMenu.open()
-                    DMenu {
+                    ActionMenu {
                         id: skipSortMenu
                         y: parent.height + 2
                         items: [{ header: true, text: "SORT BY" }].concat(skipHead.cols.map(c => ({ text: c.text, action: c.key, checked: c.key === skippedDlg.sortKey,
@@ -342,7 +342,7 @@ Flickable {
                             anchors.verticalCenter: parent.verticalCenter
                             iconName: "more_vert"; tooltipText: "More"; buttonSize: 32
                             onClicked: skrMenu.open()
-                            DMenu {
+                            ActionMenu {
                                 id: skrMenu
                                 y: parent.height + 2; x: parent.width - width
                                 items: [{ text: "Filter from same directory", icon: "filter_list", action: "dir" }]
@@ -371,7 +371,7 @@ Flickable {
                     LoomIconButton {
                         iconName: "more_vert"; tooltipText: "More"; buttonSize: 32
                         onClicked: skipRowMenu.open()
-                        DMenu {
+                        ActionMenu {
                             id: skipRowMenu
                             y: parent.height + 2; x: parent.width - width
                             items: [{ text: "Filter from same directory", icon: "filter_list", action: "dir" }]
@@ -774,7 +774,7 @@ Flickable {
                         visible: !!(sr.l.canRescan || sr.l.canEnableDisable || sr.l.canEditLocation || sr.l.canEditOptions || sr.l.canRemove)
                         anchors.verticalCenter: parent.verticalCenter
                         onClicked: srMenu.open()
-                        DMenu {
+                        ActionMenu {
                             id: srMenu
                             y: parent.height + 2
                             x: parent.width - width
@@ -1832,7 +1832,7 @@ Flickable {
                             anchors.verticalCenter: parent.verticalCenter
                             iconName: "more_vert"; tooltipText: "More"
                             onClicked: dispMenu.open()
-                            DMenu {
+                            ActionMenu {
                                 id: dispMenu
                                 y: parent.height + 2; x: parent.width - width
                                 items: {

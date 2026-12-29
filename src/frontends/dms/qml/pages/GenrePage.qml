@@ -432,7 +432,7 @@ Flickable {
                     }
                 }
                 // Picking the current order again flips its direction (Roon's arrow).
-                DMenu {
+                ActionMenu {
                     id: sortMenu
                     parent: root
                     // The current order shows its direction; the other one a neutral sort icon.

@@ -144,7 +144,7 @@ DDialog {
             iconName: "more_vert"
             tooltipText: "More"
             onClicked: profileMenu.open()
-            DMenu {
+            ActionMenu {
                 id: profileMenu
                 y: parent.height + 2
                 items: [{ text: "Delete profile", icon: "delete", action: "delete" }]

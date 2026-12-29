@@ -69,7 +69,7 @@ Column {
                 iconName: root.ex.hasCustomCover ? "edit" : "add_photo_alternate"
                 tooltipText: root.ex.hasCustomCover ? "Change image" : "Add image"
                 onClicked: coverMenu.open()
-                DMenu {
+                ActionMenu {
                     id: coverMenu
                     items: [{ text: root.ex.hasCustomCover ? "Change image" : "Add image", icon: "image", action: "set" }].concat(root.ex.hasCustomCover ? [{ text: "Remove image", icon: "hide_image", action: "remove" }] : [])
                     onTriggered: a => { if (a === "remove") Roon.muse("playlistCover", { oid: root.info.oid, remove: true }); else if (!Ui.sandboxed) coverFile.open(); }

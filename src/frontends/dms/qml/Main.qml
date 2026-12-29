@@ -211,7 +211,7 @@ ApplicationWindow {
             for (let i = kids.length - 1; i >= 0; i--) if (walk(kids[i])) return true;   // topmost sibling first
             return false;
         }
-        // A popup's content is not among the overlay's QML children: the shell keeps the open DDialog / DMenu popups.
+        // A popup's content is not among the overlay's QML children: the shell keeps the open DDialog / ActionMenu popups.
         for (let i = popupStack.length - 1; i >= 0; i--) if (walk(popupStack[i].contentItem)) return true;
         return walk(win.contentItem);
     }

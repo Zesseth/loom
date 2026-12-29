@@ -565,7 +565,7 @@ Item {
     }
 
     // The gear: Roon's folderbrowser_spreadsheet_menu, one toggle per column + Restore defaults.
-    DMenu {
+    ActionMenu {
         id: columnsMenu
         items: root.allColumns.map(c => ({
             text: c.menu,

@@ -937,7 +937,7 @@ Item {
                     iconName: "arrow_drop_down"
                     tooltipText: "Artist bio"
                     onClicked: perfMenu.open()
-                    DMenu {
+                    ActionMenu {
                         id: perfMenu
                         y: perfPick.height
                         items: tp.performers.map((p, i) => ({ text: p.name, action: String(i), checked: i === tp.performerIndex }))

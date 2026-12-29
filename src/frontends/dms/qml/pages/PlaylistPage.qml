@@ -12,7 +12,6 @@ LibraryListPage {
     function openImproverHook() { improverItems.begin("1003", "Missing track found"); }
     signal trackMenu(string oid, var anchorItem, var hint)
     signal itemMenu(string kind, string oid, var anchorItem, var hint)
-    signal playlistMenu(string oid, var anchorItem)
     readonly property var info: Roon.playlistInfo
     readonly property var improver: Roon.playlistImprover
     property Item moreButton: null
@@ -114,7 +113,7 @@ LibraryListPage {
                 iconName: "view_column"
                 tooltipText: "Columns"
                 onClicked: colsMenu.open()
-                DMenu {
+                ActionMenu {
                     id: colsMenu
                     y: colsBtn.height
                     items: [{ text: "Track name", checked: true, enabled: false, action: "title" },

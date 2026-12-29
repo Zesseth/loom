@@ -171,7 +171,7 @@ Item {
                                 iconName: "arrow_drop_down"
                                 iconTrailing: true
                                 onClicked: viewAllMenu.open()
-                                DMenu {
+                                ActionMenu {
                                     id: viewAllMenu
                                     y: viewAll.height
                                     items: viewAll.entries.map(e => ({ text: e[1], action: e[0] }))

@@ -345,7 +345,7 @@ DDialog {
                 iconName: "add"
                 text: fr.field.addLabel || "Add external source control"
                 onClicked: srcMenu.open()
-                DMenu {
+                ActionMenu {
                     id: srcMenu
                     y: addSrc.height
                     items: (fr.field.options || []).filter(o => root.listOf(fr.field.value).indexOf(o.value) < 0).map(o => ({ text: o.label, action: String(o.value) }))

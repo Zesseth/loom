@@ -211,7 +211,7 @@ Rectangle {
                     text: (sizes.find(o => o.value === lyricsHead.parent.lyricsSize) || sizes[0]).label
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: sizeMenu.open()
-                    DMenu {
+                    ActionMenu {
                         id: sizeMenu
                         x: sizeChoice.width - width
                         y: sizeChoice.height + Style.spacingXS
@@ -338,7 +338,7 @@ Rectangle {
                         iconName: "more_vert"; tooltipText: "Select"; buttonSize: 36; iconColor: Theme.onTertiaryContainer
                         anchors.verticalCenter: parent.verticalCenter
                         onClicked: selMenu.open()
-                        DMenu {
+                        ActionMenu {
                             id: selMenu
                             y: selMore.height
                             items: [
@@ -601,7 +601,7 @@ Rectangle {
                     // With a selection going, a click picks or unpicks (as on a phone); otherwise it opens Roon's row menu
                     // (menu_queue_row): Play this now, Play from here, Remove.
                     onClicked: { if (root.pickedCount > 0) root.togglePick(cell.id); else rowMenu.openFor(cell.id, cell.current); }
-                    DMenu {
+                    ActionMenu {
                         id: rowMenu
                         property string itemId: ""
                         property bool isNow: false
@@ -908,7 +908,7 @@ Rectangle {
                         iconName: "more_vert"
                         tooltipText: "More"
                         onClicked: radioMenu.open()
-                        DMenu {
+                        ActionMenu {
                             id: radioMenu
                             y: parent.height + 2
                             x: parent.width - width

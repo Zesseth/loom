@@ -122,7 +122,7 @@ Flickable {
         }
         return out;
     }
-    DMenu {
+    ActionMenu {
         id: creditsMenu
         property var track: null
         items: root.creditItems(track)
@@ -672,7 +672,7 @@ Flickable {
                 }
             }
         }
-        DMenu {
+        ActionMenu {
             id: versionMenu
             property var row: ({})
             // Roon's row menu: Make primary / Remove from group, only for versions grouped with this album.
@@ -847,7 +847,7 @@ Flickable {
                     selected: root.discFilter > 0
                     onClicked: discMenu.open()
                     Accessible.role: Accessible.ComboBox
-                    DMenu {
+                    ActionMenu {
                         id: discMenu
                         y: discChip.height + Style.spacingXS
                         items: [{ text: "All discs", action: "0", checked: root.discFilter === 0 }]
@@ -867,7 +867,7 @@ Flickable {
                     iconName: "filter_alt"
                     text: "Focus"
                     onClicked: focusMenu.open()
-                    DMenu {
+                    ActionMenu {
                         id: focusMenu
                         y: focusChip.height
                         items: {

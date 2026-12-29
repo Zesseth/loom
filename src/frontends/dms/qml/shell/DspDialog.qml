@@ -156,7 +156,7 @@ Popup {
                             buttonHeight: Style.buttonHeightXS
                             maximumWidth: root.narrow ? 150 : 260
                             onClicked: endpointMenu.open()
-                            DMenu {
+                            ActionMenu {
                                 id: endpointMenu
                                 y: parent.height + 2
                                 x: parent.width - width
@@ -225,7 +225,7 @@ Popup {
                 tooltipText: "More"
                 buttonSize: Style.buttonHeightXS
                 onClicked: overflowMenu.open()
-                DMenu {
+                ActionMenu {
                     id: overflowMenu
                     y: parent.height + 2
                     items: [
@@ -447,7 +447,7 @@ Popup {
                                             buttonSize: 36
                                             anchors.verticalCenter: parent.verticalCenter
                                             onClicked: rowMenu.open()
-                                            DMenu {
+                                            ActionMenu {
                                                 id: rowMenu
                                                 y: parent.height + 2
                                                 x: parent.width - width

@@ -174,7 +174,7 @@ Item {
             iconName: "more_horiz"
             tooltipText: "More"
             onClicked: moreMenu.opened ? moreMenu.close() : moreMenu.open()
-            DMenu {
+            ActionMenu {
                 id: moreMenu
                 x: moreButton.width - width
                 y: moreButton.height + Style.spacingS
@@ -200,7 +200,7 @@ Item {
             iconName: "bookmark"
             tooltipText: "Bookmarks (Ctrl+B)"
             onClicked: bookmarkMenu.opened ? bookmarkMenu.close() : bookmarkMenu.open()
-            DMenu {
+            ActionMenu {
                 id: bookmarkMenu
                 x: bookmarkButton.width - width
                 y: bookmarkButton.height + Style.spacingS

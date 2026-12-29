@@ -336,14 +336,14 @@ Item {
         menu.y = p.y;
         menu.open();
     }
-    DMenu {
+    ActionMenu {
         id: plAddMenu
         // Roon's rail "+": New Playlist, New Smart Playlist.
         items: [{ text: "New Playlist", icon: "playlist_add", action: "playlist" }]
             .concat(Roon.features.smartPlaylists ? [{ text: "New Smart Playlist", icon: "auto_awesome_motion", action: "smart" }] : [])
         onTriggered: action => { if (action === "playlist") root.newPlaylist(); else if (action === "smart") root.newSmartPlaylist(); }
     }
-    DMenu {
+    ActionMenu {
         id: plSortMenu
         readonly property var names: ({ name: "Name", tracks: "Track count", length: "Length", modified: "Date modified" })
         items: [{ text: "Sort by", header: true }].concat(["name", "tracks", "length", "modified"].map(k => ({

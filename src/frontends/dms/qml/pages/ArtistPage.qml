@@ -612,7 +612,7 @@ Flickable {
             visible: (root.essentials.supported === true && root.essentialItems.length > 0) || root.coreHidden
             width: parent.width
             spacing: Style.spacingM
-            DMenu {
+            ActionMenu {
                 id: essentialsMenu
                 function openAt(item) {
                     const p = item.mapToItem(root, item.width, item.height + Style.spacingXS);
@@ -892,7 +892,7 @@ Flickable {
                     visible: !!root.artist.oid
                     variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "View all"; iconName: "arrow_drop_down"; iconTrailing: true
                     onClicked: viewAllMenu.open()
-                    DMenu {
+                    ActionMenu {
                         id: viewAllMenu
                         y: viewAllBtn.height
                         items: [{ text: "View all tracks", icon: "music_note", action: "tracks" }, { text: "View all albums", icon: "album", action: "albums" }]

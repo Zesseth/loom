@@ -198,7 +198,7 @@ Rectangle {
         enabled: !strip.atXEnd
         onClicked: strip.page(1)
     }
-    DMenu {
+    ActionMenu {
         id: headerMenu
         property string column
         onTriggered: action => {

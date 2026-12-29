@@ -63,7 +63,7 @@ Column {
             buttonHeight: Style.buttonHeightXS
             anchors.verticalCenter: parent.verticalCenter
             onClicked: addMenu.open()
-            DMenu {
+            ActionMenu {
                 id: addMenu
                 y: parent.height + 2
                 x: parent.width - width
@@ -154,7 +154,7 @@ Column {
                             tooltipText: "More"
                             anchors.verticalCenter: parent.verticalCenter
                             onClicked: rowMenu.open()
-                            DMenu {
+                            ActionMenu {
                                 id: rowMenu
                                 y: parent.height + 2
                                 x: parent.width - width
@@ -343,7 +343,7 @@ Column {
                                 iconName: "more_vert"
                                 tooltipText: "More"
                                 onClicked: ruleMenu.open()
-                                DMenu {
+                                ActionMenu {
                                     id: ruleMenu
                                     y: parent.height + 2
                                     x: parent.width - width

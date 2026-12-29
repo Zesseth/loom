@@ -86,7 +86,7 @@ LibraryListPage {
                 anchors.verticalCenter: parent.verticalCenter
                 tooltipText: "More"
                 onClicked: llMenu.open()
-                DMenu {
+                ActionMenu {
                     id: llMenu
                     y: llMore.height
                     items: [{ text: "Mark all as unplayed", icon: "undo", action: "unplayed", enabled: root.played.length > 0 },

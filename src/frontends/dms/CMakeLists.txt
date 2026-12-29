@@ -26,7 +26,8 @@ qt_add_qml_module(loom-dms
         qml/widgets/PopupSurface.qml
         qml/widgets/LoomButton.qml
         qml/widgets/LoomSplitButton.qml
-        qml/widgets/DMenu.qml
+        qml/widgets/ActionMenu.qml
+        qml/widgets/LoomMenu.qml
         qml/widgets/TooltipOnce.qml
         qml/widgets/TouchArea.qml
         qml/widgets/DSlider.qml

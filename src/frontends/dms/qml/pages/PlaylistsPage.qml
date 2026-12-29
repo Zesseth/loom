@@ -11,7 +11,6 @@ Flickable {
     id: root
     signal openPlaylist(string oid)
     signal itemMenu(string kind, string oid, var anchorItem, var hint)
-    signal playlistMenu(string oid, var anchorItem)
     signal newPlaylist
     signal newSmartPlaylist
     signal newFolder(string parentId)
@@ -412,7 +411,7 @@ Flickable {
         }
     }
     SelectionBar { parent: root.parent; sel: plSel; visible: plSel.active }
-    DMenu {
+    ActionMenu {
         id: sortMenu
         items: [{ text: "Sort by", header: true }].concat(["name", "tracks", "length", "modified"].map(k => ({
             text: root.sortNames[k], action: k, checked: root.sort.key === k,
@@ -420,7 +419,7 @@ Flickable {
         })))
         onTriggered: key => Roon.sortPlaylists("page", key)
     }
-    DMenu {
+    ActionMenu {
         id: newMenu
         items: [
             { text: "New playlist", icon: "playlist_add", action: "playlist" },
@@ -433,7 +432,7 @@ Flickable {
             else if (action === "folder") root.newFolder(Roon.playlistFolderId);
         }
     }
-    DMenu {
+    ActionMenu {
         id: folderMenu
         onTriggered: action => {
             if (action.startsWith("rename:")) {

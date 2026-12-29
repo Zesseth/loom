@@ -218,7 +218,7 @@ Item {
                             iconName: "settings"
                             tooltipText: "Choose columns"
                             onClicked: colMenu.open()
-                            DMenu {
+                            ActionMenu {
                                 id: colMenu
                                 y: gear.height + Style.spacingXS
                                 x: gear.width - width

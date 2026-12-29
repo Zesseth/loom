@@ -98,7 +98,7 @@ Column {
                         iconName: "arrow_drop_down"
                         iconTrailing: true
                         onClicked: modeMenu.open()
-                        DMenu {
+                        ActionMenu {
                             id: modeMenu
                             y: modeBtn.height + Style.spacingXS
                             items: [
@@ -123,7 +123,7 @@ Column {
                         iconName: "settings"
                         tooltipText: "Display settings"
                         onClicked: dispMenu.open()
-                        DMenu {
+                        ActionMenu {
                             id: dispMenu
                             y: dispMore.height
                             items: (dr.d.supportsEnabled ? [dr.d.enabled ? { text: "Disable display", icon: "tv_off", action: "disable" } : { text: "Enable display", icon: "tv", action: "enable" }] : [])

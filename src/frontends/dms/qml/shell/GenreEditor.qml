@@ -128,7 +128,7 @@ Popup {
                 onClicked: parentPicker.begin()
             }
             LinkText { visible: root.parentCustom; text: "Choose genre"; color: Theme.primary; onActivated: parentPicker.begin() }
-            DMenu {
+            ActionMenu {
                 id: parentMenu
                 items: [{ text: "No parent", action: "" }].concat((root.ed.choices || []).map(c => ({ text: c.name, action: c.oid })))
                 onTriggered: action => {

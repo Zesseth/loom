@@ -13,7 +13,7 @@ state when its page has been checked in light and dark, desktop and phone width.
 | DIcon, StateLayer, DButton, DIconButton, DToggle, DTooltip | library DIcon, StateLayer and DToggle; `LoomButton` and `LoomIconButton` are the library's DButton and DIconButton plus a trailing icon, the profile picture, a 44 px touch area on phones (`TouchArea`) and a tooltip that a click hides; `tooltipText` |
 | DTextField, FilterField, NumberField, TextPrompt | `LoomTextField` is the library's outlined DTextField plus `edited()` for the user's own typing only, keyboard hints and centred digits; filters and searches are DSearchField; the last three are compositions of them |
 | DSlider, DSeekbar | library DSlider where values are whole; fractional volumes and DSP stay on Loom's; seekbar: dux-music MediaSeekbar |
-| DMenu, OptionMenu | one Loom `ActionMenu` over library DMenu + DMenuItem, so model-based call sites stay |
+| DMenu, OptionMenu, SortButton's, TrackMenu, ProfileMenu, PresetMenu | library DMenu: `LoomMenu` adds the phone sheet, the --press hook and Tab; `ActionMenu` fills it from a list, OptionMenu from sections, the others hold library DMenuItem rows |
 | DDialog, ConfirmDialog | library DDialog in Loom's overlay |
 | ConnectedButtonGroup, DSplitButton | library DButtonGroup by value; `LoomSplitButton` is the library's DSplitButton with its menu |
 | DChip, FocusChip, SortButton | the library has only whole chip rows (DFilterChips), so single chips stay Loom's on its StyledButton |

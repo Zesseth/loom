@@ -108,7 +108,7 @@ Popup {
                         if (root.standbyOutputs.length === 1) Roon.muse("standby", { output: root.standbyOutputs[0].id });
                         else powerMenu.open();
                     }
-                    DMenu {
+                    ActionMenu {
                         id: powerMenu
                         y: power.height
                         items: root.standbyOutputs.map(o => ({ text: (o.endpointName || o.name || "Unnamed") + (o.isStandby ? " (standby)" : ""), icon: "power_settings_new", action: o.id }))

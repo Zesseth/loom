@@ -122,7 +122,7 @@ DDialog {
                 spacing: Style.spacingS
                 LineText { text: ps.title; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
                 LoomButton { variant: "text"; iconName: "add"; text: "Add"; buttonHeight: Style.buttonHeightXS; onClicked: pickMenu.open()
-                    DMenu { id: pickMenu; y: parent.height + 2
+                    ActionMenu { id: pickMenu; y: parent.height + 2
                         items: (ps.pool || []).map((x, i) => ({ text: x[ps.nameKey] + (x.role ? " (" + x.role + ")" : ""), action: String(i) }))
                         onTriggered: a => ps.add(ps.pool[parseInt(a)]) } }
             }

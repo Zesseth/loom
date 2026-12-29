@@ -54,7 +54,7 @@ Column {
                 iconName: "arrow_drop_down"
                 iconTrailing: true
                 onClicked: sortMenu.open()
-                DMenu {
+                ActionMenu {
                     id: sortMenu
                     y: sortBtn.height
                     items: root.sortOptions.map(o => ({ text: o.label, action: o.value, checked: o.value === root.sortValue }))

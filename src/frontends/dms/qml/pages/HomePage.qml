@@ -459,7 +459,7 @@ Flickable {
                     iconName: "arrow_drop_down"
                     iconTrailing: true
                     onClicked: sortMenu.open()
-                    DMenu {
+                    ActionMenu {
                         id: sortMenu
                         y: sortBtn.height
                         items: [{ text: "Relevance", action: "relevance", checked: homeStore.newReleasesSort === "relevance" }, { text: "Newest", action: "newest", checked: homeStore.newReleasesSort === "newest" }]
@@ -748,7 +748,7 @@ Flickable {
                     }
                 }
             }
-            DMenu {
+            ActionMenu {
                 id: periodMenu
                 parent: root.contentItem
                 items: (statsSection.s ? statsSection.s.periods : []).map(k => ({ text: statsSection.periodNames[k] || k, icon: k === statsSection.period ? "check" : "", action: k }))

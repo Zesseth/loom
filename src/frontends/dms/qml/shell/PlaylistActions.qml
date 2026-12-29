@@ -82,18 +82,6 @@ Item {
             if (list[i].custom) out.push(list[i]);
         return out;
     }
-    // withPlay: the play options too (a row's ⋯; a playlist page has its Play split instead).
-    function openMenu(oid, anchorItem, withPlay) {
-        root.subject = Roon.playlistRow(oid);
-        menu.withPlay = !!withPlay;
-        // Open from the button's left edge when the menu fits there, else end at its right edge.
-        const p = anchorItem.mapToItem(root, 0, anchorItem.height);
-        const fitsRight = p.x + menu.width <= root.width - menu.margins;
-        menu.x = Math.max(menu.margins, fitsRight ? p.x : p.x + anchorItem.width - menu.width);
-        menu.y = Math.max(menu.margins, Math.min(p.y + Style.spacingXS, root.height - menu.implicitHeight - menu.margins));
-        menu.open();
-    }
-
     property var subject: ({})
 
     // --- shared pieces -------------------------------------------------------------------
@@ -503,106 +491,6 @@ Item {
                 spacing: Style.spacingS
                 LoomButton { variant: "text"; text: "Cancel"; onClicked: deleteDialog.close() }
                 LoomButton { variant: "text"; text: "Delete"; onClicked: { Roon.deletePlaylist(root.subject.oid); deleteDialog.close(); } }
-            }
-        }
-    }
-
-    // --- A playlist's ⋯ menu ---------------------------------------------------------------
-    Popup {
-        id: menu
-        focus: true
-        property bool withPlay: false
-        width: 300
-        padding: Style.spacingXS
-        margins: Style.spacingS
-        background: Rectangle {
-            color: Theme.surfaceContainerLow
-            radius: Style.cornerRadiusL
-            border.width: 1
-            border.color: Theme.withAlpha(Theme.outlineVariant, 0.5)
-        }
-        enter: Transition {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
-            NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial }
-        }
-        exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Style.expressiveDurations.expressiveFastEffects } }
-
-        component MenuItem_: Rectangle {
-            id: mi
-            property string icon
-            property string text
-            signal clicked
-            width: parent ? parent.width : 0
-            height: 44
-            radius: Style.cornerRadiusXS
-            color: "transparent"
-            Row {
-                anchors.left: parent.left
-                anchors.leftMargin: Style.spacingM
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Style.spacingM
-                opacity: mi.enabled ? 1 : 0.38
-                DIcon { name: mi.icon; size: Style.iconSizeMedium; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                LineText { text: mi.text; anchors.verticalCenter: parent.verticalCenter }
-            }
-            StateLayer { id: mia; cornerRadius: mi.radius; disabled: !mi.enabled; anchors.fill: parent; enabled: mi.enabled; onClicked: mi.clicked() }
-        }
-        component Divider: Rectangle { width: parent ? parent.width : 0; height: 1; color: Theme.outlineVariant; opacity: 0.6 }
-
-        contentItem: Column {
-            Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: 2
-            Row {
-                width: parent.width
-                padding: Style.spacingS
-                spacing: Style.spacingM
-                Rectangle {
-                    width: 48; height: 48
-                    radius: Style.cornerRadiusS
-                    color: root.subject.smart ? Theme.tertiaryContainer : Theme.secondaryContainer
-                    DIcon {
-                        size: Style.iconSize
-                        anchors.centerIn: parent
-                        name: root.subject.smart ? "auto_awesome_motion" : "queue_music"
-                        color: root.subject.smart ? Theme.onTertiaryContainer : Theme.onSecondaryContainer
-                    }
-                    CoverArt {
-                        anchors.fill: parent
-                        visible: !!root.subject.image
-                        imageKey: root.subject.image || ""
-                        radius: Style.cornerRadiusS
-                        requestSize: 96
-                    }
-                }
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: menu.width - 48 - Style.spacingM - Style.spacingS * 2 - menu.padding * 2
-                    LineText { width: parent.width; text: root.subject.title || ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
-                    LineText {
-                        width: parent.width
-                        text: root.subject.tracks === 1 ? "1 track" : (root.subject.tracks || 0) + " tracks"
-                        color: Theme.onSurfaceVariant
-                    }
-                }
-            }
-            Divider { visible: menu.withPlay }
-            MenuItem_ { visible: menu.withPlay; icon: "play_arrow"; text: "Play now"; onClicked: { menu.close(); Roon.playPlaylist("now", "", root.subject.oid); } }
-            MenuItem_ { visible: menu.withPlay; icon: "shuffle"; text: "Shuffle"; onClicked: { menu.close(); Roon.playPlaylist("shuffle", "", root.subject.oid); } }
-            MenuItem_ { visible: menu.withPlay; icon: "playlist_play"; text: "Add next"; onClicked: { menu.close(); Roon.playPlaylist("next", "", root.subject.oid); } }
-            MenuItem_ { visible: menu.withPlay; icon: "queue_music"; text: "Queue"; onClicked: { menu.close(); Roon.playPlaylist("queue", "", root.subject.oid); } }
-            Divider {}
-            MenuItem_ {
-                icon: "edit"
-                text: "Edit..."
-                enabled: !!root.subject.editable
-                onClicked: { menu.close(); root.edit(root.subject.oid); }
-            }
-            MenuItem_ {
-                icon: "delete"
-                text: "Delete playlist"
-                enabled: !!root.subject.deletable
-                onClicked: { menu.close(); root.confirmDelete(root.subject.oid); }
             }
         }
     }

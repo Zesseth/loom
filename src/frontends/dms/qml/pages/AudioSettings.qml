@@ -323,7 +323,7 @@ Column {
             tooltipText: "Settings"
             onClicked: { tileMenu.x = gear.x; tileMenu.y = gear.y + gear.height; tileMenu.open(); }
         }
-        DMenu {
+        ActionMenu {
             id: tileMenu
             items: [
                 tile.device.supportsDeviceSetup ? { text: "Device setup", icon: "tune", action: "setup" } : null,

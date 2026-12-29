@@ -3,7 +3,7 @@ import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
-// A dropdown: an outlined button showing the current choice, a DMenu under it with the options.
+// A dropdown: an outlined button showing the current choice, an ActionMenu under it with the options.
 // options: [{value, label}]; choose(value) when one is picked. `value` is the caller's state.
 Item {
     id: root
@@ -43,7 +43,7 @@ Item {
             onClicked: menu.open()
         }
     }
-    DMenu {
+    ActionMenu {
         id: menu
         parent: root
         y: root.height + 2

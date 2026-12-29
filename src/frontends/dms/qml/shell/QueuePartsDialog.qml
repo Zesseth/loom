@@ -58,7 +58,7 @@ Popup {
     // The part a menu is open for.
     property string menuPart: ""
     property bool menuPlaying: false
-    DMenu {
+    ActionMenu {
         id: partMenu
         items: {
             const l = [];

@@ -446,7 +446,7 @@ Rectangle {
         zoneMenu.y = p.y - zoneMenu.implicitHeight - Style.spacingXS;
         zoneMenu.open();
     }
-    DMenu {
+    ActionMenu {
         id: zoneMenu
         items: Roon.arcMode ? [{ text: "Outputs", icon: "speaker", action: "outputs" }, { text: "MUSE", icon: "graphic_eq", action: "muse" }] : [
             { text: "Transfer zone", icon: "swap_horiz", action: "transfer", enabled: (Roon.zones || []).length > 1 && root.mode.indexOf("AudioInput") !== 0 },
