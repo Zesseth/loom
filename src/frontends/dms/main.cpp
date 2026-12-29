@@ -93,17 +93,12 @@ public:
     }
 };
 
-// Material Symbols for DmsTheme; the library loads the rest of its fonts itself (qs.DCommon.Common Fonts).
+// DM Serif Display from the start, for the headings of the first frame; the library loads its other fonts, icons too, itself.
 void loadFonts()
 {
-    const QString icons = duxFontsDir() + QStringLiteral("/material-design-icons/variablefont/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf");
-    const int id = QFontDatabase::addApplicationFont(icons);
-    if (id < 0) {
-        qWarning("loom: %s not found; icons will be missing", qPrintable(icons));
-        return;
-    }
-    DmsTheme::setIconFontFamily(QFontDatabase::applicationFontFamilies(id).value(0));
-    QFontDatabase::addApplicationFont(duxFontsDir() + QStringLiteral("/dm-serif-display/DMSerifDisplay-Regular.ttf"));
+    const QString serif = duxFontsDir() + QStringLiteral("/dm-serif-display/DMSerifDisplay-Regular.ttf");
+    if (QFontDatabase::addApplicationFont(serif) < 0)
+        qWarning("loom: %s not found", qPrintable(serif));
 }
 
 QString findDaemonBinary(backend::Kind kind)

@@ -1,8 +1,8 @@
 # loom-dms on dux-qml-common and dux-music
 
 Where each part of loom-dms goes in the rebuild on branch `dux-music`. Destinations, menus, flows and texts stay Roon's; the look
-comes from dux-music `a1a845c`, the widgets from dux-qml-common (`third_party/dux-qml-common`). A row leaves this file's "open"
-state when its page has been checked in light and dark, desktop and phone width.
+comes from dux-music `a1a845c`, the widgets from dux-qml-common (`third_party/dux-qml-common`). Every part below is converted;
+the right column says what it follows.
 
 ## Widgets
 
@@ -38,7 +38,7 @@ toggles never flip themselves. A DSlider writes its own `value`, so that is set 
 | QueuePane | done: SidePanel, beside the page and beside Now Playing; the lyrics tab stays |
 | ProfileMenu, NotificationsPopup, AlertBar, ConnectionBanner, DaemonOutdatedBanner, VolumeOsd, VolumeFeedback, TrayIcon, ScrollBubble, JumpPanel | Loom's, on library surfaces |
 | CoreChooser, CoreStateScreen, AccountScreen, OnboardingWizard, MessageHero | Setup/SetupView, DisconnectedState |
-| new | MiniWindow (Ctrl+M), KaraokeView |
+| new | `MiniPlayer` with `MiniQueue` (Ctrl+Shift+M: Ctrl+M is Roon's mute), a window that takes the main one's place; `KaraokeView` over Now Playing with `KaraokeLines`, on the same `LyricsClock` as the lyrics view |
 
 ## Pages
 

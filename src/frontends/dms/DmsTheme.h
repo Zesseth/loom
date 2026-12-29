@@ -30,7 +30,6 @@ class DmsTheme : public QObject {
     Q_PROPERTY(QColor primaryContainer READ primaryContainer NOTIFY paletteChanged)
     Q_PROPERTY(QColor onPrimaryContainer READ onPrimaryContainer NOTIFY paletteChanged)
     Q_PROPERTY(QColor secondary READ secondary NOTIFY paletteChanged)
-    Q_PROPERTY(QColor onSecondary READ onSecondary NOTIFY paletteChanged)
     Q_PROPERTY(QColor secondaryContainer READ secondaryContainer NOTIFY paletteChanged)
     Q_PROPERTY(QColor onSecondaryContainer READ onSecondaryContainer NOTIFY paletteChanged)
     Q_PROPERTY(QColor tertiary READ tertiary NOTIFY paletteChanged)
@@ -42,7 +41,6 @@ class DmsTheme : public QObject {
     Q_PROPERTY(QColor errorContainer READ errorContainer NOTIFY paletteChanged)
     Q_PROPERTY(QColor onErrorContainer READ onErrorContainer NOTIFY paletteChanged)
     Q_PROPERTY(QColor background READ background NOTIFY paletteChanged)
-    Q_PROPERTY(QColor onBackground READ onBackground NOTIFY paletteChanged)
     Q_PROPERTY(QColor surface READ surface NOTIFY paletteChanged)
     Q_PROPERTY(QColor onSurface READ onSurface NOTIFY paletteChanged)
     Q_PROPERTY(QColor surfaceVariant READ surfaceVariant NOTIFY paletteChanged)
@@ -60,11 +58,8 @@ class DmsTheme : public QObject {
     Q_PROPERTY(QColor inverseOnSurface READ inverseOnSurface NOTIFY paletteChanged)
     Q_PROPERTY(QColor inversePrimary READ inversePrimary NOTIFY paletteChanged)
     Q_PROPERTY(QColor shadow READ shadow NOTIFY paletteChanged)
-    Q_PROPERTY(QColor scrim READ scrim NOTIFY paletteChanged)
     Q_PROPERTY(QColor surfaceTint READ surfaceTint NOTIFY paletteChanged)
-    Q_PROPERTY(QColor sourceColor READ sourceColor NOTIFY paletteChanged)
 
-    Q_PROPERTY(bool isLight READ isLight NOTIFY paletteChanged)
     Q_PROPERTY(bool fromShell READ fromShell NOTIFY paletteChanged)
     // "shell" follows Dux Modular Shell's light/dark, or "light" / "dark".
     Q_PROPERTY(QString preference READ preference WRITE setPreference NOTIFY paletteChanged)
@@ -72,7 +67,6 @@ class DmsTheme : public QObject {
     Q_PROPERTY(QString fontFamily READ fontFamily NOTIFY typographyChanged)
     Q_PROPERTY(QString monoFontFamily READ monoFontFamily NOTIFY typographyChanged)
     Q_PROPERTY(QString displayFontFamily READ displayFontFamily NOTIFY typographyChanged)
-    Q_PROPERTY(QString iconFontFamily READ iconFontFamily CONSTANT)
     Q_PROPERTY(qreal fontScale READ fontScale NOTIFY typographyChanged)
     Q_PROPERTY(int fontWeight READ fontWeight NOTIFY typographyChanged)
 
@@ -115,7 +109,6 @@ public:
     QColor primaryContainer() const { return color(QStringLiteral("primary_container")); }
     QColor onPrimaryContainer() const { return color(QStringLiteral("on_primary_container")); }
     QColor secondary() const { return color(QStringLiteral("secondary")); }
-    QColor onSecondary() const { return color(QStringLiteral("on_secondary")); }
     QColor secondaryContainer() const { return color(QStringLiteral("secondary_container")); }
     QColor onSecondaryContainer() const { return color(QStringLiteral("on_secondary_container")); }
     QColor tertiary() const { return color(QStringLiteral("tertiary")); }
@@ -127,7 +120,6 @@ public:
     QColor errorContainer() const { return color(QStringLiteral("error_container")); }
     QColor onErrorContainer() const { return color(QStringLiteral("on_error_container")); }
     QColor background() const { return color(QStringLiteral("background")); }
-    QColor onBackground() const { return color(QStringLiteral("on_background")); }
     QColor surface() const { return color(QStringLiteral("surface")); }
     QColor onSurface() const { return color(QStringLiteral("on_surface")); }
     QColor surfaceVariant() const { return color(QStringLiteral("surface_variant")); }
@@ -147,14 +139,12 @@ public:
     QColor shadow() const { return color(QStringLiteral("shadow")); }
     QColor scrim() const { return color(QStringLiteral("scrim")); }
     QColor surfaceTint() const { return color(QStringLiteral("surface_tint")); }
-    QColor sourceColor() const { return color(QStringLiteral("source_color")); }
 
     bool isLight() const { return m_isLight; }
     bool fromShell() const { return m_fromShell; }
     QString fontFamily() const { return m_fontFamily; }
     QString monoFontFamily() const { return m_monoFontFamily; }
     QString displayFontFamily() const { return m_displayFontFamily; }
-    QString iconFontFamily() const { return m_iconFontFamily; }
     qreal fontScale() const { return m_fontScale; }
     int fontWeight() const { return m_fontWeight; }
     qreal shapeScale() const { return m_shapeScale; }
@@ -176,19 +166,10 @@ public:
     QVariantMap shellSettings() const { return m_shellSettings; }
     Q_INVOKABLE QVariantMap springPreset(const QString &name) const;
 
-    // Shape.js radius(token): xxs 2, xs 4, s 8, m 12, l 16, lIncreased 20, xl 28, xlIncreased 32, xxl 48.
-    Q_INVOKABLE qreal radius(const QString &token) const;
-    // Shape.js fullRadius(): half the short side, scaled.
-    Q_INVOKABLE qreal fullRadius(qreal width, qreal height) const;
-    // Shape.js buttonCorner() + radius().
-    Q_INVOKABLE qreal buttonRadius(qreal width, qreal height, qreal sizeHeight, bool pressed, bool round) const;
-    Q_INVOKABLE QColor withAlpha(const QColor &c, qreal alpha) const;
-
     // For screenshots/tests: force a mode instead of following the shell.
     void setForcedMode(const QString &mode);
     QString preference() const;
     void setPreference(const QString &pref);
-    static void setIconFontFamily(const QString &family);
 
 signals:
     void paletteChanged();
@@ -214,7 +195,6 @@ private:
     QString m_fontFamily;
     QString m_monoFontFamily;
     QString m_displayFontFamily;
-    QString m_iconFontFamily;
     qreal m_fontScale = 1.0;
     int m_fontWeight = 400;
     qreal m_shapeScale = 1.0;

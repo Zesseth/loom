@@ -1453,7 +1453,7 @@ DFlickable {
                       + "Protocol notes from roon-api-reverse-engineering (MIT), deep-roon-mcp (Apache-2.0) and rust-roon-api (MIT). "
                       + (Roon.arcMode ? "Audio by FFmpeg (LGPL-2.1-or-later), Apple's ALAC decoder (Apache-2.0), soxr (LGPL-2.1-or-later), bs2b (MIT), PipeWire (MIT) and alsa-lib (LGPL-2.1-or-later). "
                                       : "Built-in audio output by raat-endpoint (GPL-3.0-or-later). ")
-                      + "Looks follow Dux Modular Shell (MIT) and Material 3 Expressive.\n\n"
+                      + "Built with Dux Modular Shell's dux-qml-common (MIT) and dux-qt-runtime (LGPL-3.0), after dux-music by Marlon Kranz (MIT). Looks follow Material 3 Expressive.\n\n"
                       + "App icon: Lucide Spool (ISC). Icons: Material Symbols (Apache-2.0). Font: DM Serif Display (OFL).\n\n"
                       + "Licensed GPL-3.0-or-later. Source: github.com/noas-slopware/loom"
             }
