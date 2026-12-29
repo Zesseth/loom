@@ -8,25 +8,17 @@ import qs.DCommon.Widgets
 DFlickable {
     id: root
     property alias title: head.title
-    property alias actions: actionRow.data
+    property alias actions: head.actions
     default property alias body: col.data
     readonly property real margin: Style.spacingXL
-    contentHeight: col.y + col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.y + col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
 
-    // Compact windows: the actions go under a title they have no room beside.
-    readonly property bool stacked: Ui.compact && actionRow.width > 0
-    PageHeader { id: head; x: root.margin; bottomPadding: Style.spacingM }
-    Row {
-        id: actionRow
-        x: root.stacked ? root.margin : root.width - root.margin - width
-        y: root.stacked ? head.height : (head.height - Style.spacingM - height) / 2
-        spacing: Style.spacingS
-    }
+    PageHeader { id: head; x: root.margin; width: root.width - root.margin * 2; bottomPadding: Style.spacingL }
     Column {
         id: col
         x: root.margin
-        y: head.height + (root.stacked ? actionRow.height + Style.spacingM : 0)
+        y: head.height
         width: root.width - root.margin * 2
         spacing: 2
     }
