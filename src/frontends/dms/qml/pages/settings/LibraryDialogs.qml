@@ -92,14 +92,21 @@ Item {
                     required property var modelData
                     required property int index
                     width: unmerge.availableWidth
-                    height: 64
+                    // On a phone the two names stand on lines of their own: beside each other they ran into the button.
+                    readonly property bool stacked: Ui.compact
+                    readonly property real room: width - Style.spacingL * 2 - unmergeBtn.width - Style.spacingS
+                    readonly property real nameWidth: stacked ? room - arrow.width - Style.spacingS * 2 - 40 : (room - arrow.width - Style.spacingS * 4 - 80) / 2
+                    height: stacked ? 112 : 64
                     interactive: false
                     first: index === 0
                     last: index === unmerge.rows.length - 1
-                    Who { id: src; o: ur.modelData.source; round: unmerge.kind === "artist"; nameWidth: Math.max(60, (ur.width - 260) / 2); anchors.verticalCenter: parent.verticalCenter }
-                    DIcon { id: arrow; size: Style.iconSize; anchors.left: src.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "arrow_forward"; color: Style.onSurfaceVariant }
-                    Who { anchors.left: arrow.right; anchors.leftMargin: Style.spacingS; o: ur.modelData.target; round: unmerge.kind === "artist"; nameWidth: Math.max(60, (ur.width - 260) / 2); anchors.verticalCenter: parent.verticalCenter }
-                    LoomButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: "Unmerge"; buttonHeight: Style.buttonHeightXS
+                    Who { id: src; o: ur.modelData.source; round: unmerge.kind === "artist"; nameWidth: ur.nameWidth
+                        x: ur.stacked ? arrow.width + Style.spacingS : 0; y: ur.stacked ? Style.spacingM : (parent.height - height) / 2 }
+                    DIcon { id: arrow; size: Style.iconSize; name: "arrow_forward"; color: Style.onSurfaceVariant
+                        x: ur.stacked ? 0 : src.width + Style.spacingS; y: ur.stacked ? tgt.y + (tgt.height - height) / 2 : (parent.height - height) / 2 }
+                    Who { id: tgt; o: ur.modelData.target; round: unmerge.kind === "artist"; nameWidth: ur.nameWidth
+                        x: arrow.x + arrow.width + Style.spacingS; y: ur.stacked ? parent.height - height - Style.spacingM : (parent.height - height) / 2 }
+                    LoomButton { id: unmergeBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: "Unmerge"; buttonHeight: Style.buttonHeightXS
                         onClicked: Roon.muse("unmerge", { kind: unmerge.kind, sources: [ur.modelData.source.oid] }) }
                 }
             }

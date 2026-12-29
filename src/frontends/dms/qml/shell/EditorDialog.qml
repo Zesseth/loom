@@ -203,21 +203,25 @@ LoomDialog {
                 required property int index
                 readonly property var u: root.info[modelData]
                 readonly property string cur: root.draft[modelData] ? root.draft[modelData].pref : ""
+                // The artwork has a third choice: on a phone the three take a line of their own, under the name.
+                readonly property bool stacked: Ui.compact && modelData === "mainImage"
                 width: prefCol.width
-                height: 52
+                height: stacked ? 88 : 52
                 interactive: false
                 first: index === 0
-                LineText { anchors.left: parent.left; anchors.right: prOpts.left; anchors.verticalCenter: parent.verticalCenter; text: pr.modelData === "mainImage" ? "Artwork" : (pr.u ? pr.u.label || "" : "") }
+                LineText { anchors.left: parent.left; anchors.right: pr.stacked ? prClear.left : prOpts.left; anchors.verticalCenter: pr.stacked ? prClear.verticalCenter : parent.verticalCenter; text: pr.modelData === "mainImage" ? "Artwork" : (pr.u ? pr.u.label || "" : "") }
                 Row {
                     id: prOpts
-                    anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    x: parent.width - width - (prClear.visible && !pr.stacked ? prClear.width + spacing : 0)
+                    y: pr.stacked ? parent.height - height - Style.spacingS : (parent.height - height) / 2
                     spacing: Style.spacingXS
                     Repeater {
                         model: (pr.modelData === "mainImage" ? [{ t: "Prefer Roon", p: "meta" }, { t: "Prefer file", p: "file" }, { t: "Prefer best", p: "base" }] : [{ t: "Prefer Roon", p: "meta" }, { t: "Prefer file", p: "file" }])
                         delegate: LoomButton { required property var modelData; variant: pr.cur === modelData.p ? "tonal" : "text"; text: modelData.t; buttonHeight: Style.buttonHeightXS; onClicked: root.setEntry(pr.modelData, { pref: modelData.p }) }
                     }
-                    LoomIconButton { visible: pr.cur !== ""; iconName: "check"; tooltipText: "Clear"; buttonSize: 32; onClicked: root.setEntry(pr.modelData, undefined) }
                 }
+                LoomIconButton { id: prClear; anchors.right: parent.right; y: pr.stacked ? Style.spacingS : (parent.height - height) / 2
+                    visible: pr.cur !== ""; iconName: "check"; tooltipText: "Clear"; buttonSize: 32; onClicked: root.setEntry(pr.modelData, undefined) }
             }
         }
         LineText { visible: root.isTrack && !!root.info.importDate; topPadding: Style.spacingM; text: "Import date"; font.weight: Style.fontWeightMedium }

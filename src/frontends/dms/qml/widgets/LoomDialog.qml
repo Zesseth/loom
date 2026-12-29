@@ -27,10 +27,10 @@ DialogFrame {
     // Screenshot hook: the body scrolled to its end, and kept there while the body fills in.
     function scrollToEnd() { const v = view(); v.contentY = Qt.binding(() => Math.max(0, v.contentHeight - v.height)); }
 
-    padding: 0
     height: Math.min(implicitHeight, parent ? parent.height - Style.spacingL * 2 : implicitHeight)
     contentItem: DDialog {
         id: dialog
+        padding: 0                      // the popup's own, so availableWidth is the body's width
         title: root.heading
         popout: root.heading === ""     // no heading, no header
         closeEnabled: false             // Escape is the popup's

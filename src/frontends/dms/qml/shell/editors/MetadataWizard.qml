@@ -44,10 +44,10 @@ LoomDialog {
         visible: root.mode === "autofind" && !root.manual
         width: parent.width
         spacing: Style.spacingS
-        LineText { text: "Automatically detecting your album"; font.pixelSize: Style.fontSizeXLarge }
+        LineText { width: parent.width; text: "Automatically detecting your album"; font.pixelSize: Style.fontSizeXLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LoadingState { compact: true; visible: root.idf.status === "InProgress"; width: parent.width }
-        LineText { visible: root.idf.status === "Success"; text: "Please check if your album is below. If so, select it to continue."; color: Style.onSurfaceVariant }
-        LineText { visible: !!(root.idf.error || (root.idf.status && root.idf.status !== "Success" && root.idf.status !== "InProgress")); text: "Error while trying to detect your album: " + (root.idf.error || root.idf.status || ""); color: Style.error }
+        LineText { width: parent.width; visible: root.idf.status === "Success"; text: "Please check if your album is below. If so, select it to continue."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; visible: !!(root.idf.error || (root.idf.status && root.idf.status !== "Success" && root.idf.status !== "InProgress")); text: "Error while trying to detect your album: " + (root.idf.error || root.idf.status || ""); color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         Column {
             width: parent.width
             spacing: 2
@@ -61,8 +61,8 @@ LoomDialog {
         visible: root.searching
         width: parent.width
         spacing: Style.spacingS
-        LineText { text: "Manually search for your album"; font.pixelSize: Style.fontSizeXLarge }
-        LineText { text: "Give us some clues to help find your album."; color: Style.onSurfaceVariant }
+        LineText { width: parent.width; text: "Manually search for your album"; font.pixelSize: Style.fontSizeXLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Give us some clues to help find your album."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         Row {
             width: parent.width
             spacing: Style.spacingS
@@ -76,8 +76,8 @@ LoomDialog {
             LineText { text: "Use file tag info"; anchors.verticalCenter: parent.verticalCenter }
             DToggle { checked: !!root.idf.useFileTags; onToggled: on => Roon.muse("identifyUseFileTags", { on: on }) }
         }
-        LineText { id: sErr; visible: text !== ""; color: Style.error }
-        LineText { visible: root.mode === "search" && root.idf.searchStatus === "NetworkError"; text: "Please check your network connection and try again."; color: Style.error }
+        LineText { id: sErr; width: parent.width; visible: text !== ""; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; visible: root.mode === "search" && root.idf.searchStatus === "NetworkError"; text: "Please check your network connection and try again."; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         EmptyState { compact: true; visible: root.mode === "search" && root.idf.searchStatus === "Success" && (root.idf.list || []).length === 0; width: parent.width; icon: "search_off"; text: "No results found." }
         Row {
             visible: root.mode === "search" && (root.idf.list || []).length > 0
@@ -127,8 +127,8 @@ LoomDialog {
                 }
             }
         }
-        LineText { text: "Let's make sure everything is in order"; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
-        LineText { text: "Match your files with the correct metadata track"; color: Style.onSurfaceVariant }
+        LineText { width: parent.width; text: "Let's make sure everything is in order"; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Match your files with the correct metadata track"; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         Column {
             width: parent.width
             spacing: 2
