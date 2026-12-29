@@ -38,7 +38,7 @@ DFlickable {
     Keys.onEscapePressed: if (selecting) closeSelection()
     SelectionBar { parent: root.parent; sel: homeSel.state; visible: homeSel.active }
 
-    function openStatsMore(kind) { statsMore.openFor(kind); }
+    function openStatsMore(kind) { statsMore.get().openFor(kind); }
     Component.onCompleted: Roon.loadHome()
     contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
@@ -641,7 +641,7 @@ DFlickable {
                         font.pixelSize: Style.fontSizeDisplay
                         renderType: Text.QtRendering
                         color: Style.primary
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.show(0, listenCard.dayCount - 1) }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.get().show(0, listenCard.dayCount - 1) }
                     }
                     LineText { text: "Time listened last 4 weeks"; color: Style.onSurfaceVariant }
                 }
@@ -679,7 +679,7 @@ DFlickable {
                                     anchors.fill: parent; anchors.margins: -6
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: details.show(wk.startDay, wk.startDay + (wk.modelData.days || []).length - 1)
+                                    onClicked: details.get().show(wk.startDay, wk.startDay + (wk.modelData.days || []).length - 1)
                                 }
                                 Loader { active: barArea.containsMouse; sourceComponent: Item { LoomTooltip { target: bar; text: wk.weekName + ": " + root.hm(wk.modelData.minutes) } } }
                             }
@@ -709,7 +709,7 @@ DFlickable {
                                             hoverEnabled: true
                                             enabled: day.modelData > 0
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: details.show(wk.startDay + day.index, wk.startDay + day.index)
+                                            onClicked: details.get().show(wk.startDay + day.index, wk.startDay + day.index)
                                         }
                                         Loader { active: dayArea.containsMouse; sourceComponent: Item { LoomTooltip { target: day; text: root.hm(day.modelData) } } }
                                     }
@@ -776,7 +776,7 @@ DFlickable {
                     // Distinct hues for the slices (Roon's graph palette is a set of separate colours): the accent turned round the colour wheel.
                     readonly property var colors: [0, 0.16, 0.33, 0.5, 0.66, 0.83].map(d => Qt.hsla((Style.primary.hslHue + d) % 1, Math.max(0.45, Style.primary.hslSaturation), Style.isLightMode ? 0.45 : 0.65, 1))
                     LineText { id: genreTitle; x: Style.spacingL; y: Style.spacingL; text: "Genres"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
-                    LoomButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "More"; onClicked: statsMore.openFor("genres") }
+                    LoomButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "More"; onClicked: statsMore.get().openFor("genres") }
                     Column {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: genreTitle.y + genreTitle.height + (parent.height - genreTitle.y - genreTitle.height - height) / 2
@@ -828,7 +828,7 @@ DFlickable {
                                         text: leg.modelData.isOther ? "Other" : leg.modelData.title
                                         font.pixelSize: Style.fontSizeSmall
                                         color: Style.onSurfaceVariant
-                                        onActivated: leg.modelData.isOther ? statsMore.openFor("genres") : root.openGenre(leg.modelData.title)
+                                        onActivated: leg.modelData.isOther ? statsMore.get().openFor("genres") : root.openGenre(leg.modelData.title)
                                     }
                                 }
                             }
@@ -851,7 +851,7 @@ DFlickable {
                         LoomButton {
                             anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM
                             variant: "text"; buttonHeight: Style.buttonHeightXS; text: "More"
-                            onClicked: statsMore.openFor(topCard.modelData.round ? "artists" : "albums")
+                            onClicked: statsMore.get().openFor(topCard.modelData.round ? "artists" : "albums")
                         }
                         Column {
                             x: Style.spacingL; y: Style.spacingL
@@ -1115,19 +1115,23 @@ DFlickable {
         }
     }
     // Roon's MORE on the listening stats: the full top lists, each with its own period.
-    StatsMoreDialog {
+    Lazy {
         id: statsMore
-        onOpenAlbum: key => root.openAlbum(key)
-        onOpenArtist: key => root.openArtist(key)
-        onOpenGenre: name => root.openGenre(name)
+        StatsMoreDialog {
+            onOpenAlbum: key => root.openAlbum(key)
+            onOpenArtist: key => root.openArtist(key)
+            onOpenGenre: name => root.openGenre(name)
+        }
     }
-    // A span of the calendar: Roon's listening details.
-    ListeningDetailsDialog {
+    // A span of the calendar: Roon's listening details.get().
+    Lazy {
         id: details
-        onOpenAlbum: key => root.openAlbum(key)
-        onOpenArtist: key => root.openArtist(key)
-        onOpenGenre: name => root.openGenre(name)
+        ListeningDetailsDialog {
+            onOpenAlbum: key => root.openAlbum(key)
+            onOpenArtist: key => root.openArtist(key)
+            onOpenGenre: name => root.openGenre(name)
+        }
     }
     // Screenshot hook: the details of the last week.
-    function shotDetails() { const w = listenCard.weeks.length; if (w) details.show(listenCard.firstDay(w - 1), listenCard.dayCount - 1); }
+    function shotDetails() { const w = listenCard.weeks.length; if (w) details.get().show(listenCard.firstDay(w - 1), listenCard.dayCount - 1); }
 }

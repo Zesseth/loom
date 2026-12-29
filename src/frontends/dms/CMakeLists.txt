@@ -76,6 +76,7 @@ qt_add_qml_module(loom-dms
         qml/widgets/ClipboardHelper.qml
         qml/widgets/DialogFrame.qml
         qml/widgets/LoomDialog.qml
+        qml/widgets/Lazy.qml
         qml/widgets/LoomPopup.qml
         qml/widgets/Scrim.qml
         qml/widgets/LoomTextField.qml

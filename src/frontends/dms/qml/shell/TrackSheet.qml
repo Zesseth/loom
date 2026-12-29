@@ -158,7 +158,7 @@ LoomPopup {
                     visible: !!root.file.path || (root.file.fileTags || []).length > 0
                     LoomButton { visible: !!root.file.path; variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "content_copy"; text: "Copy file path to clipboard"; onClicked: { sheetClip.copy(root.file.localPath || root.file.path); Roon.message("Copied to clipboard"); } }
                     LoomButton { visible: !!root.file.directory; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "folder_open"; text: "Open file location"; onClicked: Ui.openWeb("file://" + root.file.directory) }
-                    LoomButton { visible: (root.file.fileTags || []).length > 0; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "sell"; text: "File tags"; onClicked: fileTags.open() }
+                    LoomButton { visible: (root.file.fileTags || []).length > 0; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "sell"; text: "File tags"; onClicked: fileTags.get().open() }
                 }
                 LoomButton {
                     visible: !!root.s.url
@@ -256,20 +256,23 @@ LoomPopup {
         }
     }
     // Roon's "File tags" (dialog_file_tags): the file's own tags.
-    LoomDialog {
+    Lazy {
         id: fileTags
-        heading: "File tags"
-        dialogWidth: 440
-        Repeater {
-            model: root.file.fileTags || []
-            delegate: Row {
-                required property var modelData
-                width: parent.width
-                spacing: Style.spacingM
-                LineText { width: 140; text: modelData.key || ""; color: Style.onSurfaceVariant }
-                LineText { width: parent.width - 140 - Style.spacingM; text: modelData.value || ""; wrapMode: Text.WrapAnywhere }
+        LoomDialog {
+            id: fileTags
+            heading: "File tags"
+            dialogWidth: 440
+            Repeater {
+                model: root.file.fileTags || []
+                delegate: Row {
+                    required property var modelData
+                    width: parent.width
+                    spacing: Style.spacingM
+                    LineText { width: 140; text: modelData.key || ""; color: Style.onSurfaceVariant }
+                    LineText { width: parent.width - 140 - Style.spacingM; text: modelData.value || ""; wrapMode: Text.WrapAnywhere }
+                }
             }
+            buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: fileTags.close() } ]
         }
-        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: fileTags.close() } ]
     }
 }

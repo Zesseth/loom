@@ -29,13 +29,13 @@ Item {
         enabled: root.enabled
         radius: root.toolbarHeight > 0 ? Style.fullRadius(width, height) : Style.cornerRadiusXS
         color: Style.chipSurfaceNested
-        border.width: visualFocus || menu.visible ? Style.outlineWidthFocused : Style.outlineWidth
-        border.color: visualFocus || menu.visible ? Style.primary : Style.outlineVariant
+        border.width: visualFocus || menu.shown ? Style.outlineWidthFocused : Style.outlineWidth
+        border.color: visualFocus || menu.shown ? Style.primary : Style.outlineVariant
         opacity: enabled ? 1 : 0.38
         Accessible.role: Accessible.ComboBox
         Accessible.name: root.shownLabel
-        onClicked: menu.open()
-        Keys.onDownPressed: menu.open()
+        onClicked: menu.get().open()
+        Keys.onDownPressed: menu.get().open()
         StateLayer { control: trigger; disabled: !trigger.enabled }
         LineText {
             anchors.left: parent.left
@@ -53,14 +53,15 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             name: "arrow_drop_down"
             color: Style.onSurfaceVariant
-            rotation: menu.visible ? 180 : 0
+            rotation: menu.shown ? 180 : 0
         }
     }
-    ActionMenu {
+    Lazy {
         id: menu
-        parent: root
-        y: root.height + 2
-        items: root.options.map((o, i) => ({ text: o.label !== undefined ? String(o.label) : String(o.value), action: String(i), checked: o.value === root.value }))
-        onTriggered: a => root.choose(root.options[parseInt(a)].value)
+        ActionMenu {
+            y: root.height + 2
+            items: root.options.map((o, i) => ({ text: o.label !== undefined ? String(o.label) : String(o.value), action: String(i), checked: o.value === root.value }))
+            onTriggered: a => root.choose(root.options[parseInt(a)].value)
+        }
     }
 }

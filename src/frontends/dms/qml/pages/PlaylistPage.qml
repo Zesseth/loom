@@ -9,7 +9,7 @@ import qs.DCommon.Common
 LibraryListPage {
     id: root
     objectName: "playlistPage"
-    function openImproverHook() { improverItems.begin("1003", "Missing track found"); }
+    function openImproverHook() { improverItems.get().begin("1003", "Missing track found"); }
     signal trackMenu(string oid, var anchorItem, var hint)
     signal itemMenu(string kind, string oid, var anchorItem, var hint)
     readonly property var info: Roon.playlistInfo
@@ -17,7 +17,7 @@ LibraryListPage {
     property Item moreButton: null
     // Screenshot hooks.
     function openPlaylistMenu() { if (moreButton) root.itemMenu("playlist", root.info.oid || "", moreButton, { play: false, title: root.info.title }); }
-    function openImprove() { improveDialog.open(); }
+    function openImprove() { improveDialog.get().open(); }
     rows: Roon.list("playlist")
     // Roon's playlist filter (track / artist / album text) and column chooser, through the list page's hooks.
     property string filterText: ""
@@ -86,7 +86,7 @@ LibraryListPage {
                   buttonHeight: Style.buttonHeightS
                   iconName: "auto_fix_high"
                   text: (root.improver.total || 0) > 0 ? "Improve (" + root.improver.total + ")" : "Improve"
-                  onClicked: improveDialog.open()
+                  onClicked: improveDialog.get().open()
               }
               LoomButton {
                   Accessible.name: "Select"
@@ -148,89 +148,92 @@ LibraryListPage {
         LoadingState { visible: !!root.rows && !!root.rows.loading && root.rows.count === 0 && !!root.info.oid; width: root.width - Style.spacingXL * 2 }
       }
     }
-    ImproverDialog { id: improverItems }
+    Lazy { id: improverItems; ImproverDialog {} }
 
-    LoomDialog {
+    Lazy {
         id: improveDialog
-        dialogWidth: 480
-        onAboutToShow: if (root.info.oid) Roon.loadPlaylistImprover(root.info.oid)
-        onClosed: if (root.info.oid) Roon.releasePlaylistImprover(root.info.oid)
+        LoomDialog {
+            id: improveDialog
+            dialogWidth: 480
+            onAboutToShow: if (root.info.oid) Roon.loadPlaylistImprover(root.info.oid)
+            onClosed: if (root.info.oid) Roon.releasePlaylistImprover(root.info.oid)
 
-        readonly property var categories: [
-            { icon: "warning", title: "Unavailable tracks", count: root.improver.unavailable || 0, zero: "0 missing tracks found", one: "1 missing track found", many: " missing tracks found", label: "Missing track found" },
-            { icon: "high_quality", title: "Upgrade quality", count: root.improver.quality || 0, zero: "0 quality upgrades found", one: "1 quality upgrade found", many: " quality upgrades found", label: "Upgrade quality" },
-            { icon: "filter_none", title: "Remove duplicates", count: root.improver.duplicates || 0, zero: "0 duplicate tracks found", one: "1 duplicate track found", many: " duplicate tracks found", label: "Duplicate track will be removed" },
-            { icon: "library_music", title: "Match to library", count: root.improver.library || 0, zero: "0 tracks matched to your library", one: "1 track matched to your library", many: " tracks matched to your library", label: "Matched to library" }
-        ]
+            readonly property var categories: [
+                { icon: "warning", title: "Unavailable tracks", count: root.improver.unavailable || 0, zero: "0 missing tracks found", one: "1 missing track found", many: " missing tracks found", label: "Missing track found" },
+                { icon: "high_quality", title: "Upgrade quality", count: root.improver.quality || 0, zero: "0 quality upgrades found", one: "1 quality upgrade found", many: " quality upgrades found", label: "Upgrade quality" },
+                { icon: "filter_none", title: "Remove duplicates", count: root.improver.duplicates || 0, zero: "0 duplicate tracks found", one: "1 duplicate track found", many: " duplicate tracks found", label: "Duplicate track will be removed" },
+                { icon: "library_music", title: "Match to library", count: root.improver.library || 0, zero: "0 tracks matched to your library", one: "1 track matched to your library", many: " tracks matched to your library", label: "Matched to library" }
+            ]
 
-        heading: "Improve playlist"
-        bodySpacing: Style.spacingL
-        LineText {
-            width: parent.width
-            color: Style.onSurfaceVariant
-            wrapMode: Text.WordWrap
-            elide: Text.ElideNone
-            text: root.improver.loading ? "Checking " + (root.info.title || "playlist") + "…"
-                : root.improver.failed ? "Roon couldn't look for improvements."
-                : (root.improver.total || 0) > 0 ? (root.improver.total + " improvements available for " + (root.info.title || "this playlist") + ".")
-                : "No improvements needed right now."
-        }
-        Column {
-            width: parent.width
-            spacing: 2
-            Repeater {
-                model: improveDialog.categories
-                delegate: ListRow {
-                    required property var modelData
-                    required property int index
-                    width: parent.width
-                    height: 72
-                    first: index === 0
-                    last: index === 3
-                    // A row with improvements starts Roon's improver overlay for that kind.
-                    interactive: modelData.count > 0
-                    onClicked: { improveDialog.close(); improverItems.begin(root.info.oid, modelData.label); }
-                    DIcon {
-                        id: catIcon
-                        size: Style.iconSize
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: modelData.icon
-                        color: modelData.count > 0 ? Style.primary : Style.onSurfaceVariant
-                    }
-                    Column {
-                        anchors.left: catIcon.right
-                        anchors.leftMargin: Style.spacingM
-                        anchors.right: catBadge.left
-                        anchors.rightMargin: Style.spacingM
-                        anchors.verticalCenter: parent.verticalCenter
-                        LineText { width: parent.width; text: modelData.title; font.weight: Style.fontWeightMedium }
-                        LineText {
-                            width: parent.width
-                            font.pixelSize: Style.fontSizeSmall
-                            color: Style.onSurfaceVariant
-                            text: modelData.count === 1 ? modelData.one : modelData.count > 1 ? modelData.count + modelData.many : modelData.zero
+            heading: "Improve playlist"
+            bodySpacing: Style.spacingL
+            LineText {
+                width: parent.width
+                color: Style.onSurfaceVariant
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+                text: root.improver.loading ? "Checking " + (root.info.title || "playlist") + "…"
+                    : root.improver.failed ? "Roon couldn't look for improvements."
+                    : (root.improver.total || 0) > 0 ? (root.improver.total + " improvements available for " + (root.info.title || "this playlist") + ".")
+                    : "No improvements needed right now."
+            }
+            Column {
+                width: parent.width
+                spacing: 2
+                Repeater {
+                    model: improveDialog.categories
+                    delegate: ListRow {
+                        required property var modelData
+                        required property int index
+                        width: parent.width
+                        height: 72
+                        first: index === 0
+                        last: index === 3
+                        // A row with improvements starts Roon's improver overlay for that kind.
+                        interactive: modelData.count > 0
+                        onClicked: { improveDialog.close(); improverItems.get().begin(root.info.oid, modelData.label); }
+                        DIcon {
+                            id: catIcon
+                            size: Style.iconSize
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: modelData.icon
+                            color: modelData.count > 0 ? Style.primary : Style.onSurfaceVariant
                         }
-                    }
-                    Rectangle {
-                        id: catBadge
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.max(28, badgeLbl.implicitWidth + 16)
-                        height: 28
-                        radius: 14
-                        color: modelData.count > 0 ? Style.primaryContainer : Style.chipSurfaceNested
-                        LineText {
-                            id: badgeLbl
-                            anchors.centerIn: parent
-                            text: modelData.count
-                            font.pixelSize: Style.fontSizeSmall
-                            font.weight: Style.fontWeightMedium
-                            color: modelData.count > 0 ? Style.onPrimaryContainer : Style.onSurfaceVariant
+                        Column {
+                            anchors.left: catIcon.right
+                            anchors.leftMargin: Style.spacingM
+                            anchors.right: catBadge.left
+                            anchors.rightMargin: Style.spacingM
+                            anchors.verticalCenter: parent.verticalCenter
+                            LineText { width: parent.width; text: modelData.title; font.weight: Style.fontWeightMedium }
+                            LineText {
+                                width: parent.width
+                                font.pixelSize: Style.fontSizeSmall
+                                color: Style.onSurfaceVariant
+                                text: modelData.count === 1 ? modelData.one : modelData.count > 1 ? modelData.count + modelData.many : modelData.zero
+                            }
+                        }
+                        Rectangle {
+                            id: catBadge
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.max(28, badgeLbl.implicitWidth + 16)
+                            height: 28
+                            radius: 14
+                            color: modelData.count > 0 ? Style.primaryContainer : Style.chipSurfaceNested
+                            LineText {
+                                id: badgeLbl
+                                anchors.centerIn: parent
+                                text: modelData.count
+                                font.pixelSize: Style.fontSizeSmall
+                                font.weight: Style.fontWeightMedium
+                                color: modelData.count > 0 ? Style.onPrimaryContainer : Style.onSurfaceVariant
+                            }
                         }
                     }
                 }
             }
+            LoomButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: improveDialog.close() }
         }
-        LoomButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: improveDialog.close() }
     }
 }

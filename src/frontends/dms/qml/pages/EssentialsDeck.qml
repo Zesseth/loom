@@ -119,7 +119,7 @@ LoomPopup {
                     onActivated: { root.close(); root.openAlbum(root.card.albumKey); }
                 }
                 LineText { width: parent.width; visible: text !== ""; text: root.card.subtitle || ""; color: Style.onSurfaceVariant }
-                LinkText { visible: !!root.card.sharedBy; text: root.card.sharedBy || ""; color: Style.primary; font.pixelSize: Style.fontSizeSmall; onActivated: dropsInfo.open() }
+                LinkText { visible: !!root.card.sharedBy; text: root.card.sharedBy || ""; color: Style.primary; font.pixelSize: Style.fontSizeSmall; onActivated: dropsInfo.get().open() }
             }
             LoomIconButton {
                 visible: !!root.deck.listenLaterSupported && !!root.card.listenLaterReady
@@ -151,5 +151,5 @@ LoomPopup {
         }
         LineText { width: parent.width; text: "Drops play on this device, not through your Roon zone."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap }
     }
-    DropsInfoDialog { id: dropsInfo }
+    Lazy { id: dropsInfo; DropsInfoDialog {} }
 }

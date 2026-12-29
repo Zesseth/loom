@@ -58,7 +58,7 @@ Column {
     function toggleValue(column, value) {
         if (value.kind === "range") {
             const cur = root.applied.find(x => x.column === value.id);
-            moreDialog.openRange(value.id, root.rangeNames[value.id] || String(value.text).replace("…", ""),
+            moreDialog.get().openRange(value.id, root.rangeNames[value.id] || String(value.text).replace("…", ""),
                                  value.rangeMin || 1, value.rangeMax || 50, cur ? (cur.min || 0) : 0, cur ? (cur.max || 0) : 0);
             return;
         }
@@ -122,7 +122,7 @@ Column {
                 iconName: root.focusOpen ? "expand_more" : "chevron_right"
                 buttonHeight: Style.buttonHeightXS
                 // Roon's small screens: Focus opens the page's mini-focus dialog.
-                onClicked: root.narrow ? miniFocus.open() : root.focusOpen = !root.focusOpen
+                onClicked: root.narrow ? miniFocus.get().open() : root.focusOpen = !root.focusOpen
             }
             LoomButton {
                 visible: root.hasHeart
@@ -173,7 +173,7 @@ Column {
                 text: "Create Smart Playlist"
                 iconName: "playlist_add"
                 buttonHeight: Style.buttonHeightXS
-                onClicked: smartDialog.open()
+                onClicked: smartDialog.get().open()
             }
                 LoomButton {
                     visible: !!Window.window.editingSmart && Window.window.editingSmart.page === root.page
@@ -235,7 +235,7 @@ Column {
         applied: root.applied
         modes: root.view.modes || ({})
         onValueClicked: (column, value) => root.toggleValue(column, value)
-        onMoreClicked: column => { moreDialog.column = column; moreDialog.open(); }
+        onMoreClicked: column => { moreDialog.get().column = column; moreDialog.get().open(); }
         onModeChosen: (column, mode) => {
             const m = Object.assign({}, root.view.modes || {});
             m[column] = mode;
@@ -260,41 +260,47 @@ Column {
         : root.view.favorites ? "Try turning off favorites"
         : root.applied.length > 0 ? "Try removing some focus criteria" : ""
 
-    FocusMoreDialog {
+    Lazy {
         id: moreDialog
-        parent: Overlay.overlay
-        applied: root.applied
-        onValueClicked: (column, value) => root.toggleValue(column, value)
-        onRangeChosen: (columnId, id, text, extra) => root.applyRange(columnId, id, text, extra)
-        onCleared: columnId => root.change({ focus: root.applied.filter(x => x.column !== columnId) })
+        FocusMoreDialog {
+            parent: Overlay.overlay
+            applied: root.applied
+            onValueClicked: (column, value) => root.toggleValue(column, value)
+            onRangeChosen: (columnId, id, text, extra) => root.applyRange(columnId, id, text, extra)
+            onCleared: columnId => root.change({ focus: root.applied.filter(x => x.column !== columnId) })
+        }
     }
-    FocusMiniDialog {
+    Lazy {
         id: miniFocus
-        parent: Overlay.overlay
-        page: root.page
-        sortable: root.tools !== null
-        canSmart: root.hasSmart && Roon.features.smartPlaylists
-        columns: Roon.focusPage === root.page ? Roon.focusColumns : []
-        applied: root.applied
-        modes: root.view.modes || ({})
-        onAboutToShow: Roon.watchFocusFor(root.page, true)
-        onClosed: if (!root.focusOpen) Roon.watchFocusFor(root.page, false)
-        onValueClicked: (column, value) => root.toggleValue(column, value)
-        onMoreClicked: column => { moreDialog.column = column; moreDialog.open(); }
-        onModeChosen: (column, mode) => { const m = Object.assign({}, root.view.modes || {}); m[column] = mode; root.change({ modes: m }); }
-        onSmartRequested: smartDialog.open()
+        FocusMiniDialog {
+            parent: Overlay.overlay
+            page: root.page
+            sortable: root.tools !== null
+            canSmart: root.hasSmart && Roon.features.smartPlaylists
+            columns: Roon.focusPage === root.page ? Roon.focusColumns : []
+            applied: root.applied
+            modes: root.view.modes || ({})
+            onAboutToShow: Roon.watchFocusFor(root.page, true)
+            onClosed: if (!root.focusOpen) Roon.watchFocusFor(root.page, false)
+            onValueClicked: (column, value) => root.toggleValue(column, value)
+            onMoreClicked: column => { moreDialog.get().column = column; moreDialog.get().open(); }
+            onModeChosen: (column, mode) => { const m = Object.assign({}, root.view.modes || {}); m[column] = mode; root.change({ modes: m }); }
+            onSmartRequested: smartDialog.get().open()
+        }
     }
-    SmartPlaylistDialog {
+    Lazy {
         id: smartDialog
-        parent: Overlay.overlay
-        applied: root.applied
-        page: root.page
-        noun: root.noun
-        onEditFocus: { if (root.narrow) miniFocus.open(); else root.focusOpen = true; }
+        SmartPlaylistDialog {
+            parent: Overlay.overlay
+            applied: root.applied
+            page: root.page
+            noun: root.noun
+            onEditFocus: { if (root.narrow) miniFocus.get().open(); else root.focusOpen = true; }
+        }
     }
     // Screenshot hooks (Main.showPage).
     function shotFocus() { root.focusOpen = true; }
-    function shotMini() { miniFocus.open(); }
+    function shotMini() { miniFocus.get().open(); }
     function shotApply(columnId, valueId) {
         const c = Roon.focusColumns.find(x => x.id === columnId);
         const v = c ? (c.all || c.values).find(x => x.id === valueId) || c.values[0] : null;
@@ -302,7 +308,7 @@ Column {
     }
     function shotMore(columnId) {
         const c = Roon.focusColumns.find(x => x.id === columnId);
-        if (c) { moreDialog.column = c; moreDialog.open(); }
+        if (c) { moreDialog.get().column = c; moreDialog.get().open(); }
     }
     function shotFilter(text) { root.filtering = true; root.change({ filter: text }); }
 }

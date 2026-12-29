@@ -90,7 +90,7 @@ Rectangle {
     }
     function shotSelectMenu() { selectMenu.open(); }
     function shotPlayMenu() { playButton.openMenu(); }
-    function shotConfirm(what) { if (what === "remove") removeDlg.open(); else if (what === "delete") deleteDlg.open(); }
+    function shotConfirm(what) { if (what === "remove") removeDlg.get().open(); else if (what === "delete") deleteDlg.get().open(); }
 
     // ---- look --------------------------------------------------------------------------------------------------------
     height: 56
@@ -211,7 +211,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             variant: "text"; buttonHeight: Style.buttonHeightS
             iconName: "playlist_remove"; text: root.bar.remove ? root.bar.remove.label : ""
-            onClicked: removeDlg.open()
+            onClicked: removeDlg.get().open()
         }
         LoomButton {
             visible: !!root.del
@@ -219,7 +219,7 @@ Rectangle {
             variant: "text"; buttonHeight: Style.buttonHeightS
             iconName: "delete"; text: root.del ? root.del.label : ""
             enabled: !!root.del && root.del.enabled !== false
-            onClicked: deleteDlg.open()
+            onClicked: deleteDlg.get().open()
         }
         LoomIconButton {
             anchors.verticalCenter: parent.verticalCenter
@@ -230,20 +230,24 @@ Rectangle {
     }
 
     // Roon's confirms (remove_click, confirm_and_delete_playlists / _tags): its title and text, its buttons.
-    ConfirmDialog {
+    Lazy {
         id: removeDlg
-        heading: root.bar.remove ? root.bar.remove.confirmTitle : ""
-        message: root.bar.remove ? root.bar.remove.confirmText : ""
-        confirmText: root.bar.remove && root.bar.remove.buttons === "DELETECANCEL" ? "Delete" : "Yes"
-        cancelText: root.bar.remove && root.bar.remove.buttons === "DELETECANCEL" ? "Cancel" : "No"
-        onConfirmed: root.remove()
+        ConfirmDialog {
+            heading: root.bar.remove ? root.bar.remove.confirmTitle : ""
+            message: root.bar.remove ? root.bar.remove.confirmText : ""
+            confirmText: root.bar.remove && root.bar.remove.buttons === "DELETECANCEL" ? "Delete" : "Yes"
+            cancelText: root.bar.remove && root.bar.remove.buttons === "DELETECANCEL" ? "Cancel" : "No"
+            onConfirmed: root.remove()
+        }
     }
-    ConfirmDialog {
+    Lazy {
         id: deleteDlg
-        heading: root.del ? root.del.confirmTitle : ""
-        message: root.del ? root.del.confirmText : ""
-        confirmText: root.del && root.del.buttons === "DELETECANCEL" ? "Delete" : "Yes"
-        cancelText: root.del && root.del.buttons === "DELETECANCEL" ? "Cancel" : "No"
-        onConfirmed: root.doDelete()
+        ConfirmDialog {
+            heading: root.del ? root.del.confirmTitle : ""
+            message: root.del ? root.del.confirmText : ""
+            confirmText: root.del && root.del.buttons === "DELETECANCEL" ? "Delete" : "Yes"
+            cancelText: root.del && root.del.buttons === "DELETECANCEL" ? "Cancel" : "No"
+            onConfirmed: root.doDelete()
+        }
     }
 }

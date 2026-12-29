@@ -45,7 +45,7 @@ LoomDialog {
         open();
     }
     function openPicker(bridged) {
-        picker.begin({ bridged: bridged, device: device.deviceOid || "", deviceName: bridged ? device.bridgedDeviceName : device.deviceName,
+        picker.get().begin({ bridged: bridged, device: device.deviceOid || "", deviceName: bridged ? device.bridgedDeviceName : device.deviceName,
                        product: bridged ? device.bridgedProduct : device.product });
     }
     onClosed: if (!committed) Roon.muse("zoneSetupCancel")
@@ -64,7 +64,7 @@ LoomDialog {
     component Head: LineText { font.weight: Style.fontWeightMedium }
     component Help: LineText { width: parent ? parent.width : 0; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
 
-    DevicePickerDialog { id: picker }
+    Lazy { id: picker; DevicePickerDialog {} }
 
     // ---- shared: the device this is for ---------------------------------------------------------
     LineText {

@@ -60,7 +60,7 @@ LoomDialog {
         Roon.muse("shareCardGenerate", a);
         page = 2;
     }
-    function leave() { if (page === 2 && !shared) leaveAsk.open(); else close(); }
+    function leave() { if (page === 2 && !shared) leaveAsk.get().open(); else close(); }
     onClosed: Roon.muse("shareCardClose")
     Connections {
         target: Tools
@@ -162,7 +162,7 @@ LoomDialog {
             spacing: Style.spacingS
             LineText { text: "Share lyrics"; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
             LineText { text: root.lyrics.length ? root.lyrics.length + " lines" : "No lyrics selected"; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-            LoomButton { variant: "text"; text: "Choose lyrics"; buttonHeight: Style.buttonHeightXS; onClicked: { Roon.muse("shareCardLyrics"); lyricsDlg.picked = root.lyrics.slice(); lyricsDlg.open(); } }
+            LoomButton { variant: "text"; text: "Choose lyrics"; buttonHeight: Style.buttonHeightXS; onClicked: { Roon.muse("shareCardLyrics"); lyricsDlg.get().picked = root.lyrics.slice(); lyricsDlg.get().open(); } }
         }
     }
 
@@ -205,25 +205,28 @@ LoomDialog {
         LoomButton { visible: root.page === 1; variant: "filled"; text: "Next"; enabled: !!root.sc.ready; onClicked: root.generate() },
         LoomButton { visible: root.page === 2; variant: "filled"; text: "Done"; onClicked: root.leave() }
     ]
-    ConfirmDialog { id: leaveAsk; heading: "Confirm"; message: "Are you sure you want to leave without sharing your image?"; confirmText: "Yes"; cancelText: "No"; onConfirmed: root.close() }
+    Lazy { id: leaveAsk; ConfirmDialog { heading: "Confirm"; message: "Are you sure you want to leave without sharing your image?"; confirmText: "Yes"; cancelText: "No"; onConfirmed: root.close() } }
     // dialog_share_track_lyrics: "Choose up to 8 lyrics", numbered picks.
-    LoomDialog {
+    Lazy {
         id: lyricsDlg
-        property var picked: []
-        heading: "Choose up to 8 lyrics"
-        bodySpacing: 2
-        Repeater {
-            model: root.sc.lyricsLines || []
-            delegate: ListRow {
-                required property string modelData
-                readonly property int pos: lyricsDlg.picked.indexOf(modelData)
-                width: lyricsDlg.availableWidth
-                height: 40
-                selected: pos >= 0
-                onClicked: { if (pos >= 0) lyricsDlg.picked = lyricsDlg.picked.filter(l => l !== modelData); else if (lyricsDlg.picked.length < 8) lyricsDlg.picked = lyricsDlg.picked.concat([modelData]); }
-                LineText { anchors.verticalCenter: parent.verticalCenter; text: (parent.pos >= 0 ? (parent.pos + 1) + ".  " : "") + modelData }
+        LoomDialog {
+            id: lyricsDlg
+            property var picked: []
+            heading: "Choose up to 8 lyrics"
+            bodySpacing: 2
+            Repeater {
+                model: root.sc.lyricsLines || []
+                delegate: ListRow {
+                    required property string modelData
+                    readonly property int pos: lyricsDlg.picked.indexOf(modelData)
+                    width: lyricsDlg.availableWidth
+                    height: 40
+                    selected: pos >= 0
+                    onClicked: { if (pos >= 0) lyricsDlg.picked = lyricsDlg.picked.filter(l => l !== modelData); else if (lyricsDlg.picked.length < 8) lyricsDlg.picked = lyricsDlg.picked.concat([modelData]); }
+                    LineText { anchors.verticalCenter: parent.verticalCenter; text: (parent.pos >= 0 ? (parent.pos + 1) + ".  " : "") + modelData }
+                }
             }
+            buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: lyricsDlg.close() }, LoomButton { variant: "filled"; text: "Continue"; onClicked: { root.lyrics = lyricsDlg.picked; lyricsDlg.close(); } } ]
         }
-        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: lyricsDlg.close() }, LoomButton { variant: "filled"; text: "Continue"; onClicked: { root.lyrics = lyricsDlg.picked; lyricsDlg.close(); } } ]
     }
 }

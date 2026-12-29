@@ -16,7 +16,7 @@ LoomDialog {
     function localPath(url) { let p = url.toString(); if (p.startsWith("file://")) p = decodeURIComponent(p.substring(7)); return p; }
     function take(path, failText) {
         if (path === "") { error = failText; return; }
-        if (exts.indexOf(String(path).split(".").pop().toLowerCase()) < 0) { bad.open(); return; }
+        if (exts.indexOf(String(path).split(".").pop().toLowerCase()) < 0) { bad.get().open(); return; }
         close();
         chosen({ path: path });
     }
@@ -74,10 +74,13 @@ LoomDialog {
         nameFilters: ["Images (*.jpg *.jpeg *.png)"]
         onAccepted: root.take(root.localPath(selectedFile), "Failed to load image from file browser")
     }
-    LoomDialog {
+    Lazy {
         id: bad
-        heading: "Warning"
-        LineText { width: parent.width; text: "The following files did not get added. Are they valid JPG or PNG files?"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: bad.close() } ]
+        LoomDialog {
+            id: bad
+            heading: "Warning"
+            LineText { width: parent.width; text: "The following files did not get added. Are they valid JPG or PNG files?"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: bad.close() } ]
+        }
     }
 }

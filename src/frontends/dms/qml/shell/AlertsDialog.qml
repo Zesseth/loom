@@ -95,22 +95,24 @@ LoomDialog {
                         iconName: "info"
                         iconSize: Style.iconSizeMedium
                         tooltipText: "More information"
-                        onClicked: infoPopup.opened ? infoPopup.close() : infoPopup.open()
+                        onClicked: infoPopup.shown ? infoPopup.item?.close() : infoPopup.get().open()
                     }
-                    LoomPopup {
+                    Lazy {
                         id: infoPopup
-                        sheet: false
-                        parent: infoBtn
-                        x: infoBtn.width - width
-                        y: infoBtn.height + Style.spacingXS
-                        width: Math.min(320, root.width - Style.spacingXL * 2)
-                        padding: Style.spacingM
-                        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-                        contentItem: LineText {
-                            text: row.it.detail || ""
-                            wrapMode: Text.WordWrap
-                            elide: Text.ElideNone
-                            font.pixelSize: Style.fontSizeSmall
+                        LoomPopup {
+                            sheet: false
+                            parent: infoBtn
+                            x: infoBtn.width - width
+                            y: infoBtn.height + Style.spacingXS
+                            width: Math.min(320, root.width - Style.spacingXL * 2)
+                            padding: Style.spacingM
+                            closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+                            contentItem: LineText {
+                                text: row.it.detail || ""
+                                wrapMode: Text.WordWrap
+                                elide: Text.ElideNone
+                                font.pixelSize: Style.fontSizeSmall
+                            }
                         }
                     }
                 }

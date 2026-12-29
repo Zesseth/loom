@@ -100,16 +100,16 @@ LoomDialog {
     // Manual backup: the same Core folder picker, no folder dialog around it. picked(entry, path) on Select.
     property bool pickOnly: false
     signal picked(string entry, string path)
-    function pickFolder(title) { pickOnly = true; pickTitle = title || "Choose folder to backup to"; picker.begin(); }
+    function pickFolder(title) { pickOnly = true; pickTitle = title || "Choose folder to backup to"; picker.get().begin(); }
     // pickOnly is the backup choosers: Roon lists the Core's Dropbox there, not for music folders.
     function listDrives() { Roon.muse("storageDrives", { dropbox: pickOnly }); }
     function openPicker() {
         pickTitle = "Choose music storage folder";
-        picker.begin();
+        picker.get().begin();
     }
     function openShare() {
-        picker.begin();
-        share.begin();
+        picker.get().begin();
+        share.get().begin();
     }
 
     heading: mode === "add" ? "Add storage location" : "Edit storage location"
@@ -240,225 +240,237 @@ LoomDialog {
     ]
 
     // --- the folder picker: the Core's own filesystem -------------------------------------------
-    LoomDialog {
+    Lazy {
         id: picker
-        property var drives: []
-        property string drive: ""
-        property string entry: ""        // the folder being shown
-        property string path: ""
-        property bool isRoot: true
-        property var entries: []
-        property var files: []           // Roon lists the folder's files too (name and size, not choosable)
-        property var trail: []           // folders entered on the way here (to go up)
-        property bool restricted: false
-        readonly property var driveOptions: drives.map(d => ({ value: d.oid, label: (String(d.title || "").trim() || "Drive") + (d.subtitle ? " (" + d.subtitle + ")" : "") + (d.error ? ": " + d.error : "") }))
-        readonly property var driveInfo: drives.find(d => d.oid === drive) || null
-        function begin() {
-            drives = []; drive = ""; entry = ""; path = ""; entries = []; files = []; trail = []; isRoot = true; restricted = false;
-            open();
-            root.listDrives();
-        }
-        function pickDrive(oid) {
-            const d = drives.find(x => x.oid === oid);
-            drive = oid;
-            trail = [];
-            restricted = false;
-            if (d)
-                Roon.muse("storageEntries", { drive: oid, entry: d.root });
-        }
-        function openFolder(e) {
-            trail = trail.concat([{ entry: entry, path: path, restricted: restricted }]);
-            restricted = !!e.restricted;
-            Roon.muse("storageEntries", { drive: drive, entry: e.oid });
-        }
-        function up() {
-            if (!trail.length)
-                return;
-            const p = trail[trail.length - 1];
-            trail = trail.slice(0, -1);
-            restricted = !!p.restricted;
-            Roon.muse("storageEntries", { drive: drive, entry: p.entry });
-        }
-        function choose() {
-            const asked = root.pickOnly;
-            root.pickOnly = false;
-            if (asked) {
-                root.picked(entry, path);
-            } else {
-                root.entryOid = entry;
-                root.folderPath = path;
-                root.shareChosen = !!driveInfo && driveInfo.type === 1;
-            }
-            close();
-        }
-        // A listing, or the list of drives, comes back as the storageBrowse prop.
-        Connections {
-            target: Roon
-            function onStorageBrowseChanged() {
-                const b = Roon.storageBrowse || {};
-                if (!picker.visible)
-                    return;
-                if (b.drives) {
-                    picker.drives = b.drives;
-                    if (picker.drive === "" && b.drives.length) {
-                        const pre = b.drives.find(d => d.default && d.default !== "0") || b.drives[0];
-                        picker.pickDrive(pre.oid);
-                    }
-                }
-                if (b.entries) {
-                    picker.entries = b.entries;
-                    picker.files = b.files || [];
-                    picker.entry = b.entry || picker.entry;
-                    picker.path = b.path || "";
-                    picker.isRoot = !!b.isRoot;
-                }
-            }
-        }
-        onClosed: { root.pickOnly = false; Roon.muse("storageCloseBrowse"); }
-        heading: root.pickTitle
-        dialogWidth: 640
-        Row {
-            width: parent.width
-            spacing: Style.spacingS
-            ChoiceField {
-                width: parent.width - upBtn.width - newBtn.width - shareBtn.width - Style.spacingS * 3
-                options: picker.driveOptions
-                value: picker.drive
-                onChoose: v => picker.pickDrive(v)
-            }
-            LoomIconButton { id: upBtn; iconName: "arrow_upward"; tooltipText: "Up"; enabled: !picker.isRoot && picker.trail.length > 0; anchors.verticalCenter: parent.verticalCenter; onClicked: picker.up() }
-            LoomIconButton { id: newBtn; iconName: "create_new_folder"; tooltipText: "New folder"; enabled: picker.entry !== ""; anchors.verticalCenter: parent.verticalCenter; onClicked: newFolder.ask("") }
-            LoomIconButton { id: shareBtn; iconName: "lan"; tooltipText: "Add network share"; anchors.verticalCenter: parent.verticalCenter; onClicked: share.begin() }
-        }
-        Column {
-            width: parent.width
-            spacing: 2
-            LineText { text: "Selected folder"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-            LineText { width: parent.width; text: picker.path !== "" ? picker.path : "/"; font.pixelSize: Style.fontSizeLarge }
-        }
-        LineText {
-            visible: picker.drive !== "" && picker.entries.length === 0 && picker.files.length === 0
-            width: parent.width
-            text: "Empty folder"
-            color: Style.onSurfaceVariant
-        }
-        Column {
-            width: parent.width
-            spacing: 2
-            Repeater {
-                model: picker.entries
-                delegate: ListRow {
-                    id: er
-                    required property var modelData
-                    required property int index
-                    width: parent.width
-                    height: 48
-                    first: index === 0
-                    last: index === picker.entries.length - 1
-                    onClicked: picker.openFolder(er.modelData)
-                    DIcon { id: fi; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "folder"; filled: true; color: Style.primary }
-                    LineText { anchors.left: fi.right; anchors.leftMargin: Style.spacingM; anchors.right: warn.left; anchors.verticalCenter: parent.verticalCenter; text: er.modelData.name }
-                    DIcon { id: warn; size: Style.iconSize; visible: !!er.modelData.restricted; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "warning"; color: Style.error }
-                }
-            }
-        }
-        Column {
-            visible: picker.files.length > 0
-            width: parent.width
-            spacing: 2
-            Repeater {
-                model: picker.files
-                delegate: ListRow {
-                    id: fr
-                    required property var modelData
-                    required property int index
-                    width: parent.width
-                    height: 40
-                    first: index === 0
-                    last: index === picker.files.length - 1
-                    DIcon { id: fli; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "description"; color: Style.onSurfaceVariant }
-                    LineText { anchors.left: fli.right; anchors.leftMargin: Style.spacingM; anchors.right: fsz.left; anchors.rightMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.name; color: Style.onSurfaceVariant }
-                    LineText { id: fsz; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.sizeText || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                }
-            }
-        }
-        buttons: [
-            LoomButton {
-                visible: !!picker.driveInfo && picker.driveInfo.type === 1
-                variant: "text"
-                text: "Remove drive"
-                onClicked: removeShare.open()
-            },
-            LoomButton { variant: "text"; text: "Cancel"; onClicked: picker.close() },
-            LoomButton { variant: "filled"; text: "Select this folder"; enabled: picker.entry !== ""; onClicked: { if (picker.restricted) restrictedConfirm.open(); else picker.choose(); } }
-        ]
-        TextPrompt {
-            id: newFolder
-            heading: "New folder"
-            message: "Please enter the name of the folder you wish to create."
-            label: "Folder name"
-            confirmText: "Create"
-            emptyError: "Please enter the name of the folder you wish to create."
-            onAccepted: text => {
-                Roon.muse("storageNewFolder", { drive: picker.drive, entry: picker.entry, name: text });
-                Roon.muse("storageEntries", { drive: picker.drive, entry: picker.entry });
-            }
-        }
-        ConfirmDialog {
-            id: removeShare
-            heading: "Remove drive?"
-            message: "Are you sure you want to remove " + (picker.driveInfo ? String(picker.driveInfo.title || "").trim() : "") + "?"
-            confirmText: "Remove"
-            onConfirmed: {
-                Roon.muse("storageRemoveShare", { drive: picker.drive });
-                picker.drive = "";
+        LoomDialog {
+            id: picker
+            property var drives: []
+            property string drive: ""
+            property string entry: ""        // the folder being shown
+            property string path: ""
+            property bool isRoot: true
+            property var entries: []
+            property var files: []           // Roon lists the folder's files too (name and size, not choosable)
+            property var trail: []           // folders entered on the way here (to go up)
+            property bool restricted: false
+            readonly property var driveOptions: drives.map(d => ({ value: d.oid, label: (String(d.title || "").trim() || "Drive") + (d.subtitle ? " (" + d.subtitle + ")" : "") + (d.error ? ": " + d.error : "") }))
+            readonly property var driveInfo: drives.find(d => d.oid === drive) || null
+            function begin() {
+                drives = []; drive = ""; entry = ""; path = ""; entries = []; files = []; trail = []; isRoot = true; restricted = false;
+                open();
                 root.listDrives();
             }
-        }
-        ConfirmDialog {
-            id: restrictedConfirm
-            heading: "Use this folder?"
-            message: "Using this directory is not recommended in Loom. Using paths in this directory will most likely cause usability and potentially data loss problems now, and in the future."
-            confirmText: "Proceed anyway"
-            onConfirmed: picker.choose()
-        }
-        // --- Add network share ---------------------------------------------------------------
-        LoomDialog {
-            id: share
-            property string problem: ""
-            function begin() { problem = ""; shareWatch.disarm(); netPath.text = ""; netUser.text = ""; netPass.text = ""; netGroup.text = ""; open(); netPath.focusAndSelect(); }
-            heading: "Add network share"
-            LineText { width: parent.width; text: "Please enter the location of network share."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            LineText { width: parent.width; text: "You can specify a directory in the share location as well, but it will be ignored."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            Row {
-                visible: share.problem !== ""
-                width: parent.width
-                spacing: Style.spacingS
-                LineText { width: parent.width - shareClose.width - Style.spacingS; text: share.problem; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                LoomIconButton { id: shareClose; iconName: "close"; tooltipText: "Close"; onClicked: share.problem = "" }
+            function pickDrive(oid) {
+                const d = drives.find(x => x.oid === oid);
+                drive = oid;
+                trail = [];
+                restricted = false;
+                if (d)
+                    Roon.muse("storageEntries", { drive: oid, entry: d.root });
             }
-            CallResultWatcher {
-                id: shareWatch
-                call: "storageAddShare"
-                onGot: (ok, text) => { if (ok) { root.listDrives(); share.close(); } else share.problem = text; }
+            function openFolder(e) {
+                trail = trail.concat([{ entry: entry, path: path, restricted: restricted }]);
+                restricted = !!e.restricted;
+                Roon.muse("storageEntries", { drive: drive, entry: e.oid });
             }
-            LoomTextField { id: netPath; width: parent.width; labelText: "Network share location"; placeholderText: "ex: \\\\host\\share or smb://host/share" }
-            LoomTextField { id: netUser; width: parent.width; labelText: "Username"; placeholderText: "only if required" }
-            LoomTextField { id: netPass; width: parent.width; labelText: "Password"; echoMode: TextInput.Password }
-            LoomTextField { id: netGroup; width: parent.width; labelText: "Workgroup"; placeholderText: "only if required" }
-            buttons: [
-                LoomButton { variant: "text"; text: "Cancel"; onClicked: share.close() },
-                LoomButton {
-                    variant: "filled"
-                    text: "Add"
-                    enabled: netPath.text.trim() !== ""
-                    onClicked: {
-                        share.problem = "";
-                        shareWatch.arm();
-                        Roon.muse("storageAddShare", { path: netPath.text.trim(), username: netUser.text, password: netPass.text, workgroup: netGroup.text });
+            function up() {
+                if (!trail.length)
+                    return;
+                const p = trail[trail.length - 1];
+                trail = trail.slice(0, -1);
+                restricted = !!p.restricted;
+                Roon.muse("storageEntries", { drive: drive, entry: p.entry });
+            }
+            function choose() {
+                const asked = root.pickOnly;
+                root.pickOnly = false;
+                if (asked) {
+                    root.picked(entry, path);
+                } else {
+                    root.entryOid = entry;
+                    root.folderPath = path;
+                    root.shareChosen = !!driveInfo && driveInfo.type === 1;
+                }
+                close();
+            }
+            // A listing, or the list of drives, comes back as the storageBrowse prop.
+            Connections {
+                target: Roon
+                function onStorageBrowseChanged() {
+                    const b = Roon.storageBrowse || {};
+                    if (!picker.visible)
+                        return;
+                    if (b.drives) {
+                        picker.drives = b.drives;
+                        if (picker.drive === "" && b.drives.length) {
+                            const pre = b.drives.find(d => d.default && d.default !== "0") || b.drives[0];
+                            picker.pickDrive(pre.oid);
+                        }
+                    }
+                    if (b.entries) {
+                        picker.entries = b.entries;
+                        picker.files = b.files || [];
+                        picker.entry = b.entry || picker.entry;
+                        picker.path = b.path || "";
+                        picker.isRoot = !!b.isRoot;
                     }
                 }
+            }
+            onClosed: { root.pickOnly = false; Roon.muse("storageCloseBrowse"); }
+            heading: root.pickTitle
+            dialogWidth: 640
+            Row {
+                width: parent.width
+                spacing: Style.spacingS
+                ChoiceField {
+                    width: parent.width - upBtn.width - newBtn.width - shareBtn.width - Style.spacingS * 3
+                    options: picker.driveOptions
+                    value: picker.drive
+                    onChoose: v => picker.pickDrive(v)
+                }
+                LoomIconButton { id: upBtn; iconName: "arrow_upward"; tooltipText: "Up"; enabled: !picker.isRoot && picker.trail.length > 0; anchors.verticalCenter: parent.verticalCenter; onClicked: picker.up() }
+                LoomIconButton { id: newBtn; iconName: "create_new_folder"; tooltipText: "New folder"; enabled: picker.entry !== ""; anchors.verticalCenter: parent.verticalCenter; onClicked: newFolder.get().ask("") }
+                LoomIconButton { id: shareBtn; iconName: "lan"; tooltipText: "Add network share"; anchors.verticalCenter: parent.verticalCenter; onClicked: share.get().begin() }
+            }
+            Column {
+                width: parent.width
+                spacing: 2
+                LineText { text: "Selected folder"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { width: parent.width; text: picker.path !== "" ? picker.path : "/"; font.pixelSize: Style.fontSizeLarge }
+            }
+            LineText {
+                visible: picker.drive !== "" && picker.entries.length === 0 && picker.files.length === 0
+                width: parent.width
+                text: "Empty folder"
+                color: Style.onSurfaceVariant
+            }
+            Column {
+                width: parent.width
+                spacing: 2
+                Repeater {
+                    model: picker.entries
+                    delegate: ListRow {
+                        id: er
+                        required property var modelData
+                        required property int index
+                        width: parent.width
+                        height: 48
+                        first: index === 0
+                        last: index === picker.entries.length - 1
+                        onClicked: picker.openFolder(er.modelData)
+                        DIcon { id: fi; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "folder"; filled: true; color: Style.primary }
+                        LineText { anchors.left: fi.right; anchors.leftMargin: Style.spacingM; anchors.right: warn.left; anchors.verticalCenter: parent.verticalCenter; text: er.modelData.name }
+                        DIcon { id: warn; size: Style.iconSize; visible: !!er.modelData.restricted; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "warning"; color: Style.error }
+                    }
+                }
+            }
+            Column {
+                visible: picker.files.length > 0
+                width: parent.width
+                spacing: 2
+                Repeater {
+                    model: picker.files
+                    delegate: ListRow {
+                        id: fr
+                        required property var modelData
+                        required property int index
+                        width: parent.width
+                        height: 40
+                        first: index === 0
+                        last: index === picker.files.length - 1
+                        DIcon { id: fli; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "description"; color: Style.onSurfaceVariant }
+                        LineText { anchors.left: fli.right; anchors.leftMargin: Style.spacingM; anchors.right: fsz.left; anchors.rightMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.name; color: Style.onSurfaceVariant }
+                        LineText { id: fsz; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.sizeText || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    }
+                }
+            }
+            buttons: [
+                LoomButton {
+                    visible: !!picker.driveInfo && picker.driveInfo.type === 1
+                    variant: "text"
+                    text: "Remove drive"
+                    onClicked: removeShare.get().open()
+                },
+                LoomButton { variant: "text"; text: "Cancel"; onClicked: picker.close() },
+                LoomButton { variant: "filled"; text: "Select this folder"; enabled: picker.entry !== ""; onClicked: { if (picker.restricted) restrictedConfirm.get().open(); else picker.choose(); } }
             ]
+            Lazy {
+                id: newFolder
+                TextPrompt {
+                    heading: "New folder"
+                    message: "Please enter the name of the folder you wish to create."
+                    label: "Folder name"
+                    confirmText: "Create"
+                    emptyError: "Please enter the name of the folder you wish to create."
+                    onAccepted: text => {
+                        Roon.muse("storageNewFolder", { drive: picker.drive, entry: picker.entry, name: text });
+                        Roon.muse("storageEntries", { drive: picker.drive, entry: picker.entry });
+                    }
+                }
+            }
+            Lazy {
+                id: removeShare
+                ConfirmDialog {
+                    heading: "Remove drive?"
+                    message: "Are you sure you want to remove " + (picker.driveInfo ? String(picker.driveInfo.title || "").trim() : "") + "?"
+                    confirmText: "Remove"
+                    onConfirmed: {
+                        Roon.muse("storageRemoveShare", { drive: picker.drive });
+                        picker.drive = "";
+                        root.listDrives();
+                    }
+                }
+            }
+            Lazy {
+                id: restrictedConfirm
+                ConfirmDialog {
+                    heading: "Use this folder?"
+                    message: "Using this directory is not recommended in Loom. Using paths in this directory will most likely cause usability and potentially data loss problems now, and in the future."
+                    confirmText: "Proceed anyway"
+                    onConfirmed: picker.choose()
+                }
+            }
+            // --- Add network share ---------------------------------------------------------------
+            Lazy {
+                id: share
+                LoomDialog {
+                    id: share
+                    property string problem: ""
+                    function begin() { problem = ""; shareWatch.disarm(); netPath.text = ""; netUser.text = ""; netPass.text = ""; netGroup.text = ""; open(); netPath.focusAndSelect(); }
+                    heading: "Add network share"
+                    LineText { width: parent.width; text: "Please enter the location of network share."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; text: "You can specify a directory in the share location as well, but it will be ignored."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    Row {
+                        visible: share.problem !== ""
+                        width: parent.width
+                        spacing: Style.spacingS
+                        LineText { width: parent.width - shareClose.width - Style.spacingS; text: share.problem; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                        LoomIconButton { id: shareClose; iconName: "close"; tooltipText: "Close"; onClicked: share.problem = "" }
+                    }
+                    CallResultWatcher {
+                        id: shareWatch
+                        call: "storageAddShare"
+                        onGot: (ok, text) => { if (ok) { root.listDrives(); share.close(); } else share.problem = text; }
+                    }
+                    LoomTextField { id: netPath; width: parent.width; labelText: "Network share location"; placeholderText: "ex: \\\\host\\share or smb://host/share" }
+                    LoomTextField { id: netUser; width: parent.width; labelText: "Username"; placeholderText: "only if required" }
+                    LoomTextField { id: netPass; width: parent.width; labelText: "Password"; echoMode: TextInput.Password }
+                    LoomTextField { id: netGroup; width: parent.width; labelText: "Workgroup"; placeholderText: "only if required" }
+                    buttons: [
+                        LoomButton { variant: "text"; text: "Cancel"; onClicked: share.close() },
+                        LoomButton {
+                            variant: "filled"
+                            text: "Add"
+                            enabled: netPath.text.trim() !== ""
+                            onClicked: {
+                                share.problem = "";
+                                shareWatch.arm();
+                                Roon.muse("storageAddShare", { path: netPath.text.trim(), username: netUser.text, password: netPass.text, workgroup: netGroup.text });
+                            }
+                        }
+                    ]
+                }
+            }
         }
     }
 }

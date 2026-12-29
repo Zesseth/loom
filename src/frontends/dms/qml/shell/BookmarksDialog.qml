@@ -97,7 +97,7 @@ LoomDialog {
                         text: row.modelData.name
                         font.pixelSize: Style.fontSizeLarge
                     }
-                    LoomButton { id: renameBtn; anchors.right: dragIcon.left; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Rename"; onClicked: renameDlg.begin(row.modelData) }
+                    LoomButton { id: renameBtn; anchors.right: dragIcon.left; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Rename"; onClicked: renameDlg.get().begin(row.modelData) }
                     // Roon's drag handle: drop on another row to move it there.
                     DIcon {
                         id: dragIcon
@@ -135,23 +135,26 @@ LoomDialog {
     ]
 
     // dialog_rename_bookmark.
-    LoomDialog {
+    Lazy {
         id: renameDlg
-        property string bid: ""
-        property bool err: false
-        heading: "Rename"
-        function begin(b) { bid = b.id; renameField.text = b.name; err = false; open(); }
-        onOpened: renameField.focusAndSelect()
-        function save() {
-            if (renameField.text.trim() === "") { err = true; return; }
-            root.renamed(bid, renameField.text.trim());
-            close();
+        LoomDialog {
+            id: renameDlg
+            property string bid: ""
+            property bool err: false
+            heading: "Rename"
+            function begin(b) { bid = b.id; renameField.text = b.name; err = false; open(); }
+            onOpened: renameField.focusAndSelect()
+            function save() {
+                if (renameField.text.trim() === "") { err = true; return; }
+                root.renamed(bid, renameField.text.trim());
+                close();
+            }
+            LoomTextField { id: renameField; width: parent.width; labelText: "Bookmark name"; isError: renameDlg.err; onEdited: renameDlg.err = false; onAccepted: renameDlg.save() }
+            LineText { visible: renameDlg.err; text: "Enter a name for your bookmark"; color: Style.error }
+            buttons: [
+                LoomButton { variant: "text"; text: "Cancel"; onClicked: renameDlg.close() },
+                LoomButton { variant: "filled"; text: "Save"; onClicked: renameDlg.save() }
+            ]
         }
-        LoomTextField { id: renameField; width: parent.width; labelText: "Bookmark name"; isError: renameDlg.err; onEdited: renameDlg.err = false; onAccepted: renameDlg.save() }
-        LineText { visible: renameDlg.err; text: "Enter a name for your bookmark"; color: Style.error }
-        buttons: [
-            LoomButton { variant: "text"; text: "Cancel"; onClicked: renameDlg.close() },
-            LoomButton { variant: "filled"; text: "Save"; onClicked: renameDlg.save() }
-        ]
     }
 }

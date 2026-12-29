@@ -357,7 +357,7 @@ Column {
                         iconName: "add"
                         text: "Add mixing rule"
                         buttonHeight: Style.buttonHeightXS
-                        onClicked: { ruleDialog.filter = card.f; ruleDialog.open(); }
+                        onClicked: { ruleDialog.get().filter = card.f; ruleDialog.get().open(); }
                     }
                 }
             }
@@ -365,34 +365,37 @@ Column {
     }
 
     // "Add mixing rule": input channel, output channel, gain.
-    LoomDialog {
+    Lazy {
         id: ruleDialog
-        property var filter
-        property int inIdx: 0
-        property int outIdx: 0
-        property real gain: 0
-        readonly property var chans: filter ? filter.allChannels || [] : []
-        readonly property var chanOptions: chans.map((c, i) => ({ value: i, label: root.chLabel(c) }))
-        heading: "Add mixing rule"
-        onAboutToShow: { inIdx = 0; outIdx = 0; gain = 0; }
-        LineText { text: "Input channel"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-        ChoiceField { width: parent.width; options: ruleDialog.chanOptions; value: ruleDialog.inIdx; onChoose: v => ruleDialog.inIdx = v }
-        LineText { text: "Output channel"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-        ChoiceField { width: parent.width; options: ruleDialog.chanOptions; value: ruleDialog.outIdx; onChoose: v => ruleDialog.outIdx = v }
-        LineText { text: "Gain (dB)"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-        NumberField { from: -60; to: 24; step: 0.5; decimals: 1; value: ruleDialog.gain; onCommit: v => ruleDialog.gain = v }
-        buttons: [
-            LoomButton { variant: "text"; text: "Cancel"; onClicked: ruleDialog.close() },
-            LoomButton {
-                variant: "filled"
-                text: "Add"
-                enabled: ruleDialog.chans.length > 0
-                onClicked: {
-                    const i = ruleDialog.chans[ruleDialog.inIdx], o = ruleDialog.chans[ruleDialog.outIdx];
-                    Roon.muse("dspRemixAddRule", { oid: ruleDialog.filter.subOid, input: { name: i.name, channel: i.channel }, output: { name: o.name, channel: o.channel }, gainDb: ruleDialog.gain });
-                    ruleDialog.close();
+        LoomDialog {
+            id: ruleDialog
+            property var filter
+            property int inIdx: 0
+            property int outIdx: 0
+            property real gain: 0
+            readonly property var chans: filter ? filter.allChannels || [] : []
+            readonly property var chanOptions: chans.map((c, i) => ({ value: i, label: root.chLabel(c) }))
+            heading: "Add mixing rule"
+            onAboutToShow: { inIdx = 0; outIdx = 0; gain = 0; }
+            LineText { text: "Input channel"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            ChoiceField { width: parent.width; options: ruleDialog.chanOptions; value: ruleDialog.inIdx; onChoose: v => ruleDialog.inIdx = v }
+            LineText { text: "Output channel"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            ChoiceField { width: parent.width; options: ruleDialog.chanOptions; value: ruleDialog.outIdx; onChoose: v => ruleDialog.outIdx = v }
+            LineText { text: "Gain (dB)"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            NumberField { from: -60; to: 24; step: 0.5; decimals: 1; value: ruleDialog.gain; onCommit: v => ruleDialog.gain = v }
+            buttons: [
+                LoomButton { variant: "text"; text: "Cancel"; onClicked: ruleDialog.close() },
+                LoomButton {
+                    variant: "filled"
+                    text: "Add"
+                    enabled: ruleDialog.chans.length > 0
+                    onClicked: {
+                        const i = ruleDialog.chans[ruleDialog.inIdx], o = ruleDialog.chans[ruleDialog.outIdx];
+                        Roon.muse("dspRemixAddRule", { oid: ruleDialog.filter.subOid, input: { name: i.name, channel: i.channel }, output: { name: o.name, channel: o.channel }, gainDb: ruleDialog.gain });
+                        ruleDialog.close();
+                    }
                 }
-            }
-        ]
+            ]
+        }
     }
 }

@@ -174,8 +174,8 @@ Item {
         onActivated: {
             const p = root.win.current.page;
             if (p === "artist" && Roon.artist.oid) root.win.openEditor(Roon.artist.isComposer ? "composer" : "artist", String(Roon.artist.oid));
-            else if (p === "genre") { root.genreEditor.genre = root.win.current.args.name || ""; root.genreEditor.open(); }
-            else if (p === "playlist" && root.win.current.args.oid) root.playlistActions.edit(root.win.current.args.oid);
+            else if (p === "genre") { root.genreEditor.get().genre = root.win.current.args.name || ""; root.genreEditor.get().open(); }
+            else if (p === "playlist" && root.win.current.args.oid) root.playlistActions.get().edit(root.win.current.args.oid);
         }
     }
     Shortcut { sequences: ["Media Play", "Toggle Media Play/Pause"]; onActivated: Roon.playPause() }
@@ -289,23 +289,26 @@ Item {
 
     // ---- Roon's busy window (win_spinner, SH-12): a spinner and one of the label__spinner_* texts while a
     // call waits for the Core (Ui.busy / Ui.busyDone). A safety timer closes it if no answer ever comes.
-    DialogFrame {
+    Lazy {
         id: busyWindow
-        property string text: "Loading..."
-        closePolicy: Popup.CloseOnEscape
-        contentItem: Row {
-            spacing: Style.spacingL
-            DLoadingIndicator { visible: running; running: busyWindow.visible; anchors.verticalCenter: parent.verticalCenter; size: 40; }
-            LineText { anchors.verticalCenter: parent.verticalCenter; text: busyWindow.text; font.pixelSize: Style.fontSizeLarge }
+        DialogFrame {
+            id: busyWindow
+            property string text: "Loading..."
+            closePolicy: Popup.CloseOnEscape
+            contentItem: Row {
+                spacing: Style.spacingL
+                DLoadingIndicator { visible: running; running: busyWindow.visible; anchors.verticalCenter: parent.verticalCenter; size: 40; }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: busyWindow.text; font.pixelSize: Style.fontSizeLarge }
+            }
+            onOpened: busyGuard.restart()
+            onClosed: busyGuard.stop()
+            Timer { id: busyGuard; interval: 20000; onTriggered: busyWindow.close() }
         }
-        onOpened: busyGuard.restart()
-        onClosed: busyGuard.stop()
-        Timer { id: busyGuard; interval: 20000; onTriggered: busyWindow.close() }
     }
     Connections {
         target: Ui
-        function onBusy(text) { busyWindow.text = text || "Loading..."; busyWindow.open(); }
-        function onBusyDone() { busyWindow.close(); }
+        function onBusy(text) { busyWindow.get().text = text || "Loading..."; busyWindow.get().open(); }
+        function onBusyDone() { busyWindow.item?.close(); }
     }
 
     // ---- Drag and drop import (SH-84, SH-85, SH-86) ----------------------------------------------
@@ -313,13 +316,13 @@ Item {
         anchors.fill: parent
         enabled: Roon.features.files
         keys: ["text/uri-list"]
-        onDropped: drop => { if (drop.hasUrls) { importDlg.begin(drop.urls); drop.accept(); } }
+        onDropped: drop => { if (drop.hasUrls) { importDlg.get().begin(drop.urls); drop.accept(); } }
     }
-    ImportDialog { id: importDlg; onAddFolder: root.win.navigate("settings", { tab: "storage" }) }
-    ImportDuplicatesDialog { id: importDupsDlg }
+    Lazy { id: importDlg; ImportDialog { onAddFolder: root.win.navigate("settings", { tab: "storage" }) } }
+    Lazy { id: importDupsDlg; due: ((Roon.importStatus || {}).duplicates || []).length > 0; ImportDuplicatesDialog {} }
 
     // ---- Core messages: the hero card (SH-70) ----------------------------------------------------
-    MessageHero { id: hero }
+    Lazy { id: hero; due: !!(Roon.coreMessages.hero || {}).oid; MessageHero {} }
 
     // ---- The play toast and its Undo (SH-61) -----------------------------------------------------
     // The only place that shows playFeedback (the player bar had a second listener with its own toast, so every
@@ -386,36 +389,39 @@ Item {
     }
 
     TrayIcon { win: root.win }
-    BigImageDialog { id: bigImage }
-    Connections { target: Ui; function onBigImage(key) { bigImage.show(key); } }
+    Lazy { id: bigImage; BigImageDialog {} }
+    Connections { target: Ui; function onBigImage(key) { bigImage.get().show(key); } }
 
     // ---- Onboarding wizards (SH-80, SH-81) and Add Music (HM-53) -----------------------------------
-    OnboardingWizard { id: wizard; onAddFolder: { wizardStorage.active = true; wizardStorage.item.addFolder(); } onSignIn: id => root.signInTo(id) }
+    Lazy { id: wizard; due: !Roon.arcMode && ["folders", "services", "audio"].includes((Roon.onboarding || {}).step); OnboardingWizard { onAddFolder: { wizardStorage.active = true; wizardStorage.item.addFolder(); } onSignIn: id => root.signInTo(id) } }
     Loader { id: wizardStorage; active: false; sourceComponent: StorageDialog {} }
     // Signing in: the Roon account and the license (over everything), and one service at a time.
-    AccountScreen {
+    Lazy {
         id: accountScreen
-        onChooseCore: root.chooseCore()
-        onOpenBackups: { aside = true; root.win.navigate("settings", { tab: "backups" }); }
+        due: !Roon.arcMode && ["login", "license"].includes((Roon.onboarding || {}).step)
+        AccountScreen {
+            onChooseCore: root.chooseCore()
+            onOpenBackups: { aside = true; root.win.navigate("settings", { tab: "backups" }); }
+        }
     }
-    Connections { target: root.win; function onCurrentChanged() { if (root.win.current.page !== "settings") accountScreen.aside = false; } }
-    ServiceSignInDialog { id: serviceSignIn }
-    function signInTo(id) { serviceSignIn.openFor(id); }
-    function openWizard(step) { wizard.openAt(step); }
-    AddMusicDialog { id: addMusic; onAddFolder: root.win.navigate("settings", { tab: "storage", addFolder: true }); onOpenWizard: root.openWizard("folders") }
-    function openAddMusic() { addMusic.open(); }
+    Connections { target: root.win; function onCurrentChanged() { if (accountScreen.item && root.win.current.page !== "settings") accountScreen.item.aside = false; } }
+    Lazy { id: serviceSignIn; ServiceSignInDialog {} }
+    function signInTo(id) { serviceSignIn.get().openFor(id); }
+    function openWizard(step) { wizard.get().openAt(step); }
+    Lazy { id: addMusic; AddMusicDialog { onAddFolder: root.win.navigate("settings", { tab: "storage", addFolder: true }); onOpenWizard: root.openWizard("folders") } }
+    function openAddMusic() { addMusic.get().open(); }
     // ---- Support, About, Help (SH-56, SH-89) -------------------------------------------------------
 
     // ---- Core chooser (SH-71) and "Select a different Roon Server" ----------------------------------
     signal needHelpFinding
-    RoonOsDialog { id: roonOs }
-    CoreChooser { id: chooser; onNeedHelpFinding: root.needHelpFinding(); onConfigureRoonOs: roonOs.begin() }
-    function chooseCore() { chooser.open(); }
+    Lazy { id: roonOs; RoonOsDialog {} }
+    Lazy { id: chooser; CoreChooser { onNeedHelpFinding: root.needHelpFinding(); onConfigureRoonOs: roonOs.get().begin() } }
+    function chooseCore() { chooser.get().open(); }
     // At start without a chosen Core and several to pick from: Roon's chooser comes first.
     Timer {
         interval: 3000
         running: !Ui.sandboxed && !Roon.arcMode && !Roon.coreId && (Roon.cores || []).length > 1
-        onTriggered: if (!Roon.coreId) chooser.open()
+        onTriggered: if (!Roon.coreId) chooser.get().open()
     }
 
     // ---- Share links (SH-05) ---------------------------------------------------------------------
@@ -433,15 +439,20 @@ Item {
         if (daemonUp) Roon.muse("openShareLink", { url: url });
         else pendingShare = url;
     }
-    LoomDialog {
+    Lazy {
         id: shareError
-        readonly property var s: Roon.shareLinkOpen || ({})
-        readonly property var err: typeof s.error === "object" && s.error ? s.error : ({ title: "", text: s.error || "" })
-        readonly property bool wanted: !!s.failed || !!err.title
-        onWantedChanged: if (wanted) open()
-        heading: err.title || "Can't Access this Content"
-        LineText { width: parent.width; text: shareError.err.text || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant }
-        buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: shareError.close() } ]
+        due: !!(Roon.shareLinkOpen || {}).failed || !!(Roon.shareLinkOpen || {}).error
+        LoomDialog {
+            id: shareError
+            readonly property var s: Roon.shareLinkOpen || ({})
+            readonly property var err: typeof s.error === "object" && s.error ? s.error : ({ title: "", text: s.error || "" })
+            readonly property bool wanted: !!s.failed || !!err.title
+            onWantedChanged: if (wanted) open()
+            Component.onCompleted: if (wanted) open()
+            heading: err.title || "Can't Access this Content"
+            LineText { width: parent.width; text: shareError.err.text || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant }
+            buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: shareError.close() } ]
+        }
     }
 
     // Always open on Home: do not restore the previous session's navigation stack.
@@ -468,13 +479,16 @@ Item {
         y: 80
         page: root.browserPage
         target: root.pageLoader ? root.pageLoader.item : null
-        onCannotJump: (title, message) => { cannotJumpDlg.heading = title; cannotJumpDlg.message = message; cannotJumpDlg.open(); }
+        onCannotJump: (title, message) => { cannotJumpDlg.get().heading = title; cannotJumpDlg.get().message = message; cannotJumpDlg.get().open(); }
     }
-    LoomDialog {
+    Lazy {
         id: cannotJumpDlg
-        property string message
-        LineText { width: parent.width; text: cannotJumpDlg.message; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: cannotJumpDlg.close() } ]
+        LoomDialog {
+            id: cannotJumpDlg
+            property string message
+            LineText { width: parent.width; text: cannotJumpDlg.message; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: cannotJumpDlg.close() } ]
+        }
     }
     ScrollBubble {
         parent: root.pane
@@ -541,7 +555,7 @@ Item {
         onOpenSettings: tab => root.win.navigate("settings", { tab: tab })
         onOpenDownloads: root.win.navigate("downloads", {})
         onReloadPage: root.reloadPage()
-        onViewExports: if (root.alertsDialog) root.alertsDialog.open()
+        onViewExports: if (root.alertsDialog) root.alertsDialog.get().open()
     }
     CoreStateScreen {
         id: coreScreen
@@ -566,12 +580,12 @@ Item {
         }
         switch (what) {
         case "notifications": root.topBar.openNotifications(); break;
-        case "bookmark-add": root.bookmarksDialog.mode = "add"; root.bookmarksDialog.suggestedName = root.win.bookmarkName(); root.bookmarksDialog.open(); break;
-        case "bookmark-add-empty": root.bookmarksDialog.mode = "add"; root.bookmarksDialog.suggestedName = ""; root.bookmarksDialog.open(); hookTimer.step = () => root.bookmarksDialog.save(); hookTimer.start(); break;
-        case "bookmark-manage": root.bookmarksDialog.mode = "manage"; root.bookmarksDialog.open(); break;
-        case "chooser": chooser.open(); break;
-        case "import": importDlg.begin(["file:///home/noa/Music/Kessoku Band", "file:///home/noa/Music/single.flac"]); break;
-        case "import-images": importDlg.begin(["file:///home/noa/cover.jpg"]); break;
+        case "bookmark-add": root.bookmarksDialog.get().mode = "add"; root.bookmarksDialog.get().suggestedName = root.win.bookmarkName(); root.bookmarksDialog.get().open(); break;
+        case "bookmark-add-empty": root.bookmarksDialog.get().mode = "add"; root.bookmarksDialog.get().suggestedName = ""; root.bookmarksDialog.get().open(); hookTimer.step = () => root.bookmarksDialog.get().save(); hookTimer.start(); break;
+        case "bookmark-manage": root.bookmarksDialog.get().mode = "manage"; root.bookmarksDialog.get().open(); break;
+        case "chooser": chooser.get().open(); break;
+        case "import": importDlg.get().begin(["file:///home/noa/Music/Kessoku Band", "file:///home/noa/Music/single.flac"]); break;
+        case "import-images": importDlg.get().begin(["file:///home/noa/cover.jpg"]); break;
         case "volume-up": if (root.mockSocket) stepVolume(1, false); break;
         case "volume-mute": feedback.show("Muted", true); break;
         case "loadingbookmark": root.win.navigate("bookmarkloading", { id: "x" }); break;
@@ -584,9 +598,9 @@ Item {
         case "dailypicks": win.navigate("dailypicks", { id: ((Roon.home.dailyPicksBoxes || [])[0] || {}).id || "" }); break;
         case "exploregenre": win.navigate("exploregenre", { header: "Discover", title: "2010s", albums: (Roon.discover.shelves || {}).decades || [] }); break;
         case "details": win.navigate("home", {}); hookTimer.step = () => { if (root.pageLoader.item && root.pageLoader.item.shotDetails) root.pageLoader.item.shotDetails(); }; hookTimer.interval = 1200; hookTimer.start(); break;
-        case "addstation": stationDlgs.add(); break;
-        case "addstation-url": stationDlgs.addByUrl(); break;
-        case "editstation": stationDlgs.edit("st04"); break;
+        case "addstation": stationDlgs.get().add(); break;
+        case "addstation-url": stationDlgs.get().addByUrl(); break;
+        case "editstation": stationDlgs.get().edit("st04"); break;
         case "playlists-move": win.navigate("playlists", {}); break;
         // Scroll My Albums, go Home, come Back: the page returns where it was (HM-42, LB-124).
         case "scrollback":
@@ -606,18 +620,18 @@ Item {
             Roon.muse("bookmarkOpen", { id: "b1" });
             stepVolume(1, false); stepVolume(-1, true); muteAll();
             openShareLink("roon://open/album?id=1");
-            importDlg.begin(["file:///home/noa/Music/new"]); importDlg.pick({ oid: "13", current: false, online: true });
-            Roon.muse("importFiles", { paths: importDlg.paths, location: "13" }); importDlg.close();
-            stationDlgs.edit("st04");
+            importDlg.get().begin(["file:///home/noa/Music/new"]); importDlg.get().pick({ oid: "13", current: false, online: true });
+            Roon.muse("importFiles", { paths: importDlg.get().paths, location: "13" }); importDlg.item?.close();
+            stationDlgs.get().edit("st04");
             jump.type("K");
             alertBar.act("update"); alertBar.act("reload");
             Roon.muse("radioStreamPlay", { oid: "9902" });
             break;
         case "jump": win.navigate("albums", {}); hookTimer.step = () => { jump.type("KE"); }; hookTimer.interval = 600; hookTimer.start(); break;
-        case "cantjump": cannotJumpDlg.heading = "Can't jump"; cannotJumpDlg.message = "You can't quick jump using this sort method."; cannotJumpDlg.open(); break;
+        case "cantjump": cannotJumpDlg.get().heading = "Can't jump"; cannotJumpDlg.get().message = "You can't quick jump using this sort method."; cannotJumpDlg.get().open(); break;
         }
     }
-    StationActions { id: stationDlgs; onBrowse: root.win.navigate("liveradio", {}); onToast: text => root.snackbar.show(text) }
+    Lazy { id: stationDlgs; StationActions { onBrowse: root.win.navigate("liveradio", {}); onToast: text => root.snackbar.show(text) } }
     Timer { id: hookTimer; interval: 800; property var step: null; onTriggered: if (step) step() }
     Timer { id: seq; interval: 1200; repeat: true; property var steps: []; onTriggered: { if (steps.length === 0) { stop(); return; } const f = steps[0]; steps = steps.slice(1); f(); } }
 }

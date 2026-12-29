@@ -47,13 +47,13 @@ Column {
     // Enabling: a candidate_match asks which product it is first, AirPlay asks for its code or
     // password, an uncertified Roon Ready device shows Roon's warning.
     function enable(d) {
-        if (d.notCertified) uncertified.openFor(d);
-        if (d.productState === "candidate_match") { picker.begin({ enableFlow: true, device: d.oid, deviceName: d.name }); return; }
+        if (d.notCertified) uncertified.get().openFor(d);
+        if (d.productState === "candidate_match") { picker.get().begin({ enableFlow: true, device: d.oid, deviceName: d.name }); return; }
         if (d.deviceType === "AirPlayAudioDevice" || d.kind === "AirPlay") {
-            airplay.device = d;
-            if (d.requiresPassword) { airplay.verify = false; airplay.ask(""); return; }
-            airplay.verify = true;
-            airplay.waiting = true;
+            airplay.get().device = d;
+            if (d.requiresPassword) { airplay.get().verify = false; airplay.get().ask(""); return; }
+            airplay.get().verify = true;
+            airplay.get().waiting = true;
             Roon.muse("airplayStartPin", { oid: d.oid });
             return;
         }
@@ -63,13 +63,13 @@ Column {
     Connections {
         target: Roon
         function onAudioDevicesChanged() {
-            if (!airplay.waiting || !airplay.device) return;
+            if (!airplay.get().waiting || !airplay.get().device) return;
             for (const g of (Roon.audioDevices || []))
                 for (const d of (g.devices || []))
-                    if (d.oid === airplay.device.oid && d.pinStarted) { airplay.waiting = false; airplay.device = d; airplay.ask(""); }
+                    if (d.oid === airplay.get().device.oid && d.pinStarted) { airplay.get().waiting = false; airplay.get().device = d; airplay.get().ask(""); }
         }
         function onMessage(text) {
-            if (text === "HQPlayer added!" && root.pendingHq !== "") { hqAdded.host = root.pendingHq; root.pendingHq = ""; hqAdded.open(); }
+            if (text === "HQPlayer added!" && root.pendingHq !== "") { hqAdded.get().host = root.pendingHq; root.pendingHq = ""; hqAdded.get().open(); }
         }
     }
 
@@ -233,7 +233,7 @@ Column {
             spacing: Style.spacingS
             Repeater { model: parent.parent.devices; delegate: DeviceTile { required property var modelData; device: modelData } }
         }
-        LoomButton { visible: !!root.hq.supported; variant: "tonal"; iconName: "add"; text: "Add HQPlayer"; onClicked: hqAdd.begin() }
+        LoomButton { visible: !!root.hq.supported; variant: "tonal"; iconName: "add"; text: "Add HQPlayer"; onClicked: hqAdd.get().begin() }
     }
 
     // ---- one device tile ------------------------------------------------------------------------
@@ -279,12 +279,15 @@ Column {
                 text: "Uncertified"
                 color: Style.error
                 font.pixelSize: Style.fontSizeSmall
-                onActivated: uncertifiedTip.open()
-                LoomDialog {
+                onActivated: uncertifiedTip.get().open()
+                Lazy {
                     id: uncertifiedTip
-                    dialogWidth: 360
-                    LineText { width: parent.width; text: "This device has not been certified by Roon Labs and may not function properly."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                    buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: uncertifiedTip.close() } ]
+                    LoomDialog {
+                        id: uncertifiedTip
+                        dialogWidth: 360
+                        LineText { width: parent.width; text: "This device has not been certified by Roon Labs and may not function properly."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: uncertifiedTip.close() } ]
+                    }
                 }
             }
             LinkText {
@@ -292,7 +295,7 @@ Column {
                 text: "Device info"
                 color: Style.primary
                 font.pixelSize: Style.fontSizeSmall
-                onActivated: deviceInfo.openFor(tile.device)
+                onActivated: deviceInfo.get().openFor(tile.device)
             }
             Row {
                 spacing: Style.spacingS
@@ -336,84 +339,96 @@ Column {
                 { text: "Disable", icon: "block", action: "disable" }
             ].filter(i => !!i)
             onTriggered: a => {
-                if (a === "setup") devSetup.beginDevice(tile.device.oid);
+                if (a === "setup") devSetup.get().beginDevice(tile.device.oid);
                 else if (a === "retry") Roon.muse("retryAudioDevice", { oid: tile.device.oid });
                 else if (a === "remove") Roon.muse("removeAudioDevice", { oid: tile.device.oid });
                 else if (a === "forceExit") Roon.muse("forceExitAudioDevice", { oid: tile.device.oid });
-                else if (a === "info") deviceInfo.openFor(tile.device);
+                else if (a === "info") deviceInfo.get().openFor(tile.device);
                 else if (a === "rename") root.zoneRenameRequested(tile.device.zoneOid, tile.device.zoneName || tile.device.name);
                 else if (a === "disable") Roon.disableAudioDevice(tile.device.oid, tile.device.deviceType);
             }
         }
     }
 
-    DeviceSetupDialog { id: devSetup }
-    DeviceInfoDialog { id: deviceInfo }
-    DevicePickerDialog { id: picker }
+    Lazy { id: devSetup; DeviceSetupDialog {} }
+    Lazy { id: deviceInfo; DeviceInfoDialog {} }
+    Lazy { id: picker; DevicePickerDialog {} }
     // dialog_airplay_password: the code the device shows, or its password.
-    TextPrompt {
+    Lazy {
         id: airplay
-        property var device: null
-        property bool verify: true
-        property bool waiting: false
-        heading: "AirPlay"
-        label: verify ? "Enter the code shown on " + (device ? device.name : "") : "Please enter your AirPlay device's password"
-        confirmText: "Ok"
-        emptyError: verify ? "Enter the code shown on " + (device ? device.name : "") : "Please enter your AirPlay device's password"
-        onAccepted: text => { if (airplay.device) Roon.muse("enableAudioDevice", { oid: airplay.device.oid, password: text }); }
+        TextPrompt {
+            id: airplay
+            property var device: null
+            property bool verify: true
+            property bool waiting: false
+            heading: "AirPlay"
+            label: verify ? "Enter the code shown on " + (device ? device.name : "") : "Please enter your AirPlay device's password"
+            confirmText: "Ok"
+            emptyError: verify ? "Enter the code shown on " + (device ? device.name : "") : "Please enter your AirPlay device's password"
+            onAccepted: text => { if (airplay.device) Roon.muse("enableAudioDevice", { oid: airplay.device.oid, password: text }); }
+        }
     }
     // dialog_uncertified_roonready.
-    LoomDialog {
+    Lazy {
         id: uncertified
-        property var device: ({})
-        function openFor(d) { device = d; open(); }
-        heading: "There's a problem with this device."
-        dialogWidth: 420
-        LineText { width: parent.width; text: (uncertified.device.name || "") + (uncertified.device.ip ? " (" + uncertified.device.ip + ")" : ""); font.weight: Style.fontWeightMedium }
-        LineText { width: parent.width; text: "Unfortunately, the manufacturer has not yet completed certification for this device."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        LineText { width: parent.width; text: "Contact your device's manufacturer to find out when they expect this device to be certified for use with Roon."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: uncertified.close() } ]
+        LoomDialog {
+            id: uncertified
+            property var device: ({})
+            function openFor(d) { device = d; open(); }
+            heading: "There's a problem with this device."
+            dialogWidth: 420
+            LineText { width: parent.width; text: (uncertified.device.name || "") + (uncertified.device.ip ? " (" + uncertified.device.ip + ")" : ""); font.weight: Style.fontWeightMedium }
+            LineText { width: parent.width; text: "Unfortunately, the manufacturer has not yet completed certification for this device."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "Contact your device's manufacturer to find out when they expect this device to be certified for use with Roon."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: uncertified.close() } ]
+        }
     }
     // dialog_add_hqplayer.
-    LoomDialog {
+    Lazy {
         id: hqAdd
-        heading: "Add HQPlayer output"
-        dialogWidth: 440
-        property bool tried: false
-        function begin() { hqHost.text = "localhost"; tried = false; open(); }
-        function submit() {
-            tried = true;
-            if (hqHost.text.trim() === "") return;
-            root.pendingHq = hqHost.text.trim();
-            Roon.muse("coreAddHqPlayer", { host: hqHost.text.trim() });
-            close();
+        LoomDialog {
+            id: hqAdd
+            heading: "Add HQPlayer output"
+            dialogWidth: 440
+            property bool tried: false
+            function begin() { hqHost.text = "localhost"; tried = false; open(); }
+            function submit() {
+                tried = true;
+                if (hqHost.text.trim() === "") return;
+                root.pendingHq = hqHost.text.trim();
+                Roon.muse("coreAddHqPlayer", { host: hqHost.text.trim() });
+                close();
+            }
+            LineText {
+                width: parent.width
+                textFormat: Text.StyledText
+                text: "Type the IP address of the device running HQPlayer below. If HQPlayer is running on the same device as your Roon Server, just leave \"localhost\"."
+                linkColor: Style.primary
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+                onLinkActivated: link => Ui.openWeb(link)
+                MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
+            }
+            LoomTextField { id: hqHost; width: parent.width; labelText: "Host name or IP address"; placeholderText: "Enter a network address"; isError: hqAdd.tried && text.trim() === ""; onAccepted: hqAdd.submit() }
+            LineText { visible: hqAdd.tried && hqHost.text.trim() === ""; text: "Enter a network address"; color: Style.error }
+            LineText { width: parent.width; text: "Requires HQPlayer Desktop 4.16.2+ or HQPlayer Embedded 4.29.3+"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            buttons: [
+                LoomButton { variant: "text"; text: "Cancel"; onClicked: hqAdd.close() },
+                LoomButton { variant: "filled"; text: "Add"; enabled: hqHost.text.trim() !== ""; onClicked: hqAdd.submit() }
+            ]
         }
-        LineText {
-            width: parent.width
-            textFormat: Text.StyledText
-            text: "Type the IP address of the device running HQPlayer below. If HQPlayer is running on the same device as your Roon Server, just leave \"localhost\"."
-            linkColor: Style.primary
-            wrapMode: Text.WordWrap
-            elide: Text.ElideNone
-            onLinkActivated: link => Ui.openWeb(link)
-            MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
-        }
-        LoomTextField { id: hqHost; width: parent.width; labelText: "Host name or IP address"; placeholderText: "Enter a network address"; isError: hqAdd.tried && text.trim() === ""; onAccepted: hqAdd.submit() }
-        LineText { visible: hqAdd.tried && hqHost.text.trim() === ""; text: "Enter a network address"; color: Style.error }
-        LineText { width: parent.width; text: "Requires HQPlayer Desktop 4.16.2+ or HQPlayer Embedded 4.29.3+"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [
-            LoomButton { variant: "text"; text: "Cancel"; onClicked: hqAdd.close() },
-            LoomButton { variant: "filled"; text: "Add"; enabled: hqHost.text.trim() !== ""; onClicked: hqAdd.submit() }
-        ]
     }
     // dialog_added_hqplayer.
-    LoomDialog {
+    Lazy {
         id: hqAdded
-        property string host: ""
-        heading: "HQPlayer added!"
-        dialogWidth: 400
-        Row { spacing: Style.spacingM; DIcon { size: Style.iconSize; name: "graphic_eq"; color: Style.primary; anchors.verticalCenter: parent.verticalCenter } LineText { text: hqAdded.host; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter } }
-        LineText { width: parent.width; text: "To configure your HQPlayer zone, visit Audio Settings."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ LoomButton { variant: "filled"; text: "Ok"; onClicked: hqAdded.close() } ]
+        LoomDialog {
+            id: hqAdded
+            property string host: ""
+            heading: "HQPlayer added!"
+            dialogWidth: 400
+            Row { spacing: Style.spacingM; DIcon { size: Style.iconSize; name: "graphic_eq"; color: Style.primary; anchors.verticalCenter: parent.verticalCenter } LineText { text: hqAdded.host; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter } }
+            LineText { width: parent.width; text: "To configure your HQPlayer zone, visit Audio Settings."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            buttons: [ LoomButton { variant: "filled"; text: "Ok"; onClicked: hqAdded.close() } ]
+        }
     }
 }

@@ -25,19 +25,22 @@ Row {
     readonly property bool randomTip: settingsLoaded && page === "albums" && selected.key === "random" && !tips.randomSortAlbums
     // Seen as soon as it shows (Roon's key is set when the tip opens): leaving the page while it is open, which closes
     // it without onClosed, must not bring it back on the next visit.
-    onRandomTipChanged: if (randomTip) { tipPop.open(); tips.randomSortAlbums = true; }
-    LoomPopup {
+    onRandomTipChanged: if (randomTip) { tipPop.get().open(); tips.randomSortAlbums = true; }
+    Lazy {
         id: tipPop
-        sheet: false
-        y: -height - Style.spacingS
-        width: 260
-        padding: Style.spacingM
-        closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
-        Timer { interval: 9000; running: tipPop.opened; onTriggered: tipPop.close() }
-        contentItem: Column {
-            spacing: 2
-            LineText { text: "New random sort"; font.weight: Style.fontWeightBold }
-            LineText { width: 236; text: "Your collection, reshuffled every time!"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LoomPopup {
+            id: tipPop
+            sheet: false
+            y: -height - Style.spacingS
+            width: 260
+            padding: Style.spacingM
+            closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
+            Timer { interval: 9000; running: tipPop.opened; onTriggered: tipPop.close() }
+            contentItem: Column {
+                spacing: 2
+                LineText { text: "New random sort"; font.weight: Style.fontWeightBold }
+                LineText { width: 236; text: "Your collection, reshuffled every time!"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            }
         }
     }
 

@@ -11,7 +11,7 @@ ArcPage {
     id: page
     title: "MUSE"
     function shotDevice() { deviceDialog.show(); }
-    function shotNew() { newPreset.ask(""); }
+    function shotNew() { newPreset.get().ask(""); }
     readonly property var muse: ArcApi.muse
     readonly property var s: muse.settings || ({})
     readonly property var out: muse.output || ({})
@@ -50,7 +50,7 @@ ArcPage {
                 onClicked: ArcApi.call("selectDspPreset", { dspPresetId: modelData.dspPresetId })
             }
         }
-        LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "add"; text: "New preset"; onClicked: newPreset.ask("") }
+        LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "add"; text: "New preset"; onClicked: newPreset.get().ask("") }
     }
     SettingRow {
         first: true
@@ -74,13 +74,15 @@ ArcPage {
     Block { block: "dsd"; iconName: "graphic_eq" }
     Block { last: true; block: "headroom"; iconName: "vertical_align_top" }
 
-    TextPrompt {
+    Lazy {
         id: newPreset
-        heading: "New preset"
-        label: "Name"
-        confirmText: "Create"
-        emptyError: "Enter a name."
-        onAccepted: name => ArcApi.call("newDspPreset", { name: name })
+        TextPrompt {
+            heading: "New preset"
+            label: "Name"
+            confirmText: "Create"
+            emptyError: "Enter a name."
+            onAccepted: name => ArcApi.call("newDspPreset", { name: name })
+        }
     }
     // The output's own settings: its highest rate and how DSD reaches it. Built when it opens.
     Loader {

@@ -73,7 +73,7 @@ Item {
     function toggleValue(column, value) {
         if (value.kind === "range") {
             const cur = root.applied.find(x => x.column === value.id);
-            moreDialog.openRange(value.id, value.id === "disccount" ? "Disc count" : "Track count",
+            moreDialog.get().openRange(value.id, value.id === "disccount" ? "Disc count" : "Track count",
                                  value.rangeMin || 1, value.rangeMax || 50,
                                  cur ? (cur.min || 0) : 0, cur ? (cur.max || 0) : 0);
             return;
@@ -196,7 +196,7 @@ Item {
                         iconName: root.focusOpen ? "expand_more" : "chevron_right"
                         buttonHeight: Style.buttonHeightXS
                         // Roon's small screens: Focus opens the mini-focus dialog (every column in one dialog).
-                        onClicked: toolbar.narrow ? miniFocus.open() : root.focusOpen = !root.focusOpen
+                        onClicked: toolbar.narrow ? miniFocus.get().open() : root.focusOpen = !root.focusOpen
                     }
                     LoomButton {
                         variant: root.view.favorites ? "filled" : "tonal"
@@ -231,7 +231,7 @@ Item {
                         text: "Create Smart Playlist"
                         iconName: "playlist_add"
                         buttonHeight: Style.buttonHeightXS
-                        onClicked: smartDialog.open()
+                        onClicked: smartDialog.get().open()
                     }
                     LoomButton {
                         visible: !!Window.window.editingSmart && Window.window.editingSmart.page === "albums"
@@ -298,7 +298,7 @@ Item {
                 applied: root.applied
                 modes: root.view.modes || ({})
                 onValueClicked: (column, value) => root.toggleValue(column, value)
-                onMoreClicked: column => { moreDialog.column = column; moreDialog.open(); }
+                onMoreClicked: column => { moreDialog.get().column = column; moreDialog.get().open(); }
                 onModeChosen: (column, mode) => {
                     const m = Object.assign({}, root.view.modes || {});
                     m[column] = mode;
@@ -346,39 +346,45 @@ Item {
         }
     }
     SelectionBar { sel: albumSel; visible: albumSel.active }
-    FocusMiniDialog {
+    Lazy {
         id: miniFocus
-        parent: Overlay.overlay
-        page: "albums"
-        canSmart: Roon.features.smartPlaylists
-        columns: Roon.focusPage === "albums" ? Roon.focusColumns : []
-        applied: root.applied
-        modes: root.view.modes || ({})
-        onAboutToShow: Roon.watchFocus(true)
-        onClosed: if (!root.focusOpen) Roon.watchFocus(false)
-        onValueClicked: (column, value) => root.toggleValue(column, value)
-        onMoreClicked: column => { moreDialog.column = column; moreDialog.open(); }
-        onModeChosen: (column, mode) => { const m = Object.assign({}, root.view.modes || {}); m[column] = mode; root.change({ modes: m }); }
-        onSmartRequested: smartDialog.open()
+        FocusMiniDialog {
+            parent: Overlay.overlay
+            page: "albums"
+            canSmart: Roon.features.smartPlaylists
+            columns: Roon.focusPage === "albums" ? Roon.focusColumns : []
+            applied: root.applied
+            modes: root.view.modes || ({})
+            onAboutToShow: Roon.watchFocus(true)
+            onClosed: if (!root.focusOpen) Roon.watchFocus(false)
+            onValueClicked: (column, value) => root.toggleValue(column, value)
+            onMoreClicked: column => { moreDialog.get().column = column; moreDialog.get().open(); }
+            onModeChosen: (column, mode) => { const m = Object.assign({}, root.view.modes || {}); m[column] = mode; root.change({ modes: m }); }
+            onSmartRequested: smartDialog.get().open()
+        }
     }
-    FocusMoreDialog {
+    Lazy {
         id: moreDialog
-        parent: Overlay.overlay
-        applied: root.applied
-        onValueClicked: (column, value) => root.toggleValue(column, value)
-        onRangeChosen: (columnId, id, text, extra) => root.applyRange(columnId, id, text, extra)
-        onCleared: columnId => root.change({ focus: root.applied.filter(x => x.column !== columnId) })
+        FocusMoreDialog {
+            parent: Overlay.overlay
+            applied: root.applied
+            onValueClicked: (column, value) => root.toggleValue(column, value)
+            onRangeChosen: (columnId, id, text, extra) => root.applyRange(columnId, id, text, extra)
+            onCleared: columnId => root.change({ focus: root.applied.filter(x => x.column !== columnId) })
+        }
     }
-    SmartPlaylistDialog {
+    Lazy {
         id: smartDialog
-        parent: Overlay.overlay
-        applied: root.applied
-        onEditFocus: { if (toolbar.narrow) miniFocus.open(); else root.focusOpen = true; }
+        SmartPlaylistDialog {
+            parent: Overlay.overlay
+            applied: root.applied
+            onEditFocus: { if (toolbar.narrow) miniFocus.get().open(); else root.focusOpen = true; }
+        }
     }
 
     // Screenshot hooks (Main.showPage): open the panel, apply a value, open a menu or dialog.
     function shotFocus() { root.focusOpen = true; }
-    function shotMini() { miniFocus.open(); }
+    function shotMini() { miniFocus.get().open(); }
     function shotApply(columnId, valueId) {
         const c = Roon.focusColumns.find(x => x.id === columnId);
         const v = c ? (c.all || c.values).find(x => x.id === valueId) || c.values[0] : null;
@@ -397,7 +403,7 @@ Item {
     }
     function shotMore(columnId) {
         const c = Roon.focusColumns.find(x => x.id === columnId);
-        if (c) { moreDialog.column = c; moreDialog.open(); }
+        if (c) { moreDialog.get().column = c; moreDialog.get().open(); }
     }
     function shotHeader(columnId) { const p = findPanel(grid.headerItem); if (p) p.openHeaderMenu(columnId); }
     function shotScroll(columnId) { const p = findPanel(grid.headerItem); if (p) p.scrollTo(columnId); }
@@ -411,5 +417,5 @@ Item {
         }
         return null;
     }
-    function shotSmart() { smartDialog.open(); }
+    function shotSmart() { smartDialog.get().open(); }
 }

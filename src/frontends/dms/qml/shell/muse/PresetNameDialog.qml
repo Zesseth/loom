@@ -29,7 +29,7 @@ LoomDialog {
         const t = field.text.trim();
         if (t === "") { errorText = "Enter a name for your preset"; return; }
         const taken = (names || []).some(n => String(n).toLowerCase() === t.toLowerCase() && String(n).toLowerCase() !== ownName.toLowerCase());
-        if (taken) { pending = t; overwrite.open(); return; }
+        if (taken) { pending = t; overwrite.get().open(); return; }
         close();
         saved(t);
     }
@@ -52,25 +52,29 @@ LoomDialog {
         font.pixelSize: Style.fontSizeSmall
     }
     buttons: [
-        LoomButton { id: delBtn; visible: root.canDelete; variant: "text"; text: "Delete"; onClicked: delConfirm.open() },
+        LoomButton { id: delBtn; visible: root.canDelete; variant: "text"; text: "Delete"; onClicked: delConfirm.get().open() },
         Item { width: delBtn.visible ? Math.max(0, root.availableWidth - delBtn.width - cancelBtn.width - saveBtn.width - Style.spacingS * 3) : 0; height: 1 },
         LoomButton { id: cancelBtn; variant: "text"; text: "Cancel"; onClicked: root.close() },
         LoomButton { id: saveBtn; variant: "filled"; text: "Save"; onClicked: root.submit() }
     ]
-    ConfirmDialog {
+    Lazy {
         id: overwrite
-        heading: "Overwrite existing preset?"
-        message: "There is already a preset with this name. Are you sure you want to replace it?"
-        confirmText: "Yes"
-        cancelText: "No"
-        onConfirmed: { root.close(); root.saved(root.pending); }
+        ConfirmDialog {
+            heading: "Overwrite existing preset?"
+            message: "There is already a preset with this name. Are you sure you want to replace it?"
+            confirmText: "Yes"
+            cancelText: "No"
+            onConfirmed: { root.close(); root.saved(root.pending); }
+        }
     }
-    ConfirmDialog {
+    Lazy {
         id: delConfirm
-        heading: "Delete preset?"
-        message: "Are you sure you want to delete this preset? This can't be undone"
-        confirmText: "Yes"
-        cancelText: "No"
-        onConfirmed: { root.close(); root.deleted(); }
+        ConfirmDialog {
+            heading: "Delete preset?"
+            message: "Are you sure you want to delete this preset? This can't be undone"
+            confirmText: "Yes"
+            cancelText: "No"
+            onConfirmed: { root.close(); root.deleted(); }
+        }
     }
 }

@@ -186,7 +186,7 @@ Popup {
                     pages: root.pages
                     x: pg.x
                     y: Math.max(flick.pad, (sheet.height - height) / 2)
-                    onShare: i => shareDlg.begin(root.pages[i], root.year)
+                    onShare: i => shareDlg.get().begin(root.pages[i], root.year)
                 }
                 transform: Translate { id: slide }
             }
@@ -240,7 +240,7 @@ Popup {
             }
         }
     }
-    YorShareDialog { id: shareDlg }
+    Lazy { id: shareDlg; YorShareDialog {} }
 
     // Screenshot hooks, --screenshot yor-<what>: a page's number or kind, "last", "last-all", "state" (whatever the daemon
     // answers), "gift" (the button alone); "+story" / "+feed" then opens that page's card.
@@ -269,10 +269,10 @@ Popup {
                     root.startMusic();
                     if (w[1] === "muted") music.tell({ muted: true });
                     music.held = w[1] !== "music";
-                } else if (w[1]) { shareDlg.feed = w[1] === "feed"; shareDlg.begin(root.page, root.year); }
+                } else if (w[1]) { shareDlg.get().feed = w[1] === "feed"; shareDlg.get().begin(root.page, root.year); }
                 return;
             }
-            calm = root._hook === "" && pg.pending === 0 && (!shareDlg.visible || shareDlg.ready) ? calm + 1 : 0;
+            calm = root._hook === "" && pg.pending === 0 && (!shareDlg.shown || shareDlg.get().ready) ? calm + 1 : 0;
             if (calm >= 2) { stop(); root.win.hookPending = false; }
         }
     }

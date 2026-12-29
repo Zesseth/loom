@@ -38,18 +38,23 @@ LoomDialog {
         }
     }
     buttons: [
-        LoomButton { variant: "text"; iconName: "person_add"; text: "Create artist"; onClicked: { createName.text = filter.text.trim(); createErr.text = ""; create.open(); } },
+        LoomButton { variant: "text"; iconName: "person_add"; text: "Create artist"; onClicked: { create.get().name = filter.text.trim(); create.get().error = ""; create.get().open(); } },
         LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
     ]
-    LoomDialog {
+    Lazy {
         id: create
-        heading: "Create artist"
-        LoomTextField { id: createName; width: parent.width; labelText: "Name"; onAccepted: create.ok() }
-        LineText { id: createErr; visible: text !== ""; color: Style.error }
-        function ok() { const n = createName.text.trim(); if (n === "") { createErr.text = "Invalid artist name"; return; } create.close(); root.close(); root.picked({ name: n }); }
-        buttons: [
-            LoomButton { variant: "text"; text: "Cancel"; onClicked: create.close() },
-            LoomButton { variant: "filled"; text: "Create"; onClicked: create.ok() }
-        ]
+        LoomDialog {
+            id: create
+            property alias name: createName.text
+            property alias error: createErr.text
+            heading: "Create artist"
+            LoomTextField { id: createName; width: parent.width; labelText: "Name"; onAccepted: create.ok() }
+            LineText { id: createErr; visible: text !== ""; color: Style.error }
+            function ok() { const n = createName.text.trim(); if (n === "") { createErr.text = "Invalid artist name"; return; } create.close(); root.close(); root.picked({ name: n }); }
+            buttons: [
+                LoomButton { variant: "text"; text: "Cancel"; onClicked: create.close() },
+                LoomButton { variant: "filled"; text: "Create"; onClicked: create.ok() }
+            ]
+        }
     }
 }

@@ -82,47 +82,50 @@ LoomDialog {
             const d = Roon.playlistDuplicates;
             if (root.pendingNew !== "") {
                 if (String(d.playlist || "") !== "" || String(d.name || "") !== root.pendingNew || !d.status) return;
-                if ((d.duplicates || 0) > 0) dupDialog.open();
+                if ((d.duplicates || 0) > 0) dupDialog.get().open();
                 else { const n = root.pendingNew; root.pendingNew = ""; root.createNew(n, false); }
                 return;
             }
             if (root.pendingPlaylist === "" || String(d.playlist || "") !== root.pendingPlaylist || !d.status) return;
-            if ((d.duplicates || 0) > 0) dupDialog.open();
+            if ((d.duplicates || 0) > 0) dupDialog.get().open();
             else { const p = root.pendingPlaylist; root.pendingPlaylist = ""; root.add(p); }
         }
     }
     // dialog_playlist_duplicate_warning.
-    LoomDialog {
+    Lazy {
         id: dupDialog
-        // Opened after the picker closed: parented to the window's overlay through the picker's own parent.
-        parent: root.overlayHost
-        anchors.centerIn: parent
-        readonly property var d: Roon.playlistDuplicates
-        heading: d.title || "Duplicate tracks found"
-        dialogWidth: 420
-        LineText { width: parent.width; text: dupDialog.d.text || ""; wrapMode: Text.WordWrap }
-        LineText { width: parent.width; visible: !!dupDialog.d.detail; text: dupDialog.d.detail || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-        onClosed: { Roon.muse("clearPlaylistDuplicates"); root.pendingPlaylist = ""; root.pendingNew = ""; }
-        // Roon's buttons for the case (addmenu.broo:3816-3819), as loomd sends them: [{label, action: add | addNew | cancel}].
-        // `addNew` ("Skip duplicates" / "Add only new tracks") adds with exclude_duplicates.
-        buttons: [
-            Repeater {
-                model: dupDialog.d.buttons || []
-                delegate: LoomButton {
-                    required property var modelData
-                    variant: modelData.action === "add" || modelData.action === "addNew" ? "filled" : "text"
-                    text: modelData.label
-                    onClicked: {
-                        const p = root.pendingPlaylist;
-                        const n = root.pendingNew;
-                        dupDialog.close();
-                        if (n !== "") { if (modelData.action === "add") root.createNew(n, false); else if (modelData.action === "addNew") root.createNew(n, true); }
-                        else if (modelData.action === "add") root.add(p);
-                        else if (modelData.action === "addNew") root.add(p, true);
+        LoomDialog {
+            id: dupDialog
+            // Opened after the picker closed: parented to the window's overlay through the picker's own parent.
+            parent: root.overlayHost
+            anchors.centerIn: parent
+            readonly property var d: Roon.playlistDuplicates
+            heading: d.title || "Duplicate tracks found"
+            dialogWidth: 420
+            LineText { width: parent.width; text: dupDialog.d.text || ""; wrapMode: Text.WordWrap }
+            LineText { width: parent.width; visible: !!dupDialog.d.detail; text: dupDialog.d.detail || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            onClosed: { Roon.muse("clearPlaylistDuplicates"); root.pendingPlaylist = ""; root.pendingNew = ""; }
+            // Roon's buttons for the case (addmenu.broo:3816-3819), as loomd sends them: [{label, action: add | addNew | cancel}].
+            // `addNew` ("Skip duplicates" / "Add only new tracks") adds with exclude_duplicates.
+            buttons: [
+                Repeater {
+                    model: dupDialog.d.buttons || []
+                    delegate: LoomButton {
+                        required property var modelData
+                        variant: modelData.action === "add" || modelData.action === "addNew" ? "filled" : "text"
+                        text: modelData.label
+                        onClicked: {
+                            const p = root.pendingPlaylist;
+                            const n = root.pendingNew;
+                            dupDialog.close();
+                            if (n !== "") { if (modelData.action === "add") root.createNew(n, false); else if (modelData.action === "addNew") root.createNew(n, true); }
+                            else if (modelData.action === "add") root.add(p);
+                            else if (modelData.action === "addNew") root.add(p, true);
+                        }
                     }
                 }
-            }
-        ]
+            ]
+        }
     }
     function add(playlistOid, excludeDuplicates) {
         const skip = excludeDuplicates === true ? { excludeDuplicates: true } : ({});

@@ -408,7 +408,7 @@ Item {
                 else if (isTrack)
                     Roon.trackAction(r.oid, "now");
                 else if (row.isAux && r.auxType === "image")
-                    imageViewer.openAt(r.auxFileId);
+                    imageViewer.get().openAt(r.auxFileId);
             }
             Row {
                 anchors.verticalCenter: parent.verticalCenter
@@ -566,36 +566,39 @@ Item {
         }
     }
     // Roon's image viewer (dialog_image_viewer): the folder's images over a dark scrim, previous / next, close.
-    Popup {
+    Lazy {
         id: imageViewer
-        property var images: []
-        property int at: 0
-        function openAt(id) {
-            const out = [];
-            for (let i = 0; i < root.items.count; i++) { const r = root.items.get(i); if (r.auxFileId && r.auxType === "image") out.push(r.auxFileId); }
-            images = out;
-            at = Math.max(0, out.indexOf(id));
-            open();
+        Popup {
+            id: imageViewer
+            property var images: []
+            property int at: 0
+            function openAt(id) {
+                const out = [];
+                for (let i = 0; i < root.items.count; i++) { const r = root.items.get(i); if (r.auxFileId && r.auxType === "image") out.push(r.auxFileId); }
+                images = out;
+                at = Math.max(0, out.indexOf(id));
+                open();
+            }
+            parent: Overlay.overlay
+            anchors.centerIn: Overlay.overlay
+            width: parent ? parent.width : 800
+            height: parent ? parent.height : 600
+            modal: true
+            padding: 0
+            background: Rectangle { color: Style.withAlpha("#000000", 0.85) }
+            Image {
+                anchors.fill: parent
+                anchors.margins: (Style.spacingXL + Style.spacingS) * 2
+                fillMode: Image.PreserveAspectFit
+                asynchronous: true
+                source: imageViewer.images.length ? Roon.artBase + "/auxfile/" + imageViewer.images[imageViewer.at] : ""
+            }
+            MouseArea { anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom; width: parent.width / 3; enabled: imageViewer.at > 0; onClicked: imageViewer.at-- }
+            MouseArea { anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; width: parent.width / 3; enabled: imageViewer.at < imageViewer.images.length - 1; onClicked: imageViewer.at++ }
+            LoomIconButton { anchors.left: parent.left; anchors.leftMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; visible: imageViewer.at > 0; iconName: "arrow_back"; iconColor: "#ffffff"; tooltipText: "Previous"; onClicked: imageViewer.at-- }
+            LoomIconButton { anchors.right: parent.right; anchors.rightMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; visible: imageViewer.at < imageViewer.images.length - 1; iconName: "arrow_forward"; iconColor: "#ffffff"; tooltipText: "Next"; onClicked: imageViewer.at++ }
+            LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; iconName: "close"; variant: "tonal"; tooltipText: "Close"; onClicked: imageViewer.close() }
         }
-        parent: Overlay.overlay
-        anchors.centerIn: Overlay.overlay
-        width: parent ? parent.width : 800
-        height: parent ? parent.height : 600
-        modal: true
-        padding: 0
-        background: Rectangle { color: Style.withAlpha("#000000", 0.85) }
-        Image {
-            anchors.fill: parent
-            anchors.margins: (Style.spacingXL + Style.spacingS) * 2
-            fillMode: Image.PreserveAspectFit
-            asynchronous: true
-            source: imageViewer.images.length ? Roon.artBase + "/auxfile/" + imageViewer.images[imageViewer.at] : ""
-        }
-        MouseArea { anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom; width: parent.width / 3; enabled: imageViewer.at > 0; onClicked: imageViewer.at-- }
-        MouseArea { anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; width: parent.width / 3; enabled: imageViewer.at < imageViewer.images.length - 1; onClicked: imageViewer.at++ }
-        LoomIconButton { anchors.left: parent.left; anchors.leftMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; visible: imageViewer.at > 0; iconName: "arrow_back"; iconColor: "#ffffff"; tooltipText: "Previous"; onClicked: imageViewer.at-- }
-        LoomIconButton { anchors.right: parent.right; anchors.rightMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; visible: imageViewer.at < imageViewer.images.length - 1; iconName: "arrow_forward"; iconColor: "#ffffff"; tooltipText: "Next"; onClicked: imageViewer.at++ }
-        LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; iconName: "close"; variant: "tonal"; tooltipText: "Close"; onClicked: imageViewer.close() }
     }
     SelectionBar { sel: folderSel; visible: folderSel.active }
 }

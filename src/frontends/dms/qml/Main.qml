@@ -247,7 +247,7 @@ ApplicationWindow {
     function popupClosed(p) { popupStack = popupStack.filter(x => x !== p); }
 
     function showPage(name) {
-        if (name.startsWith("yor-")) { yorStory.hook(name.slice(4)); return; }   // Year On Record (yor/YorStory.qml)
+        if (name.startsWith("yor-")) { yorStory.get().hook(name.slice(4)); return; }   // Year On Record (yor/YorStory.qml)
         if (name.startsWith("a-")) { shellA.hook(name.slice(2)); return; }   // group A hooks (shell/ShellA.qml)
         // DUXROON_SHOT_SORTS="albums=added,albums=added": pick sorts through the real handler first.
         for (const pick of (Qt.application.arguments.indexOf("--shot-sorts") >= 0 ? Qt.application.arguments[Qt.application.arguments.indexOf("--shot-sorts") + 1] : "").split(",").filter(x => x.indexOf("=") > 0))
@@ -299,11 +299,11 @@ ApplicationWindow {
         case "artistworksmenu": navigate("composers", {}); artistShot.start(); worksTabShot.start(); pageShot.act = "menu"; pageShot.interval = 9000; pageShot.start(); break;
         case "albumcredits": navigate("albums", {}); albumShot.start(); creditsShot.start(); break;
         case "bookmarks": navigate("albums", {}); topBar.showBookmarks(); break;
-        case "bookmarkadd": navigate("albums", {}); bookmarksDialog.mode = "add"; bookmarksDialog.suggestedName = win.bookmarkName(); bookmarksDialog.open(); break;
-        case "bookmarkmanage": bookmarksDialog.mode = "manage"; bookmarksDialog.open(); break;
+        case "bookmarkadd": navigate("albums", {}); bookmarksDialog.get().mode = "add"; bookmarksDialog.get().suggestedName = win.bookmarkName(); bookmarksDialog.get().open(); break;
+        case "bookmarkmanage": bookmarksDialog.get().mode = "manage"; bookmarksDialog.get().open(); break;
         case "zonesettings": player.openZoneDialog("settings"); break;
         case "sleep": player.openZoneDialog("sleep"); break;
-        case "shortcuts": shortcutsDlg.open(); break;
+        case "shortcuts": shortcutsDlg.get().open(); break;
         case "moremenu": topBar.openMoreMenu(); break;
         case "karaoke": navigate("nowplaying", {}); karaokeOpen = true; break;
         case "mini": openMini(); break;
@@ -353,13 +353,13 @@ ApplicationWindow {
         case "sleep-on": Roon.setZoneSettings({ name: "Gustard R26", sleepOn: true, sleepMinutes: 30, sleepUntil: new Date(Date.now() + 1800000) }); player.openZoneDialog("sleep"); break;
         case "noconn": navigate("home", {}); break;
         // Roon's "Need help finding your Roon Server?" dialog, and the banner that offers it.
-        case "core-help": navigate("home", {}); globalManualCoreDialog.open(); break;
-        case "core-help-empty": navigate("home", {}); globalManualCoreDialog.open(); globalManualCoreDialog.invalid = true; break;
+        case "core-help": navigate("home", {}); globalManualCoreDialog.get().open(); break;
+        case "core-help-empty": navigate("home", {}); globalManualCoreDialog.get().open(); globalManualCoreDialog.get().invalid = true; break;
         case "core-banner": navigate("home", {}); pane.showCoreFallback = true; break;
-        case "newplaylist": setRailExpanded(true); navigate("albums", {}); playlistActions.newPlaylist(); break;
-        case "smart-picker": navigate("playlists", {}); playlistActions.newSmartPlaylist(); break;
+        case "newplaylist": setRailExpanded(true); navigate("albums", {}); playlistActions.get().newPlaylist(); break;
+        case "smart-picker": navigate("playlists", {}); playlistActions.get().newSmartPlaylist(); break;
         case "playlist-improve": navigate("playlist", { oid: "1003" }); improveShot.start(); break;
-        case "playlist-edit": navigate("playlists", {}); playlistActions.edit("1003"); break;
+        case "playlist-edit": navigate("playlists", {}); playlistActions.get().edit("1003"); break;
         case "playlistsort": setRailExpanded(true); navigate("albums", {}); break;
         case "album":
             // Live rows load when the grid asks for them: show the albums first.
@@ -432,7 +432,7 @@ ApplicationWindow {
         case "tagsfilter": navigate("tags", {}); tagFilterShot.start(); break;
         case "tagpagefilter": navigate("tags", {}); tagShot.start(); tagPageFilterShot.start(); break;
         case "tagnotfound": openTag("0b00000000000000000000000000000001"); break;
-        case "createtag": navigate("tags", {}); createTagDialog.open(); break;
+        case "createtag": navigate("tags", {}); createTagDialog.get().open(); break;
         case "tagscope": navigate("tags", {}); tagMenuShot.menu = "scope"; tagMenuShot.start(); break;
         case "tagsort": navigate("tags", {}); tagMenuShot.menu = "sort"; tagMenuShot.start(); break;
         // Streaming service pages: qobuz, qobuz-playlists, qobuz-collection, qobuz-genre (filter on), kkbox, kkbox-collection, nugs, nugs-artists, nugs-collection.
@@ -560,23 +560,23 @@ ApplicationWindow {
             const sp = spec;
             if (!sp) return;
             if (sp.dialog) {
-                if (sp.dialog === "export") exportDlg.openForItem("album", "14671", "Kessoku Band");
-                else if (sp.dialog === "images") albumImagesDlg.openFor("14671", "Kessoku Band");
+                if (sp.dialog === "export") exportDlg.get().openForItem("album", "14671", "Kessoku Band");
+                else if (sp.dialog === "images") albumImagesDlg.get().openFor("14671", "Kessoku Band");
                 else if (sp.dialog === "cover") {
-                    albumImagesDlg.openFor("14671", "Kessoku Band");
+                    albumImagesDlg.get().openFor("14671", "Kessoku Band");
                     coverShot.start();
-                } else if (sp.dialog === "station") nameDialog.confirmCall("Delete station", "Are you sure you want to remove 1 station from your library?", "Delete", () => {});
-                else if (sp.dialog === "tag") nameDialog.confirmCall("Delete tag", "Are you sure you want to delete the tag \"Shoegaze\"?", "Delete", () => {});
+                } else if (sp.dialog === "station") nameDialog.get().confirmCall("Delete station", "Are you sure you want to remove 1 station from your library?", "Delete", () => {});
+                else if (sp.dialog === "tag") nameDialog.get().confirmCall("Delete tag", "Are you sure you want to delete the tag \"Shoegaze\"?", "Delete", () => {});
                 else if (sp.dialog === "waiting") { pane.wasConnected = true; pane.showCoreFallback = true; }
                 return;
             }
             if (sp.calls) { callsShot.step = 0; callsShot.start(); return; }
-            if (sp.picker === "dups") { playlistPicker.overlayHost = Overlay.overlay; playlistPicker.openFor("album", "14671", {}, true); playlistPicker.pick("5002"); return; }
-            if (sp.picker) { queuePickerDlg.begin(sp.picker); return; }
+            if (sp.picker === "dups") { playlistPicker.get().overlayHost = Overlay.overlay; playlistPicker.get().openFor("album", "14671", {}, true); playlistPicker.get().pick("5002"); return; }
+            if (sp.picker) { queuePickerDlg.get().begin(sp.picker); return; }
             if (sp.parts) {
                 // The first queue row that offers parts (the mock marks one), opened as "View parts..." does.
                 for (let i = 0; i < Roon.queue.count; i++)
-                    if (Roon.queue.get(i).viewParts) { queuePartsDlg.openFor(Roon.queue.get(i).id); break; }
+                    if (Roon.queue.get(i).viewParts) { queuePartsDlg.get().openFor(Roon.queue.get(i).id); break; }
                 if (sp.partMenu) partMenuShot.start();
                 return;
             }
@@ -621,30 +621,30 @@ ApplicationWindow {
             case 3: trackMenu.tileTrigger(trackMenu.quick[2]); break;
             case 4: win.openItemMenu("playlist", "5001", shotAnchor, { mockVariant: "playlist-own", context: "grid", title: "vocaloid" }); break;
             case 5: trackMenu.tileTrigger(trackMenu.quick[1]); break;
-            case 6: playlistPicker.pick("5002"); break;
-            case 7: nameDialog.ask("playlist", "5001", "copy", "Copy playlist", "vocaloid (copy)"); break;
-            case 8: nameDialog.accept(); break;
-            case 9: nameDialog.confirmDelete("playlist", "5001", "vocaloid"); break;
-            case 10: nameDialog.accept(); break;
+            case 6: playlistPicker.get().pick("5002"); break;
+            case 7: nameDialog.get().ask("playlist", "5001", "copy", "Copy playlist", "vocaloid (copy)"); break;
+            case 8: nameDialog.get().accept(); break;
+            case 9: nameDialog.get().confirmDelete("playlist", "5001", "vocaloid"); break;
+            case 10: nameDialog.get().accept(); break;
             case 11: trackMenu.renameTag("6001", "Shoegaze"); break;
-            case 12: nameDialog.accept(); break;
+            case 12: nameDialog.get().accept(); break;
             case 13: trackMenu.deleteTag("6001", "Shoegaze"); break;
-            case 14: nameDialog.accept(); break;
+            case 14: nameDialog.get().accept(); break;
             case 15: trackMenu.removeStation("3002", "KEXP 90.3 FM"); break;
-            case 16: nameDialog.accept(); break;
+            case 16: nameDialog.get().accept(); break;
             case 17: queuePane.shotRowAction("playNow"); queuePane.shotRowAction("playFromHere"); queuePane.shotRowAction("remove"); break;
-            case 18: queuePickerDlg.chosen("export", "upcoming"); break;
-            case 19: queuePickerDlg.chosen("playlist", "all"); break;
-            case 20: playlistPicker.pick("5002"); break;
-            case 21: queuePickerDlg.chosen("tag", "previous"); break;
-            case 22: albumImagesDlg.openFor("14671", "Kessoku Band"); break;
-            case 23: albumImagesDlg.picked = 1; break;
-            case 24: albumImagesDlg.shotYes(); albumImagesDlg.close(); break;
+            case 18: queuePickerDlg.get().chosen("export", "upcoming"); break;
+            case 19: queuePickerDlg.get().chosen("playlist", "all"); break;
+            case 20: playlistPicker.get().pick("5002"); break;
+            case 21: queuePickerDlg.get().chosen("tag", "previous"); break;
+            case 22: albumImagesDlg.get().openFor("14671", "Kessoku Band"); break;
+            case 23: albumImagesDlg.get().picked = 1; break;
+            case 24: albumImagesDlg.get().shotYes(); albumImagesDlg.item?.close(); break;
             case 25: win.openItemMenu("station", "3002", shotAnchor, { mockVariant: "station-lib", context: "stationPage", title: "KEXP 90.3 FM", key: "cd34" }); break;
             case 26: trackMenu.tileTrigger(trackMenu.quick[0]); break;
             case 27: queuePane.shotRowAction("viewParts"); break;
-            case 28: queuePartsDlg.shotAction(0, "playNow"); queuePartsDlg.shotAction(1, "playFromHere"); break;
-            case 29: queuePartsDlg.close(); break;
+            case 28: queuePartsDlg.get().shotAction(0, "playNow"); queuePartsDlg.get().shotAction(1, "playFromHere"); break;
+            case 29: queuePartsDlg.item?.close(); break;
             default: stop();
             }
         }
@@ -655,21 +655,21 @@ ApplicationWindow {
     property string editHookWhat: ""
     function editHook(what) { editHookWhat = what; editHookRun(); }
     function editHookRun() {
-        if (editHookWhat === "" || !editorDlg.ready || !editorDlg.opened) return;
+        if (editHookWhat === "" || !editorDlg.shown || !editorDlg.item.ready) return;
         const what = editHookWhat;
         editHookWhat = "";
-        if (what === "edit-file") { editorDlg.tab = "Options"; Qt.callLater(editorDlg.scrollToEnd); }
-        else if (what === "edit-file-fire") editorDlg.shotFile();
-        else if (what === "edit-revert") editorDlg.confirmRevert = true;
+        if (what === "edit-file") { editorDlg.get().tab = "Options"; Qt.callLater(editorDlg.get().scrollToEnd); }
+        else if (what === "edit-file-fire") editorDlg.get().shotFile();
+        else if (what === "edit-revert") editorDlg.get().confirmRevert = true;
     }
     Connections {
-        target: editorDlg
+        target: editorDlg.item
         enabled: win.editHookWhat !== ""
         function onReadyChanged() { win.editHookRun(); }
         function onOpened() { win.editHookRun(); }
     }
-    Timer { id: partMenuShot; interval: 1200; onTriggered: queuePartsDlg.shotMenu(1) }
-    Timer { id: coverShot; interval: 1500; onTriggered: { albumImagesDlg.picked = 1; albumImagesDlg.shotConfirm(); } }
+    Timer { id: partMenuShot; interval: 1200; onTriggered: queuePartsDlg.get().shotMenu(1) }
+    Timer { id: coverShot; interval: 1500; onTriggered: { albumImagesDlg.get().picked = 1; albumImagesDlg.get().shotConfirm(); } }
     function playlistHook(what) {
         const first = () => Roon.playlists.get(0).oid;
         const page = () => pageLoader.item;
@@ -683,10 +683,10 @@ ApplicationWindow {
             hookShot.interval = 1200;
             if (what === "sort") step = () => page().openSortMenu();
             else if (what === "new") step = () => page().openNewMenu();
-            else if (what === "create") step = () => playlistActions.newPlaylist();
+            else if (what === "create") step = () => playlistActions.get().newPlaylist();
             else if (what === "rowmenu") step = () => page().openRowMenu(0);
-            else if (what === "edit") step = () => playlistActions.edit(first());
-            else if (what === "delete") step = () => playlistActions.confirmDelete(first());
+            else if (what === "edit") step = () => playlistActions.get().edit(first());
+            else if (what === "delete") step = () => playlistActions.get().confirmDelete(first());
             else if (what === "railadd") step = () => rail.openPlaylistMenu("add");
             else if (what === "railsort") step = () => rail.openPlaylistMenu("sort");
             else if (what.startsWith("sort-")) step = () => Roon.sortPlaylists("page", what.slice(5));
@@ -1029,7 +1029,7 @@ ApplicationWindow {
                 stop();
                 const alb = variant === "multi-albums";
                 const n = variant === "multi-many" ? 1000 : 3;
-                multiEditDlg.openFor(alb ? "album" : "track", Array.from({ length: n }, (_, i) => String(14671 + i)));
+                multiEditDlg.get().openFor(alb ? "album" : "track", Array.from({ length: n }, (_, i) => String(14671 + i)));
                 if (variant === "multi-prefs") tabStep.tab = "preferences";
                 else if (variant === "multi-options") tabStep.tab = "options";
                 else tabStep.tab = "";
@@ -1057,7 +1057,7 @@ ApplicationWindow {
         id: tabStep
         property string tab
         interval: 1200
-        onTriggered: { if (tab !== "") multiEditDlg.tab = tab; }
+        onTriggered: { if (tab !== "") multiEditDlg.get().tab = tab; }
     }
     Timer {
         id: r6Act
@@ -1088,12 +1088,12 @@ ApplicationWindow {
             for (const en of (m.entries || [])) if (!["addTag", "removeFromTag", "export", "edit", "deleteTag", "deletePlaylist"].includes(en.id)) trackMenu.trigger({ entry: en });
             trackMenu.trigger({ entry: { id: "export", call: (m.entries.find(e => e.id === "export") || {}).call } });
             const kind = trackMenu.kind, oids = trackMenu.listOids;
-            playlistPicker.openForMany(kind, oids); playlistPicker.pick("5002");
-            playlistPicker.openForMany(kind, oids); playlistPicker.oids = oids; Roon.muse("itemAction", { kind: kind, oids: oids, action: "newPlaylist", args: { name: "Fire" } });
-            menuTags.kind = kind; menuTags.oids = oids; menuTags.open(); menuTags.close();
+            playlistPicker.get().openForMany(kind, oids); playlistPicker.get().pick("5002");
+            playlistPicker.get().openForMany(kind, oids); playlistPicker.get().oids = oids; Roon.muse("itemAction", { kind: kind, oids: oids, action: "newPlaylist", args: { name: "Fire" } });
+            menuTags.get().kind = kind; menuTags.get().oids = oids; menuTags.get().open(); menuTags.item?.close();
             Roon.muse("tagTarget", { tag: "5001", on: true });
-            for (const en of (m.entries || [])) if (en.id === "deleteTag" || en.id === "deletePlaylist") { trackMenu.trigger({ entry: en }); selConfirm.confirmed(); selConfirm.close(); }
-            multiEditDlg.openFor(kind, oids);
+            for (const en of (m.entries || [])) if (en.id === "deleteTag" || en.id === "deletePlaylist") { trackMenu.trigger({ entry: en }); selConfirm.get().confirmed(); selConfirm.item?.close(); }
+            multiEditDlg.get().openFor(kind, oids);
         }
     }
     // LIB lane screenshot hooks: open the album from the mock first, then do what `what` names.
@@ -1122,7 +1122,7 @@ ApplicationWindow {
             else if (what === "credits") page.tab = "credits";
             else if (what === "creditfilter") { page.creditFilter = { key: "10186590", name: "Various Artists" }; page.tab = "tracks"; }
             else if (what === "edit-file" || what === "edit-file-fire") { win.openEditor("album", Roon.album.oid); win.editHook(what); }
-            else if (what === "edit-genre") { menuGenreEditor.genre = "Pop"; menuGenreEditor.open(); }
+            else if (what === "edit-genre") { menuGenreEditor.get().genre = "Pop"; menuGenreEditor.get().open(); }
             else if (what === "edit-album" || what === "edit-revert") { win.openEditor("album", Roon.album.oid); if (what === "edit-revert") win.editHook(what); }
             else if (what === "edit-track") win.openEditor("track", tr.oid);
             else if (what === "menu-album-lib") win.openItemMenu("album", Roon.album.oid, shotAnchor, { title: Roon.album.title, subtitle: Roon.album.artist, image: Roon.album.image, albumKey: Roon.album.key, hidden: !!Roon.album.hidden });
@@ -1140,15 +1140,15 @@ ApplicationWindow {
             Qt.callLater(() => win.hookPending = false);   // after the action below has opened its popup
             const page = pageLoader.item;
             switch (what) {
-            case "alerts": alertsDlg.open(); break;
+            case "alerts": alertsDlg.get().open(); break;
             case "wizard-folders": shellA.openWizard("folders"); break;
             case "wizard-audio": shellA.openWizard("audio"); break;
             case "wizard-services": shellA.openWizard("services"); break;
             case "signin-qobuz": case "signin-tidal": case "signin-listenbrainz": case "signin-dropbox": shellA.signInTo(what.substring(7)); break;
             case "add-music": shellA.openAddMusic(); break;
-            case "alerts-open": alertsDlg.open(); alertsDlg.shotExpand(); break;
-            case "share": shareDlg.openFor("album", "14671", "Order the songs"); break;
-            case "export": exportDlg.openFor("upcoming"); break;
+            case "alerts-open": alertsDlg.get().open(); alertsDlg.get().shotExpand(); break;
+            case "share": shareDlg.get().openFor("album", "14671", "Order the songs"); break;
+            case "export": exportDlg.get().openFor("upcoming"); break;
             case "queue-tags": if (typeof trackMenu.queueTags === "function") trackMenu.queueTags("upcoming"); break;   // the menu has no such entry point: the hook only opens the queue
             case "stats-more-artists": case "stats-more-albums": case "stats-more-genres": if (page && page.openStatsMore) page.openStatsMore(what.substring(11)); break;
             case "displays-menu": player.openDisplays(); displaysShot.what = "menu"; displaysShot.start(); break;
@@ -1180,11 +1180,11 @@ ApplicationWindow {
         interval: 500
         onTriggered: {
             const which = deleteShot.which;
-            if (!deleteDlg.visible || which === "summary")
+            if (!deleteDlg.shown || which === "summary")
                 return;
-            if (which === "items") deleteDlg.step = "items";
-            else if (which === "confirm") { deleteDlg.step = "confirm"; deleteDlg.showError = true; }
-            else if (which === "result") { deleteDlg.step = "confirm"; deleteDlg.understood = true; deleteDlg.kindsOk = { local: true, tidal: true, qobuz: true, kkbox: true }; deleteDlg.confirmYes(); }
+            if (which === "items") deleteDlg.get().step = "items";
+            else if (which === "confirm") { deleteDlg.get().step = "confirm"; deleteDlg.get().showError = true; }
+            else if (which === "result") { deleteDlg.get().step = "confirm"; deleteDlg.get().understood = true; deleteDlg.get().kindsOk = { local: true, tidal: true, qobuz: true, kkbox: true }; deleteDlg.get().confirmYes(); }
         }
     }
     Timer {
@@ -1215,14 +1215,14 @@ ApplicationWindow {
             // The menu opens first and settles; "Add to tag" is picked a round later, so the picker lands where the menu is (as a click would).
             case "menutags": if (tr) { win.openTrackMenu(tr.oid, shotAnchor, { context: "albumTrack" }); what = "menutags-pick"; start(); } break;
             case "menutags-pick": trackMenu.trigger({ entry: { id: "addTag" } }); break;
-            case "menupicker": if (tr) playlistPicker.openFor("track", tr.oid, {}, true); break;
+            case "menupicker": if (tr) playlistPicker.get().openFor("track", tr.oid, {}, true); break;
             // Call check: "New playlist" named in the picker (the duplicate check, then Create).
-            case "menupicker-new": if (tr) { playlistPicker.openFor("track", tr.oid, {}, true); playlistPicker.shotCreate(win.hookArg("--terms") || "Road trip"); } break;
+            case "menupicker-new": if (tr) { playlistPicker.get().openFor("track", tr.oid, {}, true); playlistPicker.get().shotCreate(win.hookArg("--terms") || "Road trip"); } break;
             case "menualbum": win.openItemMenu("album", "", shotAnchor, { title: Roon.album.title, subtitle: Roon.album.artist, image: Roon.album.image, artists: Roon.album.artists || [] }); break;
             case "menuartist": win.openItemMenu("artist", "", shotAnchor, { title: Roon.artist.name, image: Roon.artist.image, round: true }); break;
             case "menuplaylist": { const p = Roon.playlists.get(0); win.openItemMenu("playlist", p.oid, shotAnchor, { title: p.title, subtitle: p.subtitle }); break; }
-            case "menurename": { const p = Roon.playlists.get(0); nameDialog.ask("playlist", p.oid, "rename", "Rename playlist", p.title); break; }
-            case "menudelete": { const p = Roon.playlists.get(0); nameDialog.confirmDelete("playlist", p.oid, p.title); break; }
+            case "menurename": { const p = Roon.playlists.get(0); nameDialog.get().ask("playlist", p.oid, "rename", "Rename playlist", p.title); break; }
+            case "menudelete": { const p = Roon.playlists.get(0); nameDialog.get().confirmDelete("playlist", p.oid, p.title); break; }
             case "menuplaylisttrack": { const r = Roon.list("playlist").get(0); if (r.oid) win.openTrackMenu(r.oid, shotAnchor, { context: "playlistItem", playlistItem: r.key, title: r.title, subtitle: r.subtitle, image: r.image }); break; }
             case "menutracks": { const r = Roon.library("tracks").get(0); if (r.oid) win.openTrackMenu(r.oid, shotAnchor, { context: "tracks", title: r.title, subtitle: r.subtitle, image: r.image }); break; }
             case "menuqueue": case "menuqueueradio": {
@@ -1368,13 +1368,13 @@ ApplicationWindow {
         onOpenItem: it => win.openSearchItem(it)
         onLeaveSearch: pageLoader.forceActiveFocus()
         bookmarks: win.bookmarks
-        onAddBookmark: { bookmarksDialog.mode = "add"; bookmarksDialog.suggestedName = win.bookmarkName(); bookmarksDialog.open(); }
-        onManageBookmarks: { bookmarksDialog.mode = "manage"; bookmarksDialog.open(); }
+        onAddBookmark: { bookmarksDialog.get().mode = "add"; bookmarksDialog.get().suggestedName = win.bookmarkName(); bookmarksDialog.get().open(); }
+        onManageBookmarks: { bookmarksDialog.get().mode = "manage"; bookmarksDialog.get().open(); }
         onOpenBookmark: i => shellA.openBookmark(i)
         shareTarget: win.pageEntry.page === "album" && Roon.album.oid ? { kind: "album", oid: String(Roon.album.oid), title: Roon.album.title || "", subtitle: Roon.album.artist || "", image: Roon.album.image || "" }
                    : win.pageEntry.page === "artist" && Roon.artist.oid && Roon.features.shareCards ? { kind: "artist", oid: String(Roon.artist.oid), title: Roon.artist.name || "", image: Roon.artist.image || "" } : null
-        onShare: shareDlg.openFor(shareTarget.kind, shareTarget.oid, shareTarget.title, shareTarget)
-        onOpenYearOnRecord: yorStory.begin()
+        onShare: shareDlg.get().openFor(shareTarget.kind, shareTarget.oid, shareTarget.title, shareTarget)
+        onOpenYearOnRecord: yorStory.get().begin()
         onOpenSettingsTab: tab => win.navigate("settings", { tab: tab })
         compact: win.compact
         canBack: win.historyIndex > 0
@@ -1383,10 +1383,10 @@ ApplicationWindow {
         onBack: win.back()
         onForward: win.forward()
         onOpenSettings: win.navigate("settings")
-        onOpenAlerts: alertsDlg.open()
+        onOpenAlerts: alertsDlg.get().open()
         fullScreen: win.visibility === Window.FullScreen
         onToggleFullScreen: win.toggleFullScreen()
-        onShowShortcuts: shortcutsDlg.open()
+        onShowShortcuts: shortcutsDlg.get().open()
         onOpenMini: win.openMini()
         // Rebuild the page: it asks the Core for its data again (streaming shelves too).
         onRefresh: { Roon.refreshShelves(); pageLoader.active = false; pageLoader.active = true; }
@@ -1410,8 +1410,8 @@ ApplicationWindow {
         currentPage: win.pageEntry.page
         onNavigateTo: page => { win.drawerOpen = false; win.navigate(page, {}); }
         onOpenPlaylist: oid => { win.drawerOpen = false; win.openPlaylist(oid); }
-        onNewPlaylist: playlistActions.newPlaylist()
-        onNewSmartPlaylist: playlistActions.newSmartPlaylist()
+        onNewPlaylist: playlistActions.get().newPlaylist()
+        onNewSmartPlaylist: playlistActions.get().newSmartPlaylist()
         fullScreen: win.visibility === Window.FullScreen
         onExitFullScreen: win.toggleFullScreen()
     }
@@ -1493,7 +1493,7 @@ ApplicationWindow {
             anchors.right: parent.right
             anchors.leftMargin: Style.spacingXL
             anchors.rightMargin: Style.spacingXL
-            onNeedHelpFinding: { globalManualCoreInput.text = Roon.manualCoreHost; globalManualCoreDialog.open(); }
+            onNeedHelpFinding: { globalManualCoreDialog.get().host = Roon.manualCoreHost; globalManualCoreDialog.get().open(); }
             onChooseCore: shellA.chooseCore()
         }
         // loomd older than this app (shell/DaemonOutdatedBanner.qml).
@@ -1603,10 +1603,10 @@ ApplicationWindow {
         onTabSelected: t => win.sideTab = t
         onClose: win.queueOpen = false
         onItemMenu: (kind, oid, item, hint) => win.openItemMenu(kind, oid, item, hint)
-        onViewParts: id => queuePartsDlg.openFor(id)
+        onViewParts: id => queuePartsDlg.get().openFor(id)
         onToast: text => snackbar.show(text)
     }
-    QueuePartsDialog { id: queuePartsDlg; onOpenArtist: key => win.openArtist(key, "") }
+    Lazy { id: queuePartsDlg; QueuePartsDialog { onOpenArtist: key => win.openArtist(key, "") } }
 
     // Row browsers loaded on open: Listen Later, Tags, radio, genres.
     function activate(row) {
@@ -1620,7 +1620,7 @@ ApplicationWindow {
     }
 
     ShotsC { id: cShots; win: win; player: player; pageLoader: pageLoader; exportDlg: exportDlg; shareDlg: shareDlg; shareCardDlg: shareCardDlg; importDlgs: importDlgs; editorDlg: editorDlg; multiEditDlg: multiEditDlg }
-    ShareCardDialog { id: shareCardDlg }
+    Lazy { id: shareCardDlg; ShareCardDialog {} }
     ImportDialogs { id: importDlgs; anchors.fill: parent; z: -1; onAddFolderRequested: win.navigate("settings", { tab: "storage-add" }) }
     Binding { target: Ui; property: "pageEndInset"; value: player.floating ? player.height + Style.spacingL + Style.spacingXL : 0 }
     PlayerBar {
@@ -1729,7 +1729,7 @@ ApplicationWindow {
     }
 
     function toggleFullScreen() { visibility = visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen; }
-    KeyboardShortcutsDialog { id: shortcutsDlg }
+    Lazy { id: shortcutsDlg; KeyboardShortcutsDialog {} }
     Loader {
         id: mini
         active: win.miniOpen
@@ -1762,7 +1762,7 @@ ApplicationWindow {
     readonly property bool pageFocuses: !nowPlayingOpen && !!pageLoader.item && typeof pageLoader.item.toggleFocus === "function"
     Shortcut { sequence: "F11"; onActivated: win.toggleFullScreen() }
     Shortcut { sequence: "Ctrl+,"; onActivated: win.navigate("settings", {}) }
-    Shortcut { sequence: "F1"; onActivated: shortcutsDlg.open() }
+    Shortcut { sequence: "F1"; onActivated: shortcutsDlg.get().open() }
     Shortcut { sequence: "/"; enabled: win.pageFilters; onActivated: pageLoader.item.focusFilter() }
     Shortcut { sequence: "Ctrl+G"; enabled: win.pageFocuses; onActivated: pageLoader.item.toggleFocus() }
     // Roon's keyboard shortcuts (Ctrl on Linux).
@@ -1792,23 +1792,25 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+Y"; enabled: Roon.features.history; onActivated: win.navigate("history", {}) }
     // Roon's Ctrl-I: the editor for what the page shows (the open album).
     Shortcut { sequence: "Ctrl+I"; enabled: win.current.page === "album" && !!Roon.album.oid && Roon.features.metadataEdit; onActivated: win.openEditor("album", Roon.album.oid) }
-    Shortcut { sequence: "Ctrl+B"; enabled: Roon.features.bookmarks; onActivated: { bookmarksDialog.mode = "add"; bookmarksDialog.suggestedName = win.bookmarkName(); bookmarksDialog.open(); } }
-    CreateTagDialog { id: createTagDialog; parent: Overlay.overlay }
-    BookmarksDialog {
+    Shortcut { sequence: "Ctrl+B"; enabled: Roon.features.bookmarks; onActivated: { bookmarksDialog.get().mode = "add"; bookmarksDialog.get().suggestedName = win.bookmarkName(); bookmarksDialog.get().open(); } }
+    Lazy { id: createTagDialog; CreateTagDialog { parent: Overlay.overlay } }
+    Lazy {
         id: bookmarksDialog
-        parent: Overlay.overlay
-        bookmarks: win.bookmarks
-        onAdded: name => shellA.addBookmark(name)
-        onRenamed: (id, name) => shellA.renameBookmark(id, name)
-        onRemoved: ids => shellA.removeBookmarks(ids)
-        onReordered: ids => shellA.reorderBookmarks(ids)
+        BookmarksDialog {
+            parent: Overlay.overlay
+            bookmarks: win.bookmarks
+            onAdded: name => shellA.addBookmark(name)
+            onRenamed: (id, name) => shellA.renameBookmark(id, name)
+            onRemoved: ids => shellA.removeBookmarks(ids)
+            onReordered: ids => shellA.reorderBookmarks(ids)
+        }
     }
     // Group A's shell parts (keys, Core bookmarks, import, messages, Undo, chooser, share links, pages).
     ShellA {
         id: shellA
         win: win; player: player; snackbar: snackbar; pageLoader: pageLoader; pane: pane; topBar: topBar
         genreEditor: menuGenreEditor; playlistActions: playlistActions; bookmarksDialog: bookmarksDialog; alertsDialog: alertsDlg
-        onNeedHelpFinding: { globalManualCoreInput.text = Roon.manualCoreHost; globalManualCoreDialog.open(); }
+        onNeedHelpFinding: { globalManualCoreDialog.get().host = Roon.manualCoreHost; globalManualCoreDialog.get().open(); }
     }
     Shortcut { sequence: "Ctrl+Left"; onActivated: win.back() }
     Shortcut { sequence: "Ctrl+Right"; onActivated: win.forward() }
@@ -1865,44 +1867,30 @@ ApplicationWindow {
             Roon.setBrowserView("tracks", { columns: { artist: name }, favorites: false, focus: [], filter: "" });
             win.navigate("tracks", {});
         }
-        onEditPlaylist: oid => playlistActions.edit(oid)
-        onMovePlaylist: oid => playlistActions.move(oid, "move")
-        onCopyPlaylist: oid => playlistActions.move(oid, "copy")
-        onAddToPlaylist: (kind, oid, args, canCreate) => playlistPicker.openFor(kind, oid, args, canCreate)
+        onEditPlaylist: oid => playlistActions.get().edit(oid)
+        onMovePlaylist: oid => playlistActions.get().move(oid, "move")
+        onCopyPlaylist: oid => playlistActions.get().move(oid, "copy")
+        onAddToPlaylist: (kind, oid, args, canCreate) => playlistPicker.get().openFor(kind, oid, args, canCreate)
         // The selection's ⋯ menu (Roon's list menu): pickers and dialogs that take every item.
-        onSelectionPlaylist: (kind, oids) => playlistPicker.openForMany(kind, oids)
-        onSelectionTags: (kind, oids) => {
-            menuTags.kind = kind;
-            menuTags.oid = "";
-            menuTags.oids = oids;
-            menuTags.x = Math.max(Style.spacingS, Math.min(trackMenu.x, win.width - menuTags.width - Style.spacingS));
-            menuTags.y = Math.max(Style.spacingS, Math.min(trackMenu.y, win.height - menuTags.height - Style.spacingS));
-            menuTags.open();
-        }
-        onSelectionExport: (kind, title, call) => exportDlg.openForCall(kind, title, call)
-        onSelectionEdit: (kind, oids) => multiEditDlg.openFor(kind, oids)
-        onSelectionConfirm: (title, text, yes, no, method, args) => selConfirm.ask(title, text, yes, no, method, args)
-        onEditTags: (kind, oid) => {
-            menuTags.kind = kind;
-            menuTags.oid = oid;
-            menuTags.oids = [];
-            menuTags.x = Math.max(Style.spacingS, Math.min(trackMenu.x, win.width - menuTags.width - Style.spacingS));
-            menuTags.y = Math.max(Style.spacingS, Math.min(trackMenu.y, win.height - menuTags.height - Style.spacingS));
-            menuTags.open();
-        }
-        onAskName: (kind, oid, action, title, name) => nameDialog.ask(kind, oid, action, title, name)
+        onSelectionPlaylist: (kind, oids) => playlistPicker.get().openForMany(kind, oids)
+        onSelectionTags: (kind, oids) => win.openTags(kind, "", oids)
+        onSelectionExport: (kind, title, call) => exportDlg.get().openForCall(kind, title, call)
+        onSelectionEdit: (kind, oids) => multiEditDlg.get().openFor(kind, oids)
+        onSelectionConfirm: (title, text, yes, no, method, args) => selConfirm.get().ask(title, text, yes, no, method, args)
+        onEditTags: (kind, oid) => win.openTags(kind, oid, [])
+        onAskName: (kind, oid, action, title, name) => nameDialog.get().ask(kind, oid, action, title, name)
         onToast: text => snackbar.show(text)
-        onConfirmDelete: (kind, oid, name) => nameDialog.confirmDelete(kind, oid, name)
-        onShareRequested: (kind, oid, title, hint) => shareDlg.openFor(kind, oid, title, hint)
-        onShareCardRequested: (kind, oid, title, by) => shareCardDlg.begin(kind, oid, kind === "artist" && String(Roon.artist.oid) === oid ? Roon.artist : kind === "album" && String(Roon.album.oid) === oid ? Roon.album : ({ title: title, by: by }))
-        onExportRequested: (kind, oid, title) => exportDlg.openForItem(kind, oid, title)
-        onQueuePicker: what => queuePickerDlg.begin(what)
+        onConfirmDelete: (kind, oid, name) => nameDialog.get().confirmDelete(kind, oid, name)
+        onShareRequested: (kind, oid, title, hint) => shareDlg.get().openFor(kind, oid, title, hint)
+        onShareCardRequested: (kind, oid, title, by) => shareCardDlg.get().begin(kind, oid, kind === "artist" && String(Roon.artist.oid) === oid ? Roon.artist : kind === "album" && String(Roon.album.oid) === oid ? Roon.album : ({ title: title, by: by }))
+        onExportRequested: (kind, oid, title) => exportDlg.get().openForItem(kind, oid, title)
+        onQueuePicker: what => queuePickerDlg.get().begin(what)
         onEditRequested: (kind, oid) => win.openEditor(kind, oid)
-        onRenameTag: (oid, name) => nameDialog.askCall("Rename tag", name, "Save", n => Roon.renameTag(oid, n))
-        onDeleteTag: (oid, name) => nameDialog.confirmCall("Delete 1 tag", "Are you sure you want to delete the tag \"" + name + "\"?", "Yes", () => Roon.deleteTag(oid))
-        onEditGenre: name => { menuGenreEditor.genre = name; menuGenreEditor.open(); }
-        onEditStation: key => { if (key) stationEditor.edit(key); }
-        onRemoveStation: (oid, title) => nameDialog.confirmCall("Delete station", "Are you sure you want to remove 1 station from your library?", "Delete", () => Roon.muse("stationLibrary", { oid: oid, add: false }))
+        onRenameTag: (oid, name) => nameDialog.get().askCall("Rename tag", name, "Save", n => Roon.renameTag(oid, n))
+        onDeleteTag: (oid, name) => nameDialog.get().confirmCall("Delete 1 tag", "Are you sure you want to delete the tag \"" + name + "\"?", "Yes", () => Roon.deleteTag(oid))
+        onEditGenre: name => { menuGenreEditor.get().genre = name; menuGenreEditor.get().open(); }
+        onEditStation: key => { if (key) stationEditor.get().edit(key); }
+        onRemoveStation: (oid, title) => nameDialog.get().confirmCall("Delete station", "Are you sure you want to remove 1 station from your library?", "Delete", () => Roon.muse("stationLibrary", { oid: oid, add: false }))
     }
     // Right-click / long-press on any row or cell with a menu (widgets/ContextTap.qml).
     Connections {
@@ -1911,7 +1899,7 @@ ApplicationWindow {
         function onEditRequested(kind, oid) { win.openEditor(kind, oid); }
         // The selection bar's ⋯ (under the button) and Merge.
         function onSelectionMenu(kind, selection, item, hint) { trackMenu.openForSelection(kind, selection, item, hint || {}); }
-        function onMergeRequested(kind, selection) { mergeDlg.begin(kind, selection); }
+        function onMergeRequested(kind, selection) { mergeDlg.get().begin(kind, selection); }
         function onContextMenu(kind, oid, item, x, y, hint) { if (oid) trackMenu.openAt(kind, oid, item, x, y, hint || {}); }
         // An empty oid is the open page's own item (genre pages, headers); rows without an id get no menu.
         function onItemMenu(kind, oid, item, hint) { if (oid || ["genre", "album", "artist", "work", "playlist"].indexOf(kind) >= 0) trackMenu.openFor(kind, oid, item, hint || {}); }
@@ -1919,38 +1907,43 @@ ApplicationWindow {
     Connections {
         target: Roon
         function onFolderResolved(location, path) { win.openFolder(location, path); }
-        function onDeletePreviewChanged() { if (Roon.deletePreview.open && !deleteDlg.visible) deleteDlg.begin(); }
+        function onDeletePreviewChanged() { if (Roon.deletePreview.open && !deleteDlg.shown) deleteDlg.get().begin(); }
     }
     // The top bar's warning triangle (shell/AlertsDialog.qml): an action goes to its Settings page (docs: Alerts).
-    AlertsDialog {
+    Lazy {
         id: alertsDlg
-        onOpenTarget: target => win.navigate("settings", { tab: target.indexOf("settings/") === 0 ? target.substring(9) : "" })
+        AlertsDialog {
+            onOpenTarget: target => win.navigate("settings", { tab: target.indexOf("settings/") === 0 ? target.substring(9) : "" })
+        }
     }
-    YorStory { id: yorStory; win: win }
-    ShareDialog { id: shareDlg; onToast: text => snackbar.show(text) }
-    ExportDialog { id: exportDlg; onToast: text => snackbar.show(text) }
+    Lazy { id: yorStory; YorStory { win: win } }
+    Lazy { id: shareDlg; ShareDialog { onToast: text => snackbar.show(text) } }
+    Lazy { id: exportDlg; ExportDialog { onToast: text => snackbar.show(text) } }
     // The queue's ⋮ asks which items first (Roon's queue picker), then goes on to the playlist picker, the tag picker or Export.
-    QueuePickerDialog {
+    Lazy {
         id: queuePickerDlg
-        onChosen: (what, scope) => {
-            if (what === "playlist") {
-                playlistPicker.openFor("queueAll", "", { scope: scope }, true);
-            } else if (what === "tag") {
-                menuTags.kind = "queueAll";
-                menuTags.scope = scope;
-                menuTags.oid = "";
-                menuTags.x = Math.max(Style.spacingS, (win.width - menuTags.width) / 2);
-                menuTags.y = Math.max(Style.spacingS, (win.height - menuTags.height) / 3);
-                menuTags.open();
-            } else {
-                exportDlg.openFor(scope);
+        QueuePickerDialog {
+            onChosen: (what, scope) => {
+                if (what === "playlist") {
+                    playlistPicker.get().openFor("queueAll", "", { scope: scope }, true);
+                } else if (what === "tag") {
+                    const t = menuTags.get();
+                    t.kind = "queueAll";
+                    t.scope = scope;
+                    t.oid = "";
+                    t.x = Math.max(Style.spacingS, (win.width - t.width) / 2);
+                    t.y = Math.max(Style.spacingS, (win.height - t.height) / 3);
+                    t.open();
+                } else {
+                    exportDlg.get().openFor(scope);
+                }
             }
         }
     }
     // Item menus' Edit... for a genre and a station (the pages that own them open the same editors).
-    GenreEditor { id: menuGenreEditor }
-    StationActions { id: stationEditor }
-    AlbumImagesDialog { id: albumImagesDlg }
+    Lazy { id: menuGenreEditor; GenreEditor {} }
+    Lazy { id: stationEditor; StationActions {} }
+    Lazy { id: albumImagesDlg; AlbumImagesDialog {} }
     // AlertIssued toasts (docs: Alerts): `text` is what Roon shows; only ones newer than what was there
     // when the page opened are shown, so a restart does not replay the last twenty.
     property var seenToasts: ({})
@@ -1971,80 +1964,100 @@ ApplicationWindow {
     Connections { target: Roon; function onAlertsChanged() { win.showToasts(); } }
     Component.onCompleted: win.showToasts()
     // Delete / Remove from library: Roon's multi-step flow, one dialog (shell/DeleteDialog.qml).
-    DeleteDialog { id: deleteDlg }
+    Lazy { id: deleteDlg; DeleteDialog {} }
     // Edit album… / Edit track… (Ctrl+I): the metadata editor.
-    EditorDialog { id: editorDlg }
-    function openEditor(kind, oid) { if (oid) editorDlg.openFor(kind, oid); }
+    Lazy { id: editorDlg; EditorDialog {} }
+    function openEditor(kind, oid) { if (oid) editorDlg.get().openFor(kind, oid); }
     // Several tracks or albums: Roon's multi editor (the item menu's Edit... of a selection).
-    MultiEditorDialog { id: multiEditDlg }
+    Lazy { id: multiEditDlg; MultiEditorDialog {} }
     // Roon's merge dialog (the bar's Merge on Artists, Composers and Compositions).
-    MergeDialog { id: mergeDlg; onToast: text => snackbar.show(text) }
+    Lazy { id: mergeDlg; MergeDialog { onToast: text => snackbar.show(text) } }
     // A selection menu's delete (Delete tag / Delete playlist for several): Roon's confirm, then the call loomd named.
-    ConfirmDialog {
+    Lazy {
         id: selConfirm
-        property string method
-        property var callArgs: ({})
-        function ask(title, text, yes, no, m, a) { heading = title; message = text; confirmText = yes; cancelText = no; method = m; callArgs = a || ({}); open(); }
-        onConfirmed: Roon.muse(method, callArgs)
+        ConfirmDialog {
+            property string method
+            property var callArgs: ({})
+            function ask(title, text, yes, no, m, a) { heading = title; message = text; confirmText = yes; cancelText = no; method = m; callArgs = a || ({}); open(); }
+            onConfirmed: Roon.muse(method, callArgs)
+        }
     }
-    LoomDialog {
+    Lazy {
         id: globalManualCoreDialog
+        LoomDialog {
+            id: globalManualCoreDialog
+            property alias host: globalManualCoreInput.text
         
-        dialogWidth: 480
-        onOpened: { globalManualCoreInput.forceActiveFocus(); globalManualCoreInput.selectAll(); }
-        property bool invalid: false
-        onAboutToShow: invalid = false
-        function submit() {
-            if (globalManualCoreInput.text.trim() === "") { invalid = true; return; }
-            Roon.connectManualCore(globalManualCoreInput.text.trim());
-            close();
-        }
-        heading: "Need help finding your Roon Server?"
-        bodySpacing: Style.spacingL
-        Text {
-            width: parent.width; wrapMode: Text.WordWrap; color: Style.onSurfaceVariant; textFormat: Text.RichText
-            font.family: Style.fontFamily; font.pixelSize: Style.fontSizeMedium
-            text: "To connect to a Roon Server on another device, please check that:<br><br>&bull; This Loom is connected to your network.<br>&bull; The other device is powered on and connected to your network.<br>&bull; Roon Server is running on the other device.<br>&bull; Roon Server on the other device is configured to accept "
-                  + "Remote connections."
-                  + "<br><br>If you're sure everything else is working properly, you can also suggest an IP address or hostname for us to scan."
-            onLinkActivated: link => Ui.openExternal(link)
-        }
-        LoomTextField {
-            id: globalManualCoreInput
-            width: parent.width
-            placeholderText: "IP address or hostname   (ex. 1.2.3.4)"
-            onAccepted: globalManualCoreDialog.submit()
-        }
-        LineText { visible: globalManualCoreDialog.invalid; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Please enter a valid IP address or hostname to scan"; color: Style.error }
-        Item {
-            width: parent.width; height: Style.buttonHeightS
-            LoomButton {
-                visible: Roon.manualCoreHost !== ""
-                variant: "text"; text: "Clear"; anchors.left: parent.left; anchors.leftMargin: -Style.spacingL
-                onClicked: { Roon.connectManualCore(""); globalManualCoreDialog.close(); }
+            dialogWidth: 480
+            onOpened: { globalManualCoreInput.forceActiveFocus(); globalManualCoreInput.selectAll(); }
+            property bool invalid: false
+            onAboutToShow: invalid = false
+            function submit() {
+                if (globalManualCoreInput.text.trim() === "") { invalid = true; return; }
+                Roon.connectManualCore(globalManualCoreInput.text.trim());
+                close();
             }
-            Row {
-                anchors.right: parent.right; spacing: Style.spacingS
-                LoomButton { variant: "text"; text: "Cancel"; onClicked: globalManualCoreDialog.close() }
-                LoomButton { variant: "filled"; text: "Scan"; onClicked: globalManualCoreDialog.submit() }
+            heading: "Need help finding your Roon Server?"
+            bodySpacing: Style.spacingL
+            Text {
+                width: parent.width; wrapMode: Text.WordWrap; color: Style.onSurfaceVariant; textFormat: Text.RichText
+                font.family: Style.fontFamily; font.pixelSize: Style.fontSizeMedium
+                text: "To connect to a Roon Server on another device, please check that:<br><br>&bull; This Loom is connected to your network.<br>&bull; The other device is powered on and connected to your network.<br>&bull; Roon Server is running on the other device.<br>&bull; Roon Server on the other device is configured to accept "
+                      + "Remote connections."
+                      + "<br><br>If you're sure everything else is working properly, you can also suggest an IP address or hostname for us to scan."
+                onLinkActivated: link => Ui.openExternal(link)
+            }
+            LoomTextField {
+                id: globalManualCoreInput
+                width: parent.width
+                placeholderText: "IP address or hostname   (ex. 1.2.3.4)"
+                onAccepted: globalManualCoreDialog.submit()
+            }
+            LineText { visible: globalManualCoreDialog.invalid; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Please enter a valid IP address or hostname to scan"; color: Style.error }
+            Item {
+                width: parent.width; height: Style.buttonHeightS
+                LoomButton {
+                    visible: Roon.manualCoreHost !== ""
+                    variant: "text"; text: "Clear"; anchors.left: parent.left; anchors.leftMargin: -Style.spacingL
+                    onClicked: { Roon.connectManualCore(""); globalManualCoreDialog.close(); }
+                }
+                Row {
+                    anchors.right: parent.right; spacing: Style.spacingS
+                    LoomButton { variant: "text"; text: "Cancel"; onClicked: globalManualCoreDialog.close() }
+                    LoomButton { variant: "filled"; text: "Scan"; onClicked: globalManualCoreDialog.submit() }
+                }
             }
         }
     }
-    PlaylistPicker { id: playlistPicker; parent: Overlay.overlay }
-    NameDialog { id: nameDialog; parent: Overlay.overlay }
-    TagPicker { id: menuTags; kind: "track" }
-    TrackSheet {
+    Lazy { id: playlistPicker; PlaylistPicker { parent: Overlay.overlay } }
+    Lazy { id: nameDialog; NameDialog { parent: Overlay.overlay } }
+    Lazy { id: menuTags; TagPicker { parent: win.contentItem; kind: "track" } }
+    // An item's or a selection's tags, where its menu was.
+    function openTags(kind, oid, oids) {
+        const t = menuTags.get();
+        t.kind = kind;
+        t.oid = oid;
+        t.oids = oids;
+        t.x = Math.max(Style.spacingS, Math.min(trackMenu.x, win.width - t.width - Style.spacingS));
+        t.y = Math.max(Style.spacingS, Math.min(trackMenu.y, win.height - t.height - Style.spacingS));
+        t.open();
+    }
+    Lazy {
         id: trackSheet
-        onOpenArtist: key => win.openArtist(key)
+        TrackSheet {
+            onOpenArtist: key => win.openArtist(key)
+        }
     }
     function openTrackMenu(oid, anchorItem, hint) { if (oid) trackMenu.openFor("track", oid, anchorItem, hint || {}); }
     // Any ⋯ menu: kind track | album | artist | playlist | work | queue | queueAll (TrackMenu.qml).
     function openItemMenu(kind, oid, anchorItem, hint) { trackMenu.openFor(kind, oid, anchorItem, hint || {}); }
     // New playlist / Smart playlist / Folder / Move / Edit / Delete, for every page and the rail.
-    PlaylistActions {
+    Lazy {
         id: playlistActions
-        z: 50
-        onOpenAlbumsFocus: { win.navigate("albums", {}); focusShot.start(); }
+        PlaylistActions {
+            z: 50
+            onOpenAlbumsFocus: { win.navigate("albums", {}); focusShot.start(); }
+        }
     }
     // Above modal dialogs too: a refusal from a dialog (zone settings, bookmarks) still has to be seen.
     Snackbar {
@@ -2058,7 +2071,7 @@ ApplicationWindow {
     Connections {
         target: Roon
         function onMessage(text) { snackbar.show(text); }
-        function onTrackSheetChanged() { if (Roon.trackSheet.kind) trackSheet.open(); }
+        function onTrackSheetChanged() { if (Roon.trackSheet.kind) trackSheet.get().open(); }
         // A deleted playlist's page has nothing left to show: go to My Playlists.
         function onPlaylistDeleted(oid) { if (win.current.page === "playlist" && win.current.args.oid === oid) win.navigate("playlists", {}); }
     }

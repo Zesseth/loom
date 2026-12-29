@@ -19,8 +19,8 @@ LibraryListPage {
     headerExtra: Component {
         Row {
             spacing: Style.spacingS
-            LoomButton { variant: "tonal"; iconName: "add"; text: "Add station"; buttonHeight: Style.buttonHeightS; onClicked: addOrBrowse.open() }
-            AddOrBrowseDialog { id: addOrBrowse; onBrowse: win.navigate("liveradio", {}); onManual: myStationActions.add() }
+            LoomButton { variant: "tonal"; iconName: "add"; text: "Add station"; buttonHeight: Style.buttonHeightS; onClicked: addOrBrowse.get().open() }
+            Lazy { id: addOrBrowse; AddOrBrowseDialog { onBrowse: win.navigate("liveradio", {}); onManual: myStationActions.add() } }
             FilterField {
                 id: myRadioFilterField
                 anchors.verticalCenter: parent.verticalCenter; text: myRadioFiltered.text; onChanged: t => myRadioFiltered.text = t

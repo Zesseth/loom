@@ -132,7 +132,7 @@ Item {
     function hasPage(type) { return pages.indexOf(type) >= 0; }
     function selectPage(type) { root.pageChosen(type); }
     function step(d) { root.selectPage(pages[Math.max(0, Math.min(pages.length - 1, currentIndex + d))]); }
-    function openCustomize() { customize.open(); }
+    function openCustomize() { customize.get().open(); }
 
     // Credit lines with Roon's "Show composer credits" (lab, 2026-11-26): Less/Default show
     // "Performed by" only; More/Always add Composed, Arranged and Lyrics (Lyrics left out when
@@ -288,11 +288,11 @@ Item {
             readonly property int n: (root.npAlbum.documents || []).length
             visible: n > 0
             width: 48
-            LoomIconButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "picture_as_pdf"; variant: "tonal"; tooltipText: parent.n === 1 ? "1 PDF" : parent.n + " PDFs"; onClicked: docPicker.openWith(root.npAlbum.documents) }
+            LoomIconButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "picture_as_pdf"; variant: "tonal"; tooltipText: parent.n === 1 ? "1 PDF" : parent.n + " PDFs"; onClicked: docPicker.get().openWith(root.npAlbum.documents) }
             LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: parent.n === 1 ? "1 PDF" : parent.n + " PDFs"; font.pixelSize: 10; color: Style.onSurfaceVariant }
         }
     }
-    DocumentDialog { id: docPicker }
+    Lazy { id: docPicker; DocumentDialog {} }
     CoverArt {
         id: cover
         visible: root.playing
@@ -505,7 +505,7 @@ Item {
                 visible: (root.info.performedBy || []).length > 3
                 text: "More..."
                 color: Style.primary
-                onActivated: performersList.open()
+                onActivated: performersList.get().open()
             }
         }
         // Streaming tracks: "Add album to library", or "In my library" once it is.
@@ -845,7 +845,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             iconName: "tune"
             tooltipText: "Customize"
-            onClicked: customize.open()
+            onClicked: customize.get().open()
         }
         LoomIconButton {
             id: more
@@ -860,7 +860,7 @@ Item {
     ConnectedButtonGroup { id: measureAll; opacity: 0; enabled: false; buttonHeight: group.buttonHeight; options: group.options; value: group.value; labelMode: "all" }
     ConnectedButtonGroup { id: measureSelected; opacity: 0; enabled: false; buttonHeight: group.buttonHeight; options: group.options; value: group.value; labelMode: "selected" }
 
-    NpCustomizeDialog { id: customize }
+    Lazy { id: customize; NpCustomizeDialog {} }
 
     // --- pieces -------------------------------------------------------------------------------
     component PageSlot: Item {
@@ -879,22 +879,25 @@ Item {
     }
 
     // Roon's performers list (queue_performers_menu): names with an id link to the artist.
-    LoomDialog {
+    Lazy {
         id: performersList
-        heading: "Performers"
-        dialogWidth: 380
-        Repeater {
-            model: root.info.performedBy || []
-            delegate: LinkText {
-                required property var modelData
-                width: parent.width
-                text: modelData.name || ""
-                linkEnabled: !!modelData.key
-                color: modelData.key ? Style.primary : Style.onSurface
-                onActivated: { performersList.close(); root.openArtist(modelData.key); }
+        LoomDialog {
+            id: performersList
+            heading: "Performers"
+            dialogWidth: 380
+            Repeater {
+                model: root.info.performedBy || []
+                delegate: LinkText {
+                    required property var modelData
+                    width: parent.width
+                    text: modelData.name || ""
+                    linkEnabled: !!modelData.key
+                    color: modelData.key ? Style.primary : Style.onSurface
+                    onActivated: { performersList.close(); root.openArtist(modelData.key); }
+                }
             }
+            buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: performersList.close() } ]
         }
-        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: performersList.close() } ]
     }
     RadioAlerts {
         id: npAlerts

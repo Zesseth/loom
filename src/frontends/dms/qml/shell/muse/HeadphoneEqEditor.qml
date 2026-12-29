@@ -61,7 +61,7 @@ Column {
                 width: parent.width
                 spacing: Style.spacingS
                 topPadding: Style.spacingS
-                LoomButton { variant: "filled"; iconName: "ios_share"; text: "Export to Parametric EQ"; buttonHeight: Style.buttonHeightXS; onClicked: exportName.ask((root.sel.author || "") + " - " + (root.sel.product || "")) }
+                LoomButton { variant: "filled"; iconName: "ios_share"; text: "Export to Parametric EQ"; buttonHeight: Style.buttonHeightXS; onClicked: exportName.get().ask((root.sel.author || "") + " - " + (root.sel.product || "")) }
                 LoomButton { variant: "text"; text: "Clear"; buttonHeight: Style.buttonHeightXS; onClicked: root.setPreset(null) }
             }
         }
@@ -221,23 +221,27 @@ Column {
     }
     Row {
         spacing: Style.spacingS
-        LoomButton { variant: "text"; text: "Use custom repo"; buttonHeight: Style.buttonHeightXS; onClicked: repoPrompt.ask(root.item ? root.item.customUrl || "" : "") }
+        LoomButton { variant: "text"; text: "Use custom repo"; buttonHeight: Style.buttonHeightXS; onClicked: repoPrompt.get().ask(root.item ? root.item.customUrl || "" : "") }
         LoomButton { visible: !!(root.item && root.item.customUrl); variant: "text"; text: "Clear Custom Repo"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspHeadphoneSetCustomUrl", { oid: root.item.subOid, url: "" }) }
     }
     // Roon's dialog_ohd_export_to_parametric: "Name", prefilled "<author> - <product>", overwrite asks.
-    PresetNameDialog {
+    Lazy {
         id: exportName
-        heading: "Save parametric EQ preset"
-        label: "Name"
-        names: (root.eqPresets || []).map(p => p.name)
-        onSaved: name => Roon.muse("dspHeadphoneExport", { oid: root.item.subOid, name: name })
+        PresetNameDialog {
+            heading: "Save parametric EQ preset"
+            label: "Name"
+            names: (root.eqPresets || []).map(p => p.name)
+            onSaved: name => Roon.muse("dspHeadphoneExport", { oid: root.item.subOid, name: name })
+        }
     }
-    TextPrompt {
+    Lazy {
         id: repoPrompt
-        heading: "Use custom repo"
-        label: "REPO URL"
-        confirmText: "Save"
-        emptyError: "Enter a repo URL"
-        onAccepted: text => Roon.muse("dspHeadphoneSetCustomUrl", { oid: root.item.subOid, url: text })
+        TextPrompt {
+            heading: "Use custom repo"
+            label: "REPO URL"
+            confirmText: "Save"
+            emptyError: "Enter a repo URL"
+            onAccepted: text => Roon.muse("dspHeadphoneSetCustomUrl", { oid: root.item.subOid, url: text })
+        }
     }
 }

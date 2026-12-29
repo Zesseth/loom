@@ -42,7 +42,7 @@ Item {
     signal openAlerts
     function openProfileMenu() { profileMenu.open(); }
     function openMoreMenu() { moreMenu.open(); }
-    function openNotifications() { notifications.open(); }
+    function openNotifications() { notifications.get().open(); }
     // Roon's share button on album and artist pages (topbar.share): {kind, oid, title} or null.
     property var shareTarget: null
     signal share
@@ -166,9 +166,9 @@ Item {
             width: visible ? Style.buttonHeightS : 0
             height: Style.buttonHeightS
             anchors.verticalCenter: parent.verticalCenter
-            HeaderButton { anchors.centerIn: parent; iconName: "notifications"; tooltipText: "Notifications"; onClicked: notifications.opened ? notifications.close() : notifications.open() }
+            HeaderButton { anchors.centerIn: parent; iconName: "notifications"; tooltipText: "Notifications"; onClicked: notifications.shown ? notifications.item?.close() : notifications.get().open() }
             Rectangle { visible: root.unreadMessages; x: parent.width - 12; y: 6; width: 8; height: 8; radius: 4; color: Style.error }
-            NotificationsPopup { id: notifications; anchorItem: bell }
+            Lazy { id: notifications; NotificationsPopup { anchorItem: bell } }
         }
         // Roon's background work icon (docs: Alerts): the spinner while work runs, the red warning when
         // something needs attention (badge: how many), the blue Completed when finished work waits.

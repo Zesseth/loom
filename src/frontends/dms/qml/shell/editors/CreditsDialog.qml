@@ -71,34 +71,37 @@ LoomDialog {
         Repeater { model: root.sorted(root.added); delegate: CreditRow { required property var modelData; credit: modelData; onHit: root.added = root.added.filter(c => root.keyOf(c) !== root.keyOf(modelData)) } }
     }
     buttons: [
-        LoomButton { variant: "text"; iconName: "add"; text: "Add credit"; onClicked: picker.begin() },
+        LoomButton { variant: "text"; iconName: "add"; text: "Add credit"; onClicked: picker.get().begin() },
         LoomButton { variant: "filled"; text: "Done"; onClicked: root.finish() }
     ]
-    ArtistPicker { id: picker; onPicked: p => { root.pending = p; roles.begin(); } }
-    // popup_role_picker: "Choose role", a filter, the Core's credit roles.
-    LoomDialog {
+    Lazy { id: picker; ArtistPicker { onPicked: p => { root.pending = p; roles.get().begin(); } } }
+    // popup_role_picker: "Choose role", a filter, the Core's credit roles.get().
+    Lazy {
         id: roles
-        readonly property var pk: Roon.editPicker || ({})
-        readonly property var items: pk.kind === "roles" ? pk.items || [] : []
-        heading: "Choose role"
-        dialogWidth: 400
-        bodySpacing: 2
-        function begin() { roleFilter.text = ""; Roon.muse("editPicker", { kind: "roles", filter: "" }); open(); }
-        DSearchField { id: roleFilter; width: parent.width; placeholderText: "Filter"; onTextEdited: Roon.muse("editPicker", { kind: "roles", filter: text.trim() }) }
-        Repeater {
-            model: roles.items
-            delegate: ListRow {
-                required property var modelData
-                required property int index
-                width: roles.availableWidth
-                height: 44
-                first: index === 0
-                last: index === roles.items.length - 1
-                onClicked: { roles.close(); root.added = root.added.concat([{ performer: root.pending, role: modelData.name }]); }
-                LineText { anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
+        LoomDialog {
+            id: roles
+            readonly property var pk: Roon.editPicker || ({})
+            readonly property var items: pk.kind === "roles" ? pk.items || [] : []
+            heading: "Choose role"
+            dialogWidth: 400
+            bodySpacing: 2
+            function begin() { roleFilter.text = ""; Roon.muse("editPicker", { kind: "roles", filter: "" }); open(); }
+            DSearchField { id: roleFilter; width: parent.width; placeholderText: "Filter"; onTextEdited: Roon.muse("editPicker", { kind: "roles", filter: text.trim() }) }
+            Repeater {
+                model: roles.items
+                delegate: ListRow {
+                    required property var modelData
+                    required property int index
+                    width: roles.availableWidth
+                    height: 44
+                    first: index === 0
+                    last: index === roles.items.length - 1
+                    onClicked: { roles.close(); root.added = root.added.concat([{ performer: root.pending, role: modelData.name }]); }
+                    LineText { anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
+                }
             }
+            buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: roles.close() } ]
+            onClosed: Roon.muse("editPickerClear")
         }
-        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: roles.close() } ]
-        onClosed: Roon.muse("editPickerClear")
     }
 }

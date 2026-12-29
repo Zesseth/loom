@@ -156,30 +156,35 @@ LoomDialog {
     // Credits and primary artist links of the multi editor: adds and removes.
     property var objEdits: ({ credits: { adds: [], removes: [] }, mainPerformers: { adds: [], removes: [] } })
     function setObj(k, part, v) { const o = Object.assign({}, objEdits); o[k] = Object.assign({}, o[k]); o[k][part] = v; objEdits = o; }
-    AlbumizerDialog { id: multiAlbumizer }
-    ArtistPicker {
+    Lazy { id: multiAlbumizer; AlbumizerDialog {} }
+    Lazy {
         id: multiPick
-        property string forKey
-        onPicked: p => { if (forKey === "credits") { rolePick.performer = p; rolePick.begin(); } else root.setObj("mainPerformers", "adds", root.objEdits.mainPerformers.adds.concat([p])); }
-    }
-    RemoveObjectsPicker { id: removePick; property string forKey; onDone: values => root.setObj(forKey, "removes", values) }
-    // popup_role_picker for a credit added here.
-    LoomDialog {
-        id: rolePick
-        property var performer
-        readonly property var items: Roon.editPicker.kind === "roles" ? Roon.editPicker.items || [] : []
-        heading: "Choose role"
-        bodySpacing: 2
-        function begin() { Roon.muse("editPicker", { kind: "roles", filter: "" }); open(); }
-        DSearchField { width: parent.width; placeholderText: "Filter"; onTextEdited: Roon.muse("editPicker", { kind: "roles", filter: text.trim() }) }
-        Repeater {
-            model: rolePick.items
-            delegate: ListRow { required property var modelData; width: rolePick.availableWidth; height: 44
-                onClicked: { rolePick.close(); root.setObj("credits", "adds", root.objEdits.credits.adds.concat([{ performer: rolePick.performer, role: modelData.name }])); }
-                LineText { anchors.verticalCenter: parent.verticalCenter; text: modelData.name } }
+        ArtistPicker {
+            property string forKey
+            onPicked: p => { if (forKey === "credits") { rolePick.get().performer = p; rolePick.get().begin(); } else root.setObj("mainPerformers", "adds", root.objEdits.mainPerformers.adds.concat([p])); }
         }
-        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: rolePick.close() } ]
-        onClosed: Roon.muse("editPickerClear")
+    }
+    Lazy { id: removePick; RemoveObjectsPicker { property string forKey; onDone: values => root.setObj(forKey, "removes", values) } }
+    // popup_role_picker for a credit added here.
+    Lazy {
+        id: rolePick
+        LoomDialog {
+            id: rolePick
+            property var performer
+            readonly property var items: Roon.editPicker.kind === "roles" ? Roon.editPicker.items || [] : []
+            heading: "Choose role"
+            bodySpacing: 2
+            function begin() { Roon.muse("editPicker", { kind: "roles", filter: "" }); open(); }
+            DSearchField { width: parent.width; placeholderText: "Filter"; onTextEdited: Roon.muse("editPicker", { kind: "roles", filter: text.trim() }) }
+            Repeater {
+                model: rolePick.items
+                delegate: ListRow { required property var modelData; width: rolePick.availableWidth; height: 44
+                    onClicked: { rolePick.close(); root.setObj("credits", "adds", root.objEdits.credits.adds.concat([{ performer: rolePick.performer, role: modelData.name }])); }
+                    LineText { anchors.verticalCenter: parent.verticalCenter; text: modelData.name } }
+            }
+            buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: rolePick.close() } ]
+            onClosed: Roon.muse("editPickerClear")
+        }
     }
     function changedPrefs() {
         const out = {};
@@ -205,7 +210,7 @@ LoomDialog {
     }
     // The prompt Roon shows when a dialog with edits is dismissed.
     property bool confirmLeave: false
-    function tryClose() { if (dirty) leaveDlg.open(); else close(); }
+    function tryClose() { if (dirty) leaveDlg.get().open(); else close(); }
 
     // ---- look --------------------------------------------------------------------------------------------------------
     LineText {
@@ -350,9 +355,9 @@ LoomDialog {
                 }
                 Row {
                     spacing: Style.spacingS
-                    LoomButton { variant: "tonal"; iconName: "add"; text: "Add"; buttonHeight: Style.buttonHeightXS; onClicked: { multiPick.forKey = obj.modelData; multiPick.begin(); } }
+                    LoomButton { variant: "tonal"; iconName: "add"; text: "Add"; buttonHeight: Style.buttonHeightXS; onClicked: { multiPick.get().forKey = obj.modelData; multiPick.get().begin(); } }
                     LoomButton { variant: "text"; iconName: "remove"; text: obj.cred ? "Remove credits" : "Remove primary artist links"; buttonHeight: Style.buttonHeightXS
-                        onClicked: { removePick.forKey = obj.modelData; removePick.begin(obj.cred ? "Remove credits" : "Remove primary artist links",
+                        onClicked: { removePick.get().forKey = obj.modelData; removePick.get().begin(obj.cred ? "Remove credits" : "Remove primary artist links",
                             (root.fields[obj.modelData].values || []).map((v, i) => ({ key: String(i), image: obj.cred ? v.performer.image : v.image, title: obj.cred ? v.performer.name : v.name, subtitle: obj.cred ? v.role : "", value: v })), []); }
                     }
                 }
@@ -446,7 +451,7 @@ LoomDialog {
             LineText { text: root.isAlbum ? "Merge albums" : "Group tracks"; font.weight: Style.fontWeightMedium }
             LineText { width: parent.width; text: root.isAlbum ? "Merges the selected albums into one new album." : "Opens the track grouping editor, where you can confirm the track list and create a new album."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             LoomButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "call_merge"; text: root.isAlbum ? "Merge albums" : "Group tracks"
-                onClicked: { const o = root.editOids, a = root.isAlbum; root.close(); multiAlbumizer.begin(a ? { albums: o } : { tracks: o }); } }
+                onClicked: { const o = root.editOids, a = root.isAlbum; root.close(); multiAlbumizer.get().begin(a ? { albums: o } : { tracks: o }); } }
         }
         Column {
             visible: root.isAlbum
@@ -518,12 +523,14 @@ LoomDialog {
         LoomButton { variant: "text"; text: root.dirty ? "Cancel" : "Close"; onClicked: root.tryClose() },
         LoomButton { variant: "filled"; text: "Save"; visible: root.tab !== "options" || root.dirty; enabled: root.dirty && root.datesValid && root.intsValid; opacity: enabled ? 1 : 0.38; onClicked: root.save() }
     ]
-    ConfirmDialog {
+    Lazy {
         id: leaveDlg
-        parent: Overlay.overlay
-        heading: root.heading
-        message: "Are you sure you want to leave without saving your changes?"
-        confirmText: "Leave"
-        onConfirmed: root.close()
+        ConfirmDialog {
+            parent: Overlay.overlay
+            heading: root.heading
+            message: "Are you sure you want to leave without saving your changes?"
+            confirmText: "Leave"
+            onConfirmed: root.close()
+        }
     }
 }

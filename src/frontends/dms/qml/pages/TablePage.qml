@@ -526,7 +526,7 @@ Item {
                                     text: root.cellText(row.model, cell.modelData)
                                     color: font.underline ? Style.primary : Style.onSurfaceVariant
                                     elide: Text.ElideRight
-                                    onActivated: { pathPopup.path = String(row.model[cell.modelData.role] || ""); pathPopup.location = String(row.model.location || ""); pathPopup.open(); }
+                                    onActivated: { pathPopup.get().path = String(row.model[cell.modelData.role] || ""); pathPopup.get().location = String(row.model.location || ""); pathPopup.get().open(); }
                                 }
                             }
                         }
@@ -571,19 +571,22 @@ Item {
         }
     }
     // popup_skipped_path_location: where the file is.
-    LoomDialog {
+    Lazy {
         id: pathPopup
-        property string path: ""
-        property string location: ""
-        heading: "File location"
-        dialogWidth: 520
-        LineText { visible: pathPopup.location !== ""; width: parent.width; text: "Storage location: " + pathPopup.location; color: Style.onSurfaceVariant; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
-        LineText { width: parent.width; text: pathPopup.path; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
-        buttons: [
-            LoomButton { variant: "text"; text: "Copy path"; onClicked: { clip.copy(pathPopup.path); pathPopup.close(); } },
-            LoomButton { text: "Done"; onClicked: pathPopup.close() }
-        ]
-        ClipboardHelper { id: clip }
+        LoomDialog {
+            id: pathPopup
+            property string path: ""
+            property string location: ""
+            heading: "File location"
+            dialogWidth: 520
+            LineText { visible: pathPopup.location !== ""; width: parent.width; text: "Storage location: " + pathPopup.location; color: Style.onSurfaceVariant; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+            LineText { width: parent.width; text: pathPopup.path; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+            buttons: [
+                LoomButton { variant: "text"; text: "Copy path"; onClicked: { clip.copy(pathPopup.path); pathPopup.close(); } },
+                LoomButton { text: "Done"; onClicked: pathPopup.close() }
+            ]
+            ClipboardHelper { id: clip }
+        }
     }
     Shortcut { sequence: "Ctrl+A"; enabled: root.selecting && root.visible; onActivated: tableSel.selectAll() }
     Shortcut { sequence: "Ctrl+D"; enabled: root.selecting && root.visible; onActivated: tableSel.selectNone() }

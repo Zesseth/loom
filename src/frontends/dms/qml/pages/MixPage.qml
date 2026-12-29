@@ -91,7 +91,7 @@ DFlickable {
                         onClicked: Roon.playHome("mix", root.oid, spec.first)
                         onMenuTriggered: a => Roon.playHome("mix", root.oid, a)
                     }
-                    LoomButton { variant: "tonal"; iconName: "playlist_add"; text: "Save"; onClicked: saveDlg.begin() }
+                    LoomButton { variant: "tonal"; iconName: "playlist_add"; text: "Save"; onClicked: saveDlg.get().begin() }
                 }
             }
         }
@@ -171,47 +171,50 @@ DFlickable {
         }
     }
     // popup_save_mix.
-    LoomDialog {
+    Lazy {
         id: saveDlg
-        heading: "Rename playlist"
-        dialogWidth: 420
-        property string folder: ""
-        property string folderName: "All playlists"
-        property bool asked: false
-        function begin() { nameField.text = root.mix.saveName || ("Daily Mix: " + (root.mix.subject || "")); folder = ""; folderName = "All playlists"; asked = false; open(); }
-        LoomTextField { id: nameField; width: parent.width; labelText: "Name"; isError: saveDlg.asked && text.trim() === "" }
-        LineText { visible: saveDlg.asked && nameField.text.trim() === ""; text: "Enter a valid name"; color: Style.error }
-        LineText { visible: !!root.mix.saveError; width: parent.width; text: root.mix.saveError || ""; color: Style.error; wrapMode: Text.WordWrap }
-        Row {
-            spacing: Style.spacingM
-            DIcon { size: Style.iconSize; name: "folder"; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-            LineText { text: saveDlg.folderName; anchors.verticalCenter: parent.verticalCenter }
-            LoomButton {
-                id: folderBtn
-                variant: "text"; text: "Select Folder"
-                onClicked: folderMenu.open()
-                ActionMenu {
-                    id: folderMenu
-                    y: folderBtn.height
-                    items: [{ text: "All playlists", action: "" }].concat((Roon.playlistFolders || []).map(f => ({ text: f.name || f.title || "", action: String(f.id || f.oid || "") })))
-                    onTriggered: a => { saveDlg.folder = a; const f = (Roon.playlistFolders || []).find(x => String(x.id || x.oid || "") === a); saveDlg.folderName = f ? (f.name || f.title) : "All playlists"; }
+        LoomDialog {
+            id: saveDlg
+            heading: "Rename playlist"
+            dialogWidth: 420
+            property string folder: ""
+            property string folderName: "All playlists"
+            property bool asked: false
+            function begin() { nameField.text = root.mix.saveName || ("Daily Mix: " + (root.mix.subject || "")); folder = ""; folderName = "All playlists"; asked = false; open(); }
+            LoomTextField { id: nameField; width: parent.width; labelText: "Name"; isError: saveDlg.asked && text.trim() === "" }
+            LineText { visible: saveDlg.asked && nameField.text.trim() === ""; text: "Enter a valid name"; color: Style.error }
+            LineText { visible: !!root.mix.saveError; width: parent.width; text: root.mix.saveError || ""; color: Style.error; wrapMode: Text.WordWrap }
+            Row {
+                spacing: Style.spacingM
+                DIcon { size: Style.iconSize; name: "folder"; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                LineText { text: saveDlg.folderName; anchors.verticalCenter: parent.verticalCenter }
+                LoomButton {
+                    id: folderBtn
+                    variant: "text"; text: "Select Folder"
+                    onClicked: folderMenu.open()
+                    ActionMenu {
+                        id: folderMenu
+                        y: folderBtn.height
+                        items: [{ text: "All playlists", action: "" }].concat((Roon.playlistFolders || []).map(f => ({ text: f.name || f.title || "", action: String(f.id || f.oid || "") })))
+                        onTriggered: a => { saveDlg.folder = a; const f = (Roon.playlistFolders || []).find(x => String(x.id || x.oid || "") === a); saveDlg.folderName = f ? (f.name || f.title) : "All playlists"; }
+                    }
                 }
             }
+            buttons: [
+                LoomButton { variant: "text"; text: "Cancel"; onClicked: saveDlg.close() },
+                LoomButton {
+                    variant: "filled"; text: "Save"
+                    onClicked: {
+                        saveDlg.asked = true;
+                        if (nameField.text.trim() === "") return;
+                        const a = { oid: root.oid, name: nameField.text.trim() };
+                        if (saveDlg.folder !== "") a.folder = saveDlg.folder;
+                        Roon.muse("saveMix", a);
+                        saveDlg.close();
+                    }
+                }
+            ]
         }
-        buttons: [
-            LoomButton { variant: "text"; text: "Cancel"; onClicked: saveDlg.close() },
-            LoomButton {
-                variant: "filled"; text: "Save"
-                onClicked: {
-                    saveDlg.asked = true;
-                    if (nameField.text.trim() === "") return;
-                    const a = { oid: root.oid, name: nameField.text.trim() };
-                    if (saveDlg.folder !== "") a.folder = saveDlg.folder;
-                    Roon.muse("saveMix", a);
-                    saveDlg.close();
-                }
-            }
-        ]
     }
     // Roon's pinned title bar (scrolls back to the top).
     PinnedTitle { flick: root; title: root.mix.title || ""; overline: root.mix.label || "Daily Mix" }

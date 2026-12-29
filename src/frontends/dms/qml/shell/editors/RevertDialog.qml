@@ -32,13 +32,15 @@ LoomDialog {
     LineText { visible: root.warning !== ""; width: parent.width; text: root.warning; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone; topPadding: Style.spacingS }
     buttons: [
         LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
-        LoomButton { variant: "filled"; text: "Revert"; enabled: root.picked.length > 0; onClicked: confirm.open() }
+        LoomButton { variant: "filled"; text: "Revert"; enabled: root.picked.length > 0; onClicked: confirm.get().open() }
     ]
-    ConfirmDialog {
+    Lazy {
         id: confirm
-        heading: "Revert edits"
-        message: "Are you sure you want to revert this metadata back to its original state? Be careful -- this can permanently undo the edits you've made in Loom."
-        confirmText: "Yes"; cancelText: "No"
-        onConfirmed: { root.close(); root.reverted(root.picked); }
+        ConfirmDialog {
+            heading: "Revert edits"
+            message: "Are you sure you want to revert this metadata back to its original state? Be careful -- this can permanently undo the edits you've made in Loom."
+            confirmText: "Yes"; cancelText: "No"
+            onConfirmed: { root.close(); root.reverted(root.picked); }
+        }
     }
 }

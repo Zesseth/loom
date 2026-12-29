@@ -19,14 +19,14 @@ LoomDialog {
     // Screenshot hooks: the sub-dialogs.
     function hook(which) {
         const e = endpoints.length ? endpoints[0].oid : "";
-        if (which === "icons") iconDialog.open();
-        else if (which === "standby") devSetup.begin("autoStandby", e);
-        else if (which === "limits") devSetup.begin("volumeLimits", e);
-        else if (which === "device") devSetup.begin("device", e);
-        else if (which === "picker") { devSetup.begin("device", e); devSetup.openPicker(false); }
-        else if (which === "choose") chooser.open();
-        else if (which === "info") deviceInfo.openFor(root.audioDevice(e));
-        else if (which === "advanced") devSetup.advanced = true;
+        if (which === "icons") iconDialog.get().open();
+        else if (which === "standby") devSetup.get().begin("autoStandby", e);
+        else if (which === "limits") devSetup.get().begin("volumeLimits", e);
+        else if (which === "device") devSetup.get().begin("device", e);
+        else if (which === "picker") { devSetup.get().begin("device", e); devSetup.get().openPicker(false); }
+        else if (which === "choose") chooser.get().open();
+        else if (which === "info") deviceInfo.get().openFor(root.audioDevice(e));
+        else if (which === "advanced") devSetup.get().advanced = true;
     }
     function limitText(v) { return String(Math.round((v || 0) * 10) / 10); }
     // The zone output and the Settings > Audio device behind a zoneSetup endpoint.
@@ -46,8 +46,8 @@ LoomDialog {
     }
     // Roon's zone menu "Device setup": one endpoint opens Device setup, several ask which first.
     function deviceSetup() {
-        if (endpoints.length === 1) devSetup.begin("device", endpoints[0].oid);
-        else if (endpoints.length > 1) chooser.open();
+        if (endpoints.length === 1) devSetup.get().begin("device", endpoints[0].oid);
+        else if (endpoints.length > 1) chooser.get().open();
     }
     function openNag() { mode = "settings"; limitsNag = true; open(); }
     // The sleep timer slider's five stops (Roon: round(1 + pct * 4) -> 15, 30, 45, 60, 120 minutes).
@@ -143,7 +143,7 @@ LoomDialog {
                 LineText { width: parent.width; text: "Zone icon" }
                 LineText { width: parent.width; text: zoneIconKey === "default" || zoneIconKey === "" ? "Default icon" : zoneIconKey; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             }
-            LoomButton { id: iconBtn; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "Edit zone icon"; onClicked: iconDialog.open() }
+            LoomButton { id: iconBtn; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "Edit zone icon"; onClicked: iconDialog.get().open() }
         }
         LineText { text: "Zone options"; color: Style.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
         // Roon's rows: Crossfade time (when the Core can analyse), Volume leveling, then the leveling target and default.
@@ -244,7 +244,7 @@ LoomDialog {
                         color: Style.primary
                         font.pixelSize: Style.fontSizeSmall
                         font.weight: Style.fontWeightMedium
-                        onActivated: deviceInfo.openFor(devCard.dev)
+                        onActivated: deviceInfo.get().openFor(devCard.dev)
                     }
                     DeviceRow {
                         visible: !!devCard.modelData.supportsAutoSleep
@@ -252,7 +252,7 @@ LoomDialog {
                         detail: "Roon will automatically set your device to standby if you haven't played anything recently."
                         value: devCard.modelData.autoSleepEnabled ? "On" : "Never"
                         button: "Set auto standby"
-                        onActivated: devSetup.begin("autoStandby", devCard.modelData.oid)
+                        onActivated: devSetup.get().begin("autoStandby", devCard.modelData.oid)
                     }
                     DeviceRow {
                         id: limitsRow
@@ -262,7 +262,7 @@ LoomDialog {
                         detail: "Set volume limits for safe and comfortable listening."
                         value: "Comfort " + root.limitText(devCard.modelData.volumeSoftLimit) + " · Safety " + root.limitText(devCard.modelData.volumeHardLimitMin) + " to " + root.limitText(devCard.modelData.volumeHardLimitMax)
                         button: "Volume Limits"
-                        onActivated: { root.limitsNag = false; devSetup.begin("volumeLimits", devCard.modelData.oid); }
+                        onActivated: { root.limitsNag = false; devSetup.get().begin("volumeLimits", devCard.modelData.oid); }
                         // popup_zone_volume_limits_tip: the blue pointer at the first endpoint's button after the nag.
                         Rectangle {
                             visible: root.limitsNag && devCard.limitsOk && root.endpoints.findIndex(e => !!e.supportsVolumeLimits) === devCard.index
@@ -282,7 +282,7 @@ LoomDialog {
                         title: "Device setup"
                         detail: devCard.modelData.product && devCard.modelData.product.name ? "" : "Unidentified device"
                         button: "Device setup"
-                        onActivated: devSetup.begin("device", devCard.modelData.oid)
+                        onActivated: devSetup.get().begin("device", devCard.modelData.oid)
                     }
                 }
             }
@@ -341,69 +341,75 @@ LoomDialog {
     }
 
     // Parented to the overlay the dialog itself sits in, so they open while it is closed too (the zone menu).
-    DeviceSetupDialog { id: devSetup; parent: root.parent; anchors.centerIn: root.parent }
-    DeviceInfoDialog { id: deviceInfo; parent: root.parent; anchors.centerIn: root.parent }
+    Lazy { id: devSetup; DeviceSetupDialog { parent: root.parent; anchors.centerIn: root.parent } }
+    Lazy { id: deviceInfo; DeviceInfoDialog { parent: root.parent; anchors.centerIn: root.parent } }
     // Roon's "Choose a zone" (dialog_audio_device_picker): which endpoint to set up.
-    LoomDialog {
+    Lazy {
         id: chooser
-        parent: root.parent
-        anchors.centerIn: root.parent
-        heading: "Choose a zone"
-        dialogWidth: 400
-        DSearchField { id: chooseFilter; width: parent.width; placeholderText: "Filter" }
-        Repeater {
-            model: root.endpoints.filter(e => chooseFilter.text === "" || (e.name || "").toLowerCase().indexOf(chooseFilter.text.toLowerCase()) >= 0)
-            delegate: ListRow {
-                required property var modelData
-                width: parent.width
-                height: 60
-                onClicked: { chooser.close(); devSetup.begin("device", modelData.oid); }
-                Row {
-                    anchors.fill: parent
-                    spacing: Style.spacingM
-                    DIcon { size: Style.iconSize; name: "speaker"; anchors.verticalCenter: parent.verticalCenter; color: Style.onSurfaceVariant }
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        LineText { text: modelData.name || "Unnamed" }
-                        LineText { text: root.audioDevice(modelData.oid).name || root.outputOf(modelData).device || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+        LoomDialog {
+            id: chooser
+            parent: root.parent
+            anchors.centerIn: root.parent
+            heading: "Choose a zone"
+            dialogWidth: 400
+            DSearchField { id: chooseFilter; width: parent.width; placeholderText: "Filter" }
+            Repeater {
+                model: root.endpoints.filter(e => chooseFilter.text === "" || (e.name || "").toLowerCase().indexOf(chooseFilter.text.toLowerCase()) >= 0)
+                delegate: ListRow {
+                    required property var modelData
+                    width: parent.width
+                    height: 60
+                    onClicked: { chooser.close(); devSetup.get().begin("device", modelData.oid); }
+                    Row {
+                        anchors.fill: parent
+                        spacing: Style.spacingM
+                        DIcon { size: Style.iconSize; name: "speaker"; anchors.verticalCenter: parent.verticalCenter; color: Style.onSurfaceVariant }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            LineText { text: modelData.name || "Unnamed" }
+                            LineText { text: root.audioDevice(modelData.oid).name || root.outputOf(modelData).device || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                        }
                     }
                 }
             }
+            buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: chooser.close() } ]
         }
-        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: chooser.close() } ]
     }
     // Roon's "Zone icons" picker.
-    LoomDialog {
+    Lazy {
         id: iconDialog
-        heading: "Zone icons"
-        dialogWidth: 460
-        Grid {
-            id: iconGrid
-            width: parent.width
-            readonly property int cols: Math.max(4, Math.floor((width + Style.spacingS) / (64 + Style.spacingS)))
-            columns: cols
-            columnSpacing: Style.spacingS
-            rowSpacing: Style.spacingS
-            Repeater {
-                model: icons.icons
-                delegate: Rectangle {
-                    required property var modelData
-                    readonly property bool current: modelData[0] === root.zoneIconKey || (modelData[0] === "default" && root.zoneIconKey === "")
-                    width: (iconGrid.width - (iconGrid.cols - 1) * Style.spacingS) / iconGrid.cols
-                    height: 64; radius: Style.cornerRadiusL
-                    color: current ? Style.secondaryContainer : Style.chipSurfaceNested
-                    Column {
-                        anchors.centerIn: parent
-                        width: parent.width - Style.spacingXS * 2
-                        spacing: 2
-                        DIcon { size: Style.iconSize; anchors.horizontalCenter: parent.horizontalCenter; name: modelData[1]; color: current ? Style.onSecondaryContainer : Style.onSurfaceVariant }
-                        LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData[0] === "default" ? "Default icon" : modelData[0]; font.pixelSize: 10; color: current ? Style.onSecondaryContainer : Style.onSurfaceVariant }
+        LoomDialog {
+            id: iconDialog
+            heading: "Zone icons"
+            dialogWidth: 460
+            Grid {
+                id: iconGrid
+                width: parent.width
+                readonly property int cols: Math.max(4, Math.floor((width + Style.spacingS) / (64 + Style.spacingS)))
+                columns: cols
+                columnSpacing: Style.spacingS
+                rowSpacing: Style.spacingS
+                Repeater {
+                    model: icons.icons
+                    delegate: Rectangle {
+                        required property var modelData
+                        readonly property bool current: modelData[0] === root.zoneIconKey || (modelData[0] === "default" && root.zoneIconKey === "")
+                        width: (iconGrid.width - (iconGrid.cols - 1) * Style.spacingS) / iconGrid.cols
+                        height: 64; radius: Style.cornerRadiusL
+                        color: current ? Style.secondaryContainer : Style.chipSurfaceNested
+                        Column {
+                            anchors.centerIn: parent
+                            width: parent.width - Style.spacingXS * 2
+                            spacing: 2
+                            DIcon { size: Style.iconSize; anchors.horizontalCenter: parent.horizontalCenter; name: modelData[1]; color: current ? Style.onSecondaryContainer : Style.onSurfaceVariant }
+                            LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData[0] === "default" ? "Default icon" : modelData[0]; font.pixelSize: 10; color: current ? Style.onSecondaryContainer : Style.onSurfaceVariant }
+                        }
+                        StateLayer { id: im; anchors.fill: parent; onClicked: { Roon.muse("zoneIcon", { key: modelData[0] }); iconDialog.close(); } }
                     }
-                    StateLayer { id: im; anchors.fill: parent; onClicked: { Roon.muse("zoneIcon", { key: modelData[0] }); iconDialog.close(); } }
                 }
             }
+            buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: iconDialog.close() } ]
         }
-        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: iconDialog.close() } ]
     }
     buttons: [
         LoomButton {

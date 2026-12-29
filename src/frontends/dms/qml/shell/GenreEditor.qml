@@ -32,49 +32,55 @@ LoomDialog {
     component Label: LineText { color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
 
     // dialog_edit_parent_genre: "Filter Roon genres", the genre tree, a tap picks the parent; "Make top-level genre".
-    LoomDialog {
+    Lazy {
         id: parentPicker
-        readonly property var items: Roon.editPicker.kind === "genres" ? Roon.editPicker.items || [] : []
-        heading: "Parent genre"
-        bodySpacing: 2
-        function begin() { Roon.muse("editPicker", { kind: "genres", filter: "" }); open(); }
-        // A genre can't sit under itself or under one of its own subgenres.
-        function invalid(g) {
-            let cur = g;
-            for (let i = 0; cur && i < 64; i++) {
-                if (cur.name === root.genre || (root.ed.oid && cur.oid === root.ed.oid)) return true;
-                cur = parentPicker.items.find(x => x.oid === cur.parent);
+        LoomDialog {
+            id: parentPicker
+            readonly property var items: Roon.editPicker.kind === "genres" ? Roon.editPicker.items || [] : []
+            heading: "Parent genre"
+            bodySpacing: 2
+            function begin() { Roon.muse("editPicker", { kind: "genres", filter: "" }); open(); }
+            // A genre can't sit under itself or under one of its own subgenres.
+            function invalid(g) {
+                let cur = g;
+                for (let i = 0; cur && i < 64; i++) {
+                    if (cur.name === root.genre || (root.ed.oid && cur.oid === root.ed.oid)) return true;
+                    cur = parentPicker.items.find(x => x.oid === cur.parent);
+                }
+                return false;
             }
-            return false;
-        }
-        LoomTextField { width: parent.width; labelText: "Filter Roon genres"; placeholderText: "Genre"; onEdited: Roon.muse("editPicker", { kind: "genres", filter: text.trim() }) }
-        Repeater {
-            model: parentPicker.items
-            delegate: ListRow {
-                required property var modelData
-                required property int index
-                width: parentPicker.availableWidth
-                height: 40
-                first: index === 0
-                last: index === parentPicker.items.length - 1
-                onClicked: { if (parentPicker.invalid(modelData)) { badParent.open(); return; } root.parentOid = modelData.oid; root.parentName = modelData.name; parentPicker.close(); }
-                LineText { x: (modelData.level || 0) * Style.spacingL; anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
+            LoomTextField { width: parent.width; labelText: "Filter Roon genres"; placeholderText: "Genre"; onEdited: Roon.muse("editPicker", { kind: "genres", filter: text.trim() }) }
+            Repeater {
+                model: parentPicker.items
+                delegate: ListRow {
+                    required property var modelData
+                    required property int index
+                    width: parentPicker.availableWidth
+                    height: 40
+                    first: index === 0
+                    last: index === parentPicker.items.length - 1
+                    onClicked: { if (parentPicker.invalid(modelData)) { badParent.get().open(); return; } root.parentOid = modelData.oid; root.parentName = modelData.name; parentPicker.close(); }
+                    LineText { x: (modelData.level || 0) * Style.spacingL; anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
+                }
             }
+            buttons: [
+                LoomButton { variant: "text"; text: "Make top-level genre"; onClicked: { root.parentOid = ""; root.parentName = ""; parentPicker.close(); } },
+                LoomButton { variant: "text"; text: "Cancel"; onClicked: parentPicker.close() }
+            ]
+            onClosed: Roon.muse("editPickerClear")
         }
-        buttons: [
-            LoomButton { variant: "text"; text: "Make top-level genre"; onClicked: { root.parentOid = ""; root.parentName = ""; parentPicker.close(); } },
-            LoomButton { variant: "text"; text: "Cancel"; onClicked: parentPicker.close() }
-        ]
-        onClosed: Roon.muse("editPickerClear")
     }
-    LoomDialog {
+    Lazy {
         id: badParent
-        heading: "Error"
-        LineText { width: parent.width; text: "A genre's parent can not be set to itself or one of its subgenres."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: badParent.close() } ]
+        LoomDialog {
+            id: badParent
+            heading: "Error"
+            LineText { width: parent.width; text: "A genre's parent can not be set to itself or one of its subgenres."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: badParent.close() } ]
+        }
     }
-    LoomDialog { id: copiedTip; heading: "Copied to clipboard"; buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: copiedTip.close() } ] }
-    TextEditorDialog { id: textEd; onSaved: t => descField.text = t }
+    Lazy { id: copiedTip; LoomDialog { id: copiedTip; heading: "Copied to clipboard"; buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: copiedTip.close() } ] } }
+    Lazy { id: textEd; TextEditorDialog { onSaved: t => descField.text = t } }
 
     bodySpacing: Style.spacingL
     Column {
@@ -116,9 +122,9 @@ LoomDialog {
             text: root.parentName || "Top-level genre"
             iconName: "arrow_drop_down"
             iconTrailing: true
-            onClicked: parentPicker.begin()
+            onClicked: parentPicker.get().begin()
         }
-        LinkText { visible: root.parentCustom; text: "Choose genre"; color: Style.primary; onActivated: parentPicker.begin() }
+        LinkText { visible: root.parentCustom; text: "Choose genre"; color: Style.primary; onActivated: parentPicker.get().begin() }
         ActionMenu {
             id: parentMenu
             items: [{ text: "No parent", action: "" }].concat((root.ed.choices || []).map(c => ({ text: c.name, action: c.oid })))
@@ -164,8 +170,8 @@ LoomDialog {
         Row {
             visible: root.descriptionCustom
             spacing: Style.spacingS
-            LoomButton { variant: "tonal"; iconName: "edit"; text: "Edit"; buttonHeight: Style.buttonHeightXS; onClicked: textEd.begin("Description", descField.text) }
-            LoomButton { variant: "text"; iconName: "content_copy"; text: "Copy"; buttonHeight: Style.buttonHeightXS; enabled: descField.text !== ""; onClicked: { genreClip.copy(descField.text); copiedTip.open(); } }
+            LoomButton { variant: "tonal"; iconName: "edit"; text: "Edit"; buttonHeight: Style.buttonHeightXS; onClicked: textEd.get().begin("Description", descField.text) }
+            LoomButton { variant: "text"; iconName: "content_copy"; text: "Copy"; buttonHeight: Style.buttonHeightXS; enabled: descField.text !== ""; onClicked: { genreClip.copy(descField.text); copiedTip.get().open(); } }
         }
         ClipboardHelper { id: genreClip }
         Rectangle {

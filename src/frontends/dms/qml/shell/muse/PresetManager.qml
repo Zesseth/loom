@@ -56,31 +56,35 @@ LoomDialog {
                     text: "Rename"
                     buttonHeight: Style.buttonHeightXS
                     anchors.verticalCenter: parent.verticalCenter
-                    onClicked: { root.target = row.modelData.oid; root.targetName = row.modelData.name; rename.ask(row.modelData.name); }
+                    onClicked: { root.target = row.modelData.oid; root.targetName = row.modelData.name; rename.get().ask(row.modelData.name); }
                 }
                 LoomIconButton {
                     iconName: "delete"
                     tooltipText: "Delete"
                     anchors.verticalCenter: parent.verticalCenter
-                    onClicked: { root.target = row.modelData.oid; root.targetName = row.modelData.name; confirm.open(); }
+                    onClicked: { root.target = row.modelData.oid; root.targetName = row.modelData.name; confirm.get().open(); }
                 }
             }
         }
     }
     buttons: [ LoomButton { variant: "text"; text: "Done"; onClicked: root.close() } ]
 
-    TextPrompt {
+    Lazy {
         id: rename
-        heading: root.renameHeading
-        label: root.renameLabel
-        emptyError: "Enter a name for your preset"
-        onAccepted: text => root.rename(root.target, text)
+        TextPrompt {
+            heading: root.renameHeading
+            label: root.renameLabel
+            emptyError: "Enter a name for your preset"
+            onAccepted: text => root.rename(root.target, text)
+        }
     }
-    ConfirmDialog {
+    Lazy {
         id: confirm
-        heading: "Delete preset?"
-        message: "Are you sure you want to delete this preset? This can't be undone."
-        confirmText: "Delete"
-        onConfirmed: root.remove(root.target)
+        ConfirmDialog {
+            heading: "Delete preset?"
+            message: "Are you sure you want to delete this preset? This can't be undone."
+            confirmText: "Delete"
+            onConfirmed: root.remove(root.target)
+        }
     }
 }

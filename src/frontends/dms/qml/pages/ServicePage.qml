@@ -244,32 +244,34 @@ DFlickable {
                     iconName: "filter_list"
                     maximumWidth: 360
                     text: root.genre === "" ? "All genres" : root.genre.split(",").map(id => root.genreName(id)).join(", ")
-                    onClicked: genrePop.open()
-                    LoomPopup {
+                    onClicked: genrePop.get().open()
+                    Lazy {
                         id: genrePop
-                        y: genreBtn.height + Style.spacingXS
-                        width: Math.min(480, root.width - root.margin * 2)
-                        padding: Style.spacingL
-                        contentItem: Column {
-                            spacing: Style.spacingS
-                            Row {
+                        LoomPopup {
+                            y: genreBtn.height + Style.spacingXS
+                            width: Math.min(480, root.width - root.margin * 2)
+                            padding: Style.spacingL
+                            contentItem: Column {
                                 spacing: Style.spacingS
-                                LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Select all"; onClicked: root.genre = root.genreIds().join(",") }
-                                LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Select none"; onClicked: root.genre = "" }
-                            }
-                            Flow {
-                                width: parent.width
-                                spacing: Style.spacingS
-                                Repeater {
-                                    model: root.genreIds()
-                                    delegate: LoomChip {
-                                        required property string modelData
-                                        text: root.genreName(modelData)
-                                        selected: root.genre.split(",").indexOf(modelData) >= 0
-                                        onClicked: {
-                                            const on = root.genre === "" ? [] : root.genre.split(",");
-                                            const i = on.indexOf(modelData);
-                                            root.genre = (i >= 0 ? on.filter(x => x !== modelData) : on.concat([modelData])).join(",");
+                                Row {
+                                    spacing: Style.spacingS
+                                    LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Select all"; onClicked: root.genre = root.genreIds().join(",") }
+                                    LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Select none"; onClicked: root.genre = "" }
+                                }
+                                Flow {
+                                    width: parent.width
+                                    spacing: Style.spacingS
+                                    Repeater {
+                                        model: root.genreIds()
+                                        delegate: LoomChip {
+                                            required property string modelData
+                                            text: root.genreName(modelData)
+                                            selected: root.genre.split(",").indexOf(modelData) >= 0
+                                            onClicked: {
+                                                const on = root.genre === "" ? [] : root.genre.split(",");
+                                                const i = on.indexOf(modelData);
+                                                root.genre = (i >= 0 ? on.filter(x => x !== modelData) : on.concat([modelData])).join(",");
+                                            }
                                         }
                                     }
                                 }

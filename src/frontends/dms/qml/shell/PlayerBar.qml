@@ -41,28 +41,28 @@ Rectangle {
     readonly property bool noZones: (Roon.zones || []).length === 0 && Roon.internalLink === "connected"
     signal openAudioSettings
 
-    function openVolume() { volumePopup.open(); }
+    function openVolume() { volumePopup.get().open(); }
     // Loom ARC plays on this machine: its outputs are what there is to choose.
-    function openZones() { if (Roon.arcMode) outputPicker.open(); else zonePicker.open(); }
-    function openZoneDialog(m) { zoneDialog.mode = m; zoneDialog.open(); }
+    function openZones() { if (Roon.arcMode) outputPicker.get().open(); else zonePicker.get().open(); }
+    function openZoneDialog(m) { zoneDialog.get().mode = m; zoneDialog.get().open(); }
     // Screenshot hooks (group B): the zone dialogs and the bar's popups.
     function hookB(which) {
-        if (which === "group") zonePicker.openIn("group");
-        else if (which === "transfer") zonePicker.openIn("transfer");
+        if (which === "group") zonePicker.get().openIn("group");
+        else if (which === "transfer") zonePicker.get().openIn("transfer");
         else if (which === "zonemenu") root.openZoneMenu(root.buttons.zoneAnchor.width / 2, 0);
         else if (which === "osd") osd.show("volume");
         else if (which === "toast") snackbar.show("Playing 12 tracks", "Undo", () => Roon.muse("undo", { zone: Roon.currentZoneId }), false, 6000);
-        else if (which === "nag") zoneDialog.openNag();
+        else if (which === "nag") zoneDialog.get().openNag();
     }
-    function zoneHook(which) { if (which !== "advanced") { zoneDialog.mode = "settings"; zoneDialog.open(); } zoneDialog.hook(which); }
-    function groupHook(which) { if (which === "why") groupDlg.showWhy(); else groupDlg.showInfo(); }
-    function openDisplays() { displaysDialog.open(); }
-    function displaysShot(what) { if (what === "menu") displaysDialog.shotMenu(); else displaysDialog.shotRename(); }
-    function openDsp() { if (Roon.arcMode) Window.window.navigate("muse", {}); else dspDialog.open(); }
+    function zoneHook(which) { if (which !== "advanced") { zoneDialog.get().mode = "settings"; zoneDialog.get().open(); } zoneDialog.get().hook(which); }
+    function groupHook(which) { if (which === "why") groupDlg.get().showWhy(); else groupDlg.get().showInfo(); }
+    function openDisplays() { displaysDialog.get().open(); }
+    function displaysShot(what) { if (what === "menu") displaysDialog.get().shotMenu(); else displaysDialog.get().shotRename(); }
+    function openDsp() { if (Roon.arcMode) Window.window.navigate("muse", {}); else dspDialog.get().open(); }
     // Screenshot hook: open MUSE on the first filter of this kind.
-    function selectDspKind(k) { const it = (Roon.zoneDsp.items || []).find(i => i.kind === k); if (it) dspDialog.pick(it.oid); }
-    function dspShot(kind, openAll, y) { dspDialog.peqOpenAll = openAll; selectDspKind(kind); Qt.callLater(() => dspDialog.scrollEditor(y)); }
-    function openSignalPath() { signalPopup.openFrom(root.buttons.signalAnchor); }
+    function selectDspKind(k) { const it = (Roon.zoneDsp.items || []).find(i => i.kind === k); if (it) dspDialog.get().pick(it.oid); }
+    function dspShot(kind, openAll, y) { dspDialog.get().peqOpenAll = openAll; selectDspKind(kind); Qt.callLater(() => dspDialog.get().scrollEditor(y)); }
+    function openSignalPath() { signalPopup.get().openFrom(root.buttons.signalAnchor); }
     // Ctrl+Up / Ctrl+Down: Roon's + / - (volumeStep, the comfort limit first) on every endpoint, then the OSD.
     function nudgeVolume(dir) {
         for (const o of (zone.outputs || []))
@@ -130,41 +130,47 @@ Rectangle {
         popup.x = button.mapToItem(root, button.width, 0).x - popup.width;
         popup.y = (stand ? button.mapToItem(root, 0, 0).y : 0) - popup.height - Style.spacingS;
     }
-    GroupZonesDialog { id: groupDlg }
-    TransferZoneDialog { id: transferDlg }
-    ZonePicker {
-        onOpenAudioSettings: root.openAudioSettings()
-        onGroupRequested: z => groupDlg.begin(z)
-        onTransferRequested: z => transferDlg.begin(z)
+    Lazy { id: groupDlg; GroupZonesDialog {} }
+    Lazy { id: transferDlg; TransferZoneDialog {} }
+    Lazy {
         id: zonePicker
-        margins: sheet ? 0 : Style.spacingS   // the phone sheet is full width
-        onAboutToShow: root.placeAbove(this, root.buttons.zoneAnchor)
-        onHeightChanged: if (visible) root.placeAbove(this, root.buttons.zoneAnchor)
-    }
-    ArcOutputPicker {
-        id: outputPicker
-        margins: sheet ? 0 : Style.spacingS
-        onAboutToShow: {
-            const p = root.buttons.zoneAnchor.mapToItem(root, root.buttons.zoneAnchor.width, 0);
-            x = p.x - width;
-            bottomY = (root.stand ? root.buttons.zoneAnchor.mapToItem(root, 0, 0).y : 0) - Style.spacingS;
-            y = bottomY - height;
+        ZonePicker {
+            onOpenAudioSettings: root.openAudioSettings()
+            onGroupRequested: z => groupDlg.get().begin(z)
+            onTransferRequested: z => transferDlg.get().begin(z)
+            margins: sheet ? 0 : Style.spacingS   // the phone sheet is full width
+            onAboutToShow: root.placeAbove(this, root.buttons.zoneAnchor)
+            onHeightChanged: if (visible) root.placeAbove(this, root.buttons.zoneAnchor)
         }
     }
-    VolumePopup {
-        id: volumePopup
-        margins: sheet ? 0 : Style.spacingS   // the phone sheet is full width
-        onAboutToShow: root.placeAbove(this, root.buttons.volumeAnchor)
-        onHeightChanged: if (visible) root.placeAbove(this, root.buttons.volumeAnchor)
-        onOpenZones: { close(); root.openZones(); }
-        onTransferZone: { close(); zonePicker.openIn("transfer"); }
-        onZoneSettings: { close(); zoneDialog.mode = "settings"; zoneDialog.open(); }
-        onSleepTimer: { close(); zoneDialog.mode = "sleep"; zoneDialog.open(); }
-        onSetLimits: { close(); zoneDialog.openNag(); }
-        onOpenDisplays: { close(); displaysDialog.open(); }
-        onOpenDsp: { close(); root.openDsp(); }
+    Lazy {
+        id: outputPicker
+        ArcOutputPicker {
+            margins: sheet ? 0 : Style.spacingS
+            onAboutToShow: {
+                const p = root.buttons.zoneAnchor.mapToItem(root, root.buttons.zoneAnchor.width, 0);
+                x = p.x - width;
+                bottomY = (root.stand ? root.buttons.zoneAnchor.mapToItem(root, 0, 0).y : 0) - Style.spacingS;
+                y = bottomY - height;
+            }
+        }
     }
-    SignalPathPopup { id: signalPopup }
+    Lazy {
+        id: volumePopup
+        VolumePopup {
+            margins: sheet ? 0 : Style.spacingS   // the phone sheet is full width
+            onAboutToShow: root.placeAbove(this, root.buttons.volumeAnchor)
+            onHeightChanged: if (visible) root.placeAbove(this, root.buttons.volumeAnchor)
+            onOpenZones: { close(); root.openZones(); }
+            onTransferZone: { close(); zonePicker.get().openIn("transfer"); }
+            onZoneSettings: { close(); zoneDialog.get().mode = "settings"; zoneDialog.get().open(); }
+            onSleepTimer: { close(); zoneDialog.get().mode = "sleep"; zoneDialog.get().open(); }
+            onSetLimits: { close(); zoneDialog.get().openNag(); }
+            onOpenDisplays: { close(); displaysDialog.get().open(); }
+            onOpenDsp: { close(); root.openDsp(); }
+        }
+    }
+    Lazy { id: signalPopup; SignalPathPopup {} }
 
     // Roon's zone menu (popup_zone_menu) on the zone button's right-click / long-press: Transfer zone,
     // Zone settings, Device setup (one endpoint: its setup; several: "Choose a zone"), MUSE.
@@ -183,9 +189,9 @@ Rectangle {
             { text: "MUSE", icon: "graphic_eq", action: "muse" }
         ]
         onTriggered: a => {
-            if (a === "transfer") zonePicker.openIn("transfer");
+            if (a === "transfer") zonePicker.get().openIn("transfer");
             else if (a === "settings") root.openZoneDialog("settings");
-            else if (a === "device") zoneDialog.deviceSetup();
+            else if (a === "device") zoneDialog.get().deviceSetup();
             else if (a === "outputs") root.openZones();
             else if (a === "muse") root.openDsp();
         }
@@ -222,7 +228,7 @@ Rectangle {
         y: -height - Style.spacingM - (root.snackbar && root.snackbar.visible ? root.snackbar.height + Style.spacingS : 0)
         onOpenQueue: root.openQueuePane()
     }
-    ZoneSettingsDialog { id: zoneDialog; parent: Overlay.overlay }
-    DisplaysDialog { id: displaysDialog; parent: Overlay.overlay }
-    DspDialog { id: dspDialog; parent: Overlay.overlay; onOpenSignalPath: anchor => signalPopup.openFrom(anchor) }
+    Lazy { id: zoneDialog; ZoneSettingsDialog { parent: Overlay.overlay } }
+    Lazy { id: displaysDialog; DisplaysDialog { parent: Overlay.overlay } }
+    Lazy { id: dspDialog; DspDialog { parent: Overlay.overlay; onOpenSignalPath: anchor => signalPopup.get().openFrom(anchor) } }
 }

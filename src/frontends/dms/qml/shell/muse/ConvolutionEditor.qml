@@ -52,49 +52,52 @@ Column {
         }
     }
     // Roon's dialog_convolution_parse_errors: one row per error, "<file>, line <n>" and Roon's sentence for it.
-    function showErrors() { if (root.errors.length > 0) errDialog.open(); }
+    function showErrors() { if (root.errors.length > 0) errDialog.get().open(); }
     Component.onCompleted: showErrors()
     Connections { target: Roon; function onDspUploadResultChanged() { root.showErrors(); } }
-    LoomDialog {
+    Lazy {
         id: errDialog
-        heading: "Error loading convolution filter"
-        bodySpacing: 2
-        Repeater {
-            model: root.errors
-            delegate: ListRow {
-                id: er
-                required property var modelData
-                required property int index
-                width: errDialog.availableWidth
-                height: erCol.implicitHeight + Style.spacingM * 2
-                interactive: false
-                first: index === 0
-                last: index === root.errors.length - 1
-                Column {
-                    id: erCol
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    LineText {
-                        visible: text !== ""
-                        width: parent.width
-                        text: (er.modelData.file || "") + (er.modelData.line !== undefined && er.modelData.line !== null && er.modelData.line > 0 ? ", line " + er.modelData.line : "")
-                        color: Style.onSurfaceVariant
-                        font.pixelSize: Style.fontSizeSmall
-                        wrapMode: Text.WrapAnywhere
-                        elide: Text.ElideNone
-                    }
-                    LineText {
-                        width: parent.width
-                        text: er.modelData.text || ((er.modelData.error ? "Unknown " + er.modelData.error : "Unexpected error"))
-                        color: Style.error
-                        wrapMode: Text.WordWrap
-                        elide: Text.ElideNone
+        LoomDialog {
+            id: errDialog
+            heading: "Error loading convolution filter"
+            bodySpacing: 2
+            Repeater {
+                model: root.errors
+                delegate: ListRow {
+                    id: er
+                    required property var modelData
+                    required property int index
+                    width: errDialog.availableWidth
+                    height: erCol.implicitHeight + Style.spacingM * 2
+                    interactive: false
+                    first: index === 0
+                    last: index === root.errors.length - 1
+                    Column {
+                        id: erCol
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        LineText {
+                            visible: text !== ""
+                            width: parent.width
+                            text: (er.modelData.file || "") + (er.modelData.line !== undefined && er.modelData.line !== null && er.modelData.line > 0 ? ", line " + er.modelData.line : "")
+                            color: Style.onSurfaceVariant
+                            font.pixelSize: Style.fontSizeSmall
+                            wrapMode: Text.WrapAnywhere
+                            elide: Text.ElideNone
+                        }
+                        LineText {
+                            width: parent.width
+                            text: er.modelData.text || ((er.modelData.error ? "Unknown " + er.modelData.error : "Unexpected error"))
+                            color: Style.error
+                            wrapMode: Text.WordWrap
+                            elide: Text.ElideNone
+                        }
                     }
                 }
             }
+            buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: errDialog.close() } ]
         }
-        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: errDialog.close() } ]
     }
     FileDialog {
         id: chooser

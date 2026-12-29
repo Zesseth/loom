@@ -148,7 +148,7 @@ LoomDialog {
                 id: profileMenu
                 y: parent.height + 2
                 items: [{ text: "Delete profile", icon: "delete", action: "delete" }]
-                onTriggered: a => deleteDialog.open()
+                onTriggered: a => deleteDialog.get().open()
             }
         },
         Item { width: moreBtn.visible ? Math.max(0, root.availableWidth - moreBtn.width - cancelBtn.width - saveBtn.width - Style.spacingS * 3) : 0; height: 1 },
@@ -163,15 +163,18 @@ LoomDialog {
         onAccepted: { root.imagePath = root.localPath(selectedFile); root.removeImage = false; }
     }
     // Roon's dialog_delete_profile.
-    LoomDialog {
+    Lazy {
         id: deleteDialog
-        heading: root.profile ? root.profile.name || "" : ""
-        LineText { width: parent.width; text: "Deleting this profile will destroy favorites, play history, and other data associated with this profile."; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant }
-        LineText { width: parent.width; text: "This can not be undone."; color: Style.error; font.weight: Style.fontWeightMedium }
-        LineText { width: parent.width; textFormat: Text.StyledText; text: 'Are you sure you want to <font color="' + Style.error + '">delete</font> this profile?'; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [
-            LoomButton { variant: "text"; text: "Cancel"; onClicked: deleteDialog.close() },
-            LoomButton { variant: "filled"; text: "Permanently Delete"; onClicked: { deleteDialog.close(); Roon.deleteProfile(String(root.profile.oid)); root.close(); } }
-        ]
+        LoomDialog {
+            id: deleteDialog
+            heading: root.profile ? root.profile.name || "" : ""
+            LineText { width: parent.width; text: "Deleting this profile will destroy favorites, play history, and other data associated with this profile."; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant }
+            LineText { width: parent.width; text: "This can not be undone."; color: Style.error; font.weight: Style.fontWeightMedium }
+            LineText { width: parent.width; textFormat: Text.StyledText; text: 'Are you sure you want to <font color="' + Style.error + '">delete</font> this profile?'; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            buttons: [
+                LoomButton { variant: "text"; text: "Cancel"; onClicked: deleteDialog.close() },
+                LoomButton { variant: "filled"; text: "Permanently Delete"; onClicked: { deleteDialog.close(); Roon.deleteProfile(String(root.profile.oid)); root.close(); } }
+            ]
+        }
     }
 }

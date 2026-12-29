@@ -10,7 +10,7 @@ import qs.DCommon.Settings
 Column {
     id: root
     spacing: 2
-    function openDialog(which) { if (which === "removeall") removeAll.open(); }
+    function openDialog(which) { if (which === "removeall") removeAll.get().open(); }
     readonly property var player: ArcApi.player
     readonly property var dl: ArcApi.downloads
     readonly property var storage: dl.storage || ({})
@@ -80,14 +80,16 @@ Column {
         trailing: LoomButton {
             buttonHeight: Style.buttonHeightXS; variant: "outlined"; iconName: "delete"; text: "Remove"
             enabled: (ArcApi.counts.completed || 0) + (ArcApi.counts.queued || 0) + (ArcApi.counts.failed || 0) > 0
-            onClicked: removeAll.open()
+            onClicked: removeAll.get().open()
         }
     }
-    ConfirmDialog {
+    Lazy {
         id: removeAll
-        heading: "Remove all downloads?"
-        message: "Everything you downloaded is deleted from this device, Smart Downloads too."
-        confirmText: "Remove"
-        onConfirmed: ArcApi.call("removeAllDownloads")
+        ConfirmDialog {
+            heading: "Remove all downloads?"
+            message: "Everything you downloaded is deleted from this device, Smart Downloads too."
+            confirmText: "Remove"
+            onConfirmed: ArcApi.call("removeAllDownloads")
+        }
     }
 }

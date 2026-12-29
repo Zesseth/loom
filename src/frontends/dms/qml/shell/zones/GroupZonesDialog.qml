@@ -44,8 +44,8 @@ LoomDialog {
         picked = on ? rest : rest.concat(ids);
     }
     // Screenshot hooks.
-    function showWhy() { whyDlg.open(); }
-    function showInfo() { zoneInfo.begin(incompatible.length ? incompatible[0].id : zoneId); }
+    function showWhy() { whyDlg.get().open(); }
+    function showInfo() { zoneInfo.get().begin(incompatible.length ? incompatible[0].id : zoneId); }
     function save() {
         saving = true;
         Roon.muse("group", { zone: zoneId, outputs: [first.id].concat(picked) });
@@ -148,7 +148,7 @@ LoomDialog {
             text: "Why?"
             color: Style.primary
             anchors.verticalCenter: parent.verticalCenter
-            onActivated: whyDlg.open()
+            onActivated: whyDlg.get().open()
         }
     }
     LineText {
@@ -161,35 +161,38 @@ LoomDialog {
     }
 
     // "Why?" (win_group_endpoint_unavailable).
-    LoomDialog {
+    Lazy {
         id: whyDlg
-        dialogWidth: 420
-        LineText { width: parent.width; text: "The following can't be grouped with the currently selected zone:"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        Repeater {
-            model: root.incompatible
-            delegate: Row {
-                required property var modelData
-                width: parent.width
-                spacing: Style.spacingS
-                LineText { width: parent.width - 40 - Style.spacingS; text: modelData.name || "Unnamed"; anchors.verticalCenter: parent.verticalCenter }
-                LoomIconButton { iconName: "info"; tooltipText: "Zone info"; anchors.verticalCenter: parent.verticalCenter; onClicked: zoneInfo.begin(modelData.id) }
+        LoomDialog {
+            id: whyDlg
+            dialogWidth: 420
+            LineText { width: parent.width; text: "The following can't be grouped with the currently selected zone:"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            Repeater {
+                model: root.incompatible
+                delegate: Row {
+                    required property var modelData
+                    width: parent.width
+                    spacing: Style.spacingS
+                    LineText { width: parent.width - 40 - Style.spacingS; text: modelData.name || "Unnamed"; anchors.verticalCenter: parent.verticalCenter }
+                    LoomIconButton { iconName: "info"; tooltipText: "Zone info"; anchors.verticalCenter: parent.verticalCenter; onClicked: zoneInfo.get().begin(modelData.id) }
+                }
             }
+            LineText { width: parent.width; text: "It is only possible to group zones with other zones of the same type (e.g., AirPlay with AirPlay)"; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText {
+                width: parent.width
+                textFormat: Text.StyledText
+                text: "Zones that use RAAT (like Roon Bridge or Roon Ready devices) can be linked with each other, unless they're configured as Private zones."
+                linkColor: Style.primary
+                color: Style.onSurfaceVariant
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+                onLinkActivated: link => Ui.openWeb(link)
+                MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
+            }
+            buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: whyDlg.close() } ]
         }
-        LineText { width: parent.width; text: "It is only possible to group zones with other zones of the same type (e.g., AirPlay with AirPlay)"; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        LineText {
-            width: parent.width
-            textFormat: Text.StyledText
-            text: "Zones that use RAAT (like Roon Bridge or Roon Ready devices) can be linked with each other, unless they're configured as Private zones."
-            linkColor: Style.primary
-            color: Style.onSurfaceVariant
-            wrapMode: Text.WordWrap
-            elide: Text.ElideNone
-            onLinkActivated: link => Ui.openWeb(link)
-            MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
-        }
-        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: whyDlg.close() } ]
     }
-    ZoneInfoDialog { id: zoneInfo }
+    Lazy { id: zoneInfo; ZoneInfoDialog {} }
 
     buttons: [
         DLoadingIndicator { visible: root.linking; running: visible; size: 32; },

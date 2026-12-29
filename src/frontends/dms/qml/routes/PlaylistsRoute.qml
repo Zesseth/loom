@@ -7,8 +7,8 @@ import qs.DCommon.Common
 PlaylistsPage {
     onOpenPlaylist: oid => win.openPlaylist(oid)
     onItemMenu: (kind, oid, item, hint) => win.openItemMenu(kind, oid, item, hint)
-    onNewPlaylist: playlistActions.newPlaylist()
-    onNewSmartPlaylist: playlistActions.newSmartPlaylist()
-    onNewFolder: parentId => playlistActions.newFolder(parentId)
-    onRenameFolder: (fid, name) => playlistActions.renameFolder(fid, name)
+    onNewPlaylist: playlistActions.get().newPlaylist()
+    onNewSmartPlaylist: playlistActions.get().newSmartPlaylist()
+    onNewFolder: parentId => playlistActions.get().newFolder(parentId)
+    onRenameFolder: (fid, name) => playlistActions.get().renameFolder(fid, name)
 }

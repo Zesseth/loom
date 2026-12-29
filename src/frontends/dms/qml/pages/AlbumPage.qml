@@ -227,7 +227,7 @@ DFlickable {
                     spacing: Style.spacingL
                     visible: root.album.available !== false && ((root.album.imageCount || 0) > 0 || (root.album.documents || []).length > 0)
                     LinkText { visible: (root.album.imageCount || 0) > 0; text: root.album.imageCount === 1 ? "1 Image" : (root.album.imageCount || 0) + " Images"; color: Style.primary; onActivated: root.showImages() }
-                    LinkText { readonly property int n: (root.album.documents || []).length; visible: n > 0; text: n === 1 ? "1 PDF" : n + " PDFs"; color: Style.primary; onActivated: albumDocs.openWith(root.album.documents) }
+                    LinkText { readonly property int n: (root.album.documents || []).length; visible: n > 0; text: n === 1 ? "1 PDF" : n + " PDFs"; color: Style.primary; onActivated: albumDocs.get().openWith(root.album.documents) }
                 }
                 // The album artist(s), each a link to their page.
                 CreditLine {
@@ -242,7 +242,7 @@ DFlickable {
                     visible: (root.album.artists || []).length > 3
                     text: "+ " + ((root.album.artists || []).length - 3) + " more"
                     color: Style.primary
-                    onActivated: performersMenu.open()
+                    onActivated: performersMenu.get().open()
                 }
                 LineText { width: parent.width; visible: !(root.album.artists || []).length; text: root.album.artist || ""; font.pixelSize: Style.fontSizeXLarge; color: Style.primary }
                 // The album type is a plain label (it does nothing), then the genres as chips
@@ -289,7 +289,7 @@ DFlickable {
                         id: stars
                         editable: false
                         value: root.album.profileRating > 0 ? root.album.profileRating : (root.album.rating !== undefined ? root.album.rating : -1)
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ratingMenu.open() }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ratingMenu.get().open() }
                     }
                     LoomButton {
                         visible: root.album.profileRating > 0
@@ -349,9 +349,9 @@ DFlickable {
                             tooltipText: "Tags"
                             onClicked: {
                                 const p = tagsButton.mapToItem(root, 0, tagsButton.height + Style.spacingXS);
-                                tagPicker.x = p.x;
-                                tagPicker.y = p.y;
-                                tagPicker.open();
+                                tagPicker.get().x = p.x;
+                                tagPicker.get().y = p.y;
+                                tagPicker.get().open();
                             }
                         }
                         LoomIconButton {
@@ -391,66 +391,75 @@ DFlickable {
         }
         // Review + facts (Roon's albummetadata: Length, Type, Format, Dynamic range, Version, Released, Recorded, Added).
         AlbumFacts { id: albumFacts }
-        DocumentDialog { id: albumDocs }
+        Lazy { id: albumDocs; DocumentDialog {} }
         // dialog_disc_cover: the disc's image on black, a tap shows it full screen (dialog_album_fullscreen).
-        LoomDialog {
+        Lazy {
             id: discCover
-            property string image: ""
-            function openWith(k) { image = k || ""; open(); }
-            dialogWidth: 560
-            background: Rectangle { color: "#E6000000"; radius: Style.cornerRadiusXL }
-            CoverArt {
-                width: parent.width; height: width
-                imageKey: discCover.image
-                requestSize: 1000
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { discCover.close(); fullImage.openWith(discCover.image); } }
+            LoomDialog {
+                id: discCover
+                property string image: ""
+                function openWith(k) { image = k || ""; open(); }
+                dialogWidth: 560
+                background: Rectangle { color: "#E6000000"; radius: Style.cornerRadiusXL }
+                CoverArt {
+                    width: parent.width; height: width
+                    imageKey: discCover.image
+                    requestSize: 1000
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { discCover.close(); fullImage.get().openWith(discCover.image); } }
+                }
+                buttons: [ LoomIconButton { iconName: "close"; iconColor: "white"; tooltipText: "Close"; onClicked: discCover.close() } ]
             }
-            buttons: [ LoomIconButton { iconName: "close"; iconColor: "white"; tooltipText: "Close"; onClicked: discCover.close() } ]
         }
-        Popup {
+        Lazy {
             id: fullImage
-            property string image: ""
-            function openWith(k) { image = k || ""; open(); }
-            parent: Overlay.overlay
-            anchors.centerIn: Overlay.overlay
-            width: Overlay.overlay ? Overlay.overlay.width : 800
-            height: Overlay.overlay ? Overlay.overlay.height : 600
-            modal: true
-            padding: 0
-            background: Rectangle { color: "black" }
-            CoverArt { anchors.centerIn: parent; width: Math.min(parent.width, parent.height) - Style.spacingXL * 2; height: width; imageKey: fullImage.image; requestSize: 1600; radius: 0 }
-            LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; iconName: "close"; iconColor: "white"; tooltipText: "Close"; onClicked: fullImage.close() }
+            Popup {
+                id: fullImage
+                property string image: ""
+                function openWith(k) { image = k || ""; open(); }
+                parent: Overlay.overlay
+                anchors.centerIn: Overlay.overlay
+                width: Overlay.overlay ? Overlay.overlay.width : 800
+                height: Overlay.overlay ? Overlay.overlay.height : 600
+                modal: true
+                padding: 0
+                background: Rectangle { color: "black" }
+                CoverArt { anchors.centerIn: parent; width: Math.min(parent.width, parent.height) - Style.spacingXL * 2; height: width; imageKey: fullImage.image; requestSize: 1600; radius: 0 }
+                LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; iconName: "close"; iconColor: "white"; tooltipText: "Close"; onClicked: fullImage.close() }
+            }
         }
         // dialog_disc_versions: "Other versions" of a disc's own album, by quality.
-        LoomDialog {
+        Lazy {
             id: discVersions
-            readonly property var dv: root.album.discVersions || ({})
-            heading: dv.title || "Other versions"
-            dialogWidth: 460
-            onClosed: Roon.muse("discVersionsClear")
-            DLoadingIndicator { visible: !!discVersions.dv.loading; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
-            LineText { visible: discVersions.dv.status === "notfound"; text: "This album was not found."; color: Style.error }
-            Repeater {
-                model: discVersions.dv.rows || []
-                delegate: ListRow {
-                    required property var modelData
-                    width: parent.width
-                    height: 64
-                    onClicked: { discVersions.close(); root.openAlbum(modelData.key || modelData.albumKey || ""); }
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
+            LoomDialog {
+                id: discVersions
+                readonly property var dv: root.album.discVersions || ({})
+                heading: dv.title || "Other versions"
+                dialogWidth: 460
+                onClosed: Roon.muse("discVersionsClear")
+                DLoadingIndicator { visible: !!discVersions.dv.loading; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
+                LineText { visible: discVersions.dv.status === "notfound"; text: "This album was not found."; color: Style.error }
+                Repeater {
+                    model: discVersions.dv.rows || []
+                    delegate: ListRow {
+                        required property var modelData
                         width: parent.width
-                        LineText { width: parent.width; text: modelData.version || modelData.title || ""; font.weight: Style.fontWeightMedium }
-                        LineText {
+                        height: 64
+                        onClicked: { discVersions.close(); root.openAlbum(modelData.key || modelData.albumKey || ""); }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
                             width: parent.width
-                            text: [modelData.tracksText || "", modelData.formatText || modelData.format || "", modelData.isLocal ? "Library" : "", modelData.onTidal ? "TIDAL" : "", modelData.onQobuz ? "Qobuz" : "", modelData.onKkbox ? "KKBOX" : ""].filter(x => !!x).join(" · ")
-                            color: Style.onSurfaceVariant
-                            font.pixelSize: Style.fontSizeSmall
+                            LineText { width: parent.width; text: modelData.version || modelData.title || ""; font.weight: Style.fontWeightMedium }
+                            LineText {
+                                width: parent.width
+                                text: [modelData.tracksText || "", modelData.formatText || modelData.format || "", modelData.isLocal ? "Library" : "", modelData.onTidal ? "TIDAL" : "", modelData.onQobuz ? "Qobuz" : "", modelData.onKkbox ? "KKBOX" : ""].filter(x => !!x).join(" · ")
+                                color: Style.onSurfaceVariant
+                                font.pixelSize: Style.fontSizeSmall
+                            }
                         }
                     }
                 }
+                buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: discVersions.close() } ]
             }
-            buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: discVersions.close() } ]
         }
         EditorialCard {
             onOpenAlbum: key => root.openAlbum(key)
@@ -779,7 +788,7 @@ DFlickable {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: creditedOn.openFor(person.modelData)
+                                onClicked: creditedOn.get().openFor(person.modelData)
                             }
                         }
                     }
@@ -940,7 +949,7 @@ DFlickable {
                                 imageKey: trackWrap.discMeta.image || ""
                                 radius: Style.cornerRadiusS
                                 anchors.verticalCenter: parent.verticalCenter
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: discCover.openWith(trackWrap.discMeta.image) }
+                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: discCover.get().openWith(trackWrap.discMeta.image) }
                             }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
@@ -963,7 +972,7 @@ DFlickable {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "Other versions"
                                 color: Style.primary
-                                onActivated: { Roon.muse("discVersions", { disc: trackWrap.discNum, key: trackWrap.discMeta.memberAlbumKey }); discVersions.open(); }
+                                onActivated: { Roon.muse("discVersions", { disc: trackWrap.discNum, key: trackWrap.discMeta.memberAlbumKey }); discVersions.get().open(); }
                             }
                         }
                         LoomButton {
@@ -1225,22 +1234,25 @@ DFlickable {
         AlbumShelf { title: "Fans also listened to"; rows: (root.album.nugsFansAlsoListenedTo || {}).albums || [] }
     }
 
-    TagPicker { id: tagPicker }
+    Lazy { id: tagPicker; TagPicker {} }
     // album_performers_menu: every album artist, each a link (a name without an id is plain).
-    LoomDialog {
+    Lazy {
         id: performersMenu
-        dialogWidth: 360
-        Repeater {
-            model: root.album.artists || []
-            delegate: LinkText {
-                required property var modelData
-                text: modelData.name || ""
-                linkEnabled: !!modelData.key
-                color: linkEnabled ? Style.primary : Style.onSurface
-                onActivated: { performersMenu.close(); root.openArtist(modelData.key); }
+        LoomDialog {
+            id: performersMenu
+            dialogWidth: 360
+            Repeater {
+                model: root.album.artists || []
+                delegate: LinkText {
+                    required property var modelData
+                    text: modelData.name || ""
+                    linkEnabled: !!modelData.key
+                    color: linkEnabled ? Style.primary : Style.onSurface
+                    onActivated: { performersMenu.close(); root.openArtist(modelData.key); }
+                }
             }
+            buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: performersMenu.close() } ]
         }
-        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: performersMenu.close() } ]
     }
     // Roon's box-set ruler: a rail of "Disc N" labels on the right; a tap jumps to that disc, the current one is bold.
     property var discHeads: ({})
@@ -1270,48 +1282,54 @@ DFlickable {
         }
     }
     // dialog_credits_track_listing: the person, "Credited on <album>", their tracks (a tap plays from there).
-    LoomDialog {
+    Lazy {
         id: creditedOn
-        property var person: ({})
-        function openFor(p) { person = p || ({}); open(); }
-        heading: person.name || ""
-        dialogWidth: 520
-        LineText { text: "Credited on " + (root.album.title || ""); color: Style.onSurfaceVariant }
-        Repeater {
-            model: (root.album.tracks || []).map((t, i) => Object.assign({ _i: i }, t)).filter(t => creditedOn.person.key && root.personIn(t, creditedOn.person.key))
-            delegate: ListRow {
-                required property var modelData
-                width: parent.width
-                height: 56
-                onClicked: { Roon.playAlbumTrack(modelData._i, "now"); creditedOn.close(); }
-                Row {
-                    anchors.fill: parent
-                    spacing: Style.spacingM
-                    LineText { width: 28; text: String(modelData.number || modelData._i + 1); color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                    Column {
-                        width: parent.width - 28 - 60 - Style.spacingM * 2
-                        anchors.verticalCenter: parent.verticalCenter
-                        LineText { width: parent.width; text: modelData.title || ""; font.weight: Style.fontWeightMedium }
+        LoomDialog {
+            id: creditedOn
+            property var person: ({})
+            function openFor(p) { person = p || ({}); open(); }
+            heading: person.name || ""
+            dialogWidth: 520
+            LineText { text: "Credited on " + (root.album.title || ""); color: Style.onSurfaceVariant }
+            Repeater {
+                model: (root.album.tracks || []).map((t, i) => Object.assign({ _i: i }, t)).filter(t => creditedOn.person.key && root.personIn(t, creditedOn.person.key))
+                delegate: ListRow {
+                    required property var modelData
+                    width: parent.width
+                    height: 56
+                    onClicked: { Roon.playAlbumTrack(modelData._i, "now"); creditedOn.close(); }
+                    Row {
+                        anchors.fill: parent
+                        spacing: Style.spacingM
+                        LineText { width: 28; text: String(modelData.number || modelData._i + 1); color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                        Column {
+                            width: parent.width - 28 - 60 - Style.spacingM * 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            LineText { width: parent.width; text: modelData.title || ""; font.weight: Style.fontWeightMedium }
+                        }
+                        LineText { width: 60; horizontalAlignment: Text.AlignRight; text: Ui.formatTime(modelData.length || 0); color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     }
-                    LineText { width: 60; horizontalAlignment: Text.AlignRight; text: Ui.formatTime(modelData.length || 0); color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
+            buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: creditedOn.close() } ]
         }
-        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: creditedOn.close() } ]
     }
     // menu_albumdetails_rating: "Editorial rating" and "Your rating" (a second tap on the same value clears it).
-    LoomDialog {
+    Lazy {
         id: ratingMenu
-        heading: "Rating"
-        dialogWidth: 340
-        LineText { text: "Editorial rating"; color: Style.onSurfaceVariant }
-        StarRating { editable: false; value: root.album.rating !== undefined ? root.album.rating : -1 }
-        LineText { text: "Your rating"; color: Style.onSurfaceVariant }
-        StarRating {
-            value: root.album.profileRating !== undefined ? root.album.profileRating : -1
-            onRated: n => Roon.muse("albumRating", n > 0 && n !== root.album.profileRating ? { oid: root.album.oid, stars: n } : { oid: root.album.oid, clear: true })
+        LoomDialog {
+            id: ratingMenu
+            heading: "Rating"
+            dialogWidth: 340
+            LineText { text: "Editorial rating"; color: Style.onSurfaceVariant }
+            StarRating { editable: false; value: root.album.rating !== undefined ? root.album.rating : -1 }
+            LineText { text: "Your rating"; color: Style.onSurfaceVariant }
+            StarRating {
+                value: root.album.profileRating !== undefined ? root.album.profileRating : -1
+                onRated: n => Roon.muse("albumRating", n > 0 && n !== root.album.profileRating ? { oid: root.album.oid, stars: n } : { oid: root.album.oid, clear: true })
+            }
+            buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: ratingMenu.close() } ]
         }
-        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: ratingMenu.close() } ]
     }
     // Fixed over the page (a Flickable's children scroll): the selection bar sits in the page's own parent.
     SelectionBar { parent: root.parent; sel: trackSel; visible: trackSel.active }

@@ -13,7 +13,7 @@ LoomDialog {
     dialogWidth: 600
     closePolicy: Popup.NoAutoClose
     function begin(title, text) { heading = title; original = text || ""; area.text = original; open(); area.forceActiveFocus(); }
-    function cancel() { if (area.text !== original) discard.open(); else close(); }
+    function cancel() { if (area.text !== original) discard.get().open(); else close(); }
     Rectangle {
         width: parent.width
         height: 260
@@ -34,5 +34,5 @@ LoomDialog {
         LoomButton { variant: "text"; text: "Cancel"; onClicked: root.cancel() },
         LoomButton { variant: "filled"; text: "Save"; onClicked: { root.close(); if (area.text !== root.original) root.saved(area.text); } }
     ]
-    ConfirmDialog { id: discard; heading: "Discard changes?"; message: "Are you sure you want to leave without saving your changes?"; confirmText: "Yes"; cancelText: "No"; onConfirmed: root.close() }
+    Lazy { id: discard; ConfirmDialog { heading: "Discard changes?"; message: "Are you sure you want to leave without saving your changes?"; confirmText: "Yes"; cancelText: "No"; onConfirmed: root.close() } }
 }

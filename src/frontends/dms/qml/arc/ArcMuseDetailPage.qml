@@ -10,7 +10,7 @@ import qs.DCommon.Settings
 ArcPage {
     id: page
     property string block: "eq"
-    function shotPick() { picker.open(); }
+    function shotPick() { picker.get().open(); }
     readonly property string key: Fmt.BLOCK_KEYS[block]
     readonly property var s: (ArcApi.muse.settings || {})[key] || ({})
     title: Fmt.BLOCK_TITLES[block] || "MUSE"
@@ -146,7 +146,7 @@ ArcPage {
                     iconName: selected ? "check" : "equalizer"
                     title: modelData.name || ""
                     onClicked: ArcApi.call("applyEqPreset", { equalizerPresetId: modelData.equalizerPresetId })
-                    trailing: LoomIconButton { iconName: "delete"; tooltipText: "Delete " + savedRow.modelData.name; onClicked: { deleteEq.preset = savedRow.modelData; deleteEq.open(); } }
+                    trailing: LoomIconButton { iconName: "delete"; tooltipText: "Delete " + savedRow.modelData.name; onClicked: { deleteEq.get().preset = savedRow.modelData; deleteEq.get().open(); } }
                 }
             }
             SettingRow {
@@ -155,24 +155,28 @@ ArcPage {
                 interactive: true
                 iconName: "save"
                 title: "Save this EQ"
-                onClicked: saveEq.ask("")
+                onClicked: saveEq.get().ask("")
             }
         }
     }
-    TextPrompt {
+    Lazy {
         id: saveEq
-        heading: "Save this EQ"
-        label: "Name"
-        emptyError: "Enter a name."
-        onAccepted: name => ArcApi.call("saveEqPreset", { name: name })
+        TextPrompt {
+            heading: "Save this EQ"
+            label: "Name"
+            emptyError: "Enter a name."
+            onAccepted: name => ArcApi.call("saveEqPreset", { name: name })
+        }
     }
-    ConfirmDialog {
+    Lazy {
         id: deleteEq
-        property var preset: ({})
-        heading: "Delete EQ?"
-        message: "“" + (preset.name || "") + "” is removed from your account."
-        confirmText: "Delete"
-        onConfirmed: ArcApi.call("deleteEqPreset", { equalizerPresetId: preset.equalizerPresetId })
+        ConfirmDialog {
+            property var preset: ({})
+            heading: "Delete EQ?"
+            message: "“" + (preset.name || "") + "” is removed from your account."
+            confirmText: "Delete"
+            onConfirmed: ArcApi.call("deleteEqPreset", { equalizerPresetId: preset.equalizerPresetId })
+        }
     }
 
     // ---------------------------------------------------------------- Headphone EQ
@@ -206,7 +210,7 @@ ArcPage {
                 title: hp.line ? (((page.s.vendor || {}).data || {}).name || "") + " " + (((page.s.product || {}).data || {}).name || "") : "Select your headphones"
                 detail: hp.updated ? "There's a newer version of this preset. Choose it again to update."
                       : hp.line ? "Preset by " + ((hp.line.data || {}).author || "") + "." : "Search by manufacturer or model."
-                onClicked: picker.open()
+                onClicked: picker.get().open()
                 trailing: [
                     LoomButton { visible: !!hp.line; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove"; onClicked: ArcApi.call("clearHeadphoneEq") },
                     DIcon { size: Style.iconSize; name: "chevron_right"; color: Style.onSurfaceVariant }
@@ -348,5 +352,5 @@ ArcPage {
         }
     }
 
-    ArcOpraPicker { id: picker }
+    Lazy { id: picker; ArcOpraPicker {} }
 }

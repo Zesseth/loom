@@ -88,8 +88,8 @@ DialogFrame {
         switch (h) {
         case "intro": showIntro(); break;
         case "presetmenu": presetMenu.open(); break;
-        case "rename": renamePreset.target = cfg.presets[0].oid; renamePreset.ask(cfg.presets[0].name); break;
-        case "overwrite": savePreset.ask(cfg.presets[1].name); savePreset.submit(); break;
+        case "rename": renamePreset.get().target = cfg.presets[0].oid; renamePreset.get().ask(cfg.presets[0].name); break;
+        case "overwrite": savePreset.get().ask(cfg.presets[1].name); savePreset.get().submit(); break;
         case "endpoint": endpointMenu.open(); break;
         case "expand": expanded = true; break;
         default: if (ed && ed.hook) ed.hook(h);
@@ -150,7 +150,7 @@ DialogFrame {
                                 onTriggered: a => Roon.muse("dspSelectEndpoint", { oid: a })
                             }
                         }
-                        LoomIconButton { iconName: "edit"; tooltipText: "Rename"; buttonSize: 32; onClicked: renameEndpoint.ask(root.endpointName()) }
+                        LoomIconButton { iconName: "edit"; tooltipText: "Rename"; buttonSize: 32; onClicked: renameEndpoint.get().ask(root.endpointName()) }
                     }
                     // The endpoint's audio device line (settings_dsp.broo:4247-4289): the device name, model or address by type.
                     LineText {
@@ -195,15 +195,15 @@ DialogFrame {
                     topItems: root.cfg && root.cfg.activePreset && root.cfg.activePresetIsModified ? [{ text: "Save", action: "save" }, { text: "Revert", action: "revert" }] : []
                     onTopTriggered: a => Roon.muse(a === "save" ? "dspSaveActive" : "dspRevert")
                     // Roon asks only when the loaded config has unsaved changes.
-                    onLoad: oid => { if (root.cfg && root.cfg.activePresetIsModified) { loadConfirm.target = oid; loadConfirm.open(); } else Roon.muse("loadDspPreset", { oid: oid }); }
-                    onEdit: (oid, name) => { renamePreset.target = oid; renamePreset.ask(name); }
-                    onSaveAs: savePreset.ask("")
+                    onLoad: oid => { if (root.cfg && root.cfg.activePresetIsModified) { loadConfirm.get().target = oid; loadConfirm.get().open(); } else Roon.muse("loadDspPreset", { oid: oid }); }
+                    onEdit: (oid, name) => { renamePreset.get().target = oid; renamePreset.get().ask(name); }
+                    onSaveAs: savePreset.get().ask("")
                 }
             }
             LoomButton { visible: !!(root.cfg && root.cfg.activePresetIsModified); variant: "text"; text: "Save"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspSaveActive") }
             LoomButton { visible: !!(root.cfg && root.cfg.activePresetIsModified); variant: "text"; text: "Revert"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspRevert") }
-            LoomButton { variant: "text"; text: "Save preset as..."; buttonHeight: Style.buttonHeightXS; onClicked: savePreset.ask("") }
-            LoomButton { variant: "text"; text: "Manage presets"; buttonHeight: Style.buttonHeightXS; onClicked: managePresets.open() }
+            LoomButton { variant: "text"; text: "Save preset as..."; buttonHeight: Style.buttonHeightXS; onClicked: savePreset.get().ask("") }
+            LoomButton { variant: "text"; text: "Manage presets"; buttonHeight: Style.buttonHeightXS; onClicked: managePresets.get().open() }
             LoomButton { visible: !!(root.cfg && root.cfg.isApplyPending); variant: "filled"; text: "Apply changes"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspApply") }
             LoomIconButton {
                 id: overflow
@@ -220,7 +220,7 @@ DialogFrame {
                     ]
                     onTriggered: a => {
                         if (a === "auto") Roon.muse("dspSetAutoApply", { on: !(root.cfg && root.cfg.autoApply) });
-                        else if (a === "reset") resetConfirm.open();
+                        else if (a === "reset") resetConfirm.get().open();
                     }
                 }
             }
@@ -462,7 +462,7 @@ DialogFrame {
                     variant: "tonal"
                     iconName: "add"
                     text: "Add filter"
-                    onClicked: addFilter.open()
+                    onClicked: addFilter.get().open()
                 }
             }
 
@@ -573,70 +573,85 @@ DialogFrame {
     }
 
     // --- dialogs --------------------------------------------------------------------------------
-    TextPrompt {
+    Lazy {
         id: renameEndpoint
-        heading: "Rename"
-        label: "Name"
-        allowEmpty: true
-        onAccepted: text => Roon.muse("dspRenameEndpoint", { oid: root.dsp.endpoint, name: text })
-    }
-    PresetNameDialog {
-        id: savePreset
-        heading: "Save preset"
-        names: ((root.cfg && root.cfg.presets) || []).map(p => p.name)
-        onSaved: name => Roon.muse("dspSavePreset", { name: name })
-    }
-    PresetNameDialog {
-        id: renamePreset
-        property string target
-        heading: "Rename preset"
-        placeholder: "New preset name"
-        canDelete: true
-        names: ((root.cfg && root.cfg.presets) || []).map(p => p.name)
-        onSaved: name => Roon.muse("dspRenamePreset", { oid: target, name: name })
-        onDeleted: Roon.muse("dspDeletePreset", { oid: target })
-    }
-    PresetManager {
-        id: managePresets
-        heading: "Manage presets"
-        presets: root.cfg ? root.cfg.presets || [] : []
-        onRename: (oid, name) => Roon.muse("dspRenamePreset", { oid: oid, name: name })
-        onRemove: oid => Roon.muse("dspDeletePreset", { oid: oid })
-    }
-    ConfirmDialog {
-        id: loadConfirm
-        property string target
-        heading: "Load preset?"
-        message: "This will replace the configuration for MUSE with the selected preset. It cannot be undone."
-        confirmText: "Yes"
-        cancelText: "No"
-        onConfirmed: Roon.muse("loadDspPreset", { oid: target })
-    }
-    ConfirmDialog {
-        id: resetConfirm
-        heading: "Are you sure?"
-        message: "This will reset MUSE for this zone back to the default settings. It cannot be undone."
-        confirmText: "Reset"
-        onConfirmed: Roon.muse("dspReset")
-    }
-    LoomDialog {
-        id: addFilter
-        heading: "Add filter"
-        bodySpacing: 2
-        Repeater {
-            model: root.cfg ? root.cfg.addTypes || [] : []
-            delegate: ListRow {
-                required property var modelData
-                required property int index
-                width: addFilter.width - Style.spacingXL * 2
-                height: 56
-                first: index === 0
-                last: index === (root.cfg.addTypes || []).length - 1
-                onClicked: { addFilter.close(); Roon.muse("dspAddItem", { type: modelData.value }); }
-                DIcon { id: ai; size: Style.iconSize; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(modelData.value) }
-                LineText { anchors.left: ai.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.label; font.pixelSize: Style.fontSizeLarge }
-            }
+        TextPrompt {
+            heading: "Rename"
+            label: "Name"
+            allowEmpty: true
+            onAccepted: text => Roon.muse("dspRenameEndpoint", { oid: root.dsp.endpoint, name: text })
         }
-        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: addFilter.close() } ]
+    }
+    Lazy {
+        id: savePreset
+        PresetNameDialog {
+            heading: "Save preset"
+            names: ((root.cfg && root.cfg.presets) || []).map(p => p.name)
+            onSaved: name => Roon.muse("dspSavePreset", { name: name })
+        }
+    }
+    Lazy {
+        id: renamePreset
+        PresetNameDialog {
+            property string target
+            heading: "Rename preset"
+            placeholder: "New preset name"
+            canDelete: true
+            names: ((root.cfg && root.cfg.presets) || []).map(p => p.name)
+            onSaved: name => Roon.muse("dspRenamePreset", { oid: target, name: name })
+            onDeleted: Roon.muse("dspDeletePreset", { oid: target })
+        }
+    }
+    Lazy {
+        id: managePresets
+        PresetManager {
+            heading: "Manage presets"
+            presets: root.cfg ? root.cfg.presets || [] : []
+            onRename: (oid, name) => Roon.muse("dspRenamePreset", { oid: oid, name: name })
+            onRemove: oid => Roon.muse("dspDeletePreset", { oid: oid })
+        }
+    }
+    Lazy {
+        id: loadConfirm
+        ConfirmDialog {
+            property string target
+            heading: "Load preset?"
+            message: "This will replace the configuration for MUSE with the selected preset. It cannot be undone."
+            confirmText: "Yes"
+            cancelText: "No"
+            onConfirmed: Roon.muse("loadDspPreset", { oid: target })
+        }
+    }
+    Lazy {
+        id: resetConfirm
+        ConfirmDialog {
+            heading: "Are you sure?"
+            message: "This will reset MUSE for this zone back to the default settings. It cannot be undone."
+            confirmText: "Reset"
+            onConfirmed: Roon.muse("dspReset")
+        }
+    }
+    Lazy {
+        id: addFilter
+        LoomDialog {
+            id: addFilter
+            heading: "Add filter"
+            bodySpacing: 2
+            Repeater {
+                model: root.cfg ? root.cfg.addTypes || [] : []
+                delegate: ListRow {
+                    required property var modelData
+                    required property int index
+                    width: addFilter.width - Style.spacingXL * 2
+                    height: 56
+                    first: index === 0
+                    last: index === (root.cfg.addTypes || []).length - 1
+                    onClicked: { addFilter.close(); Roon.muse("dspAddItem", { type: modelData.value }); }
+                    DIcon { id: ai; size: Style.iconSize; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(modelData.value) }
+                    LineText { anchors.left: ai.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.label; font.pixelSize: Style.fontSizeLarge }
+                }
+            }
+            buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: addFilter.close() } ]
+        }
     }
 }

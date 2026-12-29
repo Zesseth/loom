@@ -23,7 +23,7 @@ Column {
         default: return "";
         }
     }
-    function showInfo(rows) { info.rows = rows; info.open(); }
+    function showInfo(rows) { info.get().rows = rows; info.get().open(); }
 
     ListRow {
         width: parent.width
@@ -78,15 +78,18 @@ Column {
     }
 
     // popup_version_device_info: "<label>  -  <value>" rows.
-    LoomDialog {
+    Lazy {
         id: info
-        property var rows: []
-        heading: "Device info"
-        bodySpacing: Style.spacingXS
-        Repeater {
-            model: info.rows
-            delegate: LineText { required property var modelData; width: parent.width; text: modelData[0] + "  -  " + modelData[1]; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+        LoomDialog {
+            id: info
+            property var rows: []
+            heading: "Device info"
+            bodySpacing: Style.spacingXS
+            Repeater {
+                model: info.rows
+                delegate: LineText { required property var modelData; width: parent.width; text: modelData[0] + "  -  " + modelData[1]; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+            }
+            buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: info.close() } ]
         }
-        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: info.close() } ]
     }
 }

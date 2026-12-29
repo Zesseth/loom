@@ -16,7 +16,7 @@ DFlickable {
         const d = String(a.died || "");
         return d === "" ? "" : d.replace(/\s*\(aged \d+\)\s*$/, "") + (a.agedText ? a.agedText : "");
     }
-    function openDeckHook() { essentialsDeck.openAt(0); }
+    function openDeckHook() { essentialsDeck.get().openAt(0); }
     function openFocusPickerHook() { discoFocus.openFirst(); }
     SelectionState { id: worksSel; surface: "composer"; kind: "work"; context: "list" }
     SelectionBar { parent: root.parent; sel: worksSel; visible: worksSel.active }
@@ -676,7 +676,7 @@ DFlickable {
                         id: ema
                         cornerRadius: ecard.radius
                         anchors.fill: parent
-                        onClicked: essentialsDeck.openAt(ecard.index)
+                        onClicked: essentialsDeck.get().openAt(ecard.index)
                     }
                 }
             }
@@ -685,7 +685,7 @@ DFlickable {
                 text: "Essentials are hidden. Use the menu to show them."
                 color: Style.onSurfaceVariant
             }
-            EssentialsDeck { id: essentialsDeck; onOpenAlbum: key => root.openAlbum(key) }
+            Lazy { id: essentialsDeck; EssentialsDeck { onOpenAlbum: key => root.openAlbum(key) } }
         }
 
         // Upcoming concerts (Songkick events through the Core): each row opens the event page.

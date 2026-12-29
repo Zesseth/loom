@@ -83,7 +83,7 @@ DListView {
                             if (a === "pause") ArcApi.call("setDownloadsPaused", { on: !page.dl.paused });
                             else if (a === "retry") ArcApi.call("retryFailedDownloads");
                             else if (a === "failed") ArcApi.call("removeFailedDownloads");
-                            else if (a === "queued") removeQueued.open();
+                            else if (a === "queued") removeQueued.get().open();
                         }
                     }
                 }
@@ -237,11 +237,13 @@ DListView {
         }
     }
 
-    ConfirmDialog {
+    Lazy {
         id: removeQueued
-        heading: "Remove queued downloads?"
-        message: "Everything waiting to download is taken off the queue."
-        confirmText: "Remove"
-        onConfirmed: ArcApi.call("removeQueuedDownloads")
+        ConfirmDialog {
+            heading: "Remove queued downloads?"
+            message: "Everything waiting to download is taken off the queue."
+            confirmText: "Remove"
+            onConfirmed: ArcApi.call("removeQueuedDownloads")
+        }
     }
 }

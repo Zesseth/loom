@@ -33,8 +33,8 @@ LoomDialog {
     readonly property int pages: Math.max(1, Math.ceil(images.length / perPage))
     function thumb(url) { return url ? url + (url.indexOf("?") >= 0 ? "&" : "?") + "scale=192sq" : ""; }
     // Screenshot hook: the confirm question.
-    function shotConfirm() { coverConfirm.open(); }
-    function shotYes() { coverConfirm.confirmed(); }
+    function shotConfirm() { coverConfirm.get().open(); }
+    function shotYes() { coverConfirm.get().confirmed(); }
 
     LoadingState { compact: true; visible: !!root.g.loading && root.images.length === 0; width: parent.width }
     EmptyState { compact: true; visible: !root.g.loading && root.images.length === 0; width: parent.width; icon: "image"; text: "Loom has no images for this album." }
@@ -56,13 +56,13 @@ LoomDialog {
             sourceSize.height: 1000
         }
         // A tap shows the image full screen (dialog_album_fullscreen).
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: fullView.open() }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: fullView.get().open() }
     }
     Row {
         visible: !!root.current
         spacing: Style.spacingL
         LineText { text: root.images.length === 1 ? "1 of 1 image" : (root.picked + 1) + " of " + root.images.length + " images"; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-        LinkText { text: "Image info"; color: Style.primary; anchors.verticalCenter: parent.verticalCenter; onActivated: imageInfo.open() }
+        LinkText { text: "Image info"; color: Style.primary; anchors.verticalCenter: parent.verticalCenter; onActivated: imageInfo.get().open() }
     }
     // albumdetails.broo:1577: the front cover (or the only image) over 16 MB.
     LineText { visible: !!root.current && root.current.tooLarge === true; width: parent.width; text: "This image is too large to use as a cover"; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
@@ -132,43 +132,51 @@ LoomDialog {
             text: "Set as album cover"
             visible: !!root.g.supportsSetMain
             enabled: !!root.current && !root.g.loading
-            onClicked: coverConfirm.open()
+            onClicked: coverConfirm.get().open()
         }
     ]
     function sizeText(b) { if (!(b >= 0)) return ""; if (b < 1000) return b + " bytes"; if (b < 1000000) return Math.ceil(b / 1000) + " KB"; if (b < 1000000000) return (Math.floor(b / 100000) / 10) + " MB"; return (Math.floor(b / 100000000) / 10) + " GB"; }
     // popup_image_info: the file's path, its format and size, and "Set as album cover".
-    LoomDialog {
+    Lazy {
         id: imageInfo
-        heading: "Image info"
-        dialogWidth: 400
-        LineText { width: parent.width; text: root.current ? root.current.subtitle || root.current.title || "" : ""; wrapMode: Text.WrapAnywhere }
-        LineText { text: root.current && root.current.width ? [root.current.format || "", root.current.width + " x " + root.current.height, root.current.bpp ? root.current.bpp + "bpp" : "", root.current.fileSize >= 0 ? root.sizeText(root.current.fileSize) : ""].filter(x => !!x).join(" · ") : ""; color: Style.onSurfaceVariant }
-        LineText { visible: !!root.current && root.current.tooLarge === true; width: parent.width; text: "This image is too large to use as a cover"; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [
-            LoomButton { variant: "text"; text: "Close"; onClicked: imageInfo.close() },
-            LoomButton { visible: !!root.g.supportsSetMain; enabled: !(root.current && root.current.tooLarge === true); variant: "tonal"; text: "Set as album cover"; onClicked: { imageInfo.close(); coverConfirm.open(); } }
-        ]
+        LoomDialog {
+            id: imageInfo
+            heading: "Image info"
+            dialogWidth: 400
+            LineText { width: parent.width; text: root.current ? root.current.subtitle || root.current.title || "" : ""; wrapMode: Text.WrapAnywhere }
+            LineText { text: root.current && root.current.width ? [root.current.format || "", root.current.width + " x " + root.current.height, root.current.bpp ? root.current.bpp + "bpp" : "", root.current.fileSize >= 0 ? root.sizeText(root.current.fileSize) : ""].filter(x => !!x).join(" · ") : ""; color: Style.onSurfaceVariant }
+            LineText { visible: !!root.current && root.current.tooLarge === true; width: parent.width; text: "This image is too large to use as a cover"; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            buttons: [
+                LoomButton { variant: "text"; text: "Close"; onClicked: imageInfo.close() },
+                LoomButton { visible: !!root.g.supportsSetMain; enabled: !(root.current && root.current.tooLarge === true); variant: "tonal"; text: "Set as album cover"; onClicked: { imageInfo.close(); coverConfirm.get().open(); } }
+            ]
+        }
     }
     // dialog_album_fullscreen: the image on black, scaled to fit.
-    Popup {
+    Lazy {
         id: fullView
-        parent: Overlay.overlay
-        x: 0; y: 0
-        width: Overlay.overlay ? Overlay.overlay.width : 800
-        height: Overlay.overlay ? Overlay.overlay.height : 600
-        modal: true
-        padding: 0
-        background: Rectangle { color: "black" }
-        Image { anchors.fill: parent; anchors.margins: Style.spacingXL; source: root.current ? root.current.url : ""; fillMode: Image.PreserveAspectFit; asynchronous: true }
-        DLoadingIndicator { visible: running; anchors.centerIn: parent; running: fullView.visible && !!root.current && parent.children[0].status === Image.Loading }
-        LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; iconName: "close"; iconColor: "white"; tooltipText: "Close"; onClicked: fullView.close() }
+        Popup {
+            id: fullView
+            parent: Overlay.overlay
+            x: 0; y: 0
+            width: Overlay.overlay ? Overlay.overlay.width : 800
+            height: Overlay.overlay ? Overlay.overlay.height : 600
+            modal: true
+            padding: 0
+            background: Rectangle { color: "black" }
+            Image { anchors.fill: parent; anchors.margins: Style.spacingXL; source: root.current ? root.current.url : ""; fillMode: Image.PreserveAspectFit; asynchronous: true }
+            DLoadingIndicator { visible: running; anchors.centerIn: parent; running: fullView.visible && !!root.current && parent.children[0].status === Image.Loading }
+            LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; iconName: "close"; iconColor: "white"; tooltipText: "Close"; onClicked: fullView.close() }
+        }
     }
-    ConfirmDialog {
+    Lazy {
         id: coverConfirm
-        heading: "Are you sure?"
-        message: "Are you sure you want to set this image as the album cover?"
-        confirmText: "Yes"
-        cancelText: "No"
-        onConfirmed: { if (root.current) Roon.muse("albumSetMainImage", { oid: root.albumOid, image: String(root.current.id) }); }
+        ConfirmDialog {
+            heading: "Are you sure?"
+            message: "Are you sure you want to set this image as the album cover?"
+            confirmText: "Yes"
+            cancelText: "No"
+            onConfirmed: { if (root.current) Roon.muse("albumSetMainImage", { oid: root.albumOid, image: String(root.current.id) }); }
+        }
     }
 }

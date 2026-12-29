@@ -67,8 +67,8 @@ LoomDialog {
         draft = ({}); importFrom = ""; discEdits = ({});
         close();
     }
-    function tryClose() { if (dirty) { leave.after = () => root.close(); leave.open(); } else close(); }
-    function goTab(t) { if (t === tab) return; if (dirty && tab === "Edit") { leave.after = () => { root.draft = ({}); root.importFrom = ""; root.tab = t; }; leave.open(); } else tab = t; }
+    function tryClose() { if (dirty) { leave.get().after = () => root.close(); leave.get().open(); } else close(); }
+    function goTab(t) { if (t === tab) return; if (dirty && tab === "Edit") { leave.get().after = () => { root.draft = ({}); root.importFrom = ""; root.tab = t; }; leave.get().open(); } else tab = t; }
     closePolicy: Popup.NoAutoClose
     Shortcut { sequence: "Escape"; enabled: root.visible; onActivated: root.tryClose() }
 
@@ -129,7 +129,7 @@ LoomDialog {
                         importDate: fl.modelData === "importDate"
                         onChanged: e => root.setEntry(fl.modelData, e)
                         onSetFromFile: w => root.importFrom = w
-                        onAddImage: imageDlg.begin(fl.modelData)
+                        onAddImage: imageDlg.get().begin(fl.modelData)
                     }
                 }
                 Component {
@@ -139,7 +139,7 @@ LoomDialog {
                         unit: fl.u
                         entry: root.draft[fl.modelData]
                         onChanged: e => root.setEntry(fl.modelData, e)
-                        onAddPerformer: { artistPick.forKey = fl.modelData; artistPick.begin(); }
+                        onAddPerformer: { artistPick.get().forKey = fl.modelData; artistPick.get().begin(); }
                     }
                 }
                 Component {
@@ -159,7 +159,7 @@ LoomDialog {
                             LineText { text: parent.parent.baseN === 1 ? "1 credit" : parent.parent.baseN + " credits"; font.pixelSize: Style.fontSizeLarge }
                             LineText { visible: parent.parent.removedN > 0; text: parent.parent.removedN + " removed"; color: Style.error }
                             LineText { visible: parent.parent.addedN > 0; text: parent.parent.addedN === 1 ? "1 credit added" : parent.parent.addedN + " credits added"; color: Style.primary }
-                            LinkText { text: "Edit credits"; color: Style.primary; onActivated: credits.begin(fl.u.base || [], root.draft.credits ? root.draft.credits.values : null, root.word) }
+                            LinkText { text: "Edit credits"; color: Style.primary; onActivated: credits.get().begin(fl.u.base || [], root.draft.credits ? root.draft.credits.values : null, root.word) }
                         }
                     }
                 }
@@ -179,10 +179,10 @@ LoomDialog {
                 LineText { text: "Disc metadata"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                 LineText { text: root.info.discStatus || ""; font.pixelSize: Style.fontSizeLarge }
                 LineText { text: root.info.discText || ""; color: Style.onSurfaceVariant }
-                LinkText { text: "Edit discs"; color: Style.primary; onActivated: discs.open() }
+                LinkText { text: "Edit discs"; color: Style.primary; onActivated: discs.get().open() }
             }
         }
-        LinkText { visible: root.isAlbum; text: "Edit tracks"; color: Style.primary; onActivated: tracksHelp.open() }
+        LinkText { visible: root.isAlbum; text: "Edit tracks"; color: Style.primary; onActivated: tracksHelp.get().open() }
     }
 
     // --- Metadata preference ----------------------------------------------------------------------
@@ -254,21 +254,21 @@ LoomDialog {
             title: "Identify album"
             text: "Search Roon's database to find a better match for This album."
             button: "Identify album"; icon: "manage_search"
-            onAct: root.leaveThen(() => { root.close(); wizard.begin(root.oid); })
+            onAct: root.leaveThen(() => { root.close(); wizard.get().begin(root.oid); })
         }
         Option {
             visible: root.isAlbum && !!(root.info.albumOptions && root.info.albumOptions.missingTracks)
             title: "Missing or extra tracks"
             text: "It's possible that some tracks were separated from This album during identification. Don't worry, you can easily find those tracks and group them all together."
             button: "Group tracks"; icon: "playlist_add_check"
-            onAct: root.leaveThen(() => { root.close(); albumizer.begin({ albums: [root.oid] }); })
+            onAct: root.leaveThen(() => { root.close(); albumizer.get().begin({ albums: [root.oid] }); })
         }
         Option {
             visible: root.isTrack
             title: "Group tracks"
             text: "Opens the track grouping editor, where you can confirm the track list and create a new album."
             button: "Group track"; icon: "playlist_add_check"
-            onAct: root.leaveThen(() => { root.close(); albumizer.begin({ tracks: [root.oid] }); })
+            onAct: root.leaveThen(() => { root.close(); albumizer.get().begin({ tracks: [root.oid] }); })
         }
         // Roon's "Visibility in Loom": Hide / Unhide act at once and close the editor.
         Option {
@@ -315,62 +315,70 @@ LoomDialog {
                       onClicked: { const k = root.kind, o = root.oid; root.close(); Roon.requestRemoveFromLibrary(k, o); } }
             LineText { width: parent.width; text: "Permanently deletes files from your hard drive. Tracks from streaming services will be removed from your favorites on the streaming service, and will no longer appear in your Loom library."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
-        LoomButton { variant: "text"; iconName: "undo"; text: "Revert edits..."; buttonHeight: Style.buttonHeightXS; onClicked: revert.begin(root.info.revert || []) }
+        LoomButton { variant: "text"; iconName: "undo"; text: "Revert edits..."; buttonHeight: Style.buttonHeightXS; onClicked: revert.get().begin(root.info.revert || []) }
     }
     // Screenshot hook: each "Your file" button once (the mock log shows the calls), Delete last.
     function shotFile() { tab = "Options"; for (let i = 0; i < fileOps.count; i++) Roon.muse(fileOps.model[i].op, { kind: kind, oids: [oid] }); }
-    function leaveThen(fn) { if (dirty) { leave.after = fn; leave.open(); } else fn(); }
-    onConfirmRevertChanged: if (confirmRevert) { revert.begin(info.revert || []); confirmRevert = false; }
+    function leaveThen(fn) { if (dirty) { leave.get().after = fn; leave.get().open(); } else fn(); }
+    onConfirmRevertChanged: if (confirmRevert) { revert.get().begin(info.revert || []); confirmRevert = false; }
 
     buttons: [
-        LoomButton { id: revBtn; visible: root.ready && root.tab !== "Options"; variant: "text"; text: "Revert edits..."; onClicked: revert.begin(root.info.revert || []) },
+        LoomButton { id: revBtn; visible: root.ready && root.tab !== "Options"; variant: "text"; text: "Revert edits..."; onClicked: revert.get().begin(root.info.revert || []) },
         Item { width: revBtn.visible ? Math.max(0, root.availableWidth - revBtn.width - cancelBtn.width - saveBtn.width - Style.spacingS * 3) : 0; height: 1 },
         LoomButton { id: cancelBtn; variant: "text"; text: "Cancel"; onClicked: root.tryClose() },
         LoomButton { id: saveBtn; variant: "filled"; text: "Save"; enabled: root.valid && root.dirty; onClicked: root.save() }
     ]
 
-    ConfirmDialog {
+    Lazy {
         id: leave
-        property var after: null
-        heading: "Confirm"
-        message: "Are you sure you want to leave without saving your changes?"
-        confirmText: "Yes"; cancelText: "No"
-        onConfirmed: { root.draft = ({}); root.importFrom = ""; root.discEdits = ({}); if (after) after(); }
-    }
-    RevertDialog { id: revert; onReverted: keys => Roon.muse("editRevert", { kind: root.kind, oid: root.oid, fields: keys }) }
-    CreditsDialog { id: credits; onDone: (values, adds, removes) => root.setEntry("credits", { values: values }) }
-    ArtistPicker {
-        id: artistPick
-        property string forKey
-        onPicked: p => {
-            const u = root.info[forKey] || {};
-            const cur = root.draft[forKey] ? root.draft[forKey].values : (u.values || u.base || []);
-            if (!cur.some(x => (x.id && x.id === p.id) || (!x.id && x.name === p.name))) root.setEntry(forKey, { values: cur.concat([p]) });
+        ConfirmDialog {
+            id: leave
+            property var after: null
+            heading: "Confirm"
+            message: "Are you sure you want to leave without saving your changes?"
+            confirmText: "Yes"; cancelText: "No"
+            onConfirmed: { root.draft = ({}); root.importFrom = ""; root.discEdits = ({}); if (after) after(); }
         }
     }
-    ImageAddDialog { id: imageDlg; property string forKey; function begin(k) { forKey = k; open(); } onChosen: up => root.setEntry(forKey, { pref: "edit", upload: up }) }
-    LoomDialog {
-        id: tracksHelp
-        heading: "Edit tracks"
-        LineText { width: parent.width; text: "To Edit tracks in Loom, select them with a right-click (or a long tap on touch) then choose Edit"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: tracksHelp.close() } ]
+    Lazy { id: revert; RevertDialog { onReverted: keys => Roon.muse("editRevert", { kind: root.kind, oid: root.oid, fields: keys }) } }
+    Lazy { id: credits; CreditsDialog { onDone: (values, adds, removes) => root.setEntry("credits", { values: values }) } }
+    Lazy {
+        id: artistPick
+        ArtistPicker {
+            property string forKey
+            onPicked: p => {
+                const u = root.info[forKey] || {};
+                const cur = root.draft[forKey] ? root.draft[forKey].values : (u.values || u.base || []);
+                if (!cur.some(x => (x.id && x.id === p.id) || (!x.id && x.name === p.name))) root.setEntry(forKey, { values: cur.concat([p]) });
+            }
+        }
     }
-    DiscsDialog { id: discs; edits: root.discEdits; onEdited: (m, e) => { const d = Object.assign({}, root.discEdits); d[m] = e; root.discEdits = d; } }
-    MetadataWizard { id: wizard }
-    AlbumizerDialog { id: albumizer }
+    Lazy { id: imageDlg; ImageAddDialog { property string forKey; function begin(k) { forKey = k; open(); } onChosen: up => root.setEntry(forKey, { pref: "edit", upload: up }) } }
+    Lazy {
+        id: tracksHelp
+        LoomDialog {
+            id: tracksHelp
+            heading: "Edit tracks"
+            LineText { width: parent.width; text: "To Edit tracks in Loom, select them with a right-click (or a long tap on touch) then choose Edit"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: tracksHelp.close() } ]
+        }
+    }
+    Lazy { id: discs; DiscsDialog { edits: root.discEdits; onEdited: (m, e) => { const d = Object.assign({}, root.discEdits); d[m] = e; root.discEdits = d; } } }
+    Lazy { id: wizard; MetadataWizard {} }
+    Lazy { id: albumizer; AlbumizerDialog {} }
     // Screenshot hooks (ShotsC "ed-editor+<what>").
     function hook(h) {
         if (h === "options" || h === "prefs") tab = h === "options" ? "Options" : "Preferences";
-        else if (h === "credits") credits.begin(unit("credits").base || [], null, word);
-        else if (h === "revert") revert.begin(info.revert || []);
-        else if (h === "discs") discs.open();
-        else if (h === "image") imageDlg.begin("mainImage");
-        else if (h === "artistpick") { artistPick.forKey = "mainPerformers"; artistPick.begin(); }
+        else if (h === "credits") credits.get().begin(unit("credits").base || [], null, word);
+        else if (h === "revert") revert.get().begin(info.revert || []);
+        else if (h === "discs") discs.get().open();
+        else if (h === "image") imageDlg.get().begin("mainImage");
+        else if (h === "artistpick") { artistPick.get().forKey = "mainPerformers"; artistPick.get().begin(); }
         else if (h === "leave") { setEntry("title", { pref: "edit", value: "x" }); goTab("Options"); }
         else if (h === "date") setEntry("recordingStartDate", { pref: "edit", value: "2024-05" });
-        else if (h === "wizard") { tab = "Options"; wizard.begin(oid); }
-        else if (h === "albumizer") albumizer.begin({ albums: [oid] });
-        else if (h.startsWith("az-")) { albumizer.begin({ albums: [oid] }); albumizer.hook(h.slice(3)); }
-        else if (h.startsWith("disc-")) { discs.open(); discs.hook(h.slice(5)); }
+        else if (h === "wizard") { tab = "Options"; wizard.get().begin(oid); }
+        else if (h === "albumizer") albumizer.get().begin({ albums: [oid] });
+        else if (h.startsWith("az-")) { albumizer.get().begin({ albums: [oid] }); albumizer.get().hook(h.slice(3)); }
+        else if (h.startsWith("disc-")) { discs.get().open(); discs.get().hook(h.slice(5)); }
     }
 }

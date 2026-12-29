@@ -15,7 +15,7 @@ Column {
     spacing: 2
     function label(how) { return labels[how] || how; }
     function save(id, items) { Roon.muse("setSetting", { key: "playActions", value: { id: id, items: items } }); }
-    function open(id) { custom.catId = id; custom.open(); }
+    function open(id) { custom.get().catId = id; custom.get().open(); }
 
     LineText { width: parent.width; topPadding: Style.spacingL; bottomPadding: Style.spacingS; text: "Play actions"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; color: Style.primary }
     LineText { width: parent.width; bottomPadding: Style.spacingS; text: "Customize which options are displayed when playing different kinds of content."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
@@ -43,78 +43,81 @@ Column {
         }
     }
 
-    LoomDialog {
+    Lazy {
         id: custom
-        property string catId
-        readonly property var cat: root.cats.find(c => c.id === catId) || null
-        readonly property var on: cat ? cat.items || [] : []
-        // The enabled actions in the user's order, then the rest of the kind's valid ones.
-        readonly property var rows: cat ? on.concat((cat.valid || []).filter(h => on.indexOf(h) < 0)) : []
-        heading: cat ? cat.name : ""
-        bodySpacing: 2
-        Repeater {
-            model: custom.rows
-            delegate: ListRow {
-                id: ar
-                required property string modelData
-                required property int index
-                readonly property bool enabledAction: custom.on.indexOf(modelData) >= 0
-                width: custom.availableWidth
-                height: index === 0 && enabledAction ? 72 : 56
-                first: index === 0
-                last: index === custom.rows.length - 1
-                onClicked: toggle(!enabledAction)
-                z: grab.drag.active ? 10 : 0
-                function toggle(v) {
-                    const items = custom.on.slice();
-                    if (v) items.push(modelData); else items.splice(items.indexOf(modelData), 1);
-                    root.save(custom.catId, items);
-                }
-                DIcon {
-                    id: handle
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: "drag_indicator"
-                    size: Style.iconSizeMedium
-                    color: Style.onSurfaceVariant
-                    opacity: ar.enabledAction ? 1 : 0.38
-                    MouseArea {
-                        id: grab
-                        anchors.fill: parent
-                        anchors.margins: -6
-                        enabled: ar.enabledAction
-                        cursorShape: Qt.SizeVerCursor
-                        drag.target: ar
-                        drag.axis: Drag.YAxis
-                        property real startY: 0
-                        onPressed: startY = ar.y
-                        onReleased: {
-                            const steps = Math.round((ar.y - startY) / 58);
-                            ar.y = startY;
-                            const items = custom.on.slice();
-                            const from = items.indexOf(ar.modelData);
-                            const to = Math.max(0, Math.min(items.length - 1, from + steps));
-                            if (from < 0 || to === from) return;
-                            items.splice(from, 1);
-                            items.splice(to, 0, ar.modelData);
-                            root.save(custom.catId, items);
+        LoomDialog {
+            id: custom
+            property string catId
+            readonly property var cat: root.cats.find(c => c.id === catId) || null
+            readonly property var on: cat ? cat.items || [] : []
+            // The enabled actions in the user's order, then the rest of the kind's valid ones.
+            readonly property var rows: cat ? on.concat((cat.valid || []).filter(h => on.indexOf(h) < 0)) : []
+            heading: cat ? cat.name : ""
+            bodySpacing: 2
+            Repeater {
+                model: custom.rows
+                delegate: ListRow {
+                    id: ar
+                    required property string modelData
+                    required property int index
+                    readonly property bool enabledAction: custom.on.indexOf(modelData) >= 0
+                    width: custom.availableWidth
+                    height: index === 0 && enabledAction ? 72 : 56
+                    first: index === 0
+                    last: index === custom.rows.length - 1
+                    onClicked: toggle(!enabledAction)
+                    z: grab.drag.active ? 10 : 0
+                    function toggle(v) {
+                        const items = custom.on.slice();
+                        if (v) items.push(modelData); else items.splice(items.indexOf(modelData), 1);
+                        root.save(custom.catId, items);
+                    }
+                    DIcon {
+                        id: handle
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "drag_indicator"
+                        size: Style.iconSizeMedium
+                        color: Style.onSurfaceVariant
+                        opacity: ar.enabledAction ? 1 : 0.38
+                        MouseArea {
+                            id: grab
+                            anchors.fill: parent
+                            anchors.margins: -6
+                            enabled: ar.enabledAction
+                            cursorShape: Qt.SizeVerCursor
+                            drag.target: ar
+                            drag.axis: Drag.YAxis
+                            property real startY: 0
+                            onPressed: startY = ar.y
+                            onReleased: {
+                                const steps = Math.round((ar.y - startY) / 58);
+                                ar.y = startY;
+                                const items = custom.on.slice();
+                                const from = items.indexOf(ar.modelData);
+                                const to = Math.max(0, Math.min(items.length - 1, from + steps));
+                                if (from < 0 || to === from) return;
+                                items.splice(from, 1);
+                                items.splice(to, 0, ar.modelData);
+                                root.save(custom.catId, items);
+                            }
                         }
                     }
+                    Column {
+                        anchors.left: handle.right
+                        anchors.leftMargin: Style.spacingM
+                        anchors.right: sw.left
+                        anchors.rightMargin: Style.spacingM
+                        anchors.verticalCenter: parent.verticalCenter
+                        LineText { width: parent.width; text: root.label(ar.modelData); font.pixelSize: Style.fontSizeLarge }
+                        LineText { visible: ar.index === 0 && ar.enabledAction; text: "One click action"; color: Style.primary; font.pixelSize: Style.fontSizeSmall }
+                    }
+                    DToggle { id: sw; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; checked: ar.enabledAction; onToggled: v => ar.toggle(v) }
                 }
-                Column {
-                    anchors.left: handle.right
-                    anchors.leftMargin: Style.spacingM
-                    anchors.right: sw.left
-                    anchors.rightMargin: Style.spacingM
-                    anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: root.label(ar.modelData); font.pixelSize: Style.fontSizeLarge }
-                    LineText { visible: ar.index === 0 && ar.enabledAction; text: "One click action"; color: Style.primary; font.pixelSize: Style.fontSizeSmall }
-                }
-                DToggle { id: sw; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; checked: ar.enabledAction; onToggled: v => ar.toggle(v) }
             }
+            buttons: [
+                LoomButton { variant: "text"; text: "Reset to default"; onClicked: root.save(custom.catId, null) },
+                LoomButton { variant: "filled"; text: "Done"; onClicked: custom.close() }
+            ]
         }
-        buttons: [
-            LoomButton { variant: "text"; text: "Reset to default"; onClicked: root.save(custom.catId, null) },
-            LoomButton { variant: "filled"; text: "Done"; onClicked: custom.close() }
-        ]
     }
 }

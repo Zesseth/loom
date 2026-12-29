@@ -143,21 +143,21 @@ DFlickable {
         if (which === "import") { setTab("library"); lazy(importLoader).open(); return; }
         if (which.indexOf("backup") === 0) { setTab("backups"); backupsLoader.item.hook(which); return; }
         if (which.indexOf("lib-") === 0) { setTab("library"); libDlgs.hook(which.substring(4)); return; }
-        if (which === "hqplayer") { setTab("setup"); hqDlg.ask("localhost"); return; }
-        if (which === "cleanup") { setTab("library"); cleanConfirm.open(); return; }
-        if (which === "remotes") { setTab("setup"); remotesConfirm.open(); return; }
+        if (which === "hqplayer") { setTab("setup"); hqDlg.get().ask("localhost"); return; }
+        if (which === "cleanup") { setTab("library"); cleanConfirm.get().open(); return; }
+        if (which === "remotes") { setTab("setup"); remotesConfirm.get().open(); return; }
         // Screenshot hooks for the Storage dialogs: storage-add | -edit | -browse | -share | -remove.
         if (which === "storageSection") { setTab("storage"); return; }
-        if (which === "extsettings") { setTab("extensions"); const e = (Roon.extensions || []).find(x => x.supportsSettings); if (e) extensionsLoader.item.extSettingsDialog.openFor(e.oid); return; }
+        if (which === "extsettings") { setTab("extensions"); const e = (Roon.extensions || []).find(x => x.supportsSettings); if (e) extensionsLoader.item.extSettingsDialog.get().openFor(e.oid); return; }
         if (which === "playactions-customize") { setTab("playactions"); playActionsLoader.item.open("albums"); return; }
-        if (which === "hiddenhelp") { general2Loader.item.hiddenHelpDialog.open(); return; }
+        if (which === "hiddenhelp") { general2Loader.item.hiddenHelpDialog.get().open(); return; }
         if (which === "deleteprofile") { setTab("profiles"); dialogs.open("editProfile"); return; }
         if (which.indexOf("storage-") === 0) {
             storageLoader.active = true;
             const locs = (Roon.storage && Roon.storage.locations) || [];
             const editable = locs.find(l => l.canEditOptions || l.canEditLocation);
             if (which === "storage-edit" && editable) storageDlg.editLocation(editable);
-            else if (which === "storage-remove" && locs.length) { removeFolder.target = locs[locs.length - 1]; removeFolder.open(); }
+            else if (which === "storage-remove" && locs.length) { removeFolder.get().target = locs[locs.length - 1]; removeFolder.get().open(); }
             else storageDlg.addFolder();
             if (which === "storage-browse") storageDlg.openPicker();
             if (which === "storage-share") storageDlg.openShare();
@@ -204,28 +204,34 @@ DFlickable {
     Loader { id: storageLoader; active: false; sourceComponent: StorageDialog {} }
     readonly property var storageDlg: storageLoader.item
     // ---- Core settings dialogs (docs: Core settings) -----------------------------------------------
-    ConfirmDialog {
+    Lazy {
         id: remotesConfirm
-        heading: "Stop accepting remotes?"
-        message: "Remotes like Loom lose their connection to this Roon Server when this is off, and you can only turn it back on from Roon on the server itself."
-        confirmText: "Turn off"
-        onConfirmed: Roon.muse("coreSetEnableServer", { on: false })
+        ConfirmDialog {
+            heading: "Stop accepting remotes?"
+            message: "Remotes like Loom lose their connection to this Roon Server when this is off, and you can only turn it back on from Roon on the server itself."
+            confirmText: "Turn off"
+            onConfirmed: Roon.muse("coreSetEnableServer", { on: false })
+        }
     }
-    TextPrompt {
+    Lazy {
         id: hqDlg
-        heading: "Add HQPlayer output"
-        message: "Type the IP address of the device running HQPlayer below. If HQPlayer is running on the same device as your Roon Server, just leave \"localhost\"."
-        label: "Host name or IP address"
-        confirmText: "Add"
-        emptyError: "Enter a network address"
-        onAccepted: text => Roon.muse("coreAddHqPlayer", { host: text })
+        TextPrompt {
+            heading: "Add HQPlayer output"
+            message: "Type the IP address of the device running HQPlayer below. If HQPlayer is running on the same device as your Roon Server, just leave \"localhost\"."
+            label: "Host name or IP address"
+            confirmText: "Add"
+            emptyError: "Enter a network address"
+            onAccepted: text => Roon.muse("coreAddHqPlayer", { host: text })
+        }
     }
-    ConfirmDialog {
+    Lazy {
         id: cleanConfirm
-        heading: "Clean up library"
-        message: "Clean up stale data in your library database."
-        confirmText: "Clean up library"
-        onConfirmed: Roon.muse("libraryCleanUp")
+        ConfirmDialog {
+            heading: "Clean up library"
+            message: "Clean up stale data in your library database."
+            confirmText: "Clean up library"
+            onConfirmed: Roon.muse("libraryCleanUp")
+        }
     }
     // The Core folder chooser's pick goes to whichever backup step asked for it.
     Connections {
@@ -352,7 +358,7 @@ DFlickable {
                         height: skrText.implicitHeight + Style.spacingM * 2
                         first: index === 0
                         last: index === skippedDlg.rows.length - 1
-                        onClicked: { skipPath.row = skr.modelData; skipPath.open(); }
+                        onClicked: { skipPath.get().row = skr.modelData; skipPath.get().open(); }
                         Column {
                             id: skrText
                             anchors.left: parent.left
@@ -401,7 +407,7 @@ DFlickable {
                         width: skipHead.width * 0.48 - 40
                         text: sk.modelData.fullPath || sk.modelData.path || ""
                         wrapMode: Text.WrapAnywhere; elide: Text.ElideNone
-                        onActivated: { skipPath.row = sk.modelData; skipPath.open(); }
+                        onActivated: { skipPath.get().row = sk.modelData; skipPath.get().open(); }
                     }
                     LoomIconButton {
                         iconName: "more_vert"; tooltipText: "More"; buttonSize: 32
@@ -417,18 +423,21 @@ DFlickable {
             }
             buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: skippedDlg.close() } ]
             // popup_skipped_path_location: the storage location and the path split into its parts.
-            LoomDialog {
+            Lazy {
                 id: skipPath
-                property var row: null
-                heading: "Path to file"
-                LineText { text: "Storage location"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
-                LineText { width: parent.width; text: skipPath.row ? skipPath.row.storageLocation || skipPath.row.storage || "" : ""; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
-                LineText { text: "Path to file"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant; topPadding: Style.spacingS }
-                Repeater {
-                    model: skipPath.row ? String(skipPath.row.path || "").split(/[\/\\]/).filter(x => x !== "") : []
-                    delegate: LineText { required property string modelData; required property int index; width: parent.width; leftPadding: index * Style.spacingM; text: modelData; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+                LoomDialog {
+                    id: skipPath
+                    property var row: null
+                    heading: "Path to file"
+                    LineText { text: "Storage location"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
+                    LineText { width: parent.width; text: skipPath.row ? skipPath.row.storageLocation || skipPath.row.storage || "" : ""; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+                    LineText { text: "Path to file"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant; topPadding: Style.spacingS }
+                    Repeater {
+                        model: skipPath.row ? String(skipPath.row.path || "").split(/[\/\\]/).filter(x => x !== "") : []
+                        delegate: LineText { required property string modelData; required property int index; width: parent.width; leftPadding: index * Style.spacingM; text: modelData; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+                    }
+                    buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: skipPath.close() } ]
                 }
-                buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: skipPath.close() } ]
             }
         }
     }
@@ -437,13 +446,15 @@ DFlickable {
         active: false
         sourceComponent: ImportSettingsDialog {}
     }
-    ConfirmDialog {
+    Lazy {
         id: removeFolder
-        property var target: null
-        heading: "Remove " + (target ? target.name || "folder" : "folder") + "?"
-        message: "Roon will stop watching this folder and its tracks leave your library. Your files are not deleted."
-        confirmText: "Remove"
-        onConfirmed: if (target) Roon.muse("storageRemove", { oid: target.oid })
+        ConfirmDialog {
+            property var target: null
+            heading: "Remove " + (target ? target.name || "folder" : "folder") + "?"
+            message: "Roon will stop watching this folder and its tracks leave your library. Your files are not deleted."
+            confirmText: "Remove"
+            onConfirmed: if (target) Roon.muse("storageRemove", { oid: target.oid })
+        }
     }
 
     function albumDisplaySummary() {
@@ -581,14 +592,16 @@ DFlickable {
                     visible: root.account.status === "LoggedIn"
                     anchors.verticalCenter: parent.verticalCenter
                     buttonHeight: Style.buttonHeightXS; variant: "text"; text: "Log out"
-                    onClicked: logoutAsk.open()
+                    onClicked: logoutAsk.get().open()
                 }
-                ConfirmDialog {
+                Lazy {
                     id: logoutAsk
-                    heading: "Log out of Roon?"
-                    message: "This signs your Roon Server out of its account, for every app that uses it. Nothing plays until someone logs in again."
-                    confirmText: "Log out"
-                    onConfirmed: Roon.muse("accountSignOut", {})
+                    ConfirmDialog {
+                        heading: "Log out of Roon?"
+                        message: "This signs your Roon Server out of its account, for every app that uses it. Nothing plays until someone logs in again."
+                        confirmText: "Log out"
+                        onConfirmed: Roon.muse("accountSignOut", {})
+                    }
                 }
             }
             SettingRow {
@@ -753,7 +766,7 @@ DFlickable {
                         variant: "tonal"
                         iconName: "settings"
                         text: "Settings"
-                        onClicked: extSettings.openFor(extRow.modelData.oid)
+                        onClicked: extSettings.get().openFor(extRow.modelData.oid)
                     },
                     LoomButton {
                         buttonHeight: Style.buttonHeightXS
@@ -768,7 +781,7 @@ DFlickable {
                     ]
                 }
             }
-            ExtensionSettingsDialog { id: extSettings }
+            Lazy { id: extSettings; ExtensionSettingsDialog {} }
             SettingRow {
                 visible: extList.count === 0
                 last: true
@@ -865,24 +878,27 @@ DFlickable {
                     last: index === itunesList.count - 1
                     title: modelData.name || "iTunes"
                     detail: modelData.isOnline ? "" : root.storageAlert(modelData).replace(/<[^>]+>/g, "")
-                    trailing: LoomButton { visible: !!modelData.canRemove; variant: "outlined"; text: "Remove"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: { itunesRemove.target = modelData; itunesRemove.ticked = false; itunesRemove.open(); } }
+                    trailing: LoomButton { visible: !!modelData.canRemove; variant: "outlined"; text: "Remove"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: { itunesRemove.get().target = modelData; itunesRemove.get().ticked = false; itunesRemove.get().open(); } }
                 }
             }
             // Roon's win_confirm_legacy_itunes_remove.
-            LoomDialog {
+            Lazy {
                 id: itunesRemove
-                property var target: null
-                property bool ticked: false
-                heading: "Remove iTunes library"
-                LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
-                    text: "Roon has a new and improved way to import your iTunes library and playlists." }
-                LineText { width: parent.width; textFormat: Text.StyledText; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
-                    text: "You can continue to use Roon's previous iTunes integration for now, but this functionality is no longer available to new users and may eventually be phased out. Finally, because our older iTunes functionality has been replaced, <b>removing this iTunes library from Roon cannot be undone.</b>" }
-                DCheck { width: parent.width; text: "I understand that I will not be able to undo this"; checked: itunesRemove.ticked; onToggled: on => itunesRemove.ticked = on }
-                buttons: [
-                    LoomButton { variant: "text"; text: "Cancel"; onClicked: itunesRemove.close() },
-                    LoomButton { variant: "filled"; text: "Ok"; enabled: itunesRemove.ticked; onClicked: { itunesRemove.close(); Roon.muse("storageRemove", { oid: itunesRemove.target.oid }); } }
-                ]
+                LoomDialog {
+                    id: itunesRemove
+                    property var target: null
+                    property bool ticked: false
+                    heading: "Remove iTunes library"
+                    LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
+                        text: "Roon has a new and improved way to import your iTunes library and playlists." }
+                    LineText { width: parent.width; textFormat: Text.StyledText; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
+                        text: "You can continue to use Roon's previous iTunes integration for now, but this functionality is no longer available to new users and may eventually be phased out. Finally, because our older iTunes functionality has been replaced, <b>removing this iTunes library from Roon cannot be undone.</b>" }
+                    DCheck { width: parent.width; text: "I understand that I will not be able to undo this"; checked: itunesRemove.ticked; onToggled: on => itunesRemove.ticked = on }
+                    buttons: [
+                        LoomButton { variant: "text"; text: "Cancel"; onClicked: itunesRemove.close() },
+                        LoomButton { variant: "filled"; text: "Ok"; enabled: itunesRemove.ticked; onClicked: { itunesRemove.close(); Roon.muse("storageRemove", { oid: itunesRemove.target.oid }); } }
+                    ]
+                }
             }
 
             }
@@ -928,13 +944,16 @@ DFlickable {
                 title: "Show hidden tracks and albums"; detail: "Library views list what you hid too."
                 checked: !!Roon.prefs.showHidden; onToggled: on => Roon.setPref("showHidden", on)
                 // Roon's help icon (win_show_hidden_help).
-                before: LoomIconButton { iconName: "help"; tooltipText: "Help"; buttonSize: 36; anchors.verticalCenter: parent.verticalCenter; onClicked: hiddenHelp.open() }
+                before: LoomIconButton { iconName: "help"; tooltipText: "Help"; buttonSize: 36; anchors.verticalCenter: parent.verticalCenter; onClicked: hiddenHelp.get().open() }
             }
-            LoomDialog {
+            Lazy {
                 id: hiddenHelp
-                heading: "Show hidden tracks and albums"
-                LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant; text: "Tracks and albums may be hidden manually or because they have been automatically flagged as duplicates. By default, Loom does not display these items. Setting this option to \"Yes\" will cause hidden tracks and albums to be shown." }
-                buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: hiddenHelp.close() } ]
+                LoomDialog {
+                    id: hiddenHelp
+                    heading: "Show hidden tracks and albums"
+                    LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant; text: "Tracks and albums may be hidden manually or because they have been automatically flagged as duplicates. By default, Loom does not display these items. Setting this option to \"Yes\" will cause hidden tracks and albums to be shown." }
+                    buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: hiddenHelp.close() } ]
+                }
             }
             ToggleRow {
                 title: "Folder browser shows cover art when available"; detail: "Folders with an album cover show it instead of the folder icon."
@@ -1142,28 +1161,33 @@ DFlickable {
                 title: "Hide mouse pointer"
                 detail: "Be careful, you won't be able to see the mouse pointer after turning this on. This feature is meant for touchscreens."
                 checked: Tools.pointerHidden
-                onToggled: on => { if (on) hidePointerAsk.open(); else Tools.pointerHidden = false; }
+                onToggled: on => { if (on) hidePointerAsk.get().open(); else Tools.pointerHidden = false; }
             }
-            ConfirmDialog {
+            Lazy {
                 id: hidePointerAsk
-                heading: "Do you want to hide the mouse cursor?"
-                message: "This will hide the mouse cursor when using Loom. This is only recommended for touch screen devices."
-                confirmText: "OK"
-                onConfirmed: Tools.pointerHidden = true
+                ConfirmDialog {
+                    heading: "Do you want to hide the mouse cursor?"
+                    message: "This will hide the mouse cursor when using Loom. This is only recommended for touch screen devices."
+                    confirmText: "OK"
+                    onConfirmed: Tools.pointerHidden = true
+                }
             }
             SettingRow {
                 title: "Clear image cache"
                 detail: "Erases Loom's cache on this device. This requires a restart to take effect."
-                trailing: LoomButton { anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; variant: "tonal"; iconName: "delete_sweep"; text: "Clear"; onClicked: clearCacheAsk.open() }
+                trailing: LoomButton { anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; variant: "tonal"; iconName: "delete_sweep"; text: "Clear"; onClicked: clearCacheAsk.get().open() }
             }
-            LoomDialog {
+            Lazy {
                 id: clearCacheAsk
-                heading: "Clear local cache"
-                LineText { width: parent.width; text: "Loom must restart in order to clear the local cache."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                buttons: [
-                    LoomButton { variant: "text"; text: "Restart later"; onClicked: { Tools.clearImageCache(); clearCacheAsk.close(); } },
-                    LoomButton { variant: "filled"; text: "Restart now"; onClicked: { Tools.clearImageCache(); clearCacheAsk.close(); Tools.restart(); } }
-                ]
+                LoomDialog {
+                    id: clearCacheAsk
+                    heading: "Clear local cache"
+                    LineText { width: parent.width; text: "Loom must restart in order to clear the local cache."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    buttons: [
+                        LoomButton { variant: "text"; text: "Restart later"; onClicked: { Tools.clearImageCache(); clearCacheAsk.close(); } },
+                        LoomButton { variant: "filled"; text: "Restart now"; onClicked: { Tools.clearImageCache(); clearCacheAsk.close(); Tools.restart(); } }
+                    ]
+                }
             }
             SettingRow {
                 last: true
@@ -1358,7 +1382,7 @@ DFlickable {
                         visible: serverCard.up.hasChangeLog === true && !Ui.compact
                         anchors.verticalCenter: parent.verticalCenter
                         buttonHeight: Style.buttonHeightXS; variant: "text"; text: "Read change log"
-                        onClicked: { Roon.muse("updatesChangeLog"); changeLogDlg.open(); }
+                        onClicked: { Roon.muse("updatesChangeLog"); changeLogDlg.get().open(); }
                     },
                     LoomButton {
                         visible: serverCard.st === "available"
@@ -1389,7 +1413,7 @@ DFlickable {
                 LoomButton {
                     anchors.verticalCenter: parent.verticalCenter
                     buttonHeight: Style.buttonHeightXS; variant: "text"; text: "Read change log"
-                    onClicked: { Roon.muse("updatesChangeLog"); changeLogDlg.open(); }
+                    onClicked: { Roon.muse("updatesChangeLog"); changeLogDlg.get().open(); }
                 }
             }
             // Download / install progress: a percentage while Roon reports one, a full bar while it does not.
@@ -1429,18 +1453,21 @@ DFlickable {
                     LineText { id: updLabel; anchors.left: radio.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.pixelSize: Style.fontSizeLarge; wrapMode: Text.WordWrap; maximumLineCount: 2 }
                 }
             }
-            LoomDialog {
+            Lazy {
                 id: changeLogDlg
-                dialogWidth: 560
-                readonly property string log: serverCard.up.changeLog || ""
-                LoadingState { compact: true; visible: changeLogDlg.log === ""; width: parent.width }
-                LineText {
-                    visible: changeLogDlg.log !== ""
-                    width: parent.width
-                    text: changeLogDlg.log
-                    wrapMode: Text.Wrap; elide: Text.ElideNone
+                LoomDialog {
+                    id: changeLogDlg
+                    dialogWidth: 560
+                    readonly property string log: serverCard.up.changeLog || ""
+                    LoadingState { compact: true; visible: changeLogDlg.log === ""; width: parent.width }
+                    LineText {
+                        visible: changeLogDlg.log !== ""
+                        width: parent.width
+                        text: changeLogDlg.log
+                        wrapMode: Text.Wrap; elide: Text.ElideNone
+                    }
+                    buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: changeLogDlg.close() } ]
                 }
-                buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: changeLogDlg.close() } ]
             }
             Loader { active: Roon.features.coreAdmin; visible: active; width: parent.width; sourceComponent: AboutExtras { width: parent ? parent.width : 0 } }
             SettingsSectionLabel { text: Roon.arcMode ? "Loom ARC" : "Loom" }
@@ -1529,7 +1556,7 @@ DFlickable {
                     title: "Accept connections from remotes"
                     detail: "Remotes like Loom connect to your Roon Server this way."
                     checked: !!rm.enabled
-                    onToggled: on => { if (on) Roon.muse("coreSetEnableServer", { on: true }); else remotesConfirm.open(); }
+                    onToggled: on => { if (on) Roon.muse("coreSetEnableServer", { on: true }); else remotesConfirm.get().open(); }
                 }
                 SettingRow {
                     readonly property var sc: root.setup.songcast || ({})
@@ -1549,7 +1576,7 @@ DFlickable {
                     last: true
                     title: "HQPlayer"
                     detail: "HQPlayer is an upsampling multichannel audio player for Windows, Linux, and macOS"
-                    trailing: LoomButton { buttonHeight: Style.buttonHeightXS; variant: "tonal"; iconName: "add"; text: "Add HQPlayer"; onClicked: hqDlg.ask("localhost") }
+                    trailing: LoomButton { buttonHeight: Style.buttonHeightXS; variant: "tonal"; iconName: "add"; text: "Add HQPlayer"; onClicked: hqDlg.get().ask("localhost") }
                 }
                 // Roon's "Find Roon OS" (dialog_configure_roonos).
                 SettingRow {
@@ -1557,10 +1584,10 @@ DFlickable {
                     interactive: true
                     title: "Roon OS"
                     detail: "Find Nucleus and Roon OS devices on your network."
-                    onClicked: roonOsDlg.begin()
-                    trailing: LoomButton { buttonHeight: Style.buttonHeightXS; variant: "tonal"; iconName: "search"; text: "Find Roon OS"; onClicked: roonOsDlg.begin() }
+                    onClicked: roonOsDlg.get().begin()
+                    trailing: LoomButton { buttonHeight: Style.buttonHeightXS; variant: "tonal"; iconName: "search"; text: "Find Roon OS"; onClicked: roonOsDlg.get().begin() }
                 }
-                RoonOsDialog { id: roonOsDlg }
+                Lazy { id: roonOsDlg; RoonOsDialog {} }
             }
         }
 
@@ -1615,7 +1642,7 @@ DFlickable {
                 SettingRow {
                     visible: !root.arc.ready && !!root.arc.reason
                     title: "Diagnostics data for Roon Support"
-                    trailing: LoomButton { anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; variant: "text"; iconName: "content_copy"; text: "Copy"; onClicked: { clip.copy(root.arc.reason); arcCopied.open(); } }
+                    trailing: LoomButton { anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; variant: "text"; iconName: "content_copy"; text: "Copy"; onClicked: { clip.copy(root.arc.reason); arcCopied.get().open(); } }
                 }
                 Rectangle {
                     visible: !root.arc.ready && !!root.arc.reason
@@ -1675,11 +1702,14 @@ DFlickable {
                     }
                 }
                 ClipboardHelper { id: clip }
-                LoomDialog {
+                Lazy {
                     id: arcCopied
-                    heading: "Diagnostics data"
-                    LineText { text: "Copied to clipboard" }
-                    buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: arcCopied.close() } ]
+                    LoomDialog {
+                        id: arcCopied
+                        heading: "Diagnostics data"
+                        LineText { text: "Copied to clipboard" }
+                        buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: arcCopied.close() } ]
+                    }
                 }
             }
         }
@@ -1737,7 +1767,7 @@ DFlickable {
                         iconName: "cleaning_services"
                         text: "Clean up library"
                         enabled: (root.counts.deleted || 0) + (root.counts.unconfigured || 0) + (root.counts.disabled || 0) > 0
-                        onClicked: cleanConfirm.open()
+                        onClicked: cleanConfirm.get().open()
                     }
                 }
                 SettingsSectionLabel { text: "Skipped files" }
@@ -1886,7 +1916,7 @@ DFlickable {
                                 }
                                 onTriggered: a => {
                                     const d = dispRow.modelData;
-                                    if (a === "rename") { dispRename.oid = d.oid; dispRename.ask(d.name); }
+                                    if (a === "rename") { dispRename.get().oid = d.oid; dispRename.get().ask(d.name); }
                                     else if (a === "enable") Roon.setDisplayEnabled(d.oid, !d.enabled);
                                     else Roon.setDisplayLyrics(d.oid, !d.lyrics);
                                 }
@@ -1894,7 +1924,7 @@ DFlickable {
                         }
                     }
                 }
-                TextPrompt { id: dispRename; property string oid; heading: "Rename display"; label: "Display name"; confirmText: "Save"; onAccepted: text => Roon.renameDisplay(oid, text) }
+                Lazy { id: dispRename; TextPrompt { property string oid; heading: "Rename display"; label: "Display name"; confirmText: "Save"; onAccepted: text => Roon.renameDisplay(oid, text) } }
                 SettingsSectionLabel { visible: Roon.webDisplayUrl !== ""; text: "Web display" }
                 SettingsNote {
                     visible: Roon.webDisplayUrl !== ""
@@ -1905,14 +1935,17 @@ DFlickable {
                     first: true; last: true
                     title: "Web display URL"
                     detail: Roon.webDisplayUrl
-                    trailing: LoomButton { buttonHeight: Style.buttonHeightXS; variant: "tonal"; iconName: "content_copy"; text: "Copy link"; onClicked: { webClip.copy(Roon.webDisplayUrl); webCopied.open(); } }
+                    trailing: LoomButton { buttonHeight: Style.buttonHeightXS; variant: "tonal"; iconName: "content_copy"; text: "Copy link"; onClicked: { webClip.copy(Roon.webDisplayUrl); webCopied.get().open(); } }
                 }
                 ClipboardHelper { id: webClip }
-                LoomDialog {
+                Lazy {
                     id: webCopied
-                    heading: "URL"
-                    LineText { text: "Copied to clipboard" }
-                    buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: webCopied.close() } ]
+                    LoomDialog {
+                        id: webCopied
+                        heading: "URL"
+                        LineText { text: "Copied to clipboard" }
+                        buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: webCopied.close() } ]
+                    }
                 }
             }
         }
@@ -1948,7 +1981,7 @@ DFlickable {
                                 first: index === 0
                                 last: index === grp.rows.length - 1
                                 interactive: hasOptions
-                                onClicked: if (hasOptions) serviceDlg.openFor(modelData.id)
+                                onClicked: if (hasOptions) serviceDlg.get().openFor(modelData.id)
                                 title: modelData.name
                                 detail: [modelData.username, modelData.upgradeText, modelData.signInNote].filter(x => !!x).join("\n")
                                 trailing: [
@@ -1968,64 +2001,69 @@ DFlickable {
                                         }
                                     },
                                     LoomButton { visible: !!loginRow.modelData.canSignIn; anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; variant: "tonal"; text: "Log in"; onClicked: root.signInTo(loginRow.modelData.id) },
-                                    LoomIconButton { visible: loginRow.hasOptions; anchors.verticalCenter: parent.verticalCenter; iconName: "tune"; tooltipText: "Settings"; onClicked: serviceDlg.openFor(loginRow.modelData.id) }
+                                    LoomIconButton { visible: loginRow.hasOptions; anchors.verticalCenter: parent.verticalCenter; iconName: "tune"; tooltipText: "Settings"; onClicked: serviceDlg.get().openFor(loginRow.modelData.id) }
                                 ]
                             }
                         }
                     }
                 }
                 // The account dialog of a service that has one: quality, library sync, scrobbling Live Radio, on / off, retry, log out.
-                LoomDialog {
+                Lazy {
                     id: serviceDlg
-                    property string sid: ""
-                    readonly property var s: (Roon.serviceLogins || []).find(x => x.id === sid) || ({})
-                    readonly property var q: s.streamingQuality || ({})
-                    readonly property var sync: s.librarySync || ({})
-                    function openFor(id) { sid = id; open(); }
-                    heading: s.name || ""
-                    LineText { visible: !!serviceDlg.s.username; text: serviceDlg.s.username || ""; color: Style.onSurfaceVariant }
-                    Column {
-                        visible: !!serviceDlg.sync.supported
-                        width: parent.width
-                        spacing: Style.spacingXS
-                        LineText { text: "Last library sync"; font.weight: Style.fontWeightMedium }
-                        LineText { text: serviceDlg.sync.syncing ? "Syncing library now" : serviceDlg.sync.lastSyncMs > 0 ? new Date(serviceDlg.sync.lastSyncMs).toLocaleString(Qt.locale(), Locale.ShortFormat) : (serviceDlg.sync.text || ""); color: Style.onSurfaceVariant }
-                        LinkText { visible: !serviceDlg.sync.syncing; text: "Sync library now"; color: Style.primary; onActivated: Roon.muse("serviceSyncLibrary", { id: serviceDlg.sid }) }
+                    LoomDialog {
+                        id: serviceDlg
+                        property string sid: ""
+                        readonly property var s: (Roon.serviceLogins || []).find(x => x.id === sid) || ({})
+                        readonly property var q: s.streamingQuality || ({})
+                        readonly property var sync: s.librarySync || ({})
+                        function openFor(id) { sid = id; open(); }
+                        heading: s.name || ""
+                        LineText { visible: !!serviceDlg.s.username; text: serviceDlg.s.username || ""; color: Style.onSurfaceVariant }
+                        Column {
+                            visible: !!serviceDlg.sync.supported
+                            width: parent.width
+                            spacing: Style.spacingXS
+                            LineText { text: "Last library sync"; font.weight: Style.fontWeightMedium }
+                            LineText { text: serviceDlg.sync.syncing ? "Syncing library now" : serviceDlg.sync.lastSyncMs > 0 ? new Date(serviceDlg.sync.lastSyncMs).toLocaleString(Qt.locale(), Locale.ShortFormat) : (serviceDlg.sync.text || ""); color: Style.onSurfaceVariant }
+                            LinkText { visible: !serviceDlg.sync.syncing; text: "Sync library now"; color: Style.primary; onActivated: Roon.muse("serviceSyncLibrary", { id: serviceDlg.sid }) }
+                        }
+                        Column {
+                            visible: !!serviceDlg.q.supported && serviceDlg.s.id !== "lastfm" && serviceDlg.s.id !== "listenbrainz"
+                            width: parent.width
+                            spacing: Style.spacingXS
+                            LineText { text: "Streaming quality"; font.weight: Style.fontWeightMedium }
+                            LineText { visible: (serviceDlg.q.options || []).length === 0; text: serviceDlg.q.emptyText || "No stream formats available"; color: Style.onSurfaceVariant }
+                            ChoiceField { visible: (serviceDlg.q.options || []).length > 0; fieldWidth: Math.min(320, parent.width); options: serviceDlg.q.options || []; value: serviceDlg.q.value; onChoose: v => Roon.muse("serviceSetStreamQuality", { id: serviceDlg.sid, value: v }) }
+                        }
+                        DCheck {
+                            visible: serviceDlg.s.scrobbleRadio !== undefined
+                            width: parent.width
+                            text: "Scrobble tracks from Live Radio"
+                            checked: !!serviceDlg.s.scrobbleRadio
+                            onToggled: on => Roon.muse("profileScrobbleRadio", { service: serviceDlg.sid, on: on })
+                        }
+                        DCheck {
+                            visible: !!serviceDlg.s.canDisable
+                            width: parent.width
+                            text: "Enable " + (serviceDlg.s.name || "")
+                            checked: serviceDlg.s.status !== "Disabled"
+                            onToggled: on => Roon.muse("serviceEnable", { id: serviceDlg.sid, on: on })
+                        }
+                        Lazy {
+                            id: serviceLogout
+                            ConfirmDialog {
+                                heading: serviceDlg.s.connectedTo === "profile" ? "Are you sure you want to disconnect " + (serviceDlg.s.name || "") + "?" : "Log out of " + (serviceDlg.s.name || "") + "?"
+                                message: serviceDlg.s.connectedTo === "profile" ? "What you play in this profile isn't scrobbled any more." : "This logs your Roon Server out, for every app that uses it."
+                                confirmText: serviceDlg.s.connectedTo === "profile" ? "Disconnect" : "Log out"
+                                onConfirmed: { Roon.muse("serviceSignOut", { id: serviceDlg.sid }); serviceDlg.close(); }
+                            }
+                        }
+                        buttons: [
+                            LoomButton { visible: !!serviceDlg.s.canRetry; variant: "text"; text: "Retry"; onClicked: Roon.muse("serviceRetry", { id: serviceDlg.sid }) },
+                            LoomButton { visible: !!serviceDlg.s.canSignOut; variant: "text"; text: serviceDlg.s.connectedTo === "profile" ? "Disconnect" : "Log out"; onClicked: serviceLogout.get().open() },
+                            LoomButton { variant: "text"; text: "Done"; onClicked: serviceDlg.close() }
+                        ]
                     }
-                    Column {
-                        visible: !!serviceDlg.q.supported && serviceDlg.s.id !== "lastfm" && serviceDlg.s.id !== "listenbrainz"
-                        width: parent.width
-                        spacing: Style.spacingXS
-                        LineText { text: "Streaming quality"; font.weight: Style.fontWeightMedium }
-                        LineText { visible: (serviceDlg.q.options || []).length === 0; text: serviceDlg.q.emptyText || "No stream formats available"; color: Style.onSurfaceVariant }
-                        ChoiceField { visible: (serviceDlg.q.options || []).length > 0; fieldWidth: Math.min(320, parent.width); options: serviceDlg.q.options || []; value: serviceDlg.q.value; onChoose: v => Roon.muse("serviceSetStreamQuality", { id: serviceDlg.sid, value: v }) }
-                    }
-                    DCheck {
-                        visible: serviceDlg.s.scrobbleRadio !== undefined
-                        width: parent.width
-                        text: "Scrobble tracks from Live Radio"
-                        checked: !!serviceDlg.s.scrobbleRadio
-                        onToggled: on => Roon.muse("profileScrobbleRadio", { service: serviceDlg.sid, on: on })
-                    }
-                    DCheck {
-                        visible: !!serviceDlg.s.canDisable
-                        width: parent.width
-                        text: "Enable " + (serviceDlg.s.name || "")
-                        checked: serviceDlg.s.status !== "Disabled"
-                        onToggled: on => Roon.muse("serviceEnable", { id: serviceDlg.sid, on: on })
-                    }
-                    ConfirmDialog {
-                        id: serviceLogout
-                        heading: serviceDlg.s.connectedTo === "profile" ? "Are you sure you want to disconnect " + (serviceDlg.s.name || "") + "?" : "Log out of " + (serviceDlg.s.name || "") + "?"
-                        message: serviceDlg.s.connectedTo === "profile" ? "What you play in this profile isn't scrobbled any more." : "This logs your Roon Server out, for every app that uses it."
-                        confirmText: serviceDlg.s.connectedTo === "profile" ? "Disconnect" : "Log out"
-                        onConfirmed: { Roon.muse("serviceSignOut", { id: serviceDlg.sid }); serviceDlg.close(); }
-                    }
-                    buttons: [
-                        LoomButton { visible: !!serviceDlg.s.canRetry; variant: "text"; text: "Retry"; onClicked: Roon.muse("serviceRetry", { id: serviceDlg.sid }) },
-                        LoomButton { visible: !!serviceDlg.s.canSignOut; variant: "text"; text: serviceDlg.s.connectedTo === "profile" ? "Disconnect" : "Log out"; onClicked: serviceLogout.open() },
-                        LoomButton { variant: "text"; text: "Done"; onClicked: serviceDlg.close() }
-                    ]
                 }
             }
         }

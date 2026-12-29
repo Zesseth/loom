@@ -543,8 +543,8 @@ Rectangle {
                 width: list.width
                 spacing: 2
                 bottomPadding: folded && !foldHead && !blockFirst ? 0 : 2
-                function shotMenu() { rowMenu.openFor(cell.id, cell.current); }
-                function shotAction(a) { rowMenu.itemId = cell.id; rowMenu.triggered(a); }
+                function shotMenu() { rowMenu.get().openFor(row, cell.index, cell.id, cell.current); }
+                function shotAction(a) { rowMenu.get().itemId = cell.id; rowMenu.item.triggered(a); }
 
                 // The block's heading (Played / Now playing / Upcoming).
                 LineText {
@@ -600,35 +600,7 @@ Rectangle {
                     restColor: held ? Style.chipSurfaceNested : picked ? Style.tertiaryContainer : Style.hostChipSurface
                     // With a selection going, a click picks or unpicks (as on a phone); otherwise it opens Roon's row menu
                     // (menu_queue_row): Play this now, Play from here, Remove.
-                    onClicked: { if (root.pickedCount > 0) root.togglePick(cell.id); else rowMenu.openFor(cell.id, cell.current); }
-                    ActionMenu {
-                        id: rowMenu
-                        property string itemId: ""
-                        property bool isNow: false
-                        // Read when the menu opens: a row's Performance can land after the row did, and the queue model only fills the
-                        // roles it knows, so the flag comes from the row's own map.
-                        property bool hasParts: false
-                        function openFor(id, now) {
-                            itemId = id;
-                            isNow = now;
-                            const r = list.model.get(cell.index);
-                            hasParts = !!(r && r.viewParts);
-                            x = Math.max(Style.spacingS, row.width - Style.spacingL * 2 - implicitWidth);
-                            y = row.height - Style.spacingS;
-                            open();
-                        }
-                        items: {
-                            const l = [];
-                            if (!isNow)
-                                l.push({ text: "Play this now", icon: "play_arrow", action: "playNow" });
-                            l.push({ text: "Play from here", icon: "playlist_play", action: "playFromHere" });
-                            l.push({ text: "Remove", icon: "playlist_remove", action: "remove" });
-                            if (hasParts)
-                                l.push({ text: "View parts...", icon: "view_list", action: "viewParts" });
-                            return l;
-                        }
-                        onTriggered: a => { if (a === "viewParts") root.viewParts(itemId); else Roon.itemAction("queue", itemId, a, {}); }
-                    }
+                    onClicked: { if (root.pickedCount > 0) root.togglePick(cell.id); else rowMenu.get().openFor(row, cell.index, cell.id, cell.current); }
                     // Right-click / long press selects the row (Roon's selection bar).
                     onContextRequested: root.togglePick(cell.id)
                     // Roon: a double tap flips the heart.
@@ -857,7 +829,7 @@ Rectangle {
             anchors.bottomMargin: Style.spacingS
             onOpenQueue: root.tabSelected("queue")
         }
-        BeTheDjDialog { id: djDialog; onOpenAlbum: key => root.openAlbum(key) }
+        Lazy { id: djDialog; BeTheDjDialog { onOpenAlbum: key => root.openAlbum(key) } }
 
         // --- Roon Radio -----------------------------------------------------------------------
         // Idle: the switch that keeps the music going from the queue. Running: what it plays from,
@@ -1025,10 +997,42 @@ Rectangle {
                         text: "Be the DJ"
                         iconName: "compare_arrows"
                         buttonHeight: Style.buttonHeightXS
-                        onClicked: djDialog.open()
+                        onClicked: djDialog.get().open()
                     }
                 }
             }
+        }
+    }
+    // One menu for every row: it opens at the row that asked.
+    Lazy {
+        id: rowMenu
+        ActionMenu {
+            property string itemId: ""
+            property bool isNow: false
+            // Read when the menu opens: a row's Performance can land after the row did, and the queue model only fills the
+            // roles it knows, so the flag comes from the row's own map.
+            property bool hasParts: false
+            function openFor(row, index, id, now) {
+                parent = row;
+                itemId = id;
+                isNow = now;
+                const r = Roon.queue.get(index);
+                hasParts = !!(r && r.viewParts);
+                x = Math.max(Style.spacingS, row.width - Style.spacingL * 2 - implicitWidth);
+                y = row.height - Style.spacingS;
+                open();
+            }
+            items: {
+                const l = [];
+                if (!isNow)
+                    l.push({ text: "Play this now", icon: "play_arrow", action: "playNow" });
+                l.push({ text: "Play from here", icon: "playlist_play", action: "playFromHere" });
+                l.push({ text: "Remove", icon: "playlist_remove", action: "remove" });
+                if (hasParts)
+                    l.push({ text: "View parts...", icon: "view_list", action: "viewParts" });
+                return l;
+            }
+            onTriggered: a => { if (a === "viewParts") root.viewParts(itemId); else Roon.itemAction("queue", itemId, a, {}); }
         }
     }
 }

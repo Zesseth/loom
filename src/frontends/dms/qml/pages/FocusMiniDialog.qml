@@ -104,27 +104,30 @@ LoomDialog {
     ]
 
     // Roon's Inspector dialog (menu_focus_inspector, focus_inspector_done).
-    onInspectorChanged: if (inspector) inspectorDialog.open()
-    LoomDialog {
+    onInspectorChanged: if (inspector) inspectorDialog.get().open()
+    Lazy {
         id: inspectorDialog
-        parent: Overlay.overlay
-        heading: "Inspector"
-        dialogWidth: 420
-        onClosed: root.inspector = null
-        Flow {
-            width: parent.width
-            spacing: Style.spacingS
-            Repeater {
-                model: root.inspector ? root.inspector.values : []
-                delegate: LoomChip {
-                    required property var modelData
-                    selected: root.inspector && root.isApplied(root.inspector.id, modelData)
-                    enabled: !modelData.disabled
-                    text: modelData.text + (modelData.kind === "range" ? "" : modelData.count >= 0 ? " (" + modelData.count + ")" : "")
-                    onClicked: root.valueClicked(root.inspector, modelData)
+        LoomDialog {
+            id: inspectorDialog
+            parent: Overlay.overlay
+            heading: "Inspector"
+            dialogWidth: 420
+            onClosed: root.inspector = null
+            Flow {
+                width: parent.width
+                spacing: Style.spacingS
+                Repeater {
+                    model: root.inspector ? root.inspector.values : []
+                    delegate: LoomChip {
+                        required property var modelData
+                        selected: root.inspector && root.isApplied(root.inspector.id, modelData)
+                        enabled: !modelData.disabled
+                        text: modelData.text + (modelData.kind === "range" ? "" : modelData.count >= 0 ? " (" + modelData.count + ")" : "")
+                        onClicked: root.valueClicked(root.inspector, modelData)
+                    }
                 }
             }
+            buttons: [ LoomButton { text: "Done"; onClicked: inspectorDialog.close() } ]
         }
-        buttons: [ LoomButton { text: "Done"; onClicked: inspectorDialog.close() } ]
     }
 }

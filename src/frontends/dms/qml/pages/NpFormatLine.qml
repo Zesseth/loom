@@ -51,13 +51,16 @@ Column {
         text: "Dynamic range " + (Math.round(((root.file || {}).loudnessRange || 0) * 10) / 10).toFixed(1) + " LU"
         font.pixelSize: Style.fontSizeSmall
         color: Style.onSurfaceVariant
-        onActivated: drInfo.open()
+        onActivated: drInfo.get().open()
     }
-    LoomDialog {
+    Lazy {
         id: drInfo
-        heading: "Dynamic range"
-        dialogWidth: 400
-        LineText { width: parent.width; text: "Dynamic range measures the difference in volume between the softest and the loudest portions of a track or album. It is most useful when comparing different releases of the same material."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: drInfo.close() } ]
+        LoomDialog {
+            id: drInfo
+            heading: "Dynamic range"
+            dialogWidth: 400
+            LineText { width: parent.width; text: "Dynamic range measures the difference in volume between the softest and the loudest portions of a track or album. It is most useful when comparing different releases of the same material."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: drInfo.close() } ]
+        }
     }
 }

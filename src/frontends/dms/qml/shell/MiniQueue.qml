@@ -32,7 +32,7 @@ DListView {
         color: current ? Style.primaryContainer : "transparent"
         Accessible.name: title
         readonly property color ink: current ? Style.onPrimaryContainer : Style.surfaceText
-        onClicked: menu.open()
+        onClicked: menu.get().open()
         StateLayer { control: row; stateColor: row.ink }
         CoverArt { id: art; x: Style.spacingXS; anchors.verticalCenter: parent.verticalCenter; width: 40; height: 40; radius: Style.cornerRadiusS; imageKey: row.image; requestSize: 100; opacity: row.played ? 0.6 : 1 }
         Column {
@@ -46,15 +46,17 @@ DListView {
             LineText { width: parent.width; visible: text !== ""; text: row.artist; color: row.current ? row.ink : Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; elide: Text.ElideRight }
         }
         LineText { id: time; anchors.right: parent.right; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; text: row.length ? Ui.formatTime(row.length) : ""; color: row.current ? row.ink : Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-        ActionMenu {
+        Lazy {
             id: menu
-            x: row.width - width
-            y: row.height
-            items: (row.current ? [] : [{ text: "Play this now", icon: "play_arrow", action: "playNow" }]).concat([
-                { text: "Play from here", icon: "playlist_play", action: "playFromHere" },
-                { text: "Remove", icon: "playlist_remove", action: "remove" }
-            ])
-            onTriggered: a => Roon.itemAction("queue", row.id, a, {})
+            ActionMenu {
+                x: row.width - width
+                y: row.height
+                items: (row.current ? [] : [{ text: "Play this now", icon: "play_arrow", action: "playNow" }]).concat([
+                    { text: "Play from here", icon: "playlist_play", action: "playFromHere" },
+                    { text: "Remove", icon: "playlist_remove", action: "remove" }
+                ])
+                onTriggered: a => Roon.itemAction("queue", row.id, a, {})
+            }
         }
     }
     LineText { anchors.centerIn: parent; visible: list.count === 0; text: "Nothing queued"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge }

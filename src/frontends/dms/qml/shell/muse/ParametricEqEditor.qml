@@ -167,8 +167,8 @@ Column {
                 presets: root.eqPresets || []
                 footerText: "Save EQ as..."
                 onLoad: oid => Roon.muse("dspEqLoadPreset", { oid: root.eqOid, preset: oid })
-                onEdit: (oid, name) => { renameEq.target = oid; renameEq.ask(name); }
-                onSaveAs: saveEq.ask("")
+                onEdit: (oid, name) => { renameEq.get().target = oid; renameEq.get().ask(name); }
+                onSaveAs: saveEq.get().ask("")
             }
         }
     }
@@ -361,51 +361,54 @@ Column {
         iconTrailing: true
         text: root.band ? "Band " + (root.sel + 1) : "Add band"
         buttonHeight: Style.buttonHeightXS
-        onClicked: root.bands.length ? bandMenu.open() : root.openTypePicker(true)
-        LoomPopup {
+        onClicked: root.bands.length ? bandMenu.get().open() : root.openTypePicker(true)
+        Lazy {
             id: bandMenu
-            y: parent.height + 2
-            padding: Style.spacingXS
-            width: Math.min(380, root.width)
-            contentItem: Column {
-                spacing: 2
-                Repeater {
-                    model: root.bands.length
-                    delegate: Rectangle {
-                        id: bm
-                        required property int index
-                        readonly property var b: root.bands[index] || ({})
-                        width: bandMenu.availableWidth
-                        height: 52
-                        radius: root.sel === index ? height / 2 : Style.cornerRadiusXS
-                        color: root.sel === index ? Style.tertiaryContainer : "transparent"
-                        StateLayer { id: bmMouse; stateColor: Style.onSurface; anchors.fill: parent; onClicked: { bandMenu.close(); root.sel = bm.index; } }
-                        Rectangle { id: bmDot; x: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5; color: root.bandColors[bm.index % root.bandColors.length]; opacity: bm.b.enabled ? 1 : 0.35 }
-                        Column {
-                            anchors.left: bmDot.right
-                            anchors.leftMargin: Style.spacingM
-                            anchors.right: parent.right
-                            anchors.rightMargin: Style.spacingM
-                            anchors.verticalCenter: parent.verticalCenter
-                            LineText { width: parent.width; text: "Band " + (bm.index + 1); font.weight: Style.fontWeightMedium; color: root.sel === bm.index ? Style.onTertiaryContainer : Style.onSurface }
-                            LineText { width: parent.width; text: root.bandSummary(bm.b); font.pixelSize: Style.fontSizeSmall; color: root.sel === bm.index ? Style.onTertiaryContainer : Style.onSurfaceVariant }
+            LoomPopup {
+                id: bandMenu
+                y: parent.height + 2
+                padding: Style.spacingXS
+                width: Math.min(380, root.width)
+                contentItem: Column {
+                    spacing: 2
+                    Repeater {
+                        model: root.bands.length
+                        delegate: Rectangle {
+                            id: bm
+                            required property int index
+                            readonly property var b: root.bands[index] || ({})
+                            width: bandMenu.availableWidth
+                            height: 52
+                            radius: root.sel === index ? height / 2 : Style.cornerRadiusXS
+                            color: root.sel === index ? Style.tertiaryContainer : "transparent"
+                            StateLayer { id: bmMouse; stateColor: Style.onSurface; anchors.fill: parent; onClicked: { bandMenu.close(); root.sel = bm.index; } }
+                            Rectangle { id: bmDot; x: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5; color: root.bandColors[bm.index % root.bandColors.length]; opacity: bm.b.enabled ? 1 : 0.35 }
+                            Column {
+                                anchors.left: bmDot.right
+                                anchors.leftMargin: Style.spacingM
+                                anchors.right: parent.right
+                                anchors.rightMargin: Style.spacingM
+                                anchors.verticalCenter: parent.verticalCenter
+                                LineText { width: parent.width; text: "Band " + (bm.index + 1); font.weight: Style.fontWeightMedium; color: root.sel === bm.index ? Style.onTertiaryContainer : Style.onSurface }
+                                LineText { width: parent.width; text: root.bandSummary(bm.b); font.pixelSize: Style.fontSizeSmall; color: root.sel === bm.index ? Style.onTertiaryContainer : Style.onSurfaceVariant }
+                            }
                         }
                     }
-                }
-                Rectangle { width: bandMenu.availableWidth; height: 9; color: "transparent"; Rectangle { anchors.centerIn: parent; width: parent.width - Style.spacingS * 2; height: 1; color: Style.outlineVariant } }
-                Rectangle {
-                    width: bandMenu.availableWidth
-                    height: 44
-                    radius: Style.cornerRadiusXS
-                    color: "transparent"
-                    Row {
-                        x: Style.spacingM
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Style.spacingM
-                        DIcon { name: "add"; size: Style.iconSizeMedium; color: Style.primary; anchors.verticalCenter: parent.verticalCenter }
-                        LineText { text: "Add band"; color: Style.primary; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+                    Rectangle { width: bandMenu.availableWidth; height: 9; color: "transparent"; Rectangle { anchors.centerIn: parent; width: parent.width - Style.spacingS * 2; height: 1; color: Style.outlineVariant } }
+                    Rectangle {
+                        width: bandMenu.availableWidth
+                        height: 44
+                        radius: Style.cornerRadiusXS
+                        color: "transparent"
+                        Row {
+                            x: Style.spacingM
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: Style.spacingM
+                            DIcon { name: "add"; size: Style.iconSizeMedium; color: Style.primary; anchors.verticalCenter: parent.verticalCenter }
+                            LineText { text: "Add band"; color: Style.primary; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+                        }
+                        StateLayer { id: addMouse; stateColor: Style.onSurface; anchors.fill: parent; onClicked: { bandMenu.close(); root.openTypePicker(true); } }
                     }
-                    StateLayer { id: addMouse; stateColor: Style.onSurface; anchors.fill: parent; onClicked: { bandMenu.close(); root.openTypePicker(true); } }
                 }
             }
         }
@@ -538,98 +541,107 @@ Column {
                     iconName: "delete"
                     text: "Remove band"
                     buttonHeight: Style.buttonHeightXS
-                    onClicked: removeBand.open()
+                    onClicked: removeBand.get().open()
                 }
             ]
         }
     }
 
-    ConfirmDialog {
+    Lazy {
         id: removeBand
-        heading: "Remove band?"
-        message: "Are you sure you want to remove this band? All changes to this band will be lost."
-        confirmText: "Remove"
-        onConfirmed: root.edit(s => { s.bands.splice(root.sel, 1); root.sel = Math.max(0, Math.min(root.sel, s.bands.length - 1)); })
+        ConfirmDialog {
+            heading: "Remove band?"
+            message: "Are you sure you want to remove this band? All changes to this band will be lost."
+            confirmText: "Remove"
+            onConfirmed: root.edit(s => { s.bands.splice(root.sel, 1); root.sel = Math.max(0, Math.min(root.sel, s.bands.length - 1)); })
+        }
     }
-    PresetNameDialog {
+    Lazy {
         id: saveEq
-        heading: "Save preset"
-        names: (root.eqPresets || []).map(p => p.name)
-        onSaved: name => Roon.muse("dspEqSavePreset", { oid: root.eqOid, name: name })
+        PresetNameDialog {
+            heading: "Save preset"
+            names: (root.eqPresets || []).map(p => p.name)
+            onSaved: name => Roon.muse("dspEqSavePreset", { oid: root.eqOid, name: name })
+        }
     }
-    PresetNameDialog {
+    Lazy {
         id: renameEq
-        property string target
-        heading: "Rename EQ"
-        label: "EQ name"
-        placeholder: "New preset name"
-        canDelete: true
-        names: (root.eqPresets || []).map(p => p.name)
-        onSaved: name => Roon.muse("dspEqRenamePreset", { oid: target, name: name })
-        onDeleted: Roon.muse("dspEqDeletePreset", { oid: target })
+        PresetNameDialog {
+            property string target
+            heading: "Rename EQ"
+            label: "EQ name"
+            placeholder: "New preset name"
+            canDelete: true
+            names: (root.eqPresets || []).map(p => p.name)
+            onSaved: name => Roon.muse("dspEqRenamePreset", { oid: target, name: name })
+            onDeleted: Roon.muse("dspEqDeletePreset", { oid: target })
+        }
     }
     // Roon's popup_filter_type_picker: a picture, the name and what the type does.
-    LoomDialog {
+    Lazy {
         id: typePicker
-        property bool adding: false
-        heading: "Type"
-        bodySpacing: 2
-        dialogWidth: 520
-        Repeater {
-            model: root.typeOptions
-            delegate: ListRow {
-                id: tr
-                required property var modelData
-                required property int index
-                width: typePicker.availableWidth
-                height: Math.max(72, trText.implicitHeight + Style.spacingM * 2)
-                first: index === 0
-                last: index === root.typeOptions.length - 1
-                selected: !typePicker.adding && !!root.band && root.band.type === modelData.value
-                onClicked: { typePicker.close(); root.chooseType(modelData.value, typePicker.adding); }
-                // The type's own response shape, drawn from the band maths above.
-                Canvas {
-                    id: pic
-                    width: 56
-                    height: 36
-                    anchors.verticalCenter: parent.verticalCenter
-                    onPaint: {
-                        const ctx = getContext("2d");
-                        ctx.reset();
-                        const b = Object.assign(root.defaultsFor(tr.modelData.value, {}), { enabled: true, gainDb: tr.modelData.value === "low_shelf" || tr.modelData.value === "high_shelf" || tr.modelData.value === "equalize_frequency" ? 9 : null, q: 1.4, order: 3 });
-                        ctx.strokeStyle = Style.primary;
-                        ctx.lineWidth = 2;
-                        ctx.beginPath();
-                        for (let i = 0; i <= 40; i++) {
-                            const f = 20 * Math.exp(i / 40 * Math.log(22000 / 20));
-                            const db = Math.max(-18, Math.min(12, root.bandDb(b, f)));
-                            const y = 4 + (12 - db) / 30 * (height - 8);
-                            if (i === 0) ctx.moveTo(i / 40 * width, y); else ctx.lineTo(i / 40 * width, y);
+        LoomDialog {
+            id: typePicker
+            property bool adding: false
+            heading: "Type"
+            bodySpacing: 2
+            dialogWidth: 520
+            Repeater {
+                model: root.typeOptions
+                delegate: ListRow {
+                    id: tr
+                    required property var modelData
+                    required property int index
+                    width: typePicker.availableWidth
+                    height: Math.max(72, trText.implicitHeight + Style.spacingM * 2)
+                    first: index === 0
+                    last: index === root.typeOptions.length - 1
+                    selected: !typePicker.adding && !!root.band && root.band.type === modelData.value
+                    onClicked: { typePicker.close(); root.chooseType(modelData.value, typePicker.adding); }
+                    // The type's own response shape, drawn from the band maths above.
+                    Canvas {
+                        id: pic
+                        width: 56
+                        height: 36
+                        anchors.verticalCenter: parent.verticalCenter
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            ctx.reset();
+                            const b = Object.assign(root.defaultsFor(tr.modelData.value, {}), { enabled: true, gainDb: tr.modelData.value === "low_shelf" || tr.modelData.value === "high_shelf" || tr.modelData.value === "equalize_frequency" ? 9 : null, q: 1.4, order: 3 });
+                            ctx.strokeStyle = Style.primary;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            for (let i = 0; i <= 40; i++) {
+                                const f = 20 * Math.exp(i / 40 * Math.log(22000 / 20));
+                                const db = Math.max(-18, Math.min(12, root.bandDb(b, f)));
+                                const y = 4 + (12 - db) / 30 * (height - 8);
+                                if (i === 0) ctx.moveTo(i / 40 * width, y); else ctx.lineTo(i / 40 * width, y);
+                            }
+                            ctx.stroke();
                         }
-                        ctx.stroke();
+                    }
+                    Column {
+                        id: trText
+                        anchors.left: pic.right
+                        anchors.leftMargin: Style.spacingL
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        LineText { width: parent.width; text: tr.modelData.label; font.pixelSize: Style.fontSizeLarge; color: tr.selected ? Style.onSecondaryContainer : Style.onSurface }
+                        LineText { width: parent.width; text: tr.modelData.description; color: tr.selected ? Style.onSecondaryContainer : Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     }
                 }
-                Column {
-                    id: trText
-                    anchors.left: pic.right
-                    anchors.leftMargin: Style.spacingL
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: tr.modelData.label; font.pixelSize: Style.fontSizeLarge; color: tr.selected ? Style.onSecondaryContainer : Style.onSurface }
-                    LineText { width: parent.width; text: tr.modelData.description; color: tr.selected ? Style.onSecondaryContainer : Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                }
             }
+            buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: typePicker.close() } ]
         }
-        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: typePicker.close() } ]
     }
     // Screenshot hooks (DspDialog.runHook).
     function hook(h) {
         if (h === "typepicker") openTypePicker(false);
-        else if (h === "bandmenu") bandMenu.open();
+        else if (h === "bandmenu") bandMenu.get().open();
         else if (h === "eqmenu") presetMenuPopup.open();
-        else if (h === "eqrename") { renameEq.target = eqPresets[0].oid; renameEq.ask(eqPresets[0].name); }
+        else if (h === "eqrename") { renameEq.get().target = eqPresets[0].oid; renameEq.get().ask(eqPresets[0].name); }
     }
-    function openTypePicker(adding) { typePicker.adding = adding; typePicker.open(); }
+    function openTypePicker(adding) { typePicker.get().adding = adding; typePicker.get().open(); }
     function chooseType(type, adding) {
         if (adding) {
             edit(s => s.bands.push(Object.assign(defaultsFor(type, {}), { enabled: true })));

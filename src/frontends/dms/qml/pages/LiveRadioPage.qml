@@ -82,33 +82,35 @@ DFlickable {
                     iconName: "language"
                     text: root.langs.length ? root.langs.join(", ") : "Languages"
                     maximumWidth: 220
-                    onClicked: langPop.open()
-                    LoomPopup {
+                    onClicked: langPop.get().open()
+                    Lazy {
                         id: langPop
-                        y: langBtn.height + Style.spacingXS
-                        width: 280
-                        padding: Style.spacingL
-                        contentItem: Column {
-                            spacing: Style.spacingS
-                            Item {
-                                width: parent.width; height: Style.buttonHeightXS
-                                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Languages"; font.weight: Style.fontWeightMedium }
-                                LoomButton { anchors.right: parent.right; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Reset"; enabled: root.langs.length > 0; onClicked: { root.langs = []; root.loadAllLists(); } }
-                            }
-                            Flow {
-                                width: parent.width
+                        LoomPopup {
+                            y: langBtn.height + Style.spacingXS
+                            width: 280
+                            padding: Style.spacingL
+                            contentItem: Column {
                                 spacing: Style.spacingS
-                                Repeater {
-                                    model: Roon.liveRadio.languages || []
-                                    delegate: LoomChip {
-                                        required property var modelData
-                                        readonly property string lang: typeof modelData === "string" ? modelData : modelData.name
-                                        text: lang
-                                        selected: root.langs.indexOf(lang) >= 0
-                                        onClicked: {
-                                            const i = root.langs.indexOf(lang);
-                                            root.langs = i >= 0 ? root.langs.filter(l => l !== lang) : root.langs.concat([lang]);
-                                            root.loadAllLists();
+                                Item {
+                                    width: parent.width; height: Style.buttonHeightXS
+                                    LineText { anchors.verticalCenter: parent.verticalCenter; text: "Languages"; font.weight: Style.fontWeightMedium }
+                                    LoomButton { anchors.right: parent.right; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Reset"; enabled: root.langs.length > 0; onClicked: { root.langs = []; root.loadAllLists(); } }
+                                }
+                                Flow {
+                                    width: parent.width
+                                    spacing: Style.spacingS
+                                    Repeater {
+                                        model: Roon.liveRadio.languages || []
+                                        delegate: LoomChip {
+                                            required property var modelData
+                                            readonly property string lang: typeof modelData === "string" ? modelData : modelData.name
+                                            text: lang
+                                            selected: root.langs.indexOf(lang) >= 0
+                                            onClicked: {
+                                                const i = root.langs.indexOf(lang);
+                                                root.langs = i >= 0 ? root.langs.filter(l => l !== lang) : root.langs.concat([lang]);
+                                                root.loadAllLists();
+                                            }
                                         }
                                     }
                                 }

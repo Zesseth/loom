@@ -12,7 +12,7 @@ Column {
     spacing: 2
     function modeText(d) { return d.automatic ? "Start on playback" : "Don't start on playback"; }
     function shotMenu() { if (rep.itemAt(0)) rep.itemAt(0).openModeMenu(); }
-    function shotRename() { if (rep.itemAt(0)) { rename.oid = rep.itemAt(0).d.oid; rename.ask(rep.itemAt(0).d.name); } }
+    function shotRename() { if (rep.itemAt(0)) { rename.get().oid = rep.itemAt(0).d.oid; rename.get().ask(rep.itemAt(0).d.name); } }
 
     LineText {
         visible: (Roon.displays || []).length === 0
@@ -113,7 +113,7 @@ Column {
                         buttonHeight: Style.buttonHeightXS
                         iconName: "edit"
                         text: "Rename display"
-                        onClicked: { rename.oid = dr.d.oid; rename.ask(dr.d.name); }
+                        onClicked: { rename.get().oid = dr.d.oid; rename.get().ask(dr.d.name); }
                     }
                     // Roon's display settings menu (menu_display_settings): Disable / Enable display, Enable lyrics.
                     LoomIconButton {
@@ -137,12 +137,14 @@ Column {
             }
         }
     }
-    TextPrompt {
+    Lazy {
         id: rename
-        property string oid
-        heading: "Rename display"
-        label: "Display name"
-        confirmText: "Save"
-        onAccepted: text => Roon.renameDisplay(oid, text)
+        TextPrompt {
+            property string oid
+            heading: "Rename display"
+            label: "Display name"
+            confirmText: "Save"
+            onAccepted: text => Roon.renameDisplay(oid, text)
+        }
     }
 }

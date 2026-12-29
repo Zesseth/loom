@@ -10,8 +10,8 @@ Column {
     id: root
     spacing: 2
     function openDialog(which) {
-        if (which === "signout") signOut.open();
-        else if (which === "disconnect") disconnectDialog.open();
+        if (which === "signout") signOut.get().open();
+        else if (which === "disconnect") disconnectDialog.get().open();
     }
     readonly property var core: ArcApi.cores.find(c => c.coreId === Roon.coreId) || ({})
     readonly property var conn: ArcApi.connection
@@ -49,7 +49,7 @@ Column {
         iconName: "link_off"
         title: "Disconnect"
         detail: "Choose a different Roon Server."
-        trailing: LoomButton { buttonHeight: Style.buttonHeightXS; variant: "outlined"; text: "Disconnect"; enabled: (Roon.coreId || "") !== ""; onClicked: disconnectDialog.open() }
+        trailing: LoomButton { buttonHeight: Style.buttonHeightXS; variant: "outlined"; text: "Disconnect"; enabled: (Roon.coreId || "") !== ""; onClicked: disconnectDialog.get().open() }
     }
 
     SettingsSectionLabel { visible: root.profiles.length > 0; text: "Profile" }
@@ -93,21 +93,25 @@ Column {
         iconName: "logout"
         title: "Sign out"
         detail: "Loom ARC forgets your Roon account on this device."
-        trailing: LoomButton { buttonHeight: Style.buttonHeightXS; variant: "outlined"; text: "Sign out"; onClicked: signOut.open() }
+        trailing: LoomButton { buttonHeight: Style.buttonHeightXS; variant: "outlined"; text: "Sign out"; onClicked: signOut.get().open() }
     }
 
-    ConfirmDialog {
+    Lazy {
         id: disconnectDialog
-        heading: "Disconnect?"
-        message: "Playback stops, and you choose a Roon Server again. Your downloads stay on this device."
-        confirmText: "Disconnect"
-        onConfirmed: Roon.muse("disconnectCore", {})
+        ConfirmDialog {
+            heading: "Disconnect?"
+            message: "Playback stops, and you choose a Roon Server again. Your downloads stay on this device."
+            confirmText: "Disconnect"
+            onConfirmed: Roon.muse("disconnectCore", {})
+        }
     }
-    ConfirmDialog {
+    Lazy {
         id: signOut
-        heading: "Sign out?"
-        message: "Loom ARC forgets your Roon account on this device."
-        confirmText: "Sign out"
-        onConfirmed: ArcApi.call("logout")
+        ConfirmDialog {
+            heading: "Sign out?"
+            message: "Loom ARC forgets your Roon account on this device."
+            confirmText: "Sign out"
+            onConfirmed: ArcApi.call("logout")
+        }
     }
 }
