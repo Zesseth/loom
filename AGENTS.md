@@ -1,0 +1,46 @@
+# Loom coding agent instructions
+
+## Scope and style
+
+- Write all publishable project material in English: source-code comments, documentation, UI strings, commit messages, pull-request descriptions and release notes. Chat with the user may use the user's language.
+- Read the relevant source, tests, CMake files and documentation before editing. Keep changes minimal and match the surrounding C++23, QML, GTK and Python styles.
+- Update affected call sites, tests and documentation together. Do not make unrelated cleanups.
+- Inspect `git status` and `git remote -v` before Git operations. Remotes vary between clones; do not assume that `origin` is the upstream project.
+- Use topic branches for new work. When working from a fork, fetch upstream and choose a CI-green base instead of blindly pulling the newest commit.
+- Do not push, tag, publish a release, rewrite shared history, install system packages or change shared systems without explicit user approval.
+
+## Build and tests
+
+- Use an out-of-source CMake + Ninja build in an ignored `build-*` directory, such as `build-dev`. The project requires CMake 3.28+ and C++23.
+- Enable only the components needed for the change with the `LOOM_BUILD_*` options. This keeps dependency installation and test time proportionate.
+- Run the relevant tests, for example:
+
+  ```sh
+  cmake --build build-dev
+  ctest --test-dir build-dev --output-on-failure
+  ```
+
+- After IPC changes, also run `python3 tools/arc/check-ipc-map.py`. After GTK icon changes, run `python3 tests/qtfree/gtk_icons.py .`.
+- Report skipped or unrun tests explicitly. Never claim that a build or runtime test passed when dependencies or hardware were unavailable.
+- CMake currently fixes the binary version to `1.0.0`. Record `git rev-parse --short HEAD` and the build directory when identifying a local test build.
+
+## Runtime and audio testing
+
+- Do not overwrite the user's existing AppImage, installed instance, settings or audio setup. Keep a known-good version available for A/B comparison.
+- Start a test daemon explicitly and connect frontends with a named `--socket`; do not rely on frontend auto-spawn when testing a different binary.
+- Use a unique `LOOM_DAEMON_SOCKET` or `ARC_DAEMON_SOCKET` and separate absolute `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_DATA_HOME` and `XDG_CACHE_HOME` directories.
+- Never run two daemons with the same pairing token or Core identity, even on different sockets. Do not copy production pairing state into a concurrently running test instance.
+- For RAAT, ARC, PipeWire, ALSA or recording changes, test the real signal path with the user's audio software, one variable at a time. Compilation alone is not an audio test.
+- Check that `libraat-endpoint.so` was actually found and enabled when testing built-in RAAT output; a build without it does not exercise that path.
+
+## Packaging
+
+- Flatpak manifests and the AppImage build script use the local source tree.
+- Manual Arch `PKGBUILD` builds default to the upstream Git repository and are not the local Fedora workflow. The AppImage script is Debian-13-oriented; do not improvise a Fedora AppImage build.
+- Release update checks and About links currently point to the upstream project. Changes to fork branding or release ownership need an explicit decision.
+
+## AI agent files
+
+- Root and nested `AGENTS.md` files are shared project instructions and must remain tracked by Git. Mistral Vibe supports user-level, repository-level and directory-level files.
+- Project-local `.vibe/` configuration and state are ignored. Personal Mistral instructions belong in `~/.vibe/AGENTS.md`, outside the repository.
+- Never commit credentials, session journals, logs, tokens or real Core captures. `/tests/data/streams/` is intentionally ignored for local wire captures.
