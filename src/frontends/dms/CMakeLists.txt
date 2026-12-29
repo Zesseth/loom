@@ -248,6 +248,12 @@ qt_add_qml_module(loom-dms
         qml/shell/CreateTagDialog.qml
         qml/shell/PlaylistActions.qml
         qml/shell/PlayerBar.qml
+        qml/shell/FullControls.qml
+        qml/shell/PlayerCard.qml
+        qml/shell/PlayerPill.qml
+        qml/shell/PlayButton.qml
+        qml/widgets/TextSlide.qml
+        qml/widgets/TrackHeart.qml
         qml/shell/QueuePane.qml
         qml/shell/RadioFeedbackMenu.qml
         qml/shell/VolumePopup.qml
@@ -364,8 +370,7 @@ qt_target_qml_sources(loom-dms QML_FILES
 find_package(Qt6 REQUIRED COMPONENTS ShaderTools)
 qt_add_shaders(loom-dms "shaders"
     PREFIX "/loom"
-    FILES shaders/wave_progress.frag
-          shaders/lyrics_fill.frag
+    FILES shaders/lyrics_fill.frag
           shaders/circular_wavy_progress.frag
 )
 

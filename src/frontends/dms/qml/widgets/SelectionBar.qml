@@ -99,7 +99,7 @@ Rectangle {
     color: Style.secondaryContainer
     anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
     anchors.bottom: parent ? parent.bottom : undefined
-    anchors.bottomMargin: compact ? Style.spacingL : Style.spacingXL
+    anchors.bottomMargin: Ui.pageEndInset > 0 ? Ui.pageEndInset - Style.spacingS : compact ? Style.spacingL : Style.spacingXL
     z: 20
     Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 1; border.color: Style.withAlpha(Style.outlineVariant, 0.5) }
 

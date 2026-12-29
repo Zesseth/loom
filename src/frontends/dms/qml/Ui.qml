@@ -32,11 +32,16 @@ QtObject {
     // Client prefs (Settings > Appearance): hover tooltips. Stored with the other client settings.
     readonly property bool tooltips: clientStore.tooltips
     function setTooltips(on) { clientStore.tooltips = on; }
-    property var _clientStore: Settings { id: clientStore; category: "client"; property bool tooltips: true; property string textSize: "default" }
+    property var _clientStore: Settings { id: clientStore; category: "client"; property bool tooltips: true; property string textSize: "default"; property string playerLook: "floating" }
     // Roon's "Text size" (Settings > General): "Default", "Large", "Very Large".
     readonly property string textSize: clientStore.textSize
     function setTextSize(v) { clientStore.textSize = v; }
     readonly property real textScale: textSize === "verylarge" ? 1.3 : textSize === "large" ? 1.15 : 1.0
+    // The player's look (Settings > Appearance): "floating", dux-music's pill over the page, or "card", a bar under it.
+    readonly property string playerLook: clientStore.playerLook
+    function setPlayerLook(v) { clientStore.playerLook = v; }
+    // What the floating player covers of a page: every page ends that much later, so its last row scrolls clear of it.
+    property real pageEndInset: 0
     // Created early so "Hide mouse pointer" applies from the start.
     readonly property bool pointerHidden: Tools.pointerHidden
     // Roon's web links (Learn more, store pages, help). Test runs (--screenshot, --mock, a mock socket) only log

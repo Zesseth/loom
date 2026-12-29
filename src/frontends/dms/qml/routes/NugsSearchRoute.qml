@@ -8,7 +8,7 @@ import qs.DCommon.Common
 // View all nugs search results (SV-47): Venues / Songs with their counts, the Filter, Roon's titles and empties.
 DFlickable {
     id: ns
-    readonly property var a: win.current.args
+    readonly property var a: win.pageEntry.args
     property string tab: a.tab || "venues"
     property string filter: ""
     function focusFilter() { nsFilter.open = true; }
@@ -16,7 +16,7 @@ DFlickable {
     readonly property var songs: Roon.searchView.nugsSongs || []
     readonly property var all: tab === "venues" ? venues : songs
     readonly property var shown: all.filter(x => filter === "" || String(x.title || "").toLowerCase().indexOf(filter.toLowerCase()) >= 0)
-    contentHeight: nsCol.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: nsCol.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
     Column {
         id: nsCol

@@ -7,9 +7,9 @@ import qs.DCommon.Common
 
 // Discover's genre / decade view all (HM-57).
 ViewAllAlbumsPage {
-    header: win.current.args.header || ""
-    title: win.current.args.title || ""
-    albums: win.current.args.albums || []
+    header: win.pageEntry.args.header || ""
+    title: win.pageEntry.args.title || ""
+    albums: win.pageEntry.args.albums || []
     byYear: true
     onOpenAlbum: key => win.openAlbum(key)
 }

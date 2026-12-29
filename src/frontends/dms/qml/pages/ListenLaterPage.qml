@@ -112,7 +112,7 @@ LibraryListPage {
         visible: root.firstPlayed >= 0 && !root.inPlayed
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Style.spacingXL
+        anchors.bottomMargin: Style.spacingXL + Ui.pageEndInset
         z: 5
         variant: "tonal"
         iconName: "arrow_downward"

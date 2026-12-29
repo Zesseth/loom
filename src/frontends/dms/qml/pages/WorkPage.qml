@@ -57,7 +57,7 @@ DFlickable {
     onContentYChanged: maybeMore()
     onContentHeightChanged: maybeMore()
 
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
 
     Column {

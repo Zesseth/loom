@@ -16,7 +16,7 @@ DFlickable {
     signal toast(string text)
     readonly property var s: Roon.radioStation || ({})
     readonly property real margin: Style.spacingXL
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
     onKeyChanged: if (key) Roon.muse("radioStationOpen", { key: key })
     Component.onCompleted: if (key) Roon.muse("radioStationOpen", { key: key })

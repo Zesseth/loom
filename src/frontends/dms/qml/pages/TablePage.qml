@@ -142,6 +142,7 @@ Item {
     }
 
     DListView {
+        footer: Item { width: 1; height: Ui.pageEndInset }
         id: list
         // No current row. Otherwise rows coming into an empty view (every filter or Focus change) make row 0 current, and
         // ListView gives the current row the view's focus: the search field in the header lost it after one letter.

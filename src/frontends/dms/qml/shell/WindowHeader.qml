@@ -22,14 +22,11 @@ Item {
     property bool canBack: false
     property bool canForward: false
     property bool showRefresh: false
-    // Now Playing (Roon's Ctrl+S overlay): ✕ closes it.
-    property bool closeMode: false
     property bool compact: false
     // The Search page has a field of its own.
     property bool searchShown: true
     signal toggleRail
     signal back
-    signal close
     signal forward
     signal openSettings
     signal refresh
@@ -103,10 +100,10 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Style.spacingXS
         HeaderButton {
-            iconName: root.closeMode ? "close" : "arrow_back"
-            enabled: root.closeMode || root.canBack
-            tooltipText: root.closeMode ? "Close (Ctrl+S)" : "Back (Ctrl+Left)"
-            onClicked: root.closeMode ? root.close() : root.back()
+            iconName: "arrow_back"
+            enabled: root.canBack
+            tooltipText: "Back (Ctrl+Left)"
+            onClicked: root.back()
         }
         HeaderButton {
             visible: !root.compact
@@ -116,7 +113,7 @@ Item {
             onClicked: root.forward()
         }
         // Roon shows Refresh on streaming service pages only.
-        HeaderButton { visible: root.showRefresh && !root.closeMode; iconName: "refresh"; tooltipText: "Refresh (Ctrl+R)"; onClicked: root.refresh() }
+        HeaderButton { visible: root.showRefresh; iconName: "refresh"; tooltipText: "Refresh (Ctrl+R)"; onClicked: root.refresh() }
     }
 
     // In the window's middle, narrower where the buttons beside it need the room.

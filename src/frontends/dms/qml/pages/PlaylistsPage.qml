@@ -33,7 +33,7 @@ DFlickable {
     Shortcut { sequence: "Ctrl+D"; enabled: root.selecting && root.visible; onActivated: plSel.selectNone() }
     // The shell's "/" shortcut: show the Filter field (it takes the focus when it appears).
     function focusFilter() { filtering = true; }
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
     Component.onDestruction: { Roon.playlistsFilter = ""; Roon.playlistFolderId = ""; }
 

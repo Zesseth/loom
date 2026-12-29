@@ -16,7 +16,7 @@ DFlickable {
     // roots) or what went wrong.
     readonly property string status: Roon.foldersStatus
 
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
     Component.onCompleted: Roon.loadList("folders")
     // Opened before the Core's session was up (or it came back): ask again.

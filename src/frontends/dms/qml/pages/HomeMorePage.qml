@@ -18,7 +18,7 @@ DFlickable {
     readonly property int columns: Math.max(2, Math.floor((width - margin * 2 + gap) / (Ui.coverCell + gap)))
     readonly property real cell: (width - margin * 2 - gap * (columns - 1)) / columns
 
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
 
     Column {

@@ -14,7 +14,7 @@ DFlickable {
     readonly property var mix: Roon.mix || ({})
     readonly property var items: Roon.list("mixItems")
     readonly property real margin: Style.spacingXL
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
     Component.onCompleted: if (oid && String(mix.oid || "") !== oid) Roon.muse("openMix", { oid: oid })
     function lengthText(s) {

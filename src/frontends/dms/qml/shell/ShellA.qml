@@ -448,7 +448,7 @@ Item {
 
     // ---- Type to jump and the scroll bubble on the browser pages (SH-13, LB-09, LB-123) --------------------
     readonly property string browserPage: {
-        const p = win ? win.current.page : "";
+        const p = win ? win.pageEntry.page : "";
         return ({ albums: "albums", artists: "artists", composers: "composers", tracks: "tracks", compositions: "works", history: "history", folder: "folder" })[p] || "";
     }
     // Main's pane hands its unhandled keys here (Keys.onPressed): true when the jump took the key.
@@ -500,7 +500,7 @@ Item {
     property var trackedEntry: null
     readonly property var activeFlick: pane ? pane.activeFlickable : null
     onActiveFlickChanged: {
-        trackedEntry = win ? win.current : null;
+        trackedEntry = win ? win.pageEntry : null;
         const y = trackedEntry ? scrollMemory.get(trackedEntry) : undefined;
         if (y !== undefined && y > 0) { restoreY.y = y; restoreY.tries = 0; restoreY.start(); }
     }

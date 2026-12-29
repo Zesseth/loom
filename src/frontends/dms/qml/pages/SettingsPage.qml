@@ -444,7 +444,7 @@ DFlickable {
         return dur + " · " + pct;
     }
 
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
 
     component LinkState: Rectangle {
@@ -1075,6 +1075,16 @@ DFlickable {
                     value: Theme.preference
                     options: [{ text: "Shell", value: "shell" }, { text: "Light", value: "light" }, { text: "Dark", value: "dark" }]
                     onSelected: v => Theme.preference = v
+                }
+            }
+            SettingRow {
+                title: "Player"
+                detail: "Floating: a pill over the page that fills up as the track plays. Card: a bar under the page with the seek bar in it."
+                trailing: ConnectedButtonGroup {
+                    buttonHeight: Style.buttonHeightXS
+                    value: Ui.playerLook
+                    options: [{ text: "Floating", value: "floating" }, { text: "Card", value: "card" }]
+                    onSelected: v => Ui.setPlayerLook(v)
                 }
             }
             ToggleRow {

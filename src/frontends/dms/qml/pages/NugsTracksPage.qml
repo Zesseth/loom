@@ -15,6 +15,7 @@ Item {
     function shotTracks() { root.tracks = [{ title: "Harry Hood", artist: "Phish" }, { title: "Tweezer", artist: "Phish" }, { title: "Ode to Joy", artist: "Beethoven" }]; }
 
     DListView {
+        footer: Item { width: 1; height: Ui.pageEndInset }
         id: list
         anchors.fill: parent
         anchors.leftMargin: root.margin

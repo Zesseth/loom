@@ -42,6 +42,7 @@ Item {
     // The albums in rows of `columns` cells (a row that holds the first album of a year is taller by the year label, so
     // the other rows keep the plain cell rhythm instead of every row reserving room for a label).
     DListView {
+        footer: Item { width: 1; height: Ui.pageEndInset }
         id: grid
         currentIndex: -1   // no current row: new rows would take the focus from the header's search field (see TablePage)
         HeaderFocus { view: grid }

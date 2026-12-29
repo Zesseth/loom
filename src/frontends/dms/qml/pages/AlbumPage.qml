@@ -130,7 +130,7 @@ DFlickable {
     }
     readonly property real margin: Style.spacingXL
 
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
 
     Column {

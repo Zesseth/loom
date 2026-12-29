@@ -86,7 +86,7 @@ Item {
     DFlickable {
         id: flick
         anchors.fill: parent
-        contentHeight: body.height + (Style.spacingXL + Style.spacingS)
+        contentHeight: body.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
         clip: true
 
         Column {

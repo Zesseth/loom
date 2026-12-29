@@ -22,7 +22,7 @@ DFlickable {
     property string filter: ""
     function focusFilter() { ff.open = true; }
     RowsArray { id: rows; source: root.shelf; text: root.filter }
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
     // Song and venue pages page through the shows as they scroll.
     onAtYEndChanged: if (atYEnd && mode !== "year" && shelf && shelf.count < shelf.total) Roon.shelfMore("nugs", mode === "song" ? "GetSongReleases" : "GetReleasesByVenues", mode === "song" ? { song: args.song, path: "s:" + args.song } : { venues: [Number(args.venue)], path: "v" + args.venue })

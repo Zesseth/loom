@@ -25,7 +25,7 @@ DFlickable {
            { title: "New albums", method: "GetGenreAlbums", kind: "albums", noun: "albums" },
            { title: "New tracks", method: "GetGenreTracks", kind: "tracks", noun: "tracks" }]
 
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
 
     Column {

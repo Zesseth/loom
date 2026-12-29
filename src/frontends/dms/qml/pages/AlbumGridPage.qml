@@ -14,6 +14,7 @@ Item {
     readonly property real margin: Style.spacingXL
 
     DGridView {
+        footer: Item { width: 1; height: Ui.pageEndInset }
         id: grid
         anchors.fill: parent
         anchors.leftMargin: root.margin - gap / 2

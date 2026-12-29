@@ -5,7 +5,7 @@ import Loom
 import qs.DCommon.Common
 
 TagPage {
-    tagId: win.current.args.id || ""
+    tagId: win.pageEntry.args.id || ""
     onOpenAlbum: key => win.openAlbum(key)
     onOpenArtist: key => win.openArtist(key)
     onOpenPlaylist: oid => win.openPlaylist(oid)

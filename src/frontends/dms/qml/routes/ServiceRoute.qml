@@ -5,8 +5,8 @@ import Loom
 import qs.DCommon.Common
 
 ServicePage {
-    service: win.current.page.slice(8)
-    section: win.current.args.section || "new"
+    service: win.pageEntry.page.slice(8)
+    section: win.pageEntry.args.section || "new"
     serviceName: (Roon.services.find(s => s.id === service) || { name: service }).name
     onSectionSelected: s => win.setArgs({ section: s })
     onOpenAlbum: key => win.openAlbum(key)

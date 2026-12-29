@@ -17,7 +17,7 @@ DFlickable {
     signal openCategory(var row)
     signal openAll(string list, string title, var args)
     readonly property real margin: Style.spacingXL
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
 
     Settings {

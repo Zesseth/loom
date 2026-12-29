@@ -423,7 +423,7 @@ Rectangle {
             width: parent.width
             clip: true
             model: Roon.queue
-            spacing: 2
+            spacing: 0   // each row brings its own gap: a folded one takes no room at all
             // Drag-to-reorder on the handle (Roon: drag a row; it lands before the row it's dropped on
             // when moving up, after it when moving down). No flicking while a row is held.
             property int dragFrom: -1
@@ -479,6 +479,7 @@ Rectangle {
                     return;
                 autoPositioning = true;
                 positionViewAtIndex(i, ListView.Beginning);
+                returnToBounds();   // a queue shorter than the pane has nothing below to scroll into view
                 autoPositioning = false;
             }
             // Any scroll the user makes (drag, flick, wheel) stops the automatic
@@ -541,6 +542,7 @@ Rectangle {
                 readonly property bool heartShown: !!trackOid
                 width: list.width
                 spacing: 2
+                bottomPadding: folded && !foldHead && !blockFirst ? 0 : 2
                 function shotMenu() { rowMenu.openFor(cell.id, cell.current); }
                 function shotAction(a) { rowMenu.itemId = cell.id; rowMenu.triggered(a); }
 

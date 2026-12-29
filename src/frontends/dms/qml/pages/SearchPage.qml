@@ -643,7 +643,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        contentHeight: body.height + (Style.spacingXL + Style.spacingS)
+        contentHeight: body.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
         clip: true
 
         Column {

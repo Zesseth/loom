@@ -17,7 +17,7 @@ DFlickable {
     signal openAll(string list, string title, var args)
     readonly property var c: Roon.radioCategory || ({})
     readonly property real margin: Style.spacingXL
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
     Settings { id: sorts; category: "liveradio"; property string localSort: "frequency"; property bool localFlip: false; property string popularSort: "popularity"; property bool popularFlip: false }
     function load() {

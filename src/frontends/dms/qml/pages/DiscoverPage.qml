@@ -25,7 +25,7 @@ DFlickable {
     function closeSelection() { boxSel.close(); }
     Keys.onEscapePressed: if (selecting) closeSelection()
     SelectionBar { parent: root.parent; sel: boxSel.state; visible: boxSel.active }
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
 
     Component.onCompleted: Roon.loadDiscover()

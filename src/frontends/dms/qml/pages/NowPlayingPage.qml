@@ -5,16 +5,23 @@ import Loom
 import qs.DCommon.Common as DC
 import qs.DCommon.Common
 
-// Now Playing (Roon's Ctrl+S overlay). Roon's pages, one at a time, in the order and with the
-// switches of her Customize list (Now playing, Lyrics, Composition, Review, Artist bio, Credits),
-// switched from the top bar strip or with ←/→; ✕ / Esc / Ctrl+S close it.
-// Layout (M3E): full-bleed over a blurred copy of the cover. Wide: cover and info as one centred
-// group; narrow: cover on top, info under its left edge. Other pages move the cover into a
-// compact column on the left (or an 88 px header row when narrow) and show their content beside it.
+// Now Playing (Roon's Ctrl+S overlay), dux-music's full view over the whole window: the player in a column (cover, track,
+// seek bar, controls) and, beside it, Roon's pages one at a time on a card, in the order and with the switches of the
+// Customize list (Lyrics, Composition, Review, Artist bio, Credits, ...). "Now playing" is the player alone. The strip at the
+// top or ←/→ switch pages; ⌄ / Esc / Ctrl+S close it. The queue pane stands at the right (Main), and the page's card goes
+// to the player's other side then. A narrow window has the page under a small header with the seek bar at the bottom; a
+// low one puts the cover beside the track.
 Item {
     id: root
-    readonly property bool fullBleed: true   // Main: starts under the top bar
     property real topInset: 64
+    property var bar                         // the PlayerBar: its state, popups and calls
+    property real queueRoom: 0               // what the queue pane takes at the right
+    property bool artHeld: false             // the cover is on its way from the player (Main)
+    readonly property Item coverItem: cover
+    readonly property var controls: fullControls
+    signal close
+    signal toggleQueue
+    signal openQueue
     property string page: ""                 // the page Main remembers ("" = the first one)
     signal pageChosen(string page)
     signal openAlbum(string key)
@@ -149,45 +156,45 @@ Item {
 
     // --- geometry -----------------------------------------------------------------------------
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-    readonly property real gutter: (Style.spacingXL + Style.spacingS)
-    readonly property real gap: (Style.spacingXL + Style.spacingS) * 2
+    readonly property real gutter: Ui.compact ? Style.spacingL : Style.spacingXL
+    readonly property real gap: Style.spacingXL
     readonly property real bodyTop: topInset
-    readonly property real bodyW: width - gutter * 2
+    readonly property real avail: width - queueRoom - gutter * 2
     readonly property real bodyH: height - topInset - gutter
-    readonly property bool split: bodyW >= 880 && width > height
+    // A low window: no height for a cover over the track, so it stands beside it.
+    readonly property bool low: bodyH < 560
+    readonly property real leastCol: 360
+    // The page's card fits beside the player.
+    readonly property bool split: !low && avail >= leastCol + gap + 360
+    // The player's column shows: on its own, or beside the page.
+    readonly property bool column: hero || split
+    readonly property real colW: Math.min(avail, clamp(Math.min(bodyH - 344, width * 0.34), leastCol, 720))
+    readonly property real artRoom: bodyH - heroInfo.implicitHeight - fullControls.implicitHeight - Style.spacingL * 2
+    readonly property real colArt: clamp(Math.min(colW, artRoom), 72, 720)
+    readonly property real lowCover: clamp(Math.min(bodyH, avail * 0.4), 72, 400)
+    readonly property real cardW: Math.min(960, avail - colW - gap)
+    readonly property real groupW: hero ? (low ? avail : colW) : colW + gap + cardW
+    readonly property real groupX: gutter + (avail - groupW) / 2
+    // With the queue at the right the page goes left of the player, which stays in the middle.
+    readonly property bool cardFirst: queueRoom > 0
+    readonly property real colX: hero ? groupX : cardFirst ? groupX + cardW + gap : groupX
+    readonly property real colH: colArt + Style.spacingL + heroInfo.implicitHeight + Style.spacingL + fullControls.implicitHeight
+    readonly property real colY: bodyTop + Math.max(0, (bodyH - colH) / 2)
+    readonly property real heroInfoW: low ? avail - lowCover - Style.spacingXL : colW
+    readonly property real lowH: heroInfo.implicitHeight + Style.spacingL + fullControls.implicitHeight
+    readonly property real lowY: bodyTop + Math.max(0, (bodyH - lowH) / 2)
 
-    // Now playing, wide: cover + info column centred as one group.
-    readonly property real splitCover: clamp(Math.min(bodyH, (width - 64) * 0.52), 240, 760)
-    readonly property real splitInfoW: Math.min(600, bodyW - splitCover - gap)
-    // Now playing, narrow and tall (her narrow window): cover on top, info under its left edge.
-    readonly property real stackInfoW: Math.min(600, bodyW)
-    readonly property real stackRoom: Math.min(bodyW, bodyH - heroInfo.implicitHeight - Style.spacingXL)
-    readonly property real stackCover: clamp(stackRoom, 0, 640)
-    // Now playing, narrow but wider than tall (a small window): there is no height for a cover
-    // above the info, so a smaller cover sits beside it, both centred as one group.
-    readonly property bool side: !split && width > height
-    readonly property real sideCover: clamp(Math.min(bodyH, bodyW * 0.4), 96, 360)
-    readonly property real sideInfoW: Math.min(600, bodyW - sideCover - Style.spacingXL)
-    readonly property real sideH: Math.max(sideCover, heroInfo.implicitHeight)
-    readonly property real sideTop: bodyTop + Math.max(0, (bodyH - sideH) / 2)
-    readonly property real heroInfoW: split ? splitInfoW : side ? sideInfoW : stackInfoW
-    readonly property real heroCover: split ? splitCover : side ? sideCover : stackCover
-    readonly property real heroGap: split ? gap : Style.spacingXL
-    readonly property real heroGroupW: split || side ? heroCover + heroGap + heroInfoW : Math.max(stackCover, stackInfoW)
-    readonly property real heroX: (width - heroGroupW) / 2
-    readonly property real heroY: split ? Math.max(bodyTop, (height - splitCover) / 2)   // centred in the page, not in what is left under the top bar
-                                : side ? sideTop + (sideH - sideCover) / 2
-                                : bodyTop + Math.max(0, (bodyH - stackCover - Style.spacingXL - heroInfo.implicitHeight) / 2)
-    // Other pages: compact column (wide) or a header row (narrow).
-    readonly property real colW: clamp(width * 0.22, 280, 360)
-    readonly property real headerH: 88
-    readonly property real contentX: split ? gutter + colW + gap : gutter
-    // The page's content starts level with the cover beside it (bodyTop + 8), not 8 px above it.
-    readonly property real contentY: split ? bodyTop + Style.spacingS : bodyTop + headerH + Style.spacingL
-    readonly property real contentW: width - contentX - gutter
-    readonly property real contentH: height - contentY - gutter
+    // The page: on its card, or under the header row of a narrow window.
+    readonly property bool onCard: split && current !== "Disc" && current !== "Clean"
+    readonly property real pad: onCard ? Style.spacingXL : 0
+    readonly property real cardX: split ? (cardFirst ? groupX : groupX + colW + gap) : gutter
+    readonly property real headerH: 72 + Style.spacingL
+    readonly property real contentX: cardX + pad
+    readonly property real contentY: bodyTop + (split ? pad : headerH)
+    readonly property real contentW: (split ? cardW : avail) - pad * 2
+    readonly property real contentH: height - gutter - pad - contentY - (split ? 0 : fullControls.implicitHeight + Style.spacingL)
     // Text pages grow with very wide windows instead of leaving a small column in a big field.
-    readonly property real textScale: clamp(contentW / 1200, 1, 1.4)
+    readonly property real textScale: clamp(contentW / 900, 1, 1.4)
 
     // Size/position changes animate only when the page changes, not while the window resizes.
     property bool moving: false
@@ -195,13 +202,40 @@ Item {
     Timer { id: settle; interval: Style.expressiveDurations.expressiveDefaultSpatial + 50; onTriggered: root.moving = false }
 
     // --- background ---------------------------------------------------------------------------
+    Rectangle { anchors.fill: parent; color: Ui.windowSurface }
     NowPlayingBackdrop {
         anchors.fill: parent
+        radius: 0
         imageKey: root.np.image || ""
-        photoKey: root.hero && root.artistBackground ? (root.artist.banner || root.artist.image || "") : ""
-        textPage: ["Lyrics", "Composition", "Review", "Bio", "Credits"].indexOf(root.current) >= 0
+        photoKey: root.artistBackground && root.column ? (root.artist.banner || root.artist.image || "") : ""
+        textPage: !root.split && ["Lyrics", "Composition", "Review", "Bio", "Credits"].indexOf(root.current) >= 0
         channel: root.channelMode
         clean: root.current === "Clean"
+    }
+
+    // The strip's free room moves the window; the page under this one gets nothing.
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: w => w.accepted = true }
+    MouseArea { width: parent.width; height: root.topInset; onPressed: if (Window.window) Window.window.startSystemMove() }
+    LoomIconButton {
+        x: (Ui.compact ? Style.spacingM : Style.spacingL)
+        y: (root.topInset - height) / 2
+        buttonSize: Style.buttonHeightS
+        iconName: "keyboard_arrow_down"
+        variant: "tonal"
+        tooltipText: "Close (Ctrl+S)"
+        onClicked: root.close()
+    }
+    // What the page stands on, dux-music's side panel.
+    Rectangle {
+        visible: opacity > 0
+        opacity: root.playing && !root.hero && root.onCard ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
+        x: root.cardX
+        y: root.bodyTop
+        width: root.cardW
+        height: root.bodyH
+        radius: Style.cornerRadiusXL
+        color: Style.withAlpha(Style.hostChipSurface, 0.72)
     }
 
     LineText {
@@ -218,8 +252,9 @@ Item {
         visible: root.playing
         targetRadius: cover.radius
         targetColor: "transparent"
-        shadowBlurPx: root.hero ? 48 : 24
-        shadowOffsetY: root.hero ? 16 : 8
+        opacity: root.artHeld ? 0 : 1
+        shadowBlurPx: root.column ? 48 : 24
+        shadowOffsetY: root.column ? 16 : 8
         shadowColor: Style.withAlpha(Theme.shadow, Style.isLightMode ? 0.22 : 0.45)
     }
     // Roon's gallery strip right of the cover (fullscreen_nowplaying_documents_panel): previous, the
@@ -228,7 +263,7 @@ Item {
     Column {
         id: galleryStrip
         readonly property int fit: Math.max(1, Math.floor((cover.height - 2 * 36 - 40) / 56))
-        visible: root.hero && root.split && root.playing && (root.gallery.length > 1 || (root.npAlbum.documents || []).length > 0)
+        visible: root.hero && !root.low && !Ui.compact && root.playing && (root.gallery.length > 1 || (root.npAlbum.documents || []).length > 0)
         x: cover.x + cover.width + Style.spacingS
         y: cover.y
         width: 48
@@ -264,17 +299,18 @@ Item {
         // A gallery image (rotating, or picked from the strip) over the cover on Now playing.
         Image {
             anchors.fill: parent
-            visible: root.hero && root.galleryUrl !== ""
+            visible: root.column && root.galleryUrl !== ""
             source: root.galleryUrl
             fillMode: Image.PreserveAspectFit
             asynchronous: true
             sourceSize.width: 1000
         }
         requestSize: 1000
-        radius: root.hero ? Style.cornerRadiusXL : Style.cornerRadiusL
-        x: root.hero ? root.heroX : root.gutter
-        y: root.hero ? root.heroY : root.bodyTop + Style.spacingS
-        width: root.hero ? root.heroCover : root.split ? root.colW : 72
+        opacity: root.artHeld ? 0 : 1
+        radius: root.column ? Style.cornerRadiusXL : Style.cornerRadiusL
+        x: !root.column ? root.gutter : root.hero && root.low ? root.gutter : root.colX + (root.colW - width) / 2
+        y: !root.column ? root.bodyTop : root.hero && root.low ? root.bodyTop + (root.bodyH - width) / 2 : root.colY
+        width: !root.column ? 72 : root.hero && root.low ? root.lowCover : root.colArt
         height: width
         Behavior on x { enabled: root.moving; NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
         Behavior on y { enabled: root.moving; NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
@@ -285,14 +321,13 @@ Item {
     Column {
         id: heroInfo
         visible: root.playing && opacity > 0
-        opacity: root.hero ? 1 : 0
+        opacity: root.column ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
         width: root.heroInfoW
-        x: root.split || root.side ? root.heroX + root.heroCover + root.heroGap : root.heroX
-        y: root.split ? Math.max(root.bodyTop, root.heroY + (root.splitCover - implicitHeight) / 2)
-                      : root.side ? root.sideTop + (root.sideH - implicitHeight) / 2
-                      : root.heroY + root.stackCover + Style.spacingXL
-        spacing: Style.spacingM
+        x: root.low ? root.gutter + root.lowCover + Style.spacingXL : root.colX
+        y: root.low ? root.lowY : root.colY + root.colArt + Style.spacingL
+        Behavior on x { enabled: root.moving; NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
+        spacing: Style.spacingS
 
         // An audio input (Roon Connect, line in): its icon, name and the X that stops the zone.
         Row {
@@ -370,21 +405,21 @@ Item {
                 text: root.channelMode ? (root.channel.trackTitle || root.channel.title || root.np.title || "") : (root.np.title || "")
                 font.family: Ui.displayFamily(text)
                 font.weight: Ui.displayWeight(text)
-                font.pixelSize: !root.split && root.bodyH < 480 ? Style.fontSizeXXLarge
-                              : root.heroInfoW < 480 ? Style.fontSizeDisplay : (Style.fontSizeDisplay * 1.25)
+                font.pixelSize: root.low || root.heroInfoW < 480 ? Style.fontSizeXXLarge * 1.15 : Style.fontSizeDisplay
                 // Fixed line pitch: the CJK fallback's taller line box spread mixed titles apart.
                 lineHeightMode: Text.FixedHeight
                 lineHeight: Math.round(font.pixelSize * 1.18)
                 renderType: Text.QtRendering
                 wrapMode: Text.WordWrap
-                maximumLineCount: 3
+                maximumLineCount: 2
                 elide: Text.ElideRight
                 verticalAlignment: Text.AlignTop
                 linkEnabled: !!root.info.albumKey
                 onActivated: root.openAlbum(root.info.albumKey)
             }
-            HeartButton {
+            TrackHeart {
                 id: heart
+                row: root.currentRow
                 x: title.width + Style.spacingS
                 // centred on the first line
                 y: Math.max(0, title.font.pixelSize * 0.6 - height / 2)
@@ -427,8 +462,8 @@ Item {
             visible: root.albumTitle !== "" && !root.inputMode
             label: root.npFile.isShow ? "" : "On"
             links: [{ key: root.info.albumKey || "", name: root.npFile.isShow && root.np.artist ? root.np.artist + " - " + root.albumTitle : root.albumTitle }]
-            fontSize: Style.fontSizeXLarge
-            maximumLineCount: 2
+            fontSize: Style.fontSizeLarge
+            maximumLineCount: 1
             elide: Text.ElideRight
             onActivated: key => root.openAlbum(key)
         }
@@ -449,9 +484,9 @@ Item {
                     width: parent.width
                     label: modelData.label
                     people: modelData.people
-                    fontSize: Style.fontSizeLarge
+                    fontSize: Style.fontSizeMedium
                     // A long cast keeps the block in proportion; Credits has everyone.
-                    maximumLineCount: 3
+                    maximumLineCount: 2
                     elide: Text.ElideRight
                     onOpenArtist: key => root.openArtist(key)
                 }
@@ -518,70 +553,50 @@ Item {
                 onClicked: { Roon.muse("radioThumbDown", { id: root.feedbackRow.id }); npAlerts.thumbDown({ id: root.feedbackRow.id, title: root.np.title }); }
             }
         }
-        Row {
-            spacing: Style.spacingS
-            LoomIconButton {
-                id: more
-                visible: !!root.info.oid
-                anchors.verticalCenter: parent.verticalCenter
-                iconName: "more_vert"
-                tooltipText: "More"
-                onClicked: root.trackMenu(root.info.oid, more)
-            }
-        }
     }
+    FullControls {
+        id: fullControls
+        visible: root.playing
+        bar: root.bar
+        brief: !root.column
+        shown: root.visible && !root.artHeld
+        lyricsOpen: root.current === "Lyrics"
+        onToggleLyrics: root.toggleLyrics()
+        width: root.column ? heroInfo.width : root.avail
+        x: root.column ? heroInfo.x : root.gutter
+        y: !root.column ? root.height - root.gutter - implicitHeight : heroInfo.y + heroInfo.implicitHeight + Style.spacingL
+    }
+    function toggleLyrics() { selectPage(current === "Lyrics" ? "Nowplaying" : "Lyrics"); }
 
-    // --- other pages: compact title column (wide) / header row (narrow) -----------------------
+    // --- other pages in a narrow window: a header row beside the small cover ------------------
     Column {
         id: compact
         visible: root.playing && opacity > 0
-        opacity: root.hero ? 0 : 1
+        opacity: root.column ? 0 : 1
         Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
-        x: root.split ? root.gutter : root.gutter + 72 + Style.spacingL
-        y: root.split ? root.bodyTop + Style.spacingS + root.colW + Style.spacingL : root.bodyTop + Style.spacingS + (72 - implicitHeight) / 2
-        width: root.split ? root.colW : root.bodyW - 72 - Style.spacingL
-        spacing: root.split ? Style.spacingS : 2
-        Item {
-            width: parent.width
-            height: smallTitle.height
-            LinkText {
-                id: smallTitle
-                width: Math.min(implicitWidth, parent.width - (root.split ? smallHeart.width + Style.spacingXS : 0))
-                text: root.np.title || ""
-                font.family: Ui.displayFamily(text)
-                font.weight: Ui.displayWeight(text)
-                font.pixelSize: root.split ? Style.fontSizeXXLarge : Style.fontSizeXLarge
-                renderType: Text.QtRendering
-                wrapMode: root.split ? Text.WordWrap : Text.NoWrap
-                maximumLineCount: root.split ? 3 : 1
-                elide: Text.ElideRight
-                linkEnabled: !!root.info.albumKey
-                onActivated: root.openAlbum(root.info.albumKey)
-            }
-            HeartButton {
-                id: smallHeart
-                visible: root.split
-                buttonSize: Style.buttonHeightXS
-                iconSize: Style.iconSizeMedium
-                x: smallTitle.width + Style.spacingXS
-                y: Math.max(0, smallTitle.font.pixelSize * 0.62 - height / 2)
-            }
-        }
-        LinkLine {
-            width: parent.width
-            visible: root.albumTitle !== "" && root.split
-            label: "On"
-            links: [{ key: root.info.albumKey || "", name: root.albumTitle }]
-            fontSize: Style.fontSizeMedium
-            onActivated: key => root.openAlbum(key)
+        x: root.gutter + 72 + Style.spacingL
+        y: root.bodyTop + (72 - implicitHeight) / 2
+        width: root.avail - 72 - Style.spacingL
+        spacing: Style.spacingXXS
+        LinkText {
+            width: Math.min(implicitWidth, parent.width)
+            text: root.np.title || ""
+            font.family: Ui.displayFamily(text)
+            font.weight: Ui.displayWeight(text)
+            font.pixelSize: Style.fontSizeXLarge
+            renderType: Text.QtRendering
+            wrapMode: Text.NoWrap
+            maximumLineCount: 1
+            elide: Text.ElideRight
+            linkEnabled: !!root.info.albumKey
+            onActivated: root.openAlbum(root.info.albumKey)
         }
         CreditLine {
             width: parent.width
-            label: root.split ? "Performed by" : ""
             people: root.info.performedBy || []
             fontSize: Style.fontSizeMedium
-            wrapMode: root.split ? Text.WordWrap : Text.NoWrap
-            maximumLineCount: root.split ? 3 : 1
+            wrapMode: Text.NoWrap
+            maximumLineCount: 1
             elide: Text.ElideRight
             onOpenArtist: key => root.openArtist(key)
         }
@@ -789,8 +804,8 @@ Item {
         anchors.rightMargin: Style.spacingM
         y: (root.topInset - height) / 2
         spacing: Style.spacingS
-        // ✕ and refresh sit at the left of the strip.
-        readonly property real room: root.width - Style.spacingM * 2 - 2 * Style.buttonHeightS - 2 - Style.spacingL - gear.width - spacing
+        // ⌄ sits at the left of the strip.
+        readonly property real room: root.width - Style.spacingM * 2 - 2 * Style.buttonHeightS - 2 - Style.spacingL - (gear.width + spacing) * (more.visible ? 2 : 1)
         // Icons only when even the selected label doesn't fit; if the icons alone are still wider
         // than the strip (a small window with the queue open), they scroll instead of covering ✕.
         Flickable {
@@ -809,7 +824,7 @@ Item {
             Behavior on contentX { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.OutCubic } }
             ConnectedButtonGroup {
                 id: group
-                buttonHeight: root.split ? Style.buttonHeightS : Style.buttonHeightXS
+                buttonHeight: Ui.compact ? Style.buttonHeightXS : Style.buttonHeightS
                 options: root.pages.map(t => ({ text: root.pageInfo[t].text, icon: root.pageInfo[t].icon, value: t }))
                 value: root.current
                 labelMode: measureAll.implicitWidth <= switcher.room ? "all" : measureSelected.implicitWidth <= switcher.room ? "selected" : "none"
@@ -822,6 +837,14 @@ Item {
             iconName: "tune"
             tooltipText: "Customize"
             onClicked: customize.open()
+        }
+        LoomIconButton {
+            id: more
+            visible: !!root.info.oid
+            anchors.verticalCenter: parent.verticalCenter
+            iconName: "more_vert"
+            tooltipText: "More"
+            onClicked: root.trackMenu(root.info.oid, more)
         }
     }
     // Widths of the switcher with every label / only the selected one, to pick its labelMode.
@@ -846,21 +869,6 @@ Item {
         }
     }
 
-    // Roon's heart cycles favorite -> banned -> none (bans where the library supports them).
-    component HeartButton: LoomIconButton {
-        readonly property bool fav: !!root.info.favorite
-        readonly property bool banned: !!root.info.banned || (!!root.currentRow && !!root.currentRow.banned)
-        visible: !!root.info.oid
-        iconName: banned ? "heart_broken" : "favorite"
-        iconFilled: fav || banned
-        iconColor: banned ? Style.error : fav ? Style.primary : Style.onSurfaceVariant
-        tooltipText: banned ? "Banned" : fav ? "Favorite" : "Not a favorite"
-        onClicked: {
-            if (banned) Roon.itemAction("track", root.info.oid, "unban");
-            else if (fav) Roon.itemAction("track", root.info.oid, "ban");
-            else Roon.trackAction(root.info.oid, "favorite");
-        }
-    }
     // Roon's performers list (queue_performers_menu): names with an id link to the artist.
     LoomDialog {
         id: performersList
@@ -882,6 +890,9 @@ Item {
     RadioAlerts {
         id: npAlerts
         z: 50
+        comingUp: true
+        suppressBar: Ui.compact && root.queueRoom > 0
+        onOpenQueue: root.openQueue()
         width: Math.min(420, root.width - Style.spacingXL * 2)
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom

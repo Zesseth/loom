@@ -55,6 +55,7 @@ Item {
     function shotMore(c) { const b = bar(); if (b) b.shotMore(c); }
 
     DGridView {
+        footer: Item { width: 1; height: Ui.pageEndInset }
         id: grid
         currentIndex: -1   // no current row: new rows would take the focus from the header's search field (see TablePage)
         HeaderFocus { view: grid }

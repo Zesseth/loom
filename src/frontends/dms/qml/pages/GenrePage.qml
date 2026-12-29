@@ -44,7 +44,7 @@ DFlickable {
     readonly property bool linked: Roon.internalLink === "connected"
     onLinkedChanged: if (shown && linked) load()
 
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
 
     Column {

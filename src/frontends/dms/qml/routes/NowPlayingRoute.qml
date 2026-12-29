@@ -1,11 +1,15 @@
 import QtQuick
-import QtCore
-import QtQuick.Controls.Basic
 import Loom
-import qs.DCommon.Common
 
 NowPlayingPage {
     page: win.npPage
+    topInset: topBar.height
+    bar: player
+    artHeld: win.reveal < 1
+    queueRoom: win.compact ? 0 : queuePane.width > 0 ? queuePane.width + win.inset : 0
+    onClose: win.closeNowPlaying()
+    onToggleQueue: player.showSide("queue")
+    onOpenQueue: { win.sideTab = "queue"; win.queueOpen = true; }
     onPageChosen: p => win.npPage = p
     onOpenAlbum: key => win.openAlbum(key)
     onOpenArtist: key => win.openArtist(key)

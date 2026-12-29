@@ -5,8 +5,8 @@ import Loom
 import qs.DCommon.Common
 
 SearchPage {
-    terms: win.current.args.terms || ""
-    section: win.current.args.section || ""
+    terms: win.pageEntry.args.terms || ""
+    section: win.pageEntry.args.section || ""
     onOpenAlbum: key => win.openAlbum(key)
     onOpenArtist: key => win.openArtist(key)
     onOpenWork: key => win.openWork(key)

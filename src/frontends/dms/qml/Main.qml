@@ -44,6 +44,17 @@ ApplicationWindow {
     // Now Playing's page (Roon's switcher), kept while the page is rebuilt or closed.
     property string npPage: ""
     readonly property bool nowPlayingOpen: current.page === "nowplaying"
+    // The page under Now Playing: it stays as it is while that covers the window.
+    property var pageEntry: ({ page: "home", args: {} })
+    function followPage() {
+        let e = current;
+        for (let i = historyIndex; e.page === "nowplaying" && i > 0; ) e = history[--i];
+        if (e.page !== "nowplaying" && e !== pageEntry) pageEntry = e;
+    }
+    onCurrentChanged: followPage()
+    // 0 the pages, 1 Now Playing: the player grows into the window (dux-music's full view).
+    property real reveal: nowPlayingOpen ? 1 : 0
+    Behavior on reveal { enabled: !Style.reduceMotion; NumberAnimation { duration: Ui.moveNormal; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curves.emphasized } }
 
     function navigate(page, args) {
         const h = history.slice(0, historyIndex + 1);
@@ -93,7 +104,7 @@ ApplicationWindow {
         else navigate(page, args);
     }
     function pageRoute() {
-        switch (win.current.page) {
+        switch (win.pageEntry.page) {
         case "home": return "HomeRoute";
         case "albums": return "AlbumsRoute";
         case "artists": return "ArtistsRoute";
@@ -119,7 +130,6 @@ ApplicationWindow {
         case "album": return "AlbumRoute";
         case "search": return "SearchRoute";
         case "playlists": return "PlaylistsRoute";
-        case "nowplaying": return "NowPlayingRoute";
         case "settings": return "SettingsRoute";
         case "mix": return "MixRoute";
         case "viewall": return "ViewAllRoute";
@@ -127,7 +137,7 @@ ApplicationWindow {
         case "folder": return "FolderRoute";
         case "servicemore": return "ServiceMoreRoute";
         case "servicegenre": return "ServiceGenreRoute";
-        default: return shellA.pageFor(win.current.page) || (win.current.page.startsWith("service:") ? "ServiceRoute" : "PlaceholderRoute");
+        default: return shellA.pageFor(win.pageEntry.page) || (win.pageEntry.page.startsWith("service:") ? "ServiceRoute" : "PlaceholderRoute");
         }
     }
     function forward() { if (historyIndex < history.length - 1) historyIndex++; }
@@ -1307,7 +1317,7 @@ ApplicationWindow {
                 pageLoader.item.applyFilter(args[args.indexOf("--folder-filter") + 1]);
         }
     }
-    Timer { id: npShot; interval: 1200; onTriggered: if (pageLoader.item && pageLoader.item.openCustomize) pageLoader.item.openCustomize() }
+    Timer { id: npShot; interval: 1200; onTriggered: if (fullView.item) fullView.item.openCustomize() }
     Timer { id: npQueueShot; interval: 1200; onTriggered: { win.sideTab = "queue"; win.queueOpen = true; } }
     Timer { id: discoShot; interval: 6000; onTriggered: if (pageLoader.item && pageLoader.item.tab !== undefined) pageLoader.item.tab = "discography" }
     Timer { id: creditsShot; interval: 3500; onTriggered: if (pageLoader.item && pageLoader.item.tab !== undefined) pageLoader.item.tab = "credits" }
@@ -1324,6 +1334,8 @@ ApplicationWindow {
 
     WindowHeader {
         id: topBar
+        opacity: win.reveal < 1 ? 1 : 0
+        enabled: win.reveal < 1
         anchors.left: parent.left
         anchors.right: parent.right
         z: 1
@@ -1331,25 +1343,23 @@ ApplicationWindow {
         railWidth: rail.width
         railExpansion: rail.expansion
         onToggleRail: win.toggleRail()
-        searchShown: win.current.page !== "search"
+        searchShown: win.pageEntry.page !== "search"
         onOpenSearch: t => { win.navigate("search", { terms: t }); if (t !== "") Roon.search(t); }
         onOpenItem: it => win.openSearchItem(it)
         onLeaveSearch: pageLoader.forceActiveFocus()
-        closeMode: win.nowPlayingOpen
-        onClose: win.closeNowPlaying()
         bookmarks: win.bookmarks
         onAddBookmark: { bookmarksDialog.mode = "add"; bookmarksDialog.suggestedName = win.bookmarkName(); bookmarksDialog.open(); }
         onManageBookmarks: { bookmarksDialog.mode = "manage"; bookmarksDialog.open(); }
         onOpenBookmark: i => shellA.openBookmark(i)
-        shareTarget: win.current.page === "album" && Roon.album.oid ? { kind: "album", oid: String(Roon.album.oid), title: Roon.album.title || "", subtitle: Roon.album.artist || "", image: Roon.album.image || "" }
-                   : win.current.page === "artist" && Roon.artist.oid && Roon.features.shareCards ? { kind: "artist", oid: String(Roon.artist.oid), title: Roon.artist.name || "", image: Roon.artist.image || "" } : null
+        shareTarget: win.pageEntry.page === "album" && Roon.album.oid ? { kind: "album", oid: String(Roon.album.oid), title: Roon.album.title || "", subtitle: Roon.album.artist || "", image: Roon.album.image || "" }
+                   : win.pageEntry.page === "artist" && Roon.artist.oid && Roon.features.shareCards ? { kind: "artist", oid: String(Roon.artist.oid), title: Roon.artist.name || "", image: Roon.artist.image || "" } : null
         onShare: shareDlg.openFor(shareTarget.kind, shareTarget.oid, shareTarget.title, shareTarget)
         onOpenYearOnRecord: yorStory.begin()
         onOpenSettingsTab: tab => win.navigate("settings", { tab: tab })
         compact: win.compact
         canBack: win.historyIndex > 0
         canForward: win.historyIndex < win.history.length - 1
-        showRefresh: win.current.page.startsWith("service:") || win.current.page === "servicegenre" || win.current.page === "servicemore"
+        showRefresh: win.pageEntry.page.startsWith("service:") || win.pageEntry.page === "servicegenre" || win.pageEntry.page === "servicemore"
         onBack: win.back()
         onForward: win.forward()
         onOpenSettings: win.navigate("settings")
@@ -1364,16 +1374,18 @@ ApplicationWindow {
 
     NavRail {
         id: rail
+        opacity: win.reveal < 1 ? 1 : 0
+        enabled: win.reveal < 1
         anchors.left: parent.left
         anchors.top: win.compact ? parent.top : topBar.bottom
-        anchors.bottom: win.compact ? parent.bottom : player.top
+        anchors.bottom: win.compact || player.floating ? parent.bottom : player.top
         modal: win.compact
         z: win.compact ? 20 : 0
         anchors.leftMargin: win.compact && !win.drawerOpen ? -width : 0
         Behavior on anchors.leftMargin { NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
         visible: !win.compact || anchors.leftMargin > -width
         expanded: win.railExpanded
-        currentPage: win.current.page
+        currentPage: win.pageEntry.page
         onNavigateTo: page => { win.drawerOpen = false; win.navigate(page, {}); }
         onOpenPlaylist: oid => { win.drawerOpen = false; win.openPlaylist(oid); }
         onNewPlaylist: playlistActions.newPlaylist()
@@ -1392,6 +1404,8 @@ ApplicationWindow {
     // Compact windows: the main places one tap away, the rest of the rail behind More.
     DNavigationBar {
         id: bottomNav
+        opacity: win.reveal < 1 ? 1 : 0
+        enabled: win.reveal < 1
         visible: win.compact
         height: visible ? implicitHeight : 0
         anchors.left: parent.left
@@ -1399,19 +1413,21 @@ ApplicationWindow {
         anchors.bottom: parent.bottom
         readonly property var pages: ["home", "search", "albums", "playlists"]
         model: [{ text: "Home", icon: "home" }, { text: "Search", icon: "search" }, { text: "Albums", icon: "album" }, { text: "Playlists", icon: "queue_music" }, { text: "More", icon: "menu", action: true }]
-        currentIndex: pages.indexOf(win.current.page)
-        onActivated: i => { if (i >= pages.length) win.drawerOpen = true; else if (pages[i] !== win.current.page) win.navigate(pages[i], pages[i] === "search" ? { terms: "" } : {}); }
+        currentIndex: pages.indexOf(win.pageEntry.page)
+        onActivated: i => { if (i >= pages.length) win.drawerOpen = true; else if (pages[i] !== win.pageEntry.page) win.navigate(pages[i], pages[i] === "search" ? { terms: "" } : {}); }
     }
 
     Rectangle {
         id: pane
+        opacity: win.reveal < 1 ? 1 : 0
+        enabled: win.reveal < 1
         anchors.left: win.compact ? parent.left : rail.right
         anchors.leftMargin: win.compact ? win.inset : 0
         anchors.right: win.compact ? parent.right : queuePane.left
         anchors.rightMargin: win.compact || queuePane.width > 0 ? win.inset : 0
         anchors.top: topBar.bottom
-        anchors.bottom: player.top
-        anchors.bottomMargin: win.inset
+        anchors.bottom: player.floating ? bottomNav.top : player.top
+        anchors.bottomMargin: player.floating && win.compact ? 0 : win.inset
         radius: Style.cornerRadiusL
         color: Ui.paneSurface
         clip: true
@@ -1419,7 +1435,7 @@ ApplicationWindow {
         Keys.onPressed: ev => { if (shellA.typeKey(ev)) ev.accepted = true; }
         Connections {
             target: win
-            function onActiveFocusItemChanged() { if (!win.activeFocusItem || win.activeFocusItem === win.contentItem) pageLoader.forceActiveFocus(); }
+            function onActiveFocusItemChanged() { if (!win.activeFocusItem || win.activeFocusItem === win.contentItem) (win.nowPlayingOpen ? fullView : pageLoader).forceActiveFocus(); }
         }
 
         // Roon-style fallback: after a few seconds of searching without finding a Core,
@@ -1470,11 +1486,9 @@ ApplicationWindow {
         }
         Loader {
             id: pageLoader
-            // Full-bleed pages (Now Playing) keep the pane's edge clear by themselves.
-            anchors.top: item && item.fullBleed ? parent.top
-                       : daemonOutdatedBanner.visible ? daemonOutdatedBanner.bottom
+            anchors.top: daemonOutdatedBanner.visible ? daemonOutdatedBanner.bottom
                        : (coreFallbackBanner.visible ? coreFallbackBanner.bottom : parent.top)
-            anchors.topMargin: item && item.fullBleed ? 0 : Style.spacingL
+            anchors.topMargin: Style.spacingL
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -1502,16 +1516,32 @@ ApplicationWindow {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial
         }
+        // The page fades out under the floating player, so rows don't show beside and through its edges.
+        Rectangle {
+            id: pageFade
+            visible: player.floating
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: player.height + 48
+            radius: pane.radius
+            gradient: Gradient {
+                GradientStop { position: 0; color: Style.withAlpha(pane.color, 0) }
+                GradientStop { position: 0.78; color: pane.color }
+            }
+            // From the player's middle down the page can't be seen any more, so it takes no click; the wheel still scrolls it.
+            MouseArea { anchors.fill: parent; anchors.topMargin: parent.height - Style.spacingL - player.height / 2; acceptedButtons: Qt.AllButtons; hoverEnabled: true }
+        }
         LoomIconButton {
             id: scrollTopBtn
             readonly property bool shown: Roon.prefs.showScrollToTop !== false
-                && !win.nowPlayingOpen
                 && Ui.selectionBars === 0
                 && !!pane.activeFlickable
                 && (pane.activeFlickable.contentY - pane.activeFlickable.originY) > 360
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: Style.spacingXL
+            anchors.bottomMargin: Style.spacingXL + (player.floating ? Ui.pageEndInset - Style.spacingXL : 0)
             z: 5
             visible: opacity > 0.01
             opacity: shown ? 1 : 0
@@ -1538,13 +1568,13 @@ ApplicationWindow {
         anchors.right: parent.right
         anchors.rightMargin: win.inset
         anchors.top: topBar.bottom
-        anchors.bottom: player.top
-        anchors.bottomMargin: win.inset
+        anchors.bottom: win.nowPlayingOpen ? parent.bottom : player.floating ? bottomNav.top : player.top
+        anchors.bottomMargin: player.floating && win.compact && !win.nowPlayingOpen ? 0 : win.inset
         // M3 side sheet, up to 400; never below the 320 its header needs (compact tabs + 4 actions).
         // Compact: a full-width sheet over the page.
         openWidth: win.compact ? win.width - win.inset * 2 : Math.max(320, Math.min(400, win.width * 0.34))
         width: win.queueOpen ? openWidth : 0
-        z: win.compact ? 10 : 0
+        z: win.nowPlayingOpen ? 31 : win.compact ? 10 : 0
         visible: width > 0
         Behavior on width { NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
         tab: win.sideTab
@@ -1570,20 +1600,25 @@ ApplicationWindow {
     ShotsC { id: cShots; win: win; player: player; pageLoader: pageLoader; exportDlg: exportDlg; shareDlg: shareDlg; shareCardDlg: shareCardDlg; importDlgs: importDlgs; editorDlg: editorDlg; multiEditDlg: multiEditDlg }
     ShareCardDialog { id: shareCardDlg }
     ImportDialogs { id: importDlgs; anchors.fill: parent; z: -1; onAddFolderRequested: win.navigate("settings", { tab: "storage-add" }) }
+    Binding { target: Ui; property: "pageEndInset"; value: player.floating ? player.height + Style.spacingL + Style.spacingXL : 0 }
     PlayerBar {
         id: player
+        opacity: win.reveal < 1 ? 1 : 0
+        enabled: win.reveal < 1
         snackbar: snackbar
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: bottomNav.top
-        anchors.margins: win.inset
-        anchors.bottomMargin: win.compact ? 0 : win.inset
+        // Floating it follows the page's pane, so it moves with a sliding side pane; the card spans the window.
+        x: floating ? pane.x + (pane.width - width) / 2 : win.inset
+        width: floating ? Math.min(win.compact ? Infinity : 840, pane.width - Style.spacingL * 2) : win.width - win.inset * 2
+        y: bottomNav.y - height - (floating ? (win.compact ? 0 : win.inset) + Style.spacingL : win.compact ? 0 : win.inset)
+        z: 5
         queueOpen: win.queueOpen && win.sideTab === "queue"
         // On Now Playing: lit while its Lyrics page is the one shown (not merely the remembered one).
-        lyricsOpen: (win.queueOpen && win.sideTab === "lyrics") || (win.nowPlayingOpen && !!pageLoader.item && pageLoader.item.current === "Lyrics")
+        lyricsOpen: (win.queueOpen && win.sideTab === "lyrics") || (win.nowPlayingOpen && !!fullView.item && fullView.item.current === "Lyrics")
         onOpenAlbum: key => win.openAlbum(key)
         onOpenArtist: key => win.openArtist(key)
         onOpenAudioSettings: win.navigate("settings", { tab: "audio" })
+        stand: win.nowPlayingOpen && fullView.item ? fullView.item.controls : null
+        artHeld: win.reveal > 0
         onOpenQueuePane: { win.sideTab = "queue"; win.queueOpen = true; }
         function showSide(tab) {
             if (win.queueOpen && win.sideTab === tab) {
@@ -1596,7 +1631,7 @@ ApplicationWindow {
         onToggleQueue: showSide("queue")
         // On Now Playing the lyrics button picks its Lyrics page (and back), like Roon.
         onToggleLyrics: {
-            const np = win.nowPlayingOpen ? pageLoader.item : null;
+            const np = win.nowPlayingOpen ? fullView.item : null;
             if (np && np.hasPage && np.hasPage("Lyrics"))
                 np.selectPage(np.current === "Lyrics" ? "Nowplaying" : "Lyrics");
             else
@@ -1605,10 +1640,58 @@ ApplicationWindow {
         onOpenNowPlaying: win.toggleNowPlaying()
     }
 
+    // Now Playing over everything: the player's surface grows into the window, the view fades in on it, and the cover flies
+    // from the player's to the view's.
+    Rectangle {
+        id: growing
+        z: 30
+        visible: win.reveal > 0
+        readonly property real rest: 1 - win.reveal
+        x: player.x * rest
+        y: player.y * rest
+        width: win.width + (player.width - win.width) * rest
+        height: win.height + (player.height - win.height) * rest
+        radius: player.radius * rest
+        color: Style.blend(player.color, Ui.windowSurface, win.reveal)
+        clip: win.reveal < 1
+        Loader {
+            id: fullView
+            x: -growing.x
+            y: -growing.y
+            width: win.width
+            height: win.height
+            active: win.nowPlayingOpen || win.reveal > 0
+            source: Qt.resolvedUrl("routes/NowPlayingRoute.qml")
+            opacity: Math.max(0, (win.reveal - 0.6) / 0.4)
+            enabled: win.nowPlayingOpen
+            focus: win.nowPlayingOpen
+            onLoaded: if (win.nowPlayingOpen) forceActiveFocus()
+        }
+    }
+    CoverArt {
+        id: flight
+        z: 32
+        readonly property Item from: player.art
+        readonly property Item to: fullView.item ? fullView.item.coverItem : null
+        readonly property real k: win.reveal
+        function place(it) { return it ? it.mapToItem(win.contentItem, 0, 0) : Qt.point(0, 0); }
+        readonly property point a: { k; return place(from); }
+        readonly property point b: { k; return place(to); }
+        visible: k > 0 && k < 1 && !!from && !!to && !!player.np.title
+        fade: false
+        imageKey: visible ? to.imageKey : ""
+        requestSize: to ? to.requestSize : 300
+        x: a.x + (b.x - a.x) * k
+        y: a.y + (b.y - a.y) * k
+        width: from && to ? from.width + (to.width - from.width) * k : 0
+        height: width
+        radius: from && to ? width / 2 * (1 - k) + to.radius * k : 0
+    }
+
     function toggleFullScreen() { visibility = visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen; }
     KeyboardShortcutsDialog { id: shortcutsDlg }
     // Roon's search popup (Ctrl+F): the header's field. A window without room for it goes to the Search page.
-    function openSearchPopup() { if (searchPopup.visible) searchPopup.begin(); else if (current.page !== "search") navigate("search", { terms: "" }); else pageLoader.forceActiveFocus(); }
+    function openSearchPopup() { if (nowPlayingOpen) closeNowPlaying(); if (searchPopup.visible) searchPopup.begin(); else if (current.page !== "search") navigate("search", { terms: "" }); else pageLoader.forceActiveFocus(); }
     function openSearchItem(item) {
         switch (item.kind) {
         case "artist": case "composer": openArtist(item.key); break;
@@ -1623,8 +1706,8 @@ ApplicationWindow {
         }
     }
     // The page's own handlers for Roon's "/" (filter) and Ctrl+G (Focus); a page without one leaves the key alone.
-    readonly property bool pageFilters: !!pageLoader.item && typeof pageLoader.item.focusFilter === "function"
-    readonly property bool pageFocuses: !!pageLoader.item && typeof pageLoader.item.toggleFocus === "function"
+    readonly property bool pageFilters: !nowPlayingOpen && !!pageLoader.item && typeof pageLoader.item.focusFilter === "function"
+    readonly property bool pageFocuses: !nowPlayingOpen && !!pageLoader.item && typeof pageLoader.item.toggleFocus === "function"
     Shortcut { sequence: "F11"; onActivated: win.toggleFullScreen() }
     Shortcut { sequence: "Ctrl+,"; onActivated: win.navigate("settings", {}) }
     Shortcut { sequence: "F1"; onActivated: shortcutsDlg.open() }
@@ -1698,8 +1781,8 @@ ApplicationWindow {
     }
     readonly property bool npKeys: nowPlayingOpen && !inOverlay(activeFocusItem)
     Shortcut { sequence: "Esc"; enabled: win.npKeys; onActivated: if (!win.popupShown()) win.closeNowPlaying() }
-    Shortcut { sequence: "Left"; enabled: win.npKeys; onActivated: if (!win.popupShown()) pageLoader.item.step(-1) }
-    Shortcut { sequence: "Right"; enabled: win.npKeys; onActivated: if (!win.popupShown()) pageLoader.item.step(1) }
+    Shortcut { sequence: "Left"; enabled: win.npKeys; onActivated: if (!win.popupShown()) fullView.item.step(-1) }
+    Shortcut { sequence: "Right"; enabled: win.npKeys; onActivated: if (!win.popupShown()) fullView.item.step(1) }
     TrackMenu {
         id: trackMenu
         // What page this menu came from, in Roon's words (docs: Item menus, hint.context), for rows that don't say.
@@ -1916,7 +1999,7 @@ ApplicationWindow {
         id: snackbar
         parent: Overlay.overlay
         x: pane.x + (pane.width - width) / 2
-        y: player.y - height - Style.spacingM
+        y: (win.nowPlayingOpen ? win.height - Style.spacingL : player.y - Style.spacingM) - height
         z: 1000
     }
     Connections {

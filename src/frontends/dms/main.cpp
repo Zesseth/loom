@@ -50,6 +50,9 @@
 #include <cstdio>
 #include <unistd.h>
 
+// What QTest sends a key through (QtGui exports it without a header): true when a Shortcut took it.
+Q_GUI_EXPORT bool qt_sendShortcutOverrideEvent(QObject *o, ulong timestamp, int k, Qt::KeyboardModifiers mods, const QString &text = QString(), bool autorep = false, ushort count = 1);
+
 using namespace loom;
 
 namespace {
@@ -650,7 +653,10 @@ int main(int argc, char **argv)
             });
         }
         for (const QString &k : p.values(QStringLiteral("key"))) {
-            const QStringList at = k.split(QLatin1Char('@'));
+            QStringList at = k.split(QLatin1Char('@'));
+            const bool ctrl = at[0].startsWith(QLatin1String("Ctrl+"));
+            if (ctrl)
+                at[0].remove(0, 5);
             static const QHash<QString, int> keys{{QStringLiteral("Tab"), Qt::Key_Tab}, {QStringLiteral("Backtab"), Qt::Key_Backtab}, {QStringLiteral("Return"), Qt::Key_Return},
                                                   {QStringLiteral("Space"), Qt::Key_Space}, {QStringLiteral("Escape"), Qt::Key_Escape}, {QStringLiteral("Down"), Qt::Key_Down}, {QStringLiteral("Up"), Qt::Key_Up},
                                                   {QStringLiteral("Left"), Qt::Key_Left}, {QStringLiteral("Right"), Qt::Key_Right}};
@@ -661,14 +667,19 @@ int main(int argc, char **argv)
                 key = Qt::Key_A + (at.value(0).at(0).toUpper().unicode() - 'A');
             if (!key)
                 continue;
-            QTimer::singleShot(at.value(1).toInt(), win, [win, key, name = at.value(0)] {
-                qWarning("loom: key %s", qPrintable(name));
-                const Qt::KeyboardModifiers mod = key == Qt::Key_Backtab ? Qt::ShiftModifier : Qt::NoModifier;
+            // Shortcuts only fire in the focused window, and a bare X server gives none.
+            QTimer::singleShot(qMax(0, at.value(1).toInt() - 1500), win, [win] { if (QGuiApplication::focusWindow() != win) win->requestActivate(); });
+            QTimer::singleShot(at.value(1).toInt(), win, [win, key, ctrl, name = k.section(QLatin1Char('@'), 0, 0)] {
+                qWarning("loom: key %s%s", qPrintable(name), QGuiApplication::focusWindow() ? "" : " (window has no focus)");
+                const Qt::KeyboardModifiers mod = ctrl ? Qt::ControlModifier : key == Qt::Key_Backtab ? Qt::ShiftModifier : Qt::NoModifier;
                 const QString text = key == Qt::Key_Space ? QStringLiteral(" ") : (key >= Qt::Key_A && key <= Qt::Key_Z) ? QString(QChar(char16_t(u'a' + (key - Qt::Key_A)))) : QString();
                 if (!win->activeFocusItem()) {   // an off-screen window may never have been activated: do what the compositor would
                     QFocusEvent in(QEvent::FocusIn, Qt::ActiveWindowFocusReason);
                     QCoreApplication::sendEvent(win, &in);
                 }
+                // Shortcuts first, as for a key from the compositor.
+                if (qt_sendShortcutOverrideEvent(win->focusObject() ? win->focusObject() : win, 0, key, mod, text))
+                    return;
                 QKeyEvent press(QEvent::KeyPress, key, mod, text);
                 QKeyEvent release(QEvent::KeyRelease, key, mod, text);
                 QCoreApplication::sendEvent(win, &press);

@@ -5,7 +5,7 @@ import Loom
 import qs.DCommon.Common
 
 ServiceGenrePage {
-    spec: win.current.args.spec || {}
+    spec: win.pageEntry.args.spec || {}
     onOpenAlbum: key => win.openAlbum(key)
     onOpenArtist: key => win.openArtist(key)
     onOpenPlaylist: oid => win.openPlaylist(oid)

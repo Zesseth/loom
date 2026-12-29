@@ -8,8 +8,8 @@ import qs.DCommon.Common
 // A Live Radio section's "More": the whole list, with the section's sort.
 DFlickable {
     id: ra
-    readonly property var a: win.current.args
-    contentHeight: allCol.height + (Style.spacingXL + Style.spacingS)
+    readonly property var a: win.pageEntry.args
+    contentHeight: allCol.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
     Component.onCompleted: Roon.loadList(a.list, a.args || {})
     property string sort: "popularity"

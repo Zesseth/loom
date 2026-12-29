@@ -5,7 +5,7 @@ import Loom
 import qs.DCommon.Common
 
 AlbumGridPage {
-    readonly property string genreName: win.current.args.name || ""
+    readonly property string genreName: win.pageEntry.args.name || ""
     property bool shown: false
     onGenreNameChanged: if (shown) Roon.loadGenreAlbums(genreName)
     Component.onCompleted: { shown = true; Roon.loadGenreAlbums(genreName); }

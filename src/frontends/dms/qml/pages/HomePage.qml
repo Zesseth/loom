@@ -40,7 +40,7 @@ DFlickable {
 
     function openStatsMore(kind) { statsMore.openFor(kind); }
     Component.onCompleted: Roon.loadHome()
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
 
     // Roon's format_profile_stats_time: "5h 43m", "43m" under an hour.

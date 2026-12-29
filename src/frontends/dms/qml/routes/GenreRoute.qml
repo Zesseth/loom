@@ -6,7 +6,7 @@ import qs.DCommon.Common
 
 // Genre pages load from their own args, so back / forward between genres shows the right one.
 GenrePage {
-    name: win.current.args.name || ""
+    name: win.pageEntry.args.name || ""
     onOpenAlbum: key => win.openAlbum(key)
     onOpenArtist: key => win.openArtist(key)
     onOpenGenre: name => win.navigate("genre", { name: name })

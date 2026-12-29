@@ -152,6 +152,7 @@ Item {
     }
 
     DListView {
+        footer: Item { width: 1; height: Ui.pageEndInset }
         id: list
         currentIndex: -1   // no current row: new rows would take the focus from the header's search field (see TablePage)
         HeaderFocus { view: list }

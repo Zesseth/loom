@@ -5,4 +5,4 @@ import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
-ArcMuseDetailPage { block: win.current.args.block || "eq" }
+ArcMuseDetailPage { block: win.pageEntry.args.block || "eq" }

@@ -121,7 +121,7 @@ Item {
         clip: true
         model: visible ? root.model : null
         header: header
-        footer: Item { width: 1; height: (Style.spacingXL + Style.spacingS) }
+        footer: Item { width: 1; height: Style.spacingXL + Style.spacingS + Ui.pageEndInset }
         readonly property int columns: root.kind === "playlists"
             ? (Ui.compact ? 2 : 3) : Math.max(2, Math.floor((width + Style.spacingL) / (Ui.coverCell + Style.spacingL)))
         cellWidth: width / columns
@@ -226,7 +226,7 @@ Item {
         clip: true
         model: visible ? root.model : null
         header: header
-        footer: Item { width: 1; height: (Style.spacingXL + Style.spacingS) }
+        footer: Item { width: 1; height: Style.spacingXL + Style.spacingS + Ui.pageEndInset }
         spacing: Style.spacingXXS
         // Row content sits inside ListRow's 16 px side padding: cover, title, artist, album,
         // then length and ⋯ anchored right.

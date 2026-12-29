@@ -6,7 +6,7 @@ import Loom
 import qs.DCommon.Common
 
 RadioCategoryPage {
-    key: win.current.args.key || ""
+    key: win.pageEntry.args.key || ""
     onOpenStation: row => shellA.openStation(row)
     onOpenCategory: row => shellA.openCategory(row)
     onOpenAll: (list, title, args) => win.navigate("radioall", { list: list, title: title, args: args })

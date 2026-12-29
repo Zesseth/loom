@@ -176,7 +176,7 @@ DFlickable {
     readonly property bool showGenreFilter: service === "qobuz" && activeSection !== "collection"
 
     onActiveSectionChanged: contentY = 0
-    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS) + Ui.pageEndInset
     clip: true
 
     Column {

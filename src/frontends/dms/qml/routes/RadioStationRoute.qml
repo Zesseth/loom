@@ -6,7 +6,7 @@ import Loom
 import qs.DCommon.Common
 
 RadioStationPage {
-    key: win.current.args.key || ""
+    key: win.pageEntry.args.key || ""
     onOpenCategory: row => shellA.openCategory(row)
     onToast: text => snackbar.show(text)
 }
