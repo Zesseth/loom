@@ -12,7 +12,6 @@ LoomPopup {
     id: root
 
     // Compact windows (under 600 dp): a bottom sheet over a scrim instead of a popover at its button.
-    readonly property bool sheet: Ui.compact && !!Overlay.overlay
     function placeSheet() {
         if (!sheet || !parent) return;
         const o = parent.mapFromItem(Overlay.overlay, 0, Overlay.overlay.height - height);

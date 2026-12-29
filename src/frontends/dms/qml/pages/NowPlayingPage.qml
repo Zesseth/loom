@@ -161,15 +161,20 @@ Item {
     readonly property real gap: Style.spacingXL
     readonly property real bodyTop: topInset
     readonly property real avail: width - queueRoom - gutter * 2
-    readonly property real bodyH: height - topInset - gutter
+    readonly property real fullH: height - topInset - gutter
+    // Roon Radio's card sits beside the player where there is room, or gets a strip of its own under everything.
+    readonly property real alertSide: width - queueRoom - Style.spacingXL - colX - colW - Style.spacingL
+    readonly property bool alertBeside: hero && !low && alertSide >= 300
+    readonly property real alertSlot: !alertBeside && npAlerts.implicitHeight > 0 ? npAlerts.implicitHeight + Style.spacingM : 0
+    readonly property real bodyH: fullH - alertSlot
     // A low window: no height for a cover over the track, so it stands beside it.
-    readonly property bool low: bodyH < 560
+    readonly property bool low: fullH < 560
     readonly property real leastCol: 360
     // The page's card fits beside the player.
     readonly property bool split: !low && avail >= leastCol + gap + 360
     // The player's column shows: on its own, or beside the page.
     readonly property bool column: hero || split
-    readonly property real colW: Math.min(avail, clamp(Math.min(bodyH - 344, width * 0.34), leastCol, 720))
+    readonly property real colW: Math.min(avail, clamp(Math.min(fullH - 344, width * 0.34), leastCol, 720))
     readonly property real artRoom: bodyH - heroInfo.implicitHeight - fullControls.implicitHeight - Style.spacingL * 2
     readonly property real colArt: clamp(Math.min(colW, artRoom), 72, 720)
     readonly property real lowCover: clamp(Math.min(bodyH, avail * 0.4), 72, 400)
@@ -193,7 +198,7 @@ Item {
     readonly property real contentX: cardX + pad
     readonly property real contentY: bodyTop + (split ? pad : headerH)
     readonly property real contentW: (split ? cardW : avail) - pad * 2
-    readonly property real contentH: height - gutter - pad - contentY - (split ? 0 : fullControls.implicitHeight + Style.spacingL)
+    readonly property real contentH: height - gutter - alertSlot - pad - contentY - (split ? 0 : fullControls.implicitHeight + Style.spacingL)
     // Text pages grow with very wide windows instead of leaving a small column in a big field.
     readonly property real textScale: clamp(contentW / 900, 1, 1.4)
 
@@ -565,7 +570,7 @@ Item {
         onToggleLyrics: root.toggleLyrics()
         width: root.column ? heroInfo.width : root.avail
         x: root.column ? heroInfo.x : root.gutter
-        y: !root.column ? root.height - root.gutter - implicitHeight : heroInfo.y + heroInfo.implicitHeight + Style.spacingL
+        y: !root.column ? root.height - root.gutter - root.alertSlot - implicitHeight : heroInfo.y + heroInfo.implicitHeight + Style.spacingL
     }
     function toggleLyrics() { selectPage(current === "Lyrics" ? "Nowplaying" : "Lyrics"); }
 
@@ -905,13 +910,10 @@ Item {
         comingUp: true
         suppressBar: Ui.compact && root.queueRoom > 0
         onOpenQueue: root.openQueue()
-        // Never over the transport, volume and zone buttons: beside them where there is room, or right above them.
         readonly property real edge: root.width - root.queueRoom - Style.spacingXL
-        readonly property real sideRoom: edge - fullControls.x - fullControls.width - Style.spacingL
-        readonly property bool beside: root.column && sideRoom >= 300
-        width: Math.min(420, beside ? sideRoom : root.width - root.queueRoom - Style.spacingXL * 2)
-        x: beside ? edge - width : (root.width - root.queueRoom - width) / 2
-        y: (beside || !fullControls.visible ? root.height - Style.spacingXL : fullControls.y - Style.spacingM) - height
+        width: Math.min(420, root.alertBeside ? root.alertSide : root.width - root.queueRoom - root.gutter * 2)
+        x: root.alertBeside ? edge - width : (root.width - root.queueRoom - width) / 2
+        y: root.height - root.gutter - height
     }
 
     // Roon's editorial text pages: an overline, the subject in the display face, the text of the

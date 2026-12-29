@@ -12,7 +12,6 @@ LoomPopup {
     id: root
     readonly property var sp: Roon.signalPath || ({})
     readonly property var endpoints: (sp.endpoints || []).filter(e => e.available !== false)
-    readonly property bool sheet: parent ? parent.width < 600 : false
     // Which stage's "Learn more" is open ("<endpoint id>/<uid>"), one at a time.
     property string learn: ""
     // Endpoints folded shut by their header (only zones with several endpoints can fold).

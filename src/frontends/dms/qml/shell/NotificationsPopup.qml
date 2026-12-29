@@ -13,7 +13,6 @@ LoomPopup {
     readonly property var items: (Roon.coreMessages.items || []).filter(m => !!m.notification)
     // The bell it hangs under; the popup lives in the overlay and is placed from it when it opens.
     property Item anchorItem: null
-    readonly property bool sheet: Ui.compact
     parent: Overlay.overlay
     readonly property real winW: parent ? parent.width : 800
     readonly property real winH: parent ? parent.height : 600

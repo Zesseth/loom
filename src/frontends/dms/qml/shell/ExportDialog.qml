@@ -16,7 +16,7 @@ LoomDialog {
     property var oids: []
     readonly property var info: Roon.exportInfo || ({})
     readonly property var support: Roon.shareSupport || ({})
-    readonly property var sheet: Roon.spreadsheetExport || ({})
+    readonly property var csv: Roon.spreadsheetExport || ({})
     readonly property var run: Roon.exportRun || ({})
     signal toast(string text)
     dialogWidth: 640
@@ -99,11 +99,11 @@ LoomDialog {
         onAct: Roon.muse("spreadsheetExport", root.sheetArgs("excel"))
     }
     LineText {
-        visible: !!root.sheet.format && (root.sheet.loading || !!root.sheet.path || !!root.sheet.failed)
+        visible: !!root.csv.format && (root.csv.loading || !!root.csv.path || !!root.csv.failed)
         width: parent.width
         wrapMode: Text.WrapAnywhere; elide: Text.ElideNone
-        color: root.sheet.failed ? Style.error : Style.onSurfaceVariant
-        text: root.sheet.loading ? "Saving" : root.sheet.failed ? (root.sheet.status || "Export failed to complete.") : root.sheet.path || ""
+        color: root.csv.failed ? Style.error : Style.onSurfaceVariant
+        text: root.csv.loading ? "Saving" : root.csv.failed ? (root.csv.status || "Export failed to complete.") : root.csv.path || ""
     }
     buttons: [ LoomButton { variant: "text"; text: "Done"; onClicked: root.close() } ]
 
