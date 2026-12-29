@@ -203,7 +203,7 @@ Flickable {
     Loader {
         id: skippedLoader
         active: false
-        sourceComponent: DDialog {
+        sourceComponent: LoomDialog {
             id: skippedDlg
             property string filter: ""
             property string sortKey: "path"
@@ -382,7 +382,7 @@ Flickable {
             }
             buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: skippedDlg.close() } ]
             // popup_skipped_path_location: the storage location and the path split into its parts.
-            DDialog {
+            LoomDialog {
                 id: skipPath
                 property var row: null
                 heading: "Path to file"
@@ -836,7 +836,7 @@ Flickable {
                 }
             }
             // Roon's win_confirm_legacy_itunes_remove.
-            DDialog {
+            LoomDialog {
                 id: itunesRemove
                 property var target: null
                 property bool ticked: false
@@ -897,7 +897,7 @@ Flickable {
                 // Roon's help icon (win_show_hidden_help).
                 before: LoomIconButton { iconName: "help"; tooltipText: "Help"; buttonSize: 36; anchors.verticalCenter: parent.verticalCenter; onClicked: hiddenHelp.open() }
             }
-            DDialog {
+            LoomDialog {
                 id: hiddenHelp
                 heading: "Show hidden tracks and albums"
                 LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "Tracks and albums may be hidden manually or because they have been automatically flagged as duplicates. By default, Loom does not display these items. Setting this option to \"Yes\" will cause hidden tracks and albums to be shown." }
@@ -1113,7 +1113,7 @@ Flickable {
                 detail: "Erases Loom's cache on this device. This requires a restart to take effect."
                 trailing: LoomButton { anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; variant: "tonal"; iconName: "delete_sweep"; text: "Clear"; onClicked: clearCacheAsk.open() }
             }
-            DDialog {
+            LoomDialog {
                 id: clearCacheAsk
                 heading: "Clear local cache"
                 LineText { width: parent.width; text: "Loom must restart in order to clear the local cache."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
@@ -1386,7 +1386,7 @@ Flickable {
                     LineText { id: updLabel; anchors.left: radio.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.pixelSize: Style.fontSizeLarge; wrapMode: Text.WordWrap; maximumLineCount: 2 }
                 }
             }
-            DDialog {
+            LoomDialog {
                 id: changeLogDlg
                 dialogWidth: 560
                 readonly property string log: serverCard.up.changeLog || ""
@@ -1632,7 +1632,7 @@ Flickable {
                     }
                 }
                 ClipboardHelper { id: clip }
-                DDialog {
+                LoomDialog {
                     id: arcCopied
                     heading: "Diagnostics data"
                     LineText { text: "Copied to clipboard" }
@@ -1865,7 +1865,7 @@ Flickable {
                     trailing: LoomButton { buttonHeight: Style.buttonHeightXS; variant: "tonal"; iconName: "content_copy"; text: "Copy link"; onClicked: { webClip.copy(Roon.webDisplayUrl); webCopied.open(); } }
                 }
                 ClipboardHelper { id: webClip }
-                DDialog {
+                LoomDialog {
                     id: webCopied
                     heading: "URL"
                     LineText { text: "Copied to clipboard" }
@@ -1932,7 +1932,7 @@ Flickable {
                     }
                 }
                 // The account dialog of a service that has one: quality, library sync, scrobbling Live Radio, on / off, retry, log out.
-                DDialog {
+                LoomDialog {
                     id: serviceDlg
                     property string sid: ""
                     readonly property var s: (Roon.serviceLogins || []).find(x => x.id === sid) || ({})

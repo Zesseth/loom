@@ -7,9 +7,8 @@ import qs.DCommon.Common
 // Roon's Manage Tags for the open album (or, target "genre", the open genre page): every tag
 // with a check for the ones it has (smart tags fill themselves, so they're read-only), plus
 // "New tag". M3E menu surface.
-Popup {
+LoomPopup {
     id: root
-    focus: true
     property string target: "album"
     property string kind: ""   // "" = the open album/target page
     property string oid: ""
@@ -21,18 +20,9 @@ Popup {
     width: 320
     height: Math.min(480, content.implicitHeight + padding * 2)
     padding: Style.spacingS
-    margins: Style.spacingS
-    background: Rectangle {
-        color: Theme.surfaceContainerLow
-        radius: Style.cornerRadiusL
-        border.width: 1
-        border.color: Theme.withAlpha(Theme.outlineVariant, 0.5)
-    }
     onAboutToShow: forQueue ? Roon.loadTagsForQueue(scope) : oids.length > 0 ? Roon.muse("loadTagsFor", { kind: kind, oids: oids }) : kind ? Roon.loadTagsFor(kind, oid) : (target && target !== "album" ? Roon.loadTagsFor(target, "") : Roon.loadTags())
 
     contentItem: Column {
-        Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         id: content
         spacing: Style.spacingS
         LineText { leftPadding: Style.spacingS; topPadding: Style.spacingXS; text: "Manage tags"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
@@ -47,32 +37,13 @@ Popup {
         }
         DSearchField { id: tagFilter; width: parent.width; placeholderText: "Filter" }
         // New tag: type a name, Enter or Add creates it and tags the target.
-        Rectangle {
+        Row {
             visible: !root.forQueue
             width: parent.width
-            height: visible ? 44 : 0
-            radius: Style.cornerRadiusS
-            color: Theme.surfaceContainerHighest
-            TextInput {
-                id: newTag
-                anchors.left: parent.left
-                anchors.right: addButton.left
-                anchors.leftMargin: Style.spacingM
-                anchors.verticalCenter: parent.verticalCenter
-                font.family: Theme.fontFamily
-                font.pixelSize: Style.fontSizeMedium
-                color: Theme.onSurface
-                clip: true
-                onAccepted: addButton.clicked()
-                LineText {
-                    visible: !newTag.text && !newTag.activeFocus
-                    text: "New tag"
-                    color: Theme.onSurfaceVariant
-                }
-            }
+            spacing: Style.spacingXS
+            LoomTextField { id: newTag; width: parent.width - addButton.width - parent.spacing; placeholderText: "New tag"; onAccepted: addButton.clicked() }
             LoomIconButton {
                 id: addButton
-                anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 iconName: "add"
                 enabled: newTag.text.trim() !== ""

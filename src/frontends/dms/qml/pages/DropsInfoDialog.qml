@@ -4,7 +4,7 @@ import qs.DCommon.Common
 
 // Roon's Drops info dialog (dialog_drops_info), from "Shared by": Roon's texts,
 // and its Close button (Roon's "Get Drops" store link is not offered). No Core call.
-DDialog {
+LoomDialog {
     id: root
     heading: "Drops"
     dialogWidth: 420

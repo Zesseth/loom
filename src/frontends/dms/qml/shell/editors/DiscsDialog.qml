@@ -7,7 +7,7 @@ import qs.DCommon.Common
 // "Linked album"), dialog_edit_disc ("Disc N": identified or not, "Or edit manually", title, year, artwork, Revert edits) and
 // dialog_identify_disc ("Identify disc N of M": suggestions, search, "Use file tag info"). Edits are kept by the album editor and
 // go out with its Save (editSave {discs}).
-DDialog {
+LoomDialog {
     id: root
     property var edits: ({})
     signal edited(int mediaNumber, var edit)
@@ -64,7 +64,7 @@ DDialog {
     buttons: [ LoomButton { variant: "filled"; text: "Done"; onClicked: root.close() } ]
 
     // --- dialog_edit_disc ------------------------------------------------------------------------
-    DDialog {
+    LoomDialog {
         id: disc
         property var d: ({})
         property var e: ({})
@@ -114,7 +114,7 @@ DDialog {
     }
 
     // --- dialog_identify_disc ----------------------------------------------------------------------
-    DDialog {
+    LoomDialog {
         id: ident
         property var d: ({})
         readonly property var idf: Roon.identify || ({})

@@ -7,8 +7,7 @@ import qs.DCommon.Common
 
 // Roon's playlist actions, shared by My Playlists, the rail and a playlist page:
 // "Create playlist" (popup_create_playlist: name, Cancel / Create), "Edit playlist"
-// (rename, with Delete), the delete confirmation in Roon's words, and a playlist's ⋯
-// menu (header with cover, name and track count; Edit..., Delete playlist).
+// (rename, with Delete) and the delete confirmation in Roon's words.
 // The calls themselves are Roon.createPlaylist / renamePlaylist / deletePlaylist.
 Item {
     id: root
@@ -85,85 +84,40 @@ Item {
     property var subject: ({})
 
     // --- shared pieces -------------------------------------------------------------------
-    component Dialog_: Popup {
-        modal: true
-        parent: Overlay.overlay
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(480, parent ? parent.width - 48 : 480)
-        padding: Style.spacingXL
-        background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
-        Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
-        enter: Transition {
-            ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
-                NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
-            }
-        }
-        exit: Transition {
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
-        }
-    }
-    component NameField: Rectangle {
-        property alias input: field
-        property alias text: field.text
-        signal accepted
+    component NameField: LoomTextField {
         width: parent ? parent.width : 0
-        height: 48
-        radius: Style.cornerRadiusXS
-        color: Theme.surfaceContainerHighest
-        border.width: field.activeFocus ? 2 : 0
-        border.color: Theme.primary
-        TextInput {
-            id: field
-            anchors.fill: parent
-            anchors.leftMargin: Style.spacingL
-            anchors.rightMargin: Style.spacingL
-            verticalAlignment: TextInput.AlignVCenter
-            font.family: Theme.fontFamily
-            font.pixelSize: Style.fontSizeLarge
-            color: Theme.onSurface
-            selectByMouse: true
-            selectionColor: Theme.primaryContainer
-            selectedTextColor: Theme.onPrimaryContainer
-            clip: true
-            onAccepted: parent.accepted()
-        }
     }
 
     // --- Create playlist -----------------------------------------------------------------
-    Dialog_ {
+    LoomDialog {
         id: createDialog
-        onOpened: createName.input.forceActiveFocus()
+        dialogWidth: 480
+        onOpened: createName.forceActiveFocus()
         function create() {
             if (createName.text.trim() === "")
                 return;
             Roon.createPlaylist(createName.text.trim());
             close();
         }
-        contentItem: Column {
-            Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: Style.spacingL
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Create playlist"; font.pixelSize: Style.fontSizeXXLarge }
-            Column {
-                width: parent.width
-                spacing: Style.spacingXS
-                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                NameField { id: createName; onAccepted: createDialog.create() }
-            }
-            Row {
-                anchors.right: parent.right
-                spacing: Style.spacingS
-                LoomButton { variant: "text"; text: "Cancel"; onClicked: createDialog.close() }
-                LoomButton { variant: "text"; text: "Create"; enabled: createName.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: createDialog.create() }
-            }
+        heading: "Create playlist"
+        bodySpacing: Style.spacingL
+        Column {
+            width: parent.width
+            spacing: Style.spacingXS
+            LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            NameField { id: createName; onAccepted: createDialog.create() }
         }
+        buttons: [
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: createDialog.close() },
+            LoomButton { variant: "text"; text: "Create"; enabled: createName.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: createDialog.create() }
+        ]
     }
 
     // --- Edit playlist (name, owner/shared, folder, Delete) --------------------------------
-    Dialog_ {
+    LoomDialog {
         id: editDialog
-        onOpened: { editName.input.forceActiveFocus(); editName.input.selectAll(); }
+        dialogWidth: 480
+        onOpened: { editName.forceActiveFocus(); editName.selectAll(); }
         readonly property bool nameChanged: editName.text.trim() !== "" && editName.text.trim() !== (root.subject.title || "")
         readonly property bool ownerChanged: Roon.features.playlistTools && root.editOwner !== (root.subject.owner || "")
         readonly property bool folderChanged: root.editFolder !== (root.subject.folderId || "")
@@ -177,115 +131,104 @@ Item {
                 Roon.movePlaylist(root.subject.oid, root.editFolder);
             close();
         }
-        contentItem: Column {
-            Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: Style.spacingL
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Edit playlist"; font.pixelSize: Style.fontSizeXXLarge }
-            Column {
+        heading: "Edit playlist"
+        bodySpacing: Style.spacingL
+        Column {
+            width: parent.width
+            spacing: Style.spacingXS
+            LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            NameField { id: editName; onAccepted: editDialog.save() }
+        }
+        Column {
+            visible: Roon.features.playlistTools
+            width: parent.width
+            spacing: Style.spacingXS
+            LineText { text: "Owner"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            Flow {
                 width: parent.width
-                spacing: Style.spacingXS
-                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                NameField { id: editName; onAccepted: editDialog.save() }
-            }
-            Column {
-                visible: Roon.features.playlistTools
-                width: parent.width
-                spacing: Style.spacingXS
-                LineText { text: "Owner"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                Flow {
-                    width: parent.width
-                    spacing: Style.spacingS
-                    DChip {
-                        text: "Shared (all profiles)"
-                        selected: root.editOwner === ""
-                        onClicked: root.editOwner = ""
+                spacing: Style.spacingS
+                DChip {
+                    text: "Shared (all profiles)"
+                    selected: root.editOwner === ""
+                    onClicked: root.editOwner = ""
+                }
+                Repeater {
+                    model: Roon.profiles || []
+                    delegate: DChip {
+                        required property var modelData
+                        text: modelData.name || ""
+                        selected: root.editOwner === String(modelData.oid || modelData.id || "")
+                        onClicked: root.editOwner = String(modelData.oid || modelData.id || "")
                     }
-                    Repeater {
-                        model: Roon.profiles || []
-                        delegate: DChip {
-                            required property var modelData
-                            text: modelData.name || ""
-                            selected: root.editOwner === String(modelData.oid || modelData.id || "")
-                            onClicked: root.editOwner = String(modelData.oid || modelData.id || "")
-                        }
-                    }
-                }
-            }
-            Column {
-                visible: root.customFolders().length > 0
-                width: parent.width
-                spacing: Style.spacingXS
-                LineText { text: "Folder"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                Flow {
-                    width: parent.width
-                    spacing: Style.spacingS
-                    DChip {
-                        text: "My Playlists"
-                        selected: root.editFolder === ""
-                        onClicked: root.editFolder = ""
-                    }
-                    Repeater {
-                        model: root.customFolders()
-                        delegate: DChip {
-                            required property var modelData
-                            text: modelData.name || ""
-                            selected: root.editFolder === modelData.id
-                            onClicked: root.editFolder = modelData.id
-                        }
-                    }
-                }
-            }
-            // Roon's "Playlist image" (Add / Change / Remove image) and, for a read-only service playlist, the
-            // note and "Save a local copy" (playlistExtras for the open playlist).
-            Column {
-                readonly property var ex: Roon.playlistExtras || ({})
-                readonly property bool mine: String(ex.oid || "") === String(root.subject.oid || "")
-                visible: mine
-                width: parent.width
-                spacing: Style.spacingXS
-                LineText { visible: !!parent.ex.supportsCover; text: "Playlist image"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                Row {
-                    visible: !!parent.ex.supportsCover && !parent.ex.readOnly
-                    spacing: Style.spacingS
-                    LoomButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: parent.parent.ex.hasCustomCover ? "Change image" : "Add image"; onClicked: if (!Ui.sandboxed) playlistCoverFile.open() }
-                    LoomButton { visible: !!parent.parent.ex.hasCustomCover; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove image"; onClicked: Roon.muse("playlistCover", { oid: root.subject.oid, remove: true }) }
-                }
-                LineText { visible: !!parent.ex.coverError; width: parent.width; text: parent.ex.coverError || ""; color: Theme.error; wrapMode: Text.WordWrap }
-                LineText { visible: !!parent.ex.readOnlyNote; width: parent.width; text: parent.ex.readOnlyNote || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap }
-                LoomButton { visible: !!parent.ex.readOnly; variant: "tonal"; text: "Save a local copy"; onClicked: { Roon.muse("clonePlaylistToLocal", { oid: root.subject.oid }); editDialog.close(); } }
-                FileDialog {
-                    id: playlistCoverFile
-                    nameFilters: ["Images (*.png *.jpg *.jpeg)"]
-                    onAccepted: Roon.muse("playlistCover", { oid: root.subject.oid, path: selectedFile.toString().replace(/^file:\/\//, "") })
-                }
-            }
-            Item {
-                width: parent.width
-                height: Style.buttonHeightS
-                LoomButton {
-                    visible: !!root.subject.deletable
-                    variant: "text"
-                    text: "Delete playlist"
-                    anchors.left: parent.left
-                    anchors.leftMargin: -Style.spacingL   // text button: the label lines up with the text above
-                    onClicked: { editDialog.close(); deleteDialog.open(); }
-                }
-                Row {
-                    anchors.right: parent.right
-                    spacing: Style.spacingS
-                    LoomButton { variant: "text"; text: "Cancel"; onClicked: editDialog.close() }
-                    LoomButton { variant: "text"; text: "Save"; enabled: editDialog.changed; opacity: enabled ? 1 : 0.38; onClicked: editDialog.save() }
                 }
             }
         }
+        Column {
+            visible: root.customFolders().length > 0
+            width: parent.width
+            spacing: Style.spacingXS
+            LineText { text: "Folder"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            Flow {
+                width: parent.width
+                spacing: Style.spacingS
+                DChip {
+                    text: "My Playlists"
+                    selected: root.editFolder === ""
+                    onClicked: root.editFolder = ""
+                }
+                Repeater {
+                    model: root.customFolders()
+                    delegate: DChip {
+                        required property var modelData
+                        text: modelData.name || ""
+                        selected: root.editFolder === modelData.id
+                        onClicked: root.editFolder = modelData.id
+                    }
+                }
+            }
+        }
+        // Roon's "Playlist image" (Add / Change / Remove image) and, for a read-only service playlist, the
+        // note and "Save a local copy" (playlistExtras for the open playlist).
+        Column {
+            readonly property var ex: Roon.playlistExtras || ({})
+            readonly property bool mine: String(ex.oid || "") === String(root.subject.oid || "")
+            visible: mine
+            width: parent.width
+            spacing: Style.spacingXS
+            LineText { visible: !!parent.ex.supportsCover; text: "Playlist image"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            Row {
+                visible: !!parent.ex.supportsCover && !parent.ex.readOnly
+                spacing: Style.spacingS
+                LoomButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: parent.parent.ex.hasCustomCover ? "Change image" : "Add image"; onClicked: if (!Ui.sandboxed) playlistCoverFile.open() }
+                LoomButton { visible: !!parent.parent.ex.hasCustomCover; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove image"; onClicked: Roon.muse("playlistCover", { oid: root.subject.oid, remove: true }) }
+            }
+            LineText { visible: !!parent.ex.coverError; width: parent.width; text: parent.ex.coverError || ""; color: Theme.error; wrapMode: Text.WordWrap }
+            LineText { visible: !!parent.ex.readOnlyNote; width: parent.width; text: parent.ex.readOnlyNote || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap }
+            LoomButton { visible: !!parent.ex.readOnly; variant: "tonal"; text: "Save a local copy"; onClicked: { Roon.muse("clonePlaylistToLocal", { oid: root.subject.oid }); editDialog.close(); } }
+            FileDialog {
+                id: playlistCoverFile
+                nameFilters: ["Images (*.png *.jpg *.jpeg)"]
+                onAccepted: Roon.muse("playlistCover", { oid: root.subject.oid, path: selectedFile.toString().replace(/^file:\/\//, "") })
+            }
+        }
+        buttons: [
+            LoomButton {
+                    visible: !!root.subject.deletable
+                    variant: "text"
+                    text: "Delete playlist"
+                    onClicked: { editDialog.close(); deleteDialog.open(); }
+                },
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: editDialog.close() },
+            LoomButton { variant: "text"; text: "Save"; enabled: editDialog.changed; opacity: enabled ? 1 : 0.38; onClicked: editDialog.save() }
+        ]
     }
 
     // --- New / Rename folder -------------------------------------------------------------
-    Dialog_ {
+    LoomDialog {
         id: folderDialog
+        dialogWidth: 480
         property string problem: ""
-        onOpened: { problem = ""; folderWatch.disarm(); folderName.input.forceActiveFocus(); folderName.input.selectAll(); }
+        onOpened: { problem = ""; folderWatch.disarm(); folderName.forceActiveFocus(); folderName.selectAll(); }
         function save() {
             const n = folderName.text.trim();
             if (n === "") return;
@@ -303,76 +246,66 @@ Item {
             id: folderWatch
             onGot: (ok, text) => { if (ok) folderDialog.close(); else folderDialog.problem = text; }
         }
-        contentItem: Column {
-            Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: Style.spacingL
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: root.folderEditId !== "" ? "Rename folder" : "New folder"; font.pixelSize: Style.fontSizeXXLarge }
-            // The folder's path (path_arrow): Playlists > ... > the folder, or "New Folder" for a new one.
-            Flow {
-                width: parent.width
-                spacing: Style.spacingXS
-                Repeater {
-                    model: root.folderPath().concat([root.folderEditId !== "" ? (folderName.text || "") : "New Folder"])
-                    delegate: Row {
-                        required property string modelData
-                        required property int index
-                        spacing: Style.spacingXS
-                        DIcon { visible: index > 0; name: "chevron_right"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                        LineText { text: modelData; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                    }
+        heading: root.folderEditId !== "" ? "Rename folder" : "New folder"
+        bodySpacing: Style.spacingL
+        // The folder's path (path_arrow): Playlists > ... > the folder, or "New Folder" for a new one.
+        Flow {
+            width: parent.width
+            spacing: Style.spacingXS
+            Repeater {
+                model: root.folderPath().concat([root.folderEditId !== "" ? (folderName.text || "") : "New Folder"])
+                delegate: Row {
+                    required property string modelData
+                    required property int index
+                    spacing: Style.spacingXS
+                    DIcon { visible: index > 0; name: "chevron_right"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { text: modelData; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
-            Column {
-                width: parent.width
-                spacing: Style.spacingXS
-                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                NameField { id: folderName; onAccepted: folderDialog.save() }
-            }
-            LineText { visible: folderDialog.problem !== ""; width: parent.width; text: folderDialog.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            Row {
-                anchors.right: parent.right
-                spacing: Style.spacingS
-                LoomButton { variant: "text"; text: "Cancel"; onClicked: folderDialog.close() }
-                LoomButton { variant: "text"; text: root.folderEditId !== "" ? "Save" : "Create"; enabled: folderName.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: folderDialog.save() }
-            }
         }
+        Column {
+            width: parent.width
+            spacing: Style.spacingXS
+            LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            NameField { id: folderName; onAccepted: folderDialog.save() }
+        }
+        LineText { visible: folderDialog.problem !== ""; width: parent.width; text: folderDialog.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        buttons: [
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: folderDialog.close() },
+            LoomButton { variant: "text"; text: root.folderEditId !== "" ? "Save" : "Create"; enabled: folderName.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: folderDialog.save() }
+        ]
     }
 
     // --- Move or copy a playlist (dialog_playlist_folder_browser) -------------------------
-    Dialog_ {
+    LoomDialog {
         id: moveDialog
-        contentItem: Column {
-            Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: Style.spacingL
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: root.moveMode === "copy" ? "Copy playlist" : "Move playlist"; font.pixelSize: Style.fontSizeXXLarge }
-            LineText {
-                width: parent.width
-                color: Theme.onSurfaceVariant
-                wrapMode: Text.WordWrap
-                elide: Text.ElideNone
-                text: "Choose a folder for \"" + (root.subject.title || "") + "\"."
-            }
-            // The copy's name (a smart playlist can only be moved).
-            Column {
-                visible: root.moveMode === "copy"
-                width: parent.width
-                spacing: Style.spacingXS
-                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                NameField { id: copyName }
-            }
-            LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "create_new_folder"; text: "New folder"; onClicked: { moveDialog.close(); root.newFolder(root.moveTarget); } }
-            FolderTree {
-                width: parent.width
-                selected: root.moveTarget
-                onPicked: id => root.moveTarget = id
-            }
-            Row {
-                anchors.right: parent.right
-                spacing: Style.spacingS
-                LoomButton { variant: "text"; text: "Cancel"; onClicked: moveDialog.close() }
-                LoomButton {
+        dialogWidth: 480
+        heading: root.moveMode === "copy" ? "Copy playlist" : "Move playlist"
+        bodySpacing: Style.spacingL
+        LineText {
+            width: parent.width
+            color: Theme.onSurfaceVariant
+            wrapMode: Text.WordWrap
+            elide: Text.ElideNone
+            text: "Choose a folder for \"" + (root.subject.title || "") + "\"."
+        }
+        // The copy's name (a smart playlist can only be moved).
+        Column {
+            visible: root.moveMode === "copy"
+            width: parent.width
+            spacing: Style.spacingXS
+            LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            NameField { id: copyName }
+        }
+        LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "create_new_folder"; text: "New folder"; onClicked: { moveDialog.close(); root.newFolder(root.moveTarget); } }
+        FolderTree {
+            width: parent.width
+            selected: root.moveTarget
+            onPicked: id => root.moveTarget = id
+        }
+        buttons: [
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: moveDialog.close() },
+            LoomButton {
                     variant: "filled"
                     text: root.moveMode === "copy" ? "Copy here" : "Move here"
                     enabled: root.moveMode === "copy" ? copyName.text.trim() !== "" : root.moveTarget !== (root.subject.folderId || "")
@@ -382,82 +315,77 @@ Item {
                         moveDialog.close();
                     }
                 }
-            }
-        }
+        ]
     }
 
     // --- New Smart Playlist picker (Roon: Tracks or Albums) ------------------------------
-    Dialog_ {
+    LoomDialog {
         id: smartPickerDialog
-        contentItem: Column {
-            Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: Style.spacingL
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "New Smart Playlist"; font.pixelSize: Style.fontSizeXXLarge }
-            LineText {
-                width: parent.width
-                color: Theme.onSurfaceVariant
-                wrapMode: Text.WordWrap
-                elide: Text.ElideNone
-                text: root.smartMode === "pick"
-                    ? "Smart Playlists can be made from tracks or albums. Pick one to get started."
-                    : "Tracks matching these criteria will automatically stay in this playlist."
+        dialogWidth: 480
+        heading: "New Smart Playlist"
+        bodySpacing: Style.spacingL
+        LineText {
+            width: parent.width
+            color: Theme.onSurfaceVariant
+            wrapMode: Text.WordWrap
+            elide: Text.ElideNone
+            text: root.smartMode === "pick"
+                ? "Smart Playlists can be made from tracks or albums. Pick one to get started."
+                : "Tracks matching these criteria will automatically stay in this playlist."
+        }
+        Column {
+            visible: root.smartMode === "pick"
+            width: parent.width
+            spacing: 2
+            ListRow {
+                width: parent.width; height: Math.max(72, spAlbIcText.implicitHeight + Style.spacingM * 2); first: true; restColor: Theme.surfaceContainerLow
+                onClicked: { smartPickerDialog.close(); root.openAlbumsFocus(); }
+                DIcon { id: spAlbIc; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "album"; color: Theme.primary }
+                Column {
+                    id: spAlbIcText
+                    anchors.left: spAlbIc.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    LineText { width: parent.width; text: "Albums"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
+                    // wraps in a narrow dialog instead of running past the row's edge
+                    LineText { width: parent.width; text: "Open My Albums Focus to build criteria and save a Smart Playlist."; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                }
+            }
+            ListRow {
+                width: parent.width; height: Math.max(72, spTrkIcText.implicitHeight + Style.spacingM * 2); last: true; restColor: Theme.surfaceContainerLow
+                onClicked: { root.smartMode = "tracks"; smartTrackName.forceActiveFocus(); }
+                DIcon { id: spTrkIc; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "music_note"; color: Theme.primary }
+                Column {
+                    id: spTrkIcText
+                    anchors.left: spTrkIc.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    LineText { width: parent.width; text: "Tracks"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
+                    // wraps in a narrow dialog instead of running past the row's edge
+                    LineText { width: parent.width; text: "Create a dynamic track playlist from favourites or a text filter."; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                }
+            }
+        }
+        Column {
+            visible: root.smartMode === "tracks"
+            width: parent.width
+            spacing: Style.spacingM
+            Column {
+                width: parent.width; spacing: Style.spacingXS
+                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                NameField { id: smartTrackName }
             }
             Column {
-                visible: root.smartMode === "pick"
-                width: parent.width
-                spacing: 2
-                ListRow {
-                    width: parent.width; height: Math.max(72, spAlbIcText.implicitHeight + Style.spacingM * 2); first: true; restColor: Theme.surfaceContainerLow
-                    onClicked: { smartPickerDialog.close(); root.openAlbumsFocus(); }
-                    DIcon { id: spAlbIc; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "album"; color: Theme.primary }
-                    Column {
-                        id: spAlbIcText
-                        anchors.left: spAlbIc.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        LineText { width: parent.width; text: "Albums"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
-                        // wraps in a narrow dialog instead of running past the row's edge
-                        LineText { width: parent.width; text: "Open My Albums Focus to build criteria and save a Smart Playlist."; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                    }
-                }
-                ListRow {
-                    width: parent.width; height: Math.max(72, spTrkIcText.implicitHeight + Style.spacingM * 2); last: true; restColor: Theme.surfaceContainerLow
-                    onClicked: { root.smartMode = "tracks"; smartTrackName.input.forceActiveFocus(); }
-                    DIcon { id: spTrkIc; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "music_note"; color: Theme.primary }
-                    Column {
-                        id: spTrkIcText
-                        anchors.left: spTrkIc.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        LineText { width: parent.width; text: "Tracks"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
-                        // wraps in a narrow dialog instead of running past the row's edge
-                        LineText { width: parent.width; text: "Create a dynamic track playlist from favourites or a text filter."; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                    }
-                }
+                width: parent.width; spacing: Style.spacingXS
+                LineText { text: "Text filter (optional)"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                NameField { id: smartTrackFilter }
             }
-            Column {
-                visible: root.smartMode === "tracks"
-                width: parent.width
-                spacing: Style.spacingM
-                Column {
-                    width: parent.width; spacing: Style.spacingXS
-                    LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                    NameField { id: smartTrackName }
-                }
-                Column {
-                    width: parent.width; spacing: Style.spacingXS
-                    LineText { text: "Text filter (optional)"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                    NameField { id: smartTrackFilter }
-                }
-                ListRow {
-                    width: parent.width; height: 56; first: true; last: true; restColor: Theme.surfaceContainerLow
-                    onClicked: root.smartTrackFavs = !root.smartTrackFavs
-                    LineText { anchors.verticalCenter: parent.verticalCenter; text: "Favourites only" }
-                    DToggle { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; checked: root.smartTrackFavs; onToggled: on => root.smartTrackFavs = on }
-                }
+            ListRow {
+                width: parent.width; height: 56; first: true; last: true; restColor: Theme.surfaceContainerLow
+                onClicked: root.smartTrackFavs = !root.smartTrackFavs
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Favourites only" }
+                DToggle { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; checked: root.smartTrackFavs; onToggled: on => root.smartTrackFavs = on }
             }
-            Row {
-                anchors.right: parent.right
-                spacing: Style.spacingS
-                LoomButton { variant: "text"; text: root.smartMode === "tracks" ? "Back" : "Cancel"; onClicked: root.smartMode === "tracks" ? (root.smartMode = "pick") : smartPickerDialog.close() }
-                LoomButton {
+        }
+        buttons: [
+            LoomButton { variant: "text"; text: root.smartMode === "tracks" ? "Back" : "Cancel"; onClicked: root.smartMode === "tracks" ? (root.smartMode = "pick") : smartPickerDialog.close() },
+            LoomButton {
                     visible: root.smartMode === "tracks"
                     text: "Create"
                     enabled: smartTrackName.text.trim() !== ""
@@ -466,32 +394,26 @@ Item {
                         smartPickerDialog.close();
                     }
                 }
-            }
-        }
+        ]
     }
 
     // --- Delete confirmation (Roon's text) -----------------------------------------------
-    Dialog_ {
+    LoomDialog {
         id: deleteDialog
-        contentItem: Column {
-            Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: Style.spacingL
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Delete playlist"; font.pixelSize: Style.fontSizeXXLarge }
-            LineText {
-                width: parent.width
-                wrapMode: Text.Wrap
-                elide: Text.ElideNone
-                color: Theme.onSurfaceVariant
-                // Roon's text (its stray capital in "Permanently" left out).
-                text: "Are you sure you want to delete the playlist \"" + (root.subject.title || "") + "\"? Playlists from your hard drive will be permanently deleted. Playlists from streaming services will be removed from that service."
-            }
-            Row {
-                anchors.right: parent.right
-                spacing: Style.spacingS
-                LoomButton { variant: "text"; text: "Cancel"; onClicked: deleteDialog.close() }
-                LoomButton { variant: "text"; text: "Delete"; onClicked: { Roon.deletePlaylist(root.subject.oid); deleteDialog.close(); } }
-            }
+        dialogWidth: 480
+        heading: "Delete playlist"
+        bodySpacing: Style.spacingL
+        LineText {
+            width: parent.width
+            wrapMode: Text.Wrap
+            elide: Text.ElideNone
+            color: Theme.onSurfaceVariant
+            // Roon's text (its stray capital in "Permanently" left out).
+            text: "Are you sure you want to delete the playlist \"" + (root.subject.title || "") + "\"? Playlists from your hard drive will be permanently deleted. Playlists from streaming services will be removed from that service."
         }
+        buttons: [
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: deleteDialog.close() },
+            LoomButton { variant: "text"; text: "Delete"; onClicked: { Roon.deletePlaylist(root.subject.oid); deleteDialog.close(); } }
+        ]
     }
 }

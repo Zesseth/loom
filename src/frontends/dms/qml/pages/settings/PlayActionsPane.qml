@@ -43,7 +43,7 @@ Column {
         }
     }
 
-    DDialog {
+    LoomDialog {
         id: custom
         property string catId
         readonly property var cat: root.cats.find(c => c.id === catId) || null

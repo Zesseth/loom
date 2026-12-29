@@ -5,9 +5,13 @@ import qs.DCommon.Common
 
 // Lyrics, credits or file info ("View file info…" / "View TIDAL info…") of one track, in an M3
 // modal side sheet (max 400 wide).
-Popup {
+LoomPopup {
     id: root
-    focus: true
+    modal: true
+    placesItself: true
+    margins: 0
+    surfaceRadius: Style.cornerRadiusL
+    rightRadius: 0
     readonly property var s: Roon.trackSheet
     signal openArtist(string key)
     // Roon's lyrics text size and the credits' "Sort by" (Name / Role).
@@ -30,22 +34,16 @@ Popup {
         }
         return out;
     }
-    modal: true
-    dim: true
     onClosed: if (Roon.trackSheet && Roon.trackSheet.kind) Roon.setTrackSheet({})
     x: parent.width - width
     y: 0
     width: Math.min(400, parent.width)
     height: parent.height
     padding: Style.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerLow; topLeftRadius: Style.cornerRadiusL; bottomLeftRadius: Style.cornerRadiusL }
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
     enter: Transition { NumberAnimation { property: "x"; from: root.parent.width; to: root.parent.width - root.width; duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
     exit: Transition { NumberAnimation { property: "x"; to: root.parent.width; duration: Style.expressiveDurations.expressiveFastEffects } }
 
     contentItem: Flickable {
-        Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         id: flick
         clip: true
         contentHeight: body.height
@@ -262,7 +260,7 @@ Popup {
         }
     }
     // Roon's "File tags" (dialog_file_tags): the file's own tags.
-    DDialog {
+    LoomDialog {
         id: fileTags
         heading: "File tags"
         dialogWidth: 440

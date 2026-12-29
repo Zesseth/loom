@@ -13,7 +13,7 @@ import qs.DCommon.Common
 //   result    "Some tracks were not deleted" with each failure, from deleteResult
 // A preview with no local files (counts.local == 0) is the streaming "Remove from library": one
 // step, one button. Cancel, No and closing the dialog tell loomd to drop the list (clearDeletePreview).
-DDialog {
+LoomDialog {
     id: root
     readonly property var p: Roon.deletePreview || ({})
     readonly property var counts: p.counts || ({})

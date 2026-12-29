@@ -6,7 +6,7 @@ import qs.DCommon.Common
 // settings' "DEVICE INFO": the device name, "Serial number" (Songcast Direct), "Version", "RAAT SDK
 // version", the Songcast Direct facts, Devialet's firmware note and network line, and "Configure
 // device" when the device has a web page (audioDevices[].deviceInfo).
-DDialog {
+LoomDialog {
     id: root
     property var device: ({})
     readonly property var info: device.deviceInfo || ({})

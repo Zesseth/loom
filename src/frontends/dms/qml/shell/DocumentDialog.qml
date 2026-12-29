@@ -5,7 +5,7 @@ import qs.DCommon.Common
 
 // Roon's document picker (popup_document_picker): the album's PDFs and other files, each row with
 // its file name and relative path (or title and subtitle) and "Open file" (the Core's auxfile URL).
-DDialog {
+LoomDialog {
     id: root
     property var documents: []
     heading: documents.length === 1 ? "1 PDF" : documents.length + " PDFs"

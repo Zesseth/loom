@@ -7,7 +7,7 @@ import qs.DCommon.Common
 // Roon's win_albumizer "Edit track grouping" (correction.broo) and its dialogs: add tracks, find missing tracks, merge discs,
 // move tracks, confirm fix duplicates, the renumber warning, and the File tags dialog of a row. begin({albums} | {tracks})
 // sends albumizerStart; the whole state is the `albumizer` prop (discs are named by their media number, tracks by oid).
-DDialog {
+LoomDialog {
     id: root
     readonly property var az: Roon.albumizer || ({})
     readonly property var discs: az.discs || []
@@ -152,10 +152,10 @@ DDialog {
         onConfirmed: { Roon.muse("albumizerRemoveDiscs", { discs: root.pickedDiscs }); root.pickedDiscs = []; }
     }
     ConfirmDialog { id: sure; heading: "Are you sure?"; message: root.az.confirmSave || ""; confirmText: "Yes"; cancelText: "No"; onConfirmed: Roon.muse("albumizerSave", { confirmDuplicates: true }) }
-    DDialog { id: tooMany; heading: "Warning"; LineText { width: parent.width; text: "Please try this action with 150 or fewer albums at a time."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LoomDialog { id: tooMany; heading: "Warning"; LineText { width: parent.width; text: "Please try this action with 150 or fewer albums at a time."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: tooMany.close() } ] }
     // dialog_albumizer_confirm_fix_duplicates
-    DDialog {
+    LoomDialog {
         id: fixDup
         heading: "Organize discs"
         LineText { width: parent.width; text: "These tracks contain duplicate disc and track numbers, which Roon can try to fix automatically."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
@@ -163,7 +163,7 @@ DDialog {
         buttons: [ LoomButton { variant: "text"; text: "Skip"; onClicked: fixDup.close() }, LoomButton { variant: "filled"; text: "Organize discs"; onClicked: { fixDup.close(); Roon.muse("albumizerOrganize"); } } ]
     }
     // dialog_albumizer_renumber_warning
-    DDialog {
+    LoomDialog {
         id: renumberWarn
         heading: "Save without re-numbering?"
         readonly property string what: root.az.didReorderDiscs && root.az.didReorderTracks ? "these" : root.az.didReorderDiscs ? "discs" : root.az.didReorderTracks ? "tracks" : "these"
@@ -176,7 +176,7 @@ DDialog {
         ]
     }
     // dialog_albumizer_merge_discs
-    DDialog {
+    LoomDialog {
         id: merge
         property int to: 0
         readonly property int n: root.discs.filter(d => root.pickedDiscs.indexOf(d.mediaNumber) >= 0).reduce((a, d) => a + (d.trackCount || 0), 0)
@@ -191,7 +191,7 @@ DDialog {
                    LoomButton { variant: "filled"; text: "Merge discs"; onClicked: { merge.close(); Roon.muse("albumizerMergeDiscs", { discs: root.pickedDiscs, to: merge.to }); root.pickedDiscs = []; } } ]
     }
     // dialog_albumizer_move_tracks
-    DDialog {
+    LoomDialog {
         id: move
         property int to: 0
         readonly property int newDisc: root.discs.reduce((a, d) => Math.max(a, d.mediaNumber), 0) + 1
@@ -208,7 +208,7 @@ DDialog {
                              onClicked: { move.close(); Roon.muse("albumizerMoveTracks", { tracks: root.pickedTracks, to: move.to }); root.pickedTracks = []; } } ]
     }
     // dialog_albumizer_find_missing_tracks
-    DDialog {
+    LoomDialog {
         id: findMissing
         property var picked: []
         readonly property var fm: root.az.findMissing || ({})
@@ -250,7 +250,7 @@ DDialog {
                              onClicked: { addTracks.tracks = findMissing.picked; findMissing.close(); addTracks.open(); } } ]
     }
     // dialog_albumizer_add_tracks
-    DDialog {
+    LoomDialog {
         id: addTracks
         property var tracks: []
         property string where: "keep"     // "keep" | "<mediaNumber>" | "new"
@@ -274,7 +274,7 @@ DDialog {
                              } } ]
     }
     // dialog_file_tags: the file's tags (GetExtendedTrackInfo, the track's file info sheet).
-    DDialog {
+    LoomDialog {
         id: fileTags
         readonly property var tags: Roon.trackSheet && Roon.trackSheet.file ? Roon.trackSheet.file.fileTags || [] : []
         heading: "File tags"

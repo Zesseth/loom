@@ -9,7 +9,7 @@ import qs.DCommon.Common
 // under "Add to zone" (one row per candidate zone, with its now playing and a play / pause), the
 // zones that can't join ("<n> zones can't be grouped here." and "Why?"), then Save: `group {zone,
 // outputs}` with the first endpoint plus every ticked one. zoneOp drives "Linking...".
-DDialog {
+LoomDialog {
     id: root
     heading: "Zone grouping"
     dialogWidth: 440
@@ -161,7 +161,7 @@ DDialog {
     }
 
     // "Why?" (win_group_endpoint_unavailable).
-    DDialog {
+    LoomDialog {
         id: whyDlg
         dialogWidth: 420
         LineText { width: parent.width; text: "The following can't be grouped with the currently selected zone:"; wrapMode: Text.WordWrap; elide: Text.ElideNone }

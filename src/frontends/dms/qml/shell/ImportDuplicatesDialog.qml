@@ -8,7 +8,7 @@ import qs.DCommon.Common
 // the files that already have a track in the library, a check box each (all ticked), the new file,
 // the existing track and its source; "Import N duplicates" (importDuplicates {paths}) or Cancel
 // (importDuplicatesDismiss).
-DDialog {
+LoomDialog {
     id: root
     readonly property var st: Roon.importStatus || ({})
     readonly property var dups: st.duplicates || []

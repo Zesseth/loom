@@ -9,9 +9,8 @@ import qs.DCommon.Common
 //   columns, plus Roon's "Sort by library" / "Sort alphabetically" toggle on Genres.
 // - daterange mode ("Added in the last"): custom From / To import date range + quick presets.
 // - range mode (Inspector Track count / Disc count): min & max sliders.
-Popup {
+DialogFrame {
     id: root
-    focus: true
     property var column: ({})
     property var applied: []
     property string genreSort: "library"   // "library" (count desc) | "alpha" (A–Z)
@@ -154,25 +153,11 @@ Popup {
         return y + "-" + m + "-" + day;
     }
 
-    modal: true
-    anchors.centerIn: Overlay.overlay
-    width: Math.min(540, parent ? parent.width - 48 : 540)
+    dialogWidth: 540
     height: Math.min(parent ? parent.height - 48 : 700,
                      mode === "list" ? 640
                      : mode === "years" ? 500
                      : mode === "daterange" ? ((column.days || []).length > 0 ? 640 : 376) : 320)
-    padding: Style.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
-    enter: Transition {
-        ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
-            NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
-        }
-    }
-    exit: Transition {
-        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
-    }
     onAboutToShow: {
         search.text = "";
         expanded = ({});
@@ -206,8 +191,6 @@ Popup {
     function isApplied(v) { return root.applied.some(f => f.column === root.column.id && f.id === v.id); }
 
     contentItem: Item {
-        Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Row {
             id: headRow
             width: parent.width
@@ -244,43 +227,22 @@ Popup {
         }
 
         // --- List mode (remote or local) ------------------------------------------------
-        Rectangle {
-            id: searchBox
+        DSearchField {
+            id: search
+            height: visible ? implicitHeight : 0
             visible: root.mode === "list"
             anchors.top: headRow.bottom
             anchors.topMargin: Style.spacingL
             width: parent.width
-            height: visible ? 48 : 0
-            radius: height / 2
-            color: Theme.surfaceContainerHighest
-            DIcon { id: searchIcon; size: Style.iconSize; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; name: "search"; color: Theme.onSurfaceVariant }
-            TextInput {
-                id: search
-                anchors.left: searchIcon.right
-                anchors.leftMargin: Style.spacingM
-                anchors.right: parent.right
-                anchors.rightMargin: Style.spacingL
-                anchors.verticalCenter: parent.verticalCenter
-                font.family: Theme.fontFamily
-                font.pixelSize: Style.fontSizeLarge
-                color: Theme.onSurface
-                clip: true
-                selectByMouse: true
-                onTextEdited: if (root.remote) searchDelay.restart()
-                LineText {
-                    visible: search.text === ""
-                    text: "Filter"
-                    color: Theme.onSurfaceVariant
-                    font.pixelSize: Style.fontSizeLarge
-                }
-            }
+            placeholderText: "Filter"
+            onTextEdited: if (root.remote) searchDelay.restart()
             Timer { id: searchDelay; interval: 300; onTriggered: root.reload(search.text.trim()) }
         }
         // Roon's "Focus on tags": whose tags (My Tags, another profile) and "Shared Tags" (the global ones).
         Row {
             id: tagsBar
             visible: root.mode === "list" && root.isTags
-            anchors.top: searchBox.bottom
+            anchors.top: search.bottom
             anchors.topMargin: visible ? Style.spacingM : 0
             width: parent.width
             height: visible ? 48 : 0
@@ -323,7 +285,7 @@ Popup {
         ListView {
             id: list
             visible: root.mode === "list"
-            anchors.top: root.isTags ? tagsBar.bottom : searchBox.bottom
+            anchors.top: root.isTags ? tagsBar.bottom : search.bottom
             anchors.topMargin: Style.spacingL
             anchors.bottom: root.hasBitrate ? bitrateBox.top : buttons.top
             anchors.bottomMargin: Style.spacingL
@@ -487,38 +449,20 @@ Popup {
                     width: (parent.width - parent.spacing) / 2
                     spacing: Style.spacingXS
                     LineText { text: "From"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
-                    Rectangle {
-                        width: parent.width; height: 44; radius: Style.cornerRadiusM
-                        color: Theme.surfaceContainerHighest
-                        border.width: fromInput.activeFocus ? 2 : 0
-                        border.color: Theme.primary
-                        TextInput {
-                            id: fromInput
-                            anchors.fill: parent; anchors.leftMargin: Style.spacingM; anchors.rightMargin: Style.spacingM
-                            verticalAlignment: TextInput.AlignVCenter
-                            font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium; color: Theme.onSurface
-                            clip: true; selectByMouse: true
-                            onTextChanged: root.dateFrom = text.trim()
-                        }
+                    LoomTextField {
+                        id: fromInput
+                        width: parent.width
+                        onTextChanged: root.dateFrom = text.trim()
                     }
                 }
                 Column {
                     width: (parent.width - parent.spacing) / 2
                     spacing: Style.spacingXS
                     LineText { text: "To"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
-                    Rectangle {
-                        width: parent.width; height: 44; radius: Style.cornerRadiusM
-                        color: Theme.surfaceContainerHighest
-                        border.width: toInput.activeFocus ? 2 : 0
-                        border.color: Theme.primary
-                        TextInput {
-                            id: toInput
-                            anchors.fill: parent; anchors.leftMargin: Style.spacingM; anchors.rightMargin: Style.spacingM
-                            verticalAlignment: TextInput.AlignVCenter
-                            font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium; color: Theme.onSurface
-                            clip: true; selectByMouse: true
-                            onTextChanged: root.dateTo = text.trim()
-                        }
+                    LoomTextField {
+                        id: toInput
+                        width: parent.width
+                        onTextChanged: root.dateTo = text.trim()
                     }
                 }
             }

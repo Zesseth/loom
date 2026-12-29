@@ -8,7 +8,7 @@ import qs.DCommon.Common
 // "Week of ..."), the range, then the tabs "Genres", "Performers", "Albums" with the time listened and
 // a bar against the span's longest. listeningDetails {first, last, tab} asks; listeningDetailsClear
 // closes it.
-DDialog {
+LoomDialog {
     id: root
     signal openAlbum(string key)
     signal openArtist(string key)

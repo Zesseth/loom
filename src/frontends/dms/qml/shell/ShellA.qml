@@ -289,18 +289,10 @@ Item {
 
     // ---- Roon's busy window (win_spinner, SH-12): a spinner and one of the label__spinner_* texts while a
     // call waits for the Core (Ui.busy / Ui.busyDone). A safety timer closes it if no answer ever comes.
-    Popup {
+    DialogFrame {
         id: busyWindow
         property string text: "Loading..."
-        parent: Overlay.overlay
-        anchors.centerIn: Overlay.overlay
-        modal: true
-        dim: true
-        focus: false
         closePolicy: Popup.CloseOnEscape
-        padding: Style.spacingXL
-        background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
-        Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
         contentItem: Row {
             spacing: Style.spacingL
             DLoadingIndicator { visible: running; running: busyWindow.visible; anchors.verticalCenter: parent.verticalCenter; size: 40; }
@@ -441,7 +433,7 @@ Item {
         if (daemonUp) Roon.muse("openShareLink", { url: url });
         else pendingShare = url;
     }
-    DDialog {
+    LoomDialog {
         id: shareError
         readonly property var s: Roon.shareLinkOpen || ({})
         readonly property var err: typeof s.error === "object" && s.error ? s.error : ({ title: "", text: s.error || "" })
@@ -478,7 +470,7 @@ Item {
         target: root.pageLoader ? root.pageLoader.item : null
         onCannotJump: (title, message) => { cannotJumpDlg.heading = title; cannotJumpDlg.message = message; cannotJumpDlg.open(); }
     }
-    DDialog {
+    LoomDialog {
         id: cannotJumpDlg
         property string message
         LineText { width: parent.width; text: cannotJumpDlg.message; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }

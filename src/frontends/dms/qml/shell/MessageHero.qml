@@ -6,7 +6,7 @@ import qs.DCommon.Common
 // Roon's message hero (component_message_hero, messages.broo:70-110): the first Core message with a
 // `hero` template, as a card over a dimmed window. Shown once: messageSeen when it appears; the
 // action link opens the template's URL (messageEngaged, then dismissed like Roon); the X dismisses.
-Popup {
+DialogFrame {
     id: root
     readonly property var msg: Roon.coreMessages.hero || ({})
     readonly property var h: msg.hero || ({})
@@ -29,16 +29,9 @@ Popup {
         close();
     }
 
-    modal: true
-    dim: true
-    focus: true
     closePolicy: Popup.CloseOnEscape
-    parent: Overlay.overlay
-    anchors.centerIn: Overlay.overlay
-    width: Math.min(560, parent ? parent.width - Style.spacingXL * 2 : 560)
+    dialogWidth: 560
     padding: (Style.spacingXL + Style.spacingS)
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.5) }
     onClosed: if (wanted) dismiss()
 
     contentItem: Column {

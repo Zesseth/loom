@@ -400,7 +400,7 @@ Flickable {
         AlbumFacts { id: albumFacts }
         DocumentDialog { id: albumDocs }
         // dialog_disc_cover: the disc's image on black, a tap shows it full screen (dialog_album_fullscreen).
-        DDialog {
+        LoomDialog {
             id: discCover
             property string image: ""
             function openWith(k) { image = k || ""; open(); }
@@ -429,7 +429,7 @@ Flickable {
             LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; iconName: "close"; iconColor: "white"; tooltipText: "Close"; onClicked: fullImage.close() }
         }
         // dialog_disc_versions: "Other versions" of a disc's own album, by quality.
-        DDialog {
+        LoomDialog {
             id: discVersions
             readonly property var dv: root.album.discVersions || ({})
             heading: dv.title || "Other versions"
@@ -1234,7 +1234,7 @@ Flickable {
 
     TagPicker { id: tagPicker }
     // album_performers_menu: every album artist, each a link (a name without an id is plain).
-    DDialog {
+    LoomDialog {
         id: performersMenu
         dialogWidth: 360
         Repeater {
@@ -1277,7 +1277,7 @@ Flickable {
         }
     }
     // dialog_credits_track_listing: the person, "Credited on <album>", their tracks (a tap plays from there).
-    DDialog {
+    LoomDialog {
         id: creditedOn
         property var person: ({})
         function openFor(p) { person = p || ({}); open(); }
@@ -1307,7 +1307,7 @@ Flickable {
         buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: creditedOn.close() } ]
     }
     // menu_albumdetails_rating: "Editorial rating" and "Your rating" (a second tap on the same value clears it).
-    DDialog {
+    LoomDialog {
         id: ratingMenu
         heading: "Rating"
         dialogWidth: 340

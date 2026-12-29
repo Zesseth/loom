@@ -14,7 +14,7 @@ import qs.DCommon.Common
 //            "Connected to Roon Server", each other Roon Bridge, "Other network devices") with their enable switch,
 //            "Show N more" / "Hide N", the Squeezebox switch, "Don't worry, you can add audio devices at any time.",
 //            "Go back".
-DDialog {
+LoomDialog {
     id: root
     property string step: "folders"
     property bool guided: false

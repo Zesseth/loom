@@ -4,9 +4,8 @@ import Loom
 import qs.DCommon.Common
 
 // A small M3 basic dialog for the ⋯ menus: name something (Rename…, Copy…) or confirm a delete.
-Popup {
+LoomDialog {
     id: root
-    focus: true
     property string kind
     property string oid
     property string action          // "rename" | "copy" | "delete"
@@ -77,60 +76,31 @@ Popup {
         Roon.itemAction(root.kind, root.oid, root.action, root.asksName ? { name: field.text.trim() } : {});
     }
 
-    modal: true
-    anchors.centerIn: Overlay.overlay
-    width: Math.min(440, parent ? parent.width - 48 : 440)
-    padding: Style.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
+    dialogWidth: 440
 
-    contentItem: Column {
-        Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        spacing: Style.spacingL
-        LineText { text: root.heading; font.pixelSize: Style.fontSizeXXLarge }
-        LineText {
-            visible: !root.asksName
-            width: parent.width
-            text: root.message
-            wrapMode: Text.WordWrap
-            elide: Text.ElideNone
-            color: Theme.onSurfaceVariant
-        }
-        Rectangle {
-            visible: root.asksName
-            width: parent.width
-            height: 48
-            radius: Style.cornerRadiusXS
-            color: Theme.surfaceContainerHighest
-            border.width: field.activeFocus ? 2 : 0
-            border.color: Theme.primary
-            TextInput {
-                id: field
-                anchors.fill: parent
-                anchors.leftMargin: Style.spacingL
-                anchors.rightMargin: Style.spacingL
-                verticalAlignment: TextInput.AlignVCenter
-                font.family: Theme.fontFamily
-                font.pixelSize: Style.fontSizeLarge
-                color: Theme.onSurface
-                clip: true
-                selectByMouse: true
-                selectionColor: Theme.withAlpha(Theme.primary, 0.3)
-                selectedTextColor: Theme.onSurface
-                onAccepted: root.accept()
-            }
-        }
-        Row {
-            anchors.right: parent.right
-            spacing: Style.spacingS
-            LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
-            LoomButton {
+    heading: root.heading
+    bodySpacing: Style.spacingL
+    LineText {
+        visible: !root.asksName
+        width: parent.width
+        text: root.message
+        wrapMode: Text.WordWrap
+        elide: Text.ElideNone
+        color: Theme.onSurfaceVariant
+    }
+    LoomTextField {
+        id: field
+        visible: root.asksName
+        width: parent.width
+        onAccepted: root.accept()
+    }
+    buttons: [
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton {
                 variant: "filled"
                 text: root.confirmText
                 enabled: !root.asksName || field.text.trim() !== ""
                 onClicked: root.accept()
             }
-        }
-    }
+    ]
 }

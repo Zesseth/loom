@@ -362,12 +362,11 @@ Column {
         text: root.band ? "Band " + (root.sel + 1) : "Add band"
         buttonHeight: Style.buttonHeightXS
         onClicked: root.bands.length ? bandMenu.open() : root.openTypePicker(true)
-        Popup {
+        LoomPopup {
             id: bandMenu
             y: parent.height + 2
             padding: Style.spacingXS
             width: Math.min(380, root.width)
-            background: Rectangle { color: Theme.surfaceContainerLow; radius: Style.cornerRadiusL; border.width: 1; border.color: Theme.withAlpha(Theme.outlineVariant, 0.5) }
             contentItem: Column {
                 spacing: 2
                 Repeater {
@@ -571,7 +570,7 @@ Column {
         onDeleted: Roon.muse("dspEqDeletePreset", { oid: target })
     }
     // Roon's popup_filter_type_picker: a picture, the name and what the type does.
-    DDialog {
+    LoomDialog {
         id: typePicker
         property bool adding: false
         heading: "Type"

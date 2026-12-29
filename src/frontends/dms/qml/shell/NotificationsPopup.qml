@@ -7,7 +7,7 @@ import qs.DCommon.Common
 // `notification` template, newest first. "New" while a message is still Delivered; closing the popup
 // marks them seen (messagesSeen). The action button opens the template's link (messageEngaged), the X
 // dismisses (messageDismiss). M3 menu surface under the bell; a bottom sheet on phones.
-Popup {
+LoomPopup {
     id: root
     readonly property var items: (Roon.coreMessages.items || []).filter(m => !!m.notification)
     // The bell it hangs under; the popup lives in the overlay and is placed from it when it opens.
@@ -29,16 +29,6 @@ Popup {
         py = p.y;
     }
     padding: 0
-    modal: sheet
-    dim: sheet
-    focus: true
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
-    background: Rectangle {
-        color: Theme.surfaceContainer
-        radius: Theme.radius(root.sheet ? "xl" : "l")
-        border.width: Theme.isLight ? 0 : 1
-        border.color: Theme.outlineVariant
-    }
     onClosed: if (items.some(m => m.status === "Delivered")) Roon.muse("messagesSeen", {})
 
     contentItem: Column {

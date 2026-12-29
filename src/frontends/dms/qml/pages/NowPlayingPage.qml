@@ -865,7 +865,7 @@ Item {
         }
     }
     // Roon's performers list (queue_performers_menu): names with an id link to the artist.
-    DDialog {
+    LoomDialog {
         id: performersList
         heading: "Performers"
         dialogWidth: 380

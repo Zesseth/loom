@@ -26,18 +26,18 @@ Row {
     // Seen as soon as it shows (Roon's key is set when the tip opens): leaving the page while it is open, which closes
     // it without onClosed, must not bring it back on the next visit.
     onRandomTipChanged: if (randomTip) { tipPop.open(); tips.randomSortAlbums = true; }
-    Popup {
+    LoomPopup {
         id: tipPop
+        sheet: false
         y: -height - Style.spacingS
         width: 260
         padding: Style.spacingM
         closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
         Timer { interval: 9000; running: tipPop.opened; onTriggered: tipPop.close() }
-        background: Rectangle { color: Theme.primary; radius: Style.cornerRadiusM }
         contentItem: Column {
             spacing: 2
-            LineText { text: "New random sort"; font.weight: Style.fontWeightBold; color: Theme.onPrimary }
-            LineText { width: 236; text: "Your collection, reshuffled every time!"; color: Theme.onPrimary; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { text: "New random sort"; font.weight: Style.fontWeightBold }
+            LineText { width: 236; text: "Your collection, reshuffled every time!"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
     }
 

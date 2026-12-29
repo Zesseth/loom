@@ -10,9 +10,8 @@ import qs.DCommon.Common
 // (before / items / after) with a switch and a row menu on each, "Bypass all filters", "Add
 // filter", and the selected filter's editor on the right. Every control is a loomd call
 // (docs/ipc-protocol.md, "MUSE (zone DSP)") and shows what the Core says, never a local guess.
-Popup {
+DialogFrame {
     id: root
-    focus: true
     signal openSignalPath(Item anchor)
 
     readonly property var dsp: Roon.zoneDsp || ({})
@@ -76,21 +75,10 @@ Popup {
         return endpoints.length ? endpoints[0].name : "";
     }
 
-    modal: true
-    dim: true
-    parent: Overlay.overlay
-    anchors.centerIn: Overlay.overlay
-    width: Math.min(1120, parent ? parent.width - 32 : 1120)
+    dialogWidth: 1120
     height: Math.min(820, parent ? parent.height - 32 : 820)
     padding: 0
     closePolicy: expanded ? Popup.NoAutoClose : Popup.CloseOnEscape
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
-    enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
-        NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
-    }
-    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects } }
     onAboutToShow: { Roon.loadZoneDsp(); showEditor = false; expanded = false; }
     // Screenshot hooks (Ui.cHook, set by qml/ShotsC.qml before opening).
     onOpened: if (Ui.cHook !== "") hookTimer.start()
@@ -109,8 +97,6 @@ Popup {
     }
 
     contentItem: Item {
-        Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         // --- header: MUSE, the endpoint picker, close ---------------------------------------
         Item {
             id: header
@@ -639,7 +625,7 @@ Popup {
         confirmText: "Reset"
         onConfirmed: Roon.muse("dspReset")
     }
-    DDialog {
+    LoomDialog {
         id: addFilter
         heading: "Add filter"
         bodySpacing: 2

@@ -4,7 +4,7 @@ import Loom
 import qs.DCommon.Common
 
 // Roon's dialog_add_or_browse (radiobrowser.broo:1503): "Live Radio browser" or "Manually add station".
-DDialog {
+LoomDialog {
     id: root
     signal browse
     signal manual

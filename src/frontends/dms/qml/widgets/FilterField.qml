@@ -1,7 +1,6 @@
 import QtQuick
 import Loom
 import qs.DCommon.Common
-import qs.DCommon.Widgets
 
 // Roon's "Filter" button that becomes a search field: the text goes out 300 ms after typing
 // stops; Escape clears it and closes the field.
@@ -20,18 +19,12 @@ Row {
             changed("");
     }
 
-    DSearchField {
+    FilterInput {
         id: input
         visible: root.open
-        width: 220
-        fieldHeight: Style.buttonHeightXS
-        topPadding: 0
-        bottomPadding: 0
-        leftIconSize: Style.iconSizeSmall
-        placeholderText: "Filter"
         text: root.text
         anchors.verticalCenter: parent.verticalCenter
-        onTextEdited: if (root.open && text !== root.text) delay.restart()
+        onEdited: delay.restart()
         Keys.onEscapePressed: root.close()
         Timer { id: delay; interval: 300; onTriggered: root.changed(input.text) }
     }

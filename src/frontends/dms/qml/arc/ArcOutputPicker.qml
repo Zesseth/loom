@@ -6,9 +6,8 @@ import qs.DCommon.Common
 
 // Loom ARC plays on this machine, so where a zone picker would be it lists the outputs: the system's default, PipeWire's
 // sinks and the sound cards themselves (arc:outputs). The chosen one's bit-perfect switch is under the list.
-Popup {
+LoomPopup {
     id: root
-    focus: true
     // Compact windows (under 600 dp): a bottom sheet over a scrim instead of a popover at its button.
     readonly property bool sheet: Ui.compact && !!Overlay.overlay
     function placeSheet() {
@@ -17,28 +16,17 @@ Popup {
         x = o.x;
         y = o.y;
     }
-    modal: sheet
-    dim: sheet
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
-    onAboutToShow: Qt.callLater(placeSheet)
     property real bottomY: 0          // the popover's lower edge: it grows upward
     onHeightChanged: if (visible) { if (sheet) placeSheet(); else y = bottomY - height; }
 
     readonly property var out: ArcApi.outputs
     readonly property var rows: out.rows || []
     readonly property var used: rows.find(r => r.id === out.id) || null
-    width: sheet ? Overlay.overlay.width : 400
+    width: 400
     padding: Style.spacingL
-    background: PopupSurface {}
-    enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects }
-        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Style.expressiveDurations.expressiveSlowEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
-    }
 
     contentItem: Column {
         spacing: Style.spacingM
-        Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         LineText { text: "Outputs"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
         Flickable {
             width: parent.width

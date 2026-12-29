@@ -26,28 +26,15 @@ Column {
             font.weight: root.bold ? Style.fontWeightMedium : Theme.fontWeight
             anchors.verticalCenter: parent.verticalCenter
         }
-        Rectangle {
+        LoomTextField {
             visible: root.renamable && root.epName === ""
             width: Math.min(220, root.width - badges.width - Style.spacingXS)
-            height: 28
-            radius: Style.cornerRadiusXS
-            color: Theme.surfaceContainerHighest
-            border.width: field.activeFocus ? 2 : 0
-            border.color: Theme.primary
+            fieldHeight: Style.buttonHeightXS
+            topPadding: 0
+            bottomPadding: 0
             anchors.verticalCenter: parent.verticalCenter
-            TextInput {
-                id: field
-                anchors.fill: parent
-                anchors.leftMargin: Style.spacingS
-                anchors.rightMargin: Style.spacingS
-                verticalAlignment: TextInput.AlignVCenter
-                clip: true
-                font.family: Theme.fontFamily
-                font.pixelSize: Style.fontSizeMedium
-                color: Theme.onSurface
-                onAccepted: { if (text.trim() !== "") Roon.muse("outputRename", { output: root.output.id, name: text.trim() }); focus = false; }
-                LineText { visible: field.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "Unnamed"; color: Theme.onSurfaceVariant }
-            }
+            placeholderText: "Unnamed"
+            onAccepted: { if (text.trim() !== "") Roon.muse("outputRename", { output: root.output.id, name: text.trim() }); setFocus(false); }
         }
         Row {
             id: badges

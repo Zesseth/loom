@@ -4,7 +4,7 @@ import Loom
 import qs.DCommon.Common
 
 // Headphone presets from OPRA: search, or a manufacturer, then a model, then one of its presets.
-DDialog {
+LoomDialog {
     id: root
     heading: product ? product.name : vendor ? vendor.name : "Select your headphones"
     dialogWidth: 640

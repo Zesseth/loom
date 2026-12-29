@@ -5,7 +5,7 @@ import qs.DCommon.Common
 
 // Roon's dialog_edit_image "Add an image": "Drag in an image", "or", "Browse for image", "or", "Paste URL from clipboard".
 // chosen({path}) for a file (loomd reads it and checks Roon's limits), chosen({data}) for an image fetched from a URL.
-DDialog {
+LoomDialog {
     id: root
     property string error: ""
     signal chosen(var upload)
@@ -74,7 +74,7 @@ DDialog {
         nameFilters: ["Images (*.jpg *.jpeg *.png)"]
         onAccepted: root.take(root.localPath(selectedFile), "Failed to load image from file browser")
     }
-    DDialog {
+    LoomDialog {
         id: bad
         heading: "Warning"
         LineText { width: parent.width; text: "The following files did not get added. Are they valid JPG or PNG files?"; wrapMode: Text.WordWrap; elide: Text.ElideNone }

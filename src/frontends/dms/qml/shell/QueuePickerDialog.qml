@@ -5,7 +5,7 @@ import qs.DCommon.Common
 // Roon's queue picker (dialog_queue_picker): the queue's ⋮ asks which items before it adds them to a playlist, adds them to a
 // tag or exports them. Rows are "N previously queued items" and "N upcoming items"; Continue hands the choice on as one of
 // the scopes loomd knows (previous, upcoming, all).
-DDialog {
+LoomDialog {
     id: root
     // "playlist", "tag" or "export".
     property string what: "playlist"

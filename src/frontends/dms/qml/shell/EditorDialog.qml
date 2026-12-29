@@ -9,7 +9,7 @@ import qs.DCommon.Common
 // three tabs: "Album options" / "Track options" [Options], "Metadata preference" [Preferences], "Edit album" / "Edit track" [Edit];
 // compositions Options and Edit. Leaving a tab or the dialog with changes asks Roon's "Confirm". Save sends editSave with only
 // the changed fields; "Revert edits..." picks fields for editRevert.
-DDialog {
+LoomDialog {
     id: root
     property string kind: "album"
     property string oid
@@ -349,7 +349,7 @@ DDialog {
         }
     }
     ImageAddDialog { id: imageDlg; property string forKey; function begin(k) { forKey = k; open(); } onChosen: up => root.setEntry(forKey, { pref: "edit", upload: up }) }
-    DDialog {
+    LoomDialog {
         id: tracksHelp
         heading: "Edit tracks"
         LineText { width: parent.width; text: "To Edit tracks in Loom, select them with a right-click (or a long tap on touch) then choose Edit"; wrapMode: Text.WordWrap; elide: Text.ElideNone }

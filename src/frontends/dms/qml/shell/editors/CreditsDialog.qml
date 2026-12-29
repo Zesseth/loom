@@ -7,7 +7,7 @@ import qs.DCommon.Common
 // Roon's popup_edit_credits: "Sort by" Name / Role, "Roon and file tag credits" (tap a row to remove it, again to
 // restore) and "Additional credits", "Add credit" (popup_artist_picker, then popup_role_picker "Choose role"), "Done".
 // The single editor saves the set it ends with (credits {values}); the multi editor its adds and removes.
-DDialog {
+LoomDialog {
     id: root
     property var base: []          // [{performer, role, type}]
     property var removed: []       // keys of base rows marked removed
@@ -76,7 +76,7 @@ DDialog {
     ]
     ArtistPicker { id: picker; onPicked: p => { root.pending = p; roles.begin(); } }
     // popup_role_picker: "Choose role", a filter, the Core's credit roles.
-    DDialog {
+    LoomDialog {
         id: roles
         readonly property var pk: Roon.editPicker || ({})
         readonly property var items: pk.kind === "roles" ? pk.items || [] : []

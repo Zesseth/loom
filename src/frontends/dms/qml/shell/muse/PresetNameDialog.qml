@@ -6,7 +6,7 @@ import qs.DCommon.Common
 // Roon's dialog_save_dsp_preset and dialog_edit_dsp_preset: a name field, Save / Cancel, and on the
 // edit dialog a Delete button on the left. An empty name says "Enter a name for your preset"; a name
 // another preset already has (any case) asks "Overwrite existing preset?" first.
-DDialog {
+LoomDialog {
     id: root
     property string label: "Preset name"
     property string placeholder: ""

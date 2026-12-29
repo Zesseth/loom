@@ -5,7 +5,7 @@ import qs.DCommon.Common
 
 // Home's MORE on "What you've been listening to" (docs: Home statistics lists): the full lists "Your top artists" and
 // "Your top releases" (50 each) and "Your top genres", each with its own period.
-DDialog {
+LoomDialog {
     id: root
     property string kind: "artists"
     readonly property var info: Roon.homeStatsMore || ({})

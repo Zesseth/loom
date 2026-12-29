@@ -9,7 +9,7 @@ import qs.DCommon.Common
 // begin() sends zoneSetupBegin; the controls change the open transaction; Save commits it
 // (zoneSetupSave, sensitive with unsaved changes), Cancel, Escape or a click outside abort it
 // (zoneSetupCancel).
-DDialog {
+LoomDialog {
     id: root
     property string kind: "autoStandby"   // autoStandby | volumeLimits | device
     property string endpoint: ""

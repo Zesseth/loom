@@ -10,7 +10,7 @@ import qs.DCommon.Common
 // call (docs/ipc-protocol.md, "Storage"): storageDrives, storageEntries, storageNewFolder,
 // storageAdd, storageEdit, storageAddShare, storageRemoveShare, and storageCloseBrowse when the
 // picker closes.
-DDialog {
+LoomDialog {
     id: root
     property string mode: "add"          // "add" | "edit"
     property var loc: null               // the location being edited
@@ -240,7 +240,7 @@ DDialog {
     ]
 
     // --- the folder picker: the Core's own filesystem -------------------------------------------
-    DDialog {
+    LoomDialog {
         id: picker
         property var drives: []
         property string drive: ""
@@ -423,7 +423,7 @@ DDialog {
             onConfirmed: picker.choose()
         }
         // --- Add network share ---------------------------------------------------------------
-        DDialog {
+        LoomDialog {
             id: share
             property string problem: ""
             function begin() { problem = ""; shareWatch.disarm(); netPath.text = ""; netUser.text = ""; netPass.text = ""; netGroup.text = ""; open(); netPath.focusAndSelect(); }

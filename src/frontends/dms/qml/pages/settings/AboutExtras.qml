@@ -78,7 +78,7 @@ Column {
     }
 
     // popup_version_device_info: "<label>  -  <value>" rows.
-    DDialog {
+    LoomDialog {
         id: info
         property var rows: []
         heading: "Device info"

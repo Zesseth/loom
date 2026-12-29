@@ -211,7 +211,7 @@ ApplicationWindow {
             for (let i = kids.length - 1; i >= 0; i--) if (walk(kids[i])) return true;   // topmost sibling first
             return false;
         }
-        // A popup's content is not among the overlay's QML children: the shell keeps the open DDialog / ActionMenu popups.
+        // A popup's content is not among the overlay's QML children: the shell keeps the open LoomPopup / LoomMenu popups.
         for (let i = popupStack.length - 1; i >= 0; i--) if (walk(popupStack[i].contentItem)) return true;
         return walk(win.contentItem);
     }
@@ -1847,23 +1847,10 @@ ApplicationWindow {
         function ask(title, text, yes, no, m, a) { heading = title; message = text; confirmText = yes; cancelText = no; method = m; callArgs = a || ({}); open(); }
         onConfirmed: Roon.muse(method, callArgs)
     }
-    Popup {
+    LoomDialog {
         id: globalManualCoreDialog
-        focus: true
-        modal: true; dim: true; parent: Overlay.overlay; anchors.centerIn: Overlay.overlay
-        width: Math.min(480, parent ? parent.width - 48 : 480)
-        padding: Style.spacingXL
-        background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
-        Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
-        enter: Transition {
-            ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
-                NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
-            }
-        }
-        exit: Transition {
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
-        }
+        
+        dialogWidth: 480
         onOpened: { globalManualCoreInput.forceActiveFocus(); globalManualCoreInput.selectAll(); }
         property bool invalid: false
         onAboutToShow: invalid = false
@@ -1872,41 +1859,34 @@ ApplicationWindow {
             Roon.connectManualCore(globalManualCoreInput.text.trim());
             close();
         }
-        contentItem: Column {
-            spacing: Style.spacingL
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Need help finding your Roon Server?"; font.pixelSize: Style.fontSizeXXLarge }
-            Text {
-                width: parent.width; wrapMode: Text.WordWrap; color: Theme.onSurfaceVariant; textFormat: Text.RichText
-                font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium
-                text: "To connect to a Roon Server on another device, please check that:<br><br>&bull; This Loom is connected to your network.<br>&bull; The other device is powered on and connected to your network.<br>&bull; Roon Server is running on the other device.<br>&bull; Roon Server on the other device is configured to accept "
-                      + "Remote connections."
-                      + "<br><br>If you're sure everything else is working properly, you can also suggest an IP address or hostname for us to scan."
-                onLinkActivated: link => Ui.openExternal(link)
+        heading: "Need help finding your Roon Server?"
+        bodySpacing: Style.spacingL
+        Text {
+            width: parent.width; wrapMode: Text.WordWrap; color: Theme.onSurfaceVariant; textFormat: Text.RichText
+            font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium
+            text: "To connect to a Roon Server on another device, please check that:<br><br>&bull; This Loom is connected to your network.<br>&bull; The other device is powered on and connected to your network.<br>&bull; Roon Server is running on the other device.<br>&bull; Roon Server on the other device is configured to accept "
+                  + "Remote connections."
+                  + "<br><br>If you're sure everything else is working properly, you can also suggest an IP address or hostname for us to scan."
+            onLinkActivated: link => Ui.openExternal(link)
+        }
+        LoomTextField {
+            id: globalManualCoreInput
+            width: parent.width
+            placeholderText: "IP address or hostname   (ex. 1.2.3.4)"
+            onAccepted: globalManualCoreDialog.submit()
+        }
+        LineText { visible: globalManualCoreDialog.invalid; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Please enter a valid IP address or hostname to scan"; color: Theme.error }
+        Item {
+            width: parent.width; height: Style.buttonHeightS
+            LoomButton {
+                visible: Roon.manualCoreHost !== ""
+                variant: "text"; text: "Clear"; anchors.left: parent.left; anchors.leftMargin: -Style.spacingL
+                onClicked: { Roon.connectManualCore(""); globalManualCoreDialog.close(); }
             }
-            Rectangle {
-                width: parent.width; height: 48; radius: Style.cornerRadiusXS; color: Theme.surfaceContainerHighest
-                border.width: globalManualCoreInput.activeFocus ? 2 : 0; border.color: Theme.primary
-                TextInput {
-                    id: globalManualCoreInput
-                    anchors.fill: parent; anchors.leftMargin: Style.spacingL; anchors.rightMargin: Style.spacingL
-                    verticalAlignment: TextInput.AlignVCenter; font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeLarge; color: Theme.onSurface; clip: true
-                    onAccepted: globalManualCoreDialog.submit()
-                    Text { visible: parent.text === ""; anchors.fill: parent; verticalAlignment: Text.AlignVCenter; text: "IP address or hostname   (ex. 1.2.3.4)"; font: parent.font; color: Theme.onSurfaceVariant }
-                }
-            }
-            LineText { visible: globalManualCoreDialog.invalid; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Please enter a valid IP address or hostname to scan"; color: Theme.error }
-            Item {
-                width: parent.width; height: Style.buttonHeightS
-                LoomButton {
-                    visible: Roon.manualCoreHost !== ""
-                    variant: "text"; text: "Clear"; anchors.left: parent.left; anchors.leftMargin: -Style.spacingL
-                    onClicked: { Roon.connectManualCore(""); globalManualCoreDialog.close(); }
-                }
-                Row {
-                    anchors.right: parent.right; spacing: Style.spacingS
-                    LoomButton { variant: "text"; text: "Cancel"; onClicked: globalManualCoreDialog.close() }
-                    LoomButton { variant: "filled"; text: "Scan"; onClicked: globalManualCoreDialog.submit() }
-                }
+            Row {
+                anchors.right: parent.right; spacing: Style.spacingS
+                LoomButton { variant: "text"; text: "Cancel"; onClicked: globalManualCoreDialog.close() }
+                LoomButton { variant: "filled"; text: "Scan"; onClicked: globalManualCoreDialog.submit() }
             }
         }
     }

@@ -9,8 +9,9 @@ import qs.DCommon.Common
 // "See all results" opens the Search page. Up / Down move the highlight (it starts on none), Enter opens the
 // highlighted row or runs the search, the X clears the text, Esc or a click outside closes it.
 // Calls: searchSuggest {terms} (after a debounce), searchSuggestClear, addRecentSearch.
-Popup {
+LoomPopup {
     id: root
+    placesItself: true
     signal openSearch(string terms)
     signal openItem(var item)
 
@@ -57,17 +58,12 @@ Popup {
         return k === "text" || k === "query" ? (typed === "" ? "history" : "search") : k === "tag" ? "sell" : k === "genre" ? "category" : k === "artist" || k === "composer" ? "person" : k === "work" ? "piano" : k === "playlist" ? "queue_music" : k === "station" ? "radio" : "album";
     }
 
-    modal: false
-    focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     padding: Style.spacingS
     width: Math.min(640, (parent ? parent.width : 640) - Style.spacingXL * 2)
     x: parent ? (parent.width - width) / 2 : 0
     y: Ui.compact ? Style.spacingM : 72
     height: Math.min(col.implicitHeight + padding * 2, (parent ? parent.height : 600) - y - Style.spacingL)
-    background: Rectangle { radius: Style.cornerRadiusXL; color: Theme.surfaceContainerHigh; border.width: 1; border.color: Theme.outlineVariant }
-    enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects } }
-    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Style.expressiveDurations.expressiveFastEffects } }
     onClosed: { debounce.stop(); Roon.muse("searchSuggestClear"); }
     Timer { id: debounce; interval: 250; onTriggered: if (root.typed !== "") Roon.muse("searchSuggest", { terms: root.typed }) }
 

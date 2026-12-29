@@ -8,9 +8,8 @@ import qs.DCommon.Common
 // selected zone), now playing and a line per endpoint (name or "Unnamed", device line, private
 // badge, not-available marker; an unnamed endpoint is a field). Footer: Pause all, Ungroup, and
 // "Group" while the zone can be linked to something (dialog_group_zones).
-Popup {
+LoomPopup {
     id: root
-    focus: true
 
     // Compact windows (under 600 dp): a bottom sheet over a scrim instead of a popover at its button.
     readonly property bool sheet: Ui.compact && !!Overlay.overlay
@@ -20,11 +19,6 @@ Popup {
         x = parent.mapFromItem(Overlay.overlay, 0, 0).x;
         y = o.y;
     }
-    modal: sheet
-    dim: sheet
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
-    onAboutToShow: Qt.callLater(placeSheet)
-    onHeightChanged: if (visible) placeSheet()
     // Transfer and Group open Roon's own dialogs for the selected zone.
     signal openAudioSettings
     // The dialogs live beside the picker (PlayerBar), outside this popup.
@@ -40,17 +34,10 @@ Popup {
     function stateText(state) {
         return ({ playing: "Playing", paused: "Paused", loading: "Loading…", stopped: "Stopped" })[state] || "Stopped";
     }
-    width: sheet ? Overlay.overlay.width : 340
+    width: 340
     padding: Style.spacingS
-    background: PopupSurface {}
-    enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects }
-        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Style.expressiveDurations.expressiveSlowEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
-    }
 
     contentItem: Column {
-        Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         spacing: 2
         LineText {
             leftPadding: Style.spacingM

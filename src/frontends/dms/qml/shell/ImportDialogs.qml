@@ -38,7 +38,7 @@ Item {
     }
 
     // win_dragdrop
-    DDialog {
+    LoomDialog {
         id: confirm
         heading: "Import"
         LineText { width: parent.width; text: "Do you want to copy these files to your Loom library?"; font.pixelSize: Style.fontSizeLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone }
@@ -69,14 +69,14 @@ Item {
             LoomButton { variant: "filled"; text: "Yes, copy!"; enabled: root.location !== ""; onClicked: { confirm.close(); Roon.muse("importFiles", { paths: root.paths, location: root.location }); } }
         ]
     }
-    DDialog {
+    LoomDialog {
         id: noLocations
         heading: "Import error"
         LineText { width: parent.width; text: "No import locations are available. Please add or enable one before importing."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ LoomButton { variant: "filled"; text: "OK"; onClicked: { noLocations.close(); folders.open(); } } ]
     }
     // win_import_dups
-    DDialog {
+    LoomDialog {
         id: dups
         property var picked: []
         readonly property var rows: root.st.duplicates || []
@@ -115,7 +115,7 @@ Item {
         ]
     }
     // win_importlocation_picker
-    DDialog {
+    LoomDialog {
         id: picker
         heading: "Import location"
         bodySpacing: 2
@@ -142,14 +142,14 @@ Item {
         ]
     }
     // dialog_add_music
-    DDialog {
+    LoomDialog {
         id: addMusic
         heading: "Add a folder"
         LineText { width: parent.width; text: "Choose this option to have Loom import your music, without moving or modifying your files."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: addMusic.close() }, LoomButton { variant: "filled"; iconName: "create_new_folder"; text: "Add a folder"; onClicked: { addMusic.close(); root.addFolder(); } } ]
     }
     // dialog_settings_folders
-    DDialog {
+    LoomDialog {
         id: folders
         heading: "Folders"
         bodySpacing: 2

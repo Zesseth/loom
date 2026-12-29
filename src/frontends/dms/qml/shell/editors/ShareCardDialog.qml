@@ -8,7 +8,7 @@ import qs.DCommon.Common
 // "Your name", the rating line, genres, artist, album or venue, credits, review, lyrics, albums, related artists), page 2 the
 // preview the Core renders (shareCardGenerate -> shareCard.imageUrl) and "How to share on social media:" with "Save image to
 // desktop". Opened from an item menu's "Share..." when the Core has no link sharing.
-DDialog {
+LoomDialog {
     id: root
     readonly property var sc: Roon.shareCard || ({})
     property string kind: "album"
@@ -207,7 +207,7 @@ DDialog {
     ]
     ConfirmDialog { id: leaveAsk; heading: "Confirm"; message: "Are you sure you want to leave without sharing your image?"; confirmText: "Yes"; cancelText: "No"; onConfirmed: root.close() }
     // dialog_share_track_lyrics: "Choose up to 8 lyrics", numbered picks.
-    DDialog {
+    LoomDialog {
         id: lyricsDlg
         property var picked: []
         heading: "Choose up to 8 lyrics"

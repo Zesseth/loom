@@ -11,9 +11,8 @@ import qs.DCommon.Common
 //   "Rename" (dialog_rename_bookmark: Save / Cancel), a drag handle to reorder, a delete bar for the
 //   ticked ones; "You don't have any bookmarks" when empty.
 // `bookmarks` rows are {id, name}.
-Popup {
+LoomDialog {
     id: root
-    focus: true
     property string mode: "add"          // "add" | "manage"
     property var bookmarks: []
     property string suggestedName: ""
@@ -24,12 +23,7 @@ Popup {
     signal removed(var ids)
     signal reordered(var ids)
 
-    modal: true
-    anchors.centerIn: Overlay.overlay
-    width: Math.min(480, parent ? parent.width - 48 : 480)
-    padding: Style.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
+    dialogWidth: 480
     onAboutToShow: { nameField.text = root.suggestedName; addError = false; picked = ({}); }
     onOpened: if (mode === "add") nameField.focusAndSelect()
     property bool addError: false
@@ -46,119 +40,102 @@ Popup {
     Shortcut { sequence: "Ctrl+A"; enabled: root.opened && root.mode === "manage"; onActivated: root.selectAll(true) }
     Shortcut { sequence: "Ctrl+D"; enabled: root.opened && root.mode === "manage"; onActivated: root.selectAll(false) }
 
-    contentItem: Column {
-        Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        spacing: Style.spacingL
-        LineText { text: root.mode === "add" ? "Add bookmark" : "Bookmarks"; font.pixelSize: Style.fontSizeXXLarge }
+    heading: root.mode === "add" ? "Add bookmark" : "Bookmarks"
+    bodySpacing: Style.spacingL
+    LoomTextField {
+        id: nameField
+        visible: root.mode === "add"
+        width: parent.width
+        labelText: "Bookmark name"
+        isError: root.addError
+        onEdited: root.addError = false
+        onAccepted: root.save()
+    }
+    LineText {
+        visible: root.mode === "add" && root.addError
+        text: "Enter a name for your bookmark"
+        color: Theme.error
+    }
 
-        LoomTextField {
-            id: nameField
-            visible: root.mode === "add"
-            width: parent.width
-            labelText: "Bookmark name"
-            isError: root.addError
-            onEdited: root.addError = false
-            onAccepted: root.save()
+    EmptyState { compact: true; visible: root.mode === "manage" && root.bookmarks.length === 0; width: parent.width; icon: "bookmark"; text: "You don't have any bookmarks" }
+    // The delete bar (manage_bookmarks.delete_bar) while anything is ticked.
+    Rectangle {
+        visible: root.mode === "manage" && root.pickedIds.length > 0
+        width: parent.width
+        height: 48
+        radius: Theme.fullRadius(width, height)
+        color: Theme.secondaryContainer
+        LineText { anchors.left: parent.left; anchors.leftMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; text: root.pickedIds.length + " selected"; color: Theme.onSecondaryContainer }
+        Row {
+            anchors.right: parent.right; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter
+            LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Delete"; iconName: "delete"; onClicked: { root.removed(root.pickedIds); root.picked = ({}); } }
+            LoomIconButton { iconName: "close"; tooltipText: "Clear selection"; onClicked: root.picked = ({}) }
         }
-        LineText {
-            visible: root.mode === "add" && root.addError
-            text: "Enter a name for your bookmark"
-            color: Theme.error
-        }
-
-        EmptyState { compact: true; visible: root.mode === "manage" && root.bookmarks.length === 0; width: parent.width; icon: "bookmark"; text: "You don't have any bookmarks" }
-        // The delete bar (manage_bookmarks.delete_bar) while anything is ticked.
-        Rectangle {
-            visible: root.mode === "manage" && root.pickedIds.length > 0
+    }
+    Column {
+            id: list
             width: parent.width
-            height: 48
-            radius: Theme.fullRadius(width, height)
-            color: Theme.secondaryContainer
-            LineText { anchors.left: parent.left; anchors.leftMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; text: root.pickedIds.length + " selected"; color: Theme.onSecondaryContainer }
-            Row {
-                anchors.right: parent.right; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter
-                LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Delete"; iconName: "delete"; onClicked: { root.removed(root.pickedIds); root.picked = ({}); } }
-                LoomIconButton { iconName: "close"; tooltipText: "Clear selection"; onClicked: root.picked = ({}) }
-            }
-        }
-        Flickable {
-            visible: root.mode === "manage"
-            width: parent.width
-            height: Math.min(list.height, 420)
-            contentHeight: list.height
-            clip: true
-            interactive: contentHeight > height
-            boundsBehavior: Flickable.StopAtBounds
-            Column {
-                id: list
-                width: parent.width
-                spacing: 2
-                Repeater {
-                    id: rep
-                    model: root.mode === "manage" ? root.bookmarks : []
-                    delegate: ListRow {
-                        id: row
-                        required property var modelData
-                        required property int index
-                        readonly property bool on: !!root.picked[modelData.id]
-                        width: list.width; height: 56
-                        first: index === 0; last: index === root.bookmarks.length - 1
-                        selected: on || handle.drag.active
-                        z: handle.drag.active ? 10 : 0
-                        onClicked: { const p = Object.assign({}, root.picked); p[modelData.id] = !row.on; root.picked = p; }
-                        DIcon { id: tick; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: row.on ? "check_box" : "check_box_outline_blank"; filled: row.on; color: row.on ? Theme.primary : Theme.onSurfaceVariant }
-                        LineText {
-                            anchors.left: tick.right; anchors.leftMargin: Style.spacingM
-                            anchors.right: renameBtn.left; anchors.rightMargin: Style.spacingS
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: row.modelData.name
-                            font.pixelSize: Style.fontSizeLarge
-                        }
-                        LoomButton { id: renameBtn; anchors.right: dragIcon.left; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Rename"; onClicked: renameDlg.begin(row.modelData) }
-                        // Roon's drag handle: drop on another row to move it there.
-                        DIcon {
-                            id: dragIcon
-                            size: Style.iconSize
-                            anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                            name: "drag_indicator"
-                            color: Theme.onSurfaceVariant
-                            MouseArea {
-                                id: handle
-                                anchors.fill: parent; anchors.margins: -Style.spacingS
-                                cursorShape: Qt.SizeVerCursor
-                                property real startY: 0
-                                drag.axis: Drag.YAxis
-                                onPressed: ev => startY = ev.y
-                                onReleased: ev => {
-                                    const step = Math.round((ev.y - startY) / (row.height + list.spacing));
-                                    const to = Math.max(0, Math.min(root.bookmarks.length - 1, row.index + step));
-                                    if (to === row.index) return;
-                                    const ids = root.bookmarks.map(b => b.id);
-                                    ids.splice(to, 0, ids.splice(row.index, 1)[0]);
-                                    root.reordered(ids);
-                                }
+            spacing: 2
+            Repeater {
+                id: rep
+                model: root.mode === "manage" ? root.bookmarks : []
+                delegate: ListRow {
+                    id: row
+                    required property var modelData
+                    required property int index
+                    readonly property bool on: !!root.picked[modelData.id]
+                    width: list.width; height: 56
+                    first: index === 0; last: index === root.bookmarks.length - 1
+                    selected: on || handle.drag.active
+                    z: handle.drag.active ? 10 : 0
+                    onClicked: { const p = Object.assign({}, root.picked); p[modelData.id] = !row.on; root.picked = p; }
+                    DIcon { id: tick; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: row.on ? "check_box" : "check_box_outline_blank"; filled: row.on; color: row.on ? Theme.primary : Theme.onSurfaceVariant }
+                    LineText {
+                        anchors.left: tick.right; anchors.leftMargin: Style.spacingM
+                        anchors.right: renameBtn.left; anchors.rightMargin: Style.spacingS
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: row.modelData.name
+                        font.pixelSize: Style.fontSizeLarge
+                    }
+                    LoomButton { id: renameBtn; anchors.right: dragIcon.left; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Rename"; onClicked: renameDlg.begin(row.modelData) }
+                    // Roon's drag handle: drop on another row to move it there.
+                    DIcon {
+                        id: dragIcon
+                        size: Style.iconSize
+                        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        name: "drag_indicator"
+                        color: Theme.onSurfaceVariant
+                        MouseArea {
+                            id: handle
+                            anchors.fill: parent; anchors.margins: -Style.spacingS
+                            cursorShape: Qt.SizeVerCursor
+                            property real startY: 0
+                            drag.axis: Drag.YAxis
+                            onPressed: ev => startY = ev.y
+                            onReleased: ev => {
+                                const step = Math.round((ev.y - startY) / (row.height + list.spacing));
+                                const to = Math.max(0, Math.min(root.bookmarks.length - 1, row.index + step));
+                                if (to === row.index) return;
+                                const ids = root.bookmarks.map(b => b.id);
+                                ids.splice(to, 0, ids.splice(row.index, 1)[0]);
+                                root.reordered(ids);
                             }
                         }
                     }
                 }
             }
         }
-
-        Row {
-            anchors.right: parent.right
-            spacing: Style.spacingS
-            LoomButton { visible: root.mode === "add"; variant: "text"; text: "Cancel"; onClicked: root.close() }
-            LoomButton {
+    buttons: [
+        LoomButton { visible: root.mode === "add"; variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton {
                 variant: root.mode === "add" ? "filled" : "text"
                 text: root.mode === "add" ? "Save" : "Done"
                 onClicked: root.mode === "add" ? root.save() : root.close()
             }
-        }
-    }
+    ]
 
     // dialog_rename_bookmark.
-    DDialog {
+    LoomDialog {
         id: renameDlg
         property string bid: ""
         property bool err: false

@@ -5,7 +5,7 @@ import qs.DCommon.Common
 
 // Roon's dialog_texteditor: a titled multi-line input, "Save" (returns the text when it changed) and "Cancel", which asks
 // before throwing away changes (texteditor_confirm_discard).
-DDialog {
+LoomDialog {
     id: root
     property string original: ""
     signal saved(string text)

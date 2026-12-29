@@ -4,7 +4,7 @@ import qs.DCommon.Common
 
 // Roon's dialog_revert_*_edits: "Revert edits", "Select all" and a checkbox per field (the editor's `revert` rows, in
 // Roon's order), "Revert" asks Roon's confirm, then reverted(keys).
-DDialog {
+LoomDialog {
     id: root
     property var rows: []          // [{key, label}]
     property var picked: []

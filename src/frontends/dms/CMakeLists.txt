@@ -23,7 +23,6 @@ qt_add_qml_module(loom-dms
         qml/widgets/LineText.qml
         qml/widgets/LoomIconButton.qml
         qml/widgets/DTooltip.qml
-        qml/widgets/PopupSurface.qml
         qml/widgets/LoomButton.qml
         qml/widgets/LoomSplitButton.qml
         qml/widgets/ActionMenu.qml
@@ -57,6 +56,7 @@ qt_add_qml_module(loom-dms
         qml/widgets/OptionMenu.qml
         qml/widgets/WorkCard.qml
         qml/widgets/FilterField.qml
+        qml/widgets/FilterInput.qml
         qml/widgets/NowPlayingBars.qml
         qml/widgets/EmptyState.qml
         qml/widgets/LoadingState.qml
@@ -72,7 +72,10 @@ qt_add_qml_module(loom-dms
         qml/widgets/SelectionBar.qml
         qml/widgets/ContextTap.qml
         qml/widgets/ClipboardHelper.qml
-        qml/widgets/DDialog.qml
+        qml/widgets/DialogFrame.qml
+        qml/widgets/LoomDialog.qml
+        qml/widgets/LoomPopup.qml
+        qml/widgets/Scrim.qml
         qml/widgets/LoomTextField.qml
         qml/widgets/NumberField.qml
         qml/widgets/ChoiceField.qml

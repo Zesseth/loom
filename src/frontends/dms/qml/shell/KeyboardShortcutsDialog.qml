@@ -4,7 +4,7 @@ import qs.DCommon.Common
 
 // Keyboard shortcuts reference (Roon's Settings > Keyboard shortcuts; Ctrl on Linux). Only the
 // shortcuts Loom wires are listed.
-DDialog {
+LoomDialog {
     id: root
     heading: "Keyboard shortcuts"
     dialogWidth: 520

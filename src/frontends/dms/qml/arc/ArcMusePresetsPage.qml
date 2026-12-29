@@ -91,7 +91,7 @@ ArcPage {
         emptyError: "Enter a name."
         onAccepted: name => { if (preset) ArcApi.call("updateDspPreset", { dspPresetId: preset.dspPresetId, name: name }); else ArcApi.call("newDspPreset", { name: name }); }
     }
-    DDialog {
+    LoomDialog {
         id: icons
         property var preset: ({})
         heading: "Icon"

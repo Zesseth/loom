@@ -9,20 +9,13 @@ import qs.DCommon.Common
 // Roon Server" while none answers, "Need help finding your Roon Server?", and the "Are you new to
 // Roon?" tile. A card connects to that Core (chooseCore). Opened at start when no Core was chosen yet
 // and by every "Select a different Roon Server".
-Popup {
+DialogFrame {
     id: root
     signal needHelpFinding
     signal configureRoonOs
-    modal: true
-    dim: true
-    focus: true
-    parent: Overlay.overlay
-    anchors.centerIn: Overlay.overlay
     width: parent ? Math.min(720, parent.width - (Ui.compact ? Style.spacingL * 2 : (Style.spacingXL + Style.spacingS) * 2)) : 720
     height: parent ? Math.min(contentCol.implicitHeight + (Style.spacingXL + Style.spacingS) * 2, parent.height - Style.spacingXL * 2) : 600
     padding: Ui.compact ? Style.spacingL : (Style.spacingXL + Style.spacingS)
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.5) }
 
     // Roon's status line per Core (loomd probes every discovered Core: cores[].status / statusText).
     function stateText(c) {

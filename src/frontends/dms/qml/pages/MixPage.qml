@@ -176,7 +176,7 @@ Flickable {
         }
     }
     // popup_save_mix.
-    DDialog {
+    LoomDialog {
         id: saveDlg
         heading: "Rename playlist"
         dialogWidth: 420

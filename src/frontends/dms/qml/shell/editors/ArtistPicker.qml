@@ -7,7 +7,7 @@ import qs.DCommon.Common
 // Roon's popup_artist_picker ("Choose artist": Library::GetPerformersByKeyNameMatchRequest for the filter text, call
 // artistPicker {filter} into the artistPicker prop) and popup_create_artist ("Create artist", "Name", "Invalid artist name"). picked({id, name, image})
 // for an artist of the library, picked({name}) for one made here.
-DDialog {
+LoomDialog {
     id: root
     signal picked(var performer)
     readonly property var rows: Roon.artistPicker.rows || []
@@ -43,7 +43,7 @@ DDialog {
         LoomButton { variant: "text"; iconName: "person_add"; text: "Create artist"; onClicked: { createName.text = filter.text.trim(); createErr.text = ""; create.open(); } },
         LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
     ]
-    DDialog {
+    LoomDialog {
         id: create
         heading: "Create artist"
         LoomTextField { id: createName; width: parent.width; labelText: "Name"; onAccepted: create.ok() }

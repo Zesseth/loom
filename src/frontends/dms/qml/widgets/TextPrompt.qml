@@ -5,7 +5,7 @@ import qs.DCommon.Common
 
 // Ask for one line of text (a preset name, a folder name, a URL): heading, optional message,
 // a field, Cancel and a confirm button. An empty answer shows `emptyError` and stays open.
-DDialog {
+LoomDialog {
     id: root
     property string message
     property string label

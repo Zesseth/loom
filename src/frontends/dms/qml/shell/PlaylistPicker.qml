@@ -6,9 +6,8 @@ import qs.DCommon.Common
 
 // Roon's playlist picker (add_menu.add_to_playlist): the playlists it can add to (not read-only,
 // not smart) plus "New playlist" for things that are tracks underneath. M3 basic dialog.
-Popup {
+LoomDialog {
     id: root
-    focus: true
     property string kind
     property string oid
     property var args: ({})
@@ -93,7 +92,7 @@ Popup {
         }
     }
     // dialog_playlist_duplicate_warning.
-    DDialog {
+    LoomDialog {
         id: dupDialog
         // Opened after the picker closed: parented to the window's overlay through the picker's own parent.
         parent: root.overlayHost
@@ -140,134 +139,89 @@ Popup {
         root.checkNew(name);
     }
 
-    modal: true
-    anchors.centerIn: Overlay.overlay
-    width: Math.min(440, parent ? parent.width - 48 : 440)
+    dialogWidth: 440
     height: Math.min(implicitHeight, parent ? parent.height - 48 : 600)
-    padding: Style.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
 
-    contentItem: Column {
-        Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        spacing: Style.spacingL
-        LineText { text: "Add to playlist"; font.pixelSize: Style.fontSizeXXLarge }
-        // Roon's v2 picker: "Recent", "All" (folders, then playlists by name) and "Search".
-        Row {
-            spacing: Style.spacingS
-            Repeater { model: [{ id: "recent", t: "Recent" }, { id: "all", t: "All" }, { id: "search", t: "Search" }]; delegate: DChip { required property var modelData; text: modelData.t; selected: root.tab === modelData.id; onClicked: { root.tab = modelData.id; root.folder = ""; } } }
+    heading: "Add to playlist"
+    bodySpacing: Style.spacingL
+    // Roon's v2 picker: "Recent", "All" (folders, then playlists by name) and "Search".
+    Row {
+        spacing: Style.spacingS
+        Repeater { model: [{ id: "recent", t: "Recent" }, { id: "all", t: "All" }, { id: "search", t: "Search" }]; delegate: DChip { required property var modelData; text: modelData.t; selected: root.tab === modelData.id; onClicked: { root.tab = modelData.id; root.folder = ""; } } }
+    }
+    DSearchField { visible: root.tab === "search"; width: parent.width; placeholderText: "Filter"; onTextEdited: root.filter = text.trim() }
+    Row {
+        visible: root.tab === "all" && root.folder !== ""
+        spacing: Style.spacingS
+        LoomIconButton { iconName: "arrow_back"; tooltipText: "Back"; buttonSize: 32; onClicked: root.folder = ((Roon.playlistFolders || []).find(f => f.id === root.folder) || {}).parentId || "" }
+        LineText { anchors.verticalCenter: parent.verticalCenter; text: ((Roon.playlistFolders || []).find(f => f.id === root.folder) || {}).name || ""; font.weight: Style.fontWeightMedium }
+    }
+    Column {
+        visible: root.tab === "all"
+        width: parent.width
+        spacing: 2
+        Repeater {
+            model: root.tab === "all" ? (Roon.playlistFolders || []).filter(f => (f.parentId || "") === root.folder && !f.tidal).sort((a, b) => String(a.name).localeCompare(String(b.name))) : []
+            delegate: ListRow { required property var modelData; width: parent.width; height: 48; onClicked: root.folder = modelData.id
+                DIcon { id: fic; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "folder"; color: Theme.primary }
+                LineText { anchors.left: fic.right; anchors.leftMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name } }
         }
-        DSearchField { visible: root.tab === "search"; width: parent.width; placeholderText: "Filter"; onTextEdited: root.filter = text.trim() }
-        Row {
-            visible: root.tab === "all" && root.folder !== ""
-            spacing: Style.spacingS
-            LoomIconButton { iconName: "arrow_back"; tooltipText: "Back"; buttonSize: 32; onClicked: root.folder = ((Roon.playlistFolders || []).find(f => f.id === root.folder) || {}).parentId || "" }
-            LineText { anchors.verticalCenter: parent.verticalCenter; text: ((Roon.playlistFolders || []).find(f => f.id === root.folder) || {}).name || ""; font.weight: Style.fontWeightMedium }
-        }
-        Column {
-            visible: root.tab === "all"
-            width: parent.width
-            spacing: 2
-            Repeater {
-                model: root.tab === "all" ? (Roon.playlistFolders || []).filter(f => (f.parentId || "") === root.folder && !f.tidal).sort((a, b) => String(a.name).localeCompare(String(b.name))) : []
-                delegate: ListRow { required property var modelData; width: parent.width; height: 48; onClicked: root.folder = modelData.id
-                    DIcon { id: fic; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "folder"; color: Theme.primary }
-                    LineText { anchors.left: fic.right; anchors.leftMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name } }
-            }
-        }
-        // New playlist: name it, Enter or Create makes it with this item in it.
-        Rectangle {
-            visible: root.canCreate
-            width: parent.width
-            height: 48
-            radius: Style.cornerRadiusXS
-            color: Theme.surfaceContainerHighest
-            border.width: newName.activeFocus ? 2 : 0
-            border.color: Theme.primary
-            TextInput {
-                id: newName
-                anchors.left: parent.left
-                anchors.right: createButton.left
-                anchors.leftMargin: Style.spacingL
-                anchors.rightMargin: Style.spacingS
+    }
+    // New playlist: name it, Enter or Create makes it with this item in it.
+    Row {
+        visible: root.canCreate
+        width: parent.width
+        spacing: Style.spacingS
+        LoomTextField { id: newName; width: parent.width - createButton.width - parent.spacing; placeholderText: "New playlist"; onAccepted: root.create() }
+        LoomButton { id: createButton; anchors.verticalCenter: parent.verticalCenter; text: "Create"; enabled: newName.text.trim() !== ""; onClicked: root.create() }
+    }
+    ListView {
+        id: list
+        width: parent.width
+        height: Math.min(contentHeight, 360)
+        clip: true
+        spacing: 2
+        model: root.shown
+        boundsBehavior: Flickable.StopAtBounds
+        SmoothWheel {}
+        delegate: ListRow {
+            id: pl
+            required property var modelData
+            required property int index
+            width: ListView.view.width
+            height: 64
+            first: index === 0
+            last: index === ListView.view.count - 1
+            onClicked: root.pick(modelData.oid)
+            CoverArt {
+                id: plCover
                 anchors.verticalCenter: parent.verticalCenter
-                font.family: Theme.fontFamily
-                font.pixelSize: Style.fontSizeLarge
-                color: Theme.onSurface
-                clip: true
-                selectByMouse: true
-                selectionColor: Theme.withAlpha(Theme.primary, 0.3)
-                selectedTextColor: Theme.onSurface
-                onAccepted: root.create()
-                LineText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !newName.text && !newName.activeFocus
-                    text: "New playlist"
-                    font.pixelSize: Style.fontSizeLarge
-                    color: Theme.onSurfaceVariant
-                }
+                width: 44; height: 44
+                imageKey: pl.modelData.image || ""
+                radius: Style.cornerRadiusS
+                requestSize: 96
+                placeholderIcon: "queue_music"
             }
-            LoomButton {
-                id: createButton
+            Column {
+                anchors.left: plCover.right
+                anchors.leftMargin: Style.spacingM
                 anchors.right: parent.right
-                anchors.rightMargin: Style.spacingXS
                 anchors.verticalCenter: parent.verticalCenter
-                variant: "filled"
-                text: "Create"
-                buttonHeight: Style.buttonHeightXS
-                enabled: newName.text.trim() !== ""
-                onClicked: root.create()
+                LineText { width: parent.width; text: pl.modelData.title; font.weight: Style.fontWeightMedium }
+                LineText { width: parent.width; text: pl.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             }
         }
-        ListView {
-            id: list
-            width: parent.width
-            height: Math.min(contentHeight, 360)
-            clip: true
-            spacing: 2
-            model: root.shown
-            boundsBehavior: Flickable.StopAtBounds
-            SmoothWheel {}
-            delegate: ListRow {
-                id: pl
-                required property var modelData
-                required property int index
-                width: ListView.view.width
-                height: 64
-                first: index === 0
-                last: index === ListView.view.count - 1
-                onClicked: root.pick(modelData.oid)
-                CoverArt {
-                    id: plCover
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 44; height: 44
-                    imageKey: pl.modelData.image || ""
-                    radius: Style.cornerRadiusS
-                    requestSize: 96
-                    placeholderIcon: "queue_music"
-                }
-                Column {
-                    anchors.left: plCover.right
-                    anchors.leftMargin: Style.spacingM
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: pl.modelData.title; font.weight: Style.fontWeightMedium }
-                    LineText { width: parent.width; text: pl.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                }
-            }
-        }
-        LineText {
-            visible: root.targets.length === 0
-            width: parent.width
-            wrapMode: Text.WordWrap
-            text: root.canCreate ? "No playlists here yet. Name a new one above." : "No playlists here yet."
-            color: Theme.onSurfaceVariant
-        }
-        Item {
-            width: parent.width
-            height: Style.buttonHeightS
-            LoomButton { anchors.right: parent.right; variant: "text"; text: "Cancel"; onClicked: root.close() }
-        }
+    }
+    LineText {
+        visible: root.targets.length === 0
+        width: parent.width
+        wrapMode: Text.WordWrap
+        text: root.canCreate ? "No playlists here yet. Name a new one above." : "No playlists here yet."
+        color: Theme.onSurfaceVariant
+    }
+    Item {
+        width: parent.width
+        height: Style.buttonHeightS
+        LoomButton { anchors.right: parent.right; variant: "text"; text: "Cancel"; onClicked: root.close() }
     }
 }

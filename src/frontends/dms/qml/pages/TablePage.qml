@@ -567,7 +567,7 @@ Item {
         }
     }
     // popup_skipped_path_location: where the file is.
-    DDialog {
+    LoomDialog {
         id: pathPopup
         property string path: ""
         property string location: ""

@@ -9,7 +9,7 @@ import qs.DCommon.Common
 // LibrarySettingsInfo (libraryMaintenance.import after importSettingsLoad); a change is importSettingsSet {changes}.
 // Value names are the Core's strings (LibrarySettings): artwork "metadata" / "local" / "best", credits "metadata" / "local" /
 // "merge", import date "roon_import_time" / "file_creation_time" / "file_modification_time".
-DDialog {
+LoomDialog {
     id: root
     readonly property var imp: Roon.libraryMaintenance.import || ({})
     heading: "Import settings"

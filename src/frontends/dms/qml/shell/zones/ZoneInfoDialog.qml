@@ -2,11 +2,11 @@ import QtQuick
 import Loom
 import qs.DCommon.Common
 
-// Roon's "Zone info" (win_endpoint_description): a grouped zone's name field (placeholder: the
+// Roon's "Zone info" (win_endpoint_description): a grouped zone's name field (placeholderText: the
 // name made from its endpoints; Enter renames, empty goes back to it), then under "Zones" each
 // endpoint (dimmed when not available): its type text, device line and address, and its own
 // "Zone name" field (placeholder "Unnamed": outputRename).
-DDialog {
+LoomDialog {
     id: root
     heading: "Zone info"
     dialogWidth: 420
@@ -19,32 +19,14 @@ DDialog {
         const n = outs.length ? (outs[0].endpointName || outs[0].name || "Unnamed") : "";
         return outs.length > 1 ? n + " + " + (outs.length - 1) : n;
     }
-    component NameField: Rectangle {
+    component NameField: LoomTextField {
         id: nf
-        property string placeholder
         property string initial
         signal submitted(string text)
         width: parent ? parent.width : 0
-        height: 44
-        radius: Style.cornerRadiusXS
-        color: Theme.surfaceContainerHighest
-        border.width: input.activeFocus ? 2 : 0
-        border.color: Theme.primary
-        Component.onCompleted: input.text = initial
-        onInitialChanged: if (!input.activeFocus) input.text = initial
-        TextInput {
-            id: input
-            anchors.fill: parent
-            anchors.leftMargin: Style.spacingM
-            anchors.rightMargin: Style.spacingM
-            verticalAlignment: TextInput.AlignVCenter
-            clip: true
-            font.family: Theme.fontFamily
-            font.pixelSize: Style.fontSizeLarge
-            color: Theme.onSurface
-            onAccepted: { nf.submitted(text.trim()); focus = false; }
-            LineText { visible: input.text === ""; anchors.verticalCenter: parent.verticalCenter; text: nf.placeholder; color: Theme.onSurfaceVariant }
-        }
+        Component.onCompleted: text = initial
+        onInitialChanged: if (!getActiveFocus()) text = initial
+        onAccepted: { submitted(text.trim()); setFocus(false); }
     }
 
     Column {
@@ -53,7 +35,7 @@ DDialog {
         spacing: Style.spacingXS
         LineText { text: "Grouped zone name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         NameField {
-            placeholder: root.defaultName()
+            placeholderText: root.defaultName()
             initial: root.zone.name !== root.defaultName() ? (root.zone.name || "") : ""
             onSubmitted: t => Roon.renameAudioZone(root.zone.zoneOid || "", t)
         }
@@ -79,7 +61,7 @@ DDialog {
                 LineText { width: parent.width; visible: text !== ""; text: epCard.modelData.deviceInfo || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 LineText { text: "Zone name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; topPadding: Style.spacingXS }
                 NameField {
-                    placeholder: "Unnamed"
+                    placeholderText: "Unnamed"
                     initial: epCard.modelData.endpointName !== undefined ? epCard.modelData.endpointName : (epCard.modelData.name || "")
                     onSubmitted: t => Roon.muse("outputRename", { output: epCard.modelData.id, name: t })
                 }

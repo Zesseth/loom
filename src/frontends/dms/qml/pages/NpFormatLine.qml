@@ -53,7 +53,7 @@ Column {
         color: Theme.onSurfaceVariant
         onActivated: drInfo.open()
     }
-    DDialog {
+    LoomDialog {
         id: drInfo
         heading: "Dynamic range"
         dialogWidth: 400

@@ -8,7 +8,7 @@ import qs.DCommon.Common
 // fields, zone pickers and labels, with the extension's red error line per item. Save sends a dry run first
 // (field errors come back in the layout), then the real save, which closes it; an item with
 // `needs_feedback` asks the extension again on every change.
-DDialog {
+LoomDialog {
     id: root
     property string extOid: ""
     readonly property var ext: (Roon.extensions || []).find(e => String(e.oid) === extOid) || null

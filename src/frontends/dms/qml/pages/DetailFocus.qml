@@ -48,7 +48,7 @@ Flow {
             onClicked: root.changed(root.picked.filter(f => !(f.column === modelData.column && String(f.id) === String(modelData.id))), root.modeList)
         }
     }
-    DDialog {
+    LoomDialog {
         id: picker
         property var column: ({})
         property string query: ""

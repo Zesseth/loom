@@ -14,12 +14,12 @@ state when its page has been checked in light and dark, desktop and phone width.
 | DTextField, FilterField, NumberField, TextPrompt | `LoomTextField` is the library's outlined DTextField plus `edited()` for the user's own typing only, keyboard hints and centred digits; filters and searches are DSearchField; the last three are compositions of them |
 | DSlider, DSeekbar | library DSlider where values are whole; fractional volumes and DSP stay on Loom's; seekbar: dux-music MediaSeekbar |
 | DMenu, OptionMenu, SortButton's, TrackMenu, ProfileMenu, PresetMenu | library DMenu: `LoomMenu` adds the phone sheet, the --press hook and Tab; `ActionMenu` fills it from a list, OptionMenu from sections, the others hold library DMenuItem rows |
-| DDialog, ConfirmDialog | library DDialog in Loom's overlay |
+| DDialog, ConfirmDialog, PopupSurface | `LoomDialog` holds the library DDialog; `DialogFrame` is the same frame for a dialog with a layout of its own; both and every panel sit on `LoomPopup` (library surface, scrim, motion; bottom sheet on a phone) |
 | ConnectedButtonGroup, DSplitButton | library DButtonGroup by value; `LoomSplitButton` is the library's DSplitButton with its menu |
 | DChip, FocusChip, SortButton | the library has only whole chip rows (DFilterChips), so single chips stay Loom's on its StyledButton |
 | ListRow, SettingRow, ToggleRow, ChoiceRow, ChoiceField, SettingsSection, SettingsNote | library DListRow/DListItem, Settings* rows, DDropdown |
 | SmoothWheel | library DFlickable, DListView, DGridView |
-| CircularWavyProgress, LoadingState, Snackbar, PopupSurface | library DCircularWavyProgress, DLoadingIndicator; dux-music Snackbar; ElevationShadow |
+| CircularWavyProgress, LoadingState, Snackbar | library DCircularWavyProgress, DLoadingIndicator; dux-music Snackbar |
 | CoverArt, AlbumCell, Carousel, TrackCell, PageHeader, SelectionBar | dux-music MediaArt, MediaTile, Shelf, TrackRow, PageHeader, SelectionBar, on Loom's image keys and models |
 | DCheck (the library has no checkbox), StarRating, EditorialCard, SignalChip, SignalDot, LinkLine, CreditLine, WorkCard, MixCard, GenreTile, PlaylistCard, TagChipLine, TidalMark, ShareSites, SymbolicIcon, ContextTap, SelectionState, CallResultWatcher, HeaderFocus, ClipboardHelper | stay Loom's, drawn with library widgets and tokens |
 

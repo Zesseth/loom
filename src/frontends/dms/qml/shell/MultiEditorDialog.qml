@@ -9,7 +9,7 @@ import qs.DCommon.Common
 // layer wins per field; Options), 1000 or more only Preferences and Options (`mode: "many"`, Roon opens on Options).
 // Only a field the user touched is sent: a field is "changed" once it is set, and a still-mixed field stays out of `fields`.
 // loomd reads the editor back after a save, so the dialog stays open and shows what is stored now.
-DDialog {
+LoomDialog {
     id: root
     readonly property var info: Roon.editInfo || ({})
     readonly property bool multi: !!info.multi
@@ -164,7 +164,7 @@ DDialog {
     }
     RemoveObjectsPicker { id: removePick; property string forKey; onDone: values => root.setObj(forKey, "removes", values) }
     // popup_role_picker for a credit added here.
-    DDialog {
+    LoomDialog {
         id: rolePick
         property var performer
         readonly property var items: Roon.editPicker.kind === "roles" ? Roon.editPicker.items || [] : []

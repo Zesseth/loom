@@ -83,16 +83,15 @@ Rectangle {
                 iconName: "info"
                 tooltipText: "Loom will resume automatically as soon as your Roon Server is available."
                 onClicked: infoPop.open()
-                Popup {
+                LoomPopup {
                     id: infoPop
+                    sheet: false
                     y: infoBtn.height + Style.spacingXS
                     x: infoBtn.width - width
                     width: 280
                     padding: Style.spacingM
-                    background: Rectangle { color: Theme.inverseSurface; radius: Style.cornerRadiusS }
                     contentItem: LineText {
                         text: "Loom will resume automatically as soon as your Roon Server is available."
-                        color: Theme.inverseOnSurface
                         wrapMode: Text.WordWrap
                         elide: Text.ElideNone
                     }

@@ -10,7 +10,7 @@ import qs.DCommon.Common
 // importFiles {paths, location}). A drop of image files only, or of web links, is not an import.
 // With no import location: Roon's "Import error". The location picked is remembered (Roon's
 // lastimportlocation) and made the Core's import location (importLocationSet).
-DDialog {
+LoomDialog {
     id: root
     signal addFolder
     property var paths: []

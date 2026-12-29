@@ -8,9 +8,8 @@ import qs.DCommon.Common
 // then one block per available endpoint (name, its dot, red "Clipping", "Processing speed: Nx")
 // with the stages as a vertical chain. A click on a stage opens its "Learn more" text under
 // it. On a phone width it is a bottom sheet (modal, full width) instead of a popup over the bar.
-Popup {
+LoomPopup {
     id: root
-    focus: true
     readonly property var sp: Roon.signalPath || ({})
     readonly property var endpoints: (sp.endpoints || []).filter(e => e.available !== false)
     readonly property bool sheet: parent ? parent.width < 600 : false
@@ -45,22 +44,9 @@ Popup {
     onHeightChanged: if (visible) place()
 
     parent: Overlay.overlay
-    modal: sheet
-    dim: sheet
-    margins: sheet ? 0 : Style.spacingS
     padding: Style.spacingL
     width: sheet ? parent.width : Math.min(382, parent ? parent.width * 0.7 : 382)
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
-    background: PopupSurface {
-        radius: root.sheet ? Style.cornerRadiusXL : Style.cornerRadiusL
-        // The sheet sits on the window's bottom edge: its lower corners run off-screen.
-    }
-    enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects }
-        NumberAnimation { property: "scale"; from: root.sheet ? 1 : 0.92; to: 1; duration: Style.expressiveDurations.expressiveSlowEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
-    }
-    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Style.expressiveDurations.expressiveFastEffects } }
 
     // One word per stage kind: Roon draws a picture per kind, these glyphs stand in for them.
     // Roon's stage bubbles (prop signalPath stages[].bubble) as Material symbols.
@@ -83,8 +69,6 @@ Popup {
     }
 
     contentItem: Column {
-        Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         spacing: Style.spacingS
         Row {
             width: parent.width

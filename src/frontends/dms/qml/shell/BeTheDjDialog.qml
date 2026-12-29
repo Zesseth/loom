@@ -6,7 +6,7 @@ import qs.DCommon.Common
 // next two picks side by side with "VS" between them. A card's cover opens its album (and closes the
 // dialog), its add button queues it (radioAddToQueue); "Reload suggestions" asks for two others
 // (radioPickAnother with both, in Roon's order).
-DDialog {
+LoomDialog {
     id: root
     signal openAlbum(string key)
     readonly property var rec: Roon.radioRecommendation || ({})

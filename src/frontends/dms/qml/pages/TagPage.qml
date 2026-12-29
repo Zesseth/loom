@@ -205,27 +205,14 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: Style.spacingXS
                             visible: (root.info.count || 0) > 0
-                            Rectangle {
+                            FilterInput {
+                                id: filterInput
                                 visible: root.filtering
                                 onVisibleChanged: if (visible) filterInput.forceActiveFocus()
                                 width: 220
-                                height: Style.buttonHeightXS
-                                radius: height / 2
-                                color: Theme.surfaceContainerHighest
                                 anchors.verticalCenter: parent.verticalCenter
-                                TextInput {
-                                    id: filterInput
-                                    anchors.fill: parent
-                                    anchors.leftMargin: Style.spacingM
-                                    anchors.rightMargin: Style.spacingM
-                                    verticalAlignment: TextInput.AlignVCenter
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: Style.fontSizeMedium
-                                    color: Theme.onSurface
-                                    clip: true
-                                    onTextEdited: root.filter = text
-                                    Keys.onEscapePressed: { root.filter = ""; root.filtering = false; }
-                                }
+                                onEdited: root.filter = text
+                                Keys.onEscapePressed: { root.filter = ""; root.filtering = false; }
                             }
                             LoomButton {
                                 variant: root.filtering ? "filled" : "tonal"

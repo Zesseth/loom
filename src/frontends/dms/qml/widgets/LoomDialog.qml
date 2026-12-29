@@ -1,0 +1,34 @@
+import QtQuick
+import qs.DCommon.Widgets
+import Loom
+import qs.DCommon.Common
+
+// The library's DDialog in Loom's window: a heading, the body as children, the buttons in `buttons`. A body taller than the
+// window scrolls; the buttons stay put.
+DialogFrame {
+    id: root
+    property string heading
+    property alias supportingText: dialog.supportingText
+    property alias bodySpacing: dialog.contentSpacing
+    default property alias body: dialog.content
+    property alias buttons: dialog.actions
+    property alias headerActions: dialog.headerActions
+    function view() { return dialog.contentItem.parent.parent.parent; }   // the library's scroller around the body
+    function scrollTo(item) {
+        const v = view();
+        v.contentY = Math.max(0, Math.min(v.contentHeight - v.height, item.mapToItem(v.contentItem, 0, 0).y - Style.spacingS));
+    }
+    // Screenshot hook: the body scrolled to its end.
+    function scrollToEnd() { const v = view(); v.contentY = Math.max(0, v.contentHeight - v.height); }
+
+    padding: 0
+    height: Math.min(implicitHeight, parent ? parent.height - Style.spacingL * 2 : implicitHeight)
+    contentItem: DDialog {
+        id: dialog
+        title: root.heading
+        popout: root.heading === ""     // no heading, no header
+        closeEnabled: false             // Escape is the popup's
+        acceptEnabled: false
+        actionSpacing: Style.spacingL
+    }
+}

@@ -145,26 +145,9 @@ LibraryListPage {
     }
     ImproverDialog { id: improverItems }
 
-    Popup {
+    LoomDialog {
         id: improveDialog
-        focus: true
-        modal: true
-        dim: true
-        parent: Overlay.overlay
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(480, parent ? parent.width - 48 : 480)
-        padding: Style.spacingXL
-        background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
-        Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
-        enter: Transition {
-            ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
-                NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
-            }
-        }
-        exit: Transition {
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
-        }
+        dialogWidth: 480
         onAboutToShow: if (root.info.oid) Roon.loadPlaylistImprover(root.info.oid)
         onClosed: if (root.info.oid) Roon.releasePlaylistImprover(root.info.oid)
 
@@ -175,79 +158,75 @@ LibraryListPage {
             { icon: "library_music", title: "Match to library", count: root.improver.library || 0, zero: "0 tracks matched to your library", one: "1 track matched to your library", many: " tracks matched to your library", label: "Matched to library" }
         ]
 
-        contentItem: Column {
-            Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: Style.spacingL
-            LineText { text: "Improve playlist"; font.pixelSize: Style.fontSizeXXLarge }
-            LineText {
-                width: parent.width
-                color: Theme.onSurfaceVariant
-                wrapMode: Text.WordWrap
-                elide: Text.ElideNone
-                text: root.improver.loading ? "Checking " + (root.info.title || "playlist") + "…"
-                    : root.improver.failed ? "Roon couldn't look for improvements."
-                    : (root.improver.total || 0) > 0 ? (root.improver.total + " improvements available for " + (root.info.title || "this playlist") + ".")
-                    : "No improvements needed right now."
-            }
-            Column {
-                width: parent.width
-                spacing: 2
-                Repeater {
-                    model: improveDialog.categories
-                    delegate: ListRow {
-                        required property var modelData
-                        required property int index
-                        width: parent.width
-                        height: 72
-                        first: index === 0
-                        last: index === 3
-                        // A row with improvements starts Roon's improver overlay for that kind.
-                        interactive: modelData.count > 0
-                        onClicked: { improveDialog.close(); improverItems.begin(root.info.oid, modelData.label); }
-                        restColor: Theme.surfaceContainerLow
-                        DIcon {
-                            id: catIcon
-                            size: Style.iconSize
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: modelData.icon
-                            color: modelData.count > 0 ? Theme.primary : Theme.onSurfaceVariant
+        heading: "Improve playlist"
+        bodySpacing: Style.spacingL
+        LineText {
+            width: parent.width
+            color: Theme.onSurfaceVariant
+            wrapMode: Text.WordWrap
+            elide: Text.ElideNone
+            text: root.improver.loading ? "Checking " + (root.info.title || "playlist") + "…"
+                : root.improver.failed ? "Roon couldn't look for improvements."
+                : (root.improver.total || 0) > 0 ? (root.improver.total + " improvements available for " + (root.info.title || "this playlist") + ".")
+                : "No improvements needed right now."
+        }
+        Column {
+            width: parent.width
+            spacing: 2
+            Repeater {
+                model: improveDialog.categories
+                delegate: ListRow {
+                    required property var modelData
+                    required property int index
+                    width: parent.width
+                    height: 72
+                    first: index === 0
+                    last: index === 3
+                    // A row with improvements starts Roon's improver overlay for that kind.
+                    interactive: modelData.count > 0
+                    onClicked: { improveDialog.close(); improverItems.begin(root.info.oid, modelData.label); }
+                    restColor: Theme.surfaceContainerLow
+                    DIcon {
+                        id: catIcon
+                        size: Style.iconSize
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: modelData.icon
+                        color: modelData.count > 0 ? Theme.primary : Theme.onSurfaceVariant
+                    }
+                    Column {
+                        anchors.left: catIcon.right
+                        anchors.leftMargin: Style.spacingM
+                        anchors.right: catBadge.left
+                        anchors.rightMargin: Style.spacingM
+                        anchors.verticalCenter: parent.verticalCenter
+                        LineText { width: parent.width; text: modelData.title; font.weight: Style.fontWeightMedium }
+                        LineText {
+                            width: parent.width
+                            font.pixelSize: Style.fontSizeSmall
+                            color: Theme.onSurfaceVariant
+                            text: modelData.count === 1 ? modelData.one : modelData.count > 1 ? modelData.count + modelData.many : modelData.zero
                         }
-                        Column {
-                            anchors.left: catIcon.right
-                            anchors.leftMargin: Style.spacingM
-                            anchors.right: catBadge.left
-                            anchors.rightMargin: Style.spacingM
-                            anchors.verticalCenter: parent.verticalCenter
-                            LineText { width: parent.width; text: modelData.title; font.weight: Style.fontWeightMedium }
-                            LineText {
-                                width: parent.width
-                                font.pixelSize: Style.fontSizeSmall
-                                color: Theme.onSurfaceVariant
-                                text: modelData.count === 1 ? modelData.one : modelData.count > 1 ? modelData.count + modelData.many : modelData.zero
-                            }
-                        }
-                        Rectangle {
-                            id: catBadge
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: Math.max(28, badgeLbl.implicitWidth + 16)
-                            height: 28
-                            radius: 14
-                            color: modelData.count > 0 ? Theme.primaryContainer : Theme.surfaceContainerHighest
-                            LineText {
-                                id: badgeLbl
-                                anchors.centerIn: parent
-                                text: modelData.count
-                                font.pixelSize: Style.fontSizeSmall
-                                font.weight: Style.fontWeightMedium
-                                color: modelData.count > 0 ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
-                            }
+                    }
+                    Rectangle {
+                        id: catBadge
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.max(28, badgeLbl.implicitWidth + 16)
+                        height: 28
+                        radius: 14
+                        color: modelData.count > 0 ? Theme.primaryContainer : Theme.surfaceContainerHighest
+                        LineText {
+                            id: badgeLbl
+                            anchors.centerIn: parent
+                            text: modelData.count
+                            font.pixelSize: Style.fontSizeSmall
+                            font.weight: Style.fontWeightMedium
+                            color: modelData.count > 0 ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
                         }
                     }
                 }
             }
-            LoomButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: improveDialog.close() }
         }
+        LoomButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: improveDialog.close() }
     }
 }

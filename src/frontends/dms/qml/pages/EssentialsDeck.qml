@@ -9,14 +9,15 @@ import qs.DCommon.Common
 // toggle, the playing bars and the card menu (Go to album); previous / next and
 // close in the header; the clip's volume and mute. The clips play on this device (EssentialsAudio).
 // Data: essentialsDeckLoad {focus} -> essentialsDeck; essentialsListenLater {index}.
-Popup {
+LoomPopup {
     id: root
+    dialog: !Ui.compact
+    placesItself: true
     signal openAlbum(string key)
     readonly property var deck: Roon.essentialsDeck || ({})
     readonly property var cards: deck.cards || []
     property int focusIndex: 0
     readonly property var card: cards.length ? cards[Math.max(0, Math.min(focusIndex, cards.length - 1))] : ({})
-    readonly property bool sheet: Ui.compact
     property real volume: 0.8
     property bool muted: false
     property bool mutedNoticeClosed: false
@@ -31,15 +32,11 @@ Popup {
     }
     onClosed: { if (audio.item) audio.item.stop(); Roon.muse("essentialsDeckClear"); }
     parent: Overlay.overlay
-    modal: true
-    focus: true
     width: sheet ? parent.width : Math.min(520, parent.width - Style.spacingXL * 2)
     height: Math.min(parent.height - (sheet ? Style.spacingXL : Style.spacingXL * 2), body.implicitHeight + Style.spacingXL * 2)
     x: (parent.width - width) / 2
     y: sheet ? parent.height - height : (parent.height - height) / 2
     padding: Style.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.5) }
     Shortcut { sequence: "Left"; enabled: root.opened; onActivated: root.step(-1) }
     Shortcut { sequence: "Right"; enabled: root.opened; onActivated: root.step(1) }
 

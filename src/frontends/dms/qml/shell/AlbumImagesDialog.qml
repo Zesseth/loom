@@ -7,7 +7,7 @@ import qs.DCommon.Common
 // An album's images (Roon's image gallery, popup_image_info): every image the Core has for the album, one big, the rest as
 // thumbnails. "Set as album cover" asks Roon's own question first, then albumSetMainImage; the gallery reloads and the album
 // updates itself. The data is loomd's `albumImages` prop (docs: Item menus, New calls).
-DDialog {
+LoomDialog {
     id: root
     property string albumOid: ""
     property string albumTitle: ""
@@ -137,7 +137,7 @@ DDialog {
     ]
     function sizeText(b) { if (!(b >= 0)) return ""; if (b < 1000) return b + " bytes"; if (b < 1000000) return Math.ceil(b / 1000) + " KB"; if (b < 1000000000) return (Math.floor(b / 100000) / 10) + " MB"; return (Math.floor(b / 100000000) / 10) + " GB"; }
     // popup_image_info: the file's path, its format and size, and "Set as album cover".
-    DDialog {
+    LoomDialog {
         id: imageInfo
         heading: "Image info"
         dialogWidth: 400

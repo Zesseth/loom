@@ -56,7 +56,7 @@ Column {
     function showErrors() { if (root.errors.length > 0) errDialog.open(); }
     Component.onCompleted: showErrors()
     Connections { target: Roon; function onDspUploadResultChanged() { root.showErrors(); } }
-    DDialog {
+    LoomDialog {
         id: errDialog
         heading: "Error loading convolution filter"
         bodySpacing: 2

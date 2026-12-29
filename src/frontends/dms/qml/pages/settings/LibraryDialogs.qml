@@ -73,7 +73,7 @@ Item {
         LineText { width: who.nameWidth; anchors.verticalCenter: parent.verticalCenter; text: who.o ? who.o.name || "" : "" }
     }
     // --- Un-merge artists / compositions --------------------------------------------------------
-    DDialog {
+    LoomDialog {
         id: unmerge
         property string kind: "artist"
         property string filter: ""
@@ -106,7 +106,7 @@ Item {
     }
 
     // --- Edit genre mappings ------------------------------------------------------------------
-    DDialog {
+    LoomDialog {
         id: genres
         property string filter: ""
         readonly property var rows: (root.lm.genres || []).filter(r => filter === "" || String(r.fileGenre).toLowerCase().indexOf(filter.toLowerCase()) >= 0)
@@ -148,7 +148,7 @@ Item {
         buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: genres.close() } ]
         onClosed: Roon.muse("libraryMappingsClear")
     }
-    DDialog {
+    LoomDialog {
         id: genreHelp
         heading: "Genre mapping"
         LineText { width: parent.width; text: "Genre mappings let you customize Roon's handling of the genre tags embedded in your files. This ensures everything is organized properly."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
@@ -157,7 +157,7 @@ Item {
         buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: genreHelp.close() } ]
     }
     // dialog_edit_genre_mapping: Hide, Set to default, the Roon genre tree with a filter, Save / Cancel.
-    DDialog {
+    LoomDialog {
         id: editMapping
         property var row: null
         property var chosen: null
@@ -216,7 +216,7 @@ Item {
         onConfirmed: Roon.muse("analysisSet", { onDemand: "Off" })
     }
     // dialog_audio_analysis_mode: Scheduled (Recommended) or Unscheduled with its speed.
-    DDialog {
+    LoomDialog {
         id: mode
         property string pick: "Scheduled"
         property string speed: "Normal"
@@ -258,7 +258,7 @@ Item {
         ]
     }
     // dialog_background_work_schedule: start and end hours with AM / PM, the 4-hour check, disable switch, reset.
-    DDialog {
+    LoomDialog {
         id: work
         property int startH: 1
         property int endH: 5

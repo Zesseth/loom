@@ -8,7 +8,7 @@ import qs.DCommon.Common
 // "Transfer to" and every other zone with its now playing and a play / pause. A tap transfers
 // (`transfer {zone, to}`); zoneOp shows "Transferring...", closes on success (the selected zone
 // follows in loomd) and shows the status when it fails.
-DDialog {
+LoomDialog {
     id: root
     heading: "Transfer zone"
     dialogWidth: 440

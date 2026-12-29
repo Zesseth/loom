@@ -9,7 +9,7 @@ import qs.DCommon.Common
 // album", "Let's make sure everything is in order", files against the edition's tracks). Everything is the `identify` prop
 // after identifyStart / identifySearch / identifyChoose / identifyEdition / identifyMoveFile / identifyAddRow / identifyEditRow;
 // Save is identifySave, "Use basic File information" identifyRevertToTags.
-DDialog {
+LoomDialog {
     id: root
     readonly property var idf: Roon.identify || ({})
     readonly property string mode: idf.mode || ""

@@ -5,7 +5,7 @@ import qs.DCommon.Common
 // Roon's "Roon OS Devices" (dialog_configure_roonos, ZN-120): opened from Settings > Setup ("Find Roon OS") and from the Core
 // chooser ("Configure Roon OS devices"). begin() asks loomd to scan (roonOsScan, 10 s); prop roonOs {searching, items [{ip, url,
 // version, vendor, model, serial}]}; a row opens the device's web page.
-DDialog {
+LoomDialog {
     id: root
     readonly property var ro: Roon.roonOs || ({})
     function begin() { Roon.muse("roonOsScan"); open(); }

@@ -7,7 +7,7 @@ import qs.DCommon.Common
 // Signing in to a service (settings.broo dialog_setup_tidal / _kkbox / _nugs, win_editaccountinfo, win_listenbrainz_account_info,
 // dialog_dropbox_auth_code), over prop `signIn`: the browser for TIDAL, KKBOX and nugs, a name and password for Qobuz, a user token
 // for ListenBrainz, a code from Dropbox.
-DDialog {
+LoomDialog {
     id: root
     property string sid: ""
     property bool asked: false       // the browser opens once per press

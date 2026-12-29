@@ -5,7 +5,7 @@ import qs.DCommon.Common
 // Roon's dialog_share_link (socialshare.broo): "Share album" / "Share track" / "Share artist" with the item's
 // picture and names, "Copy link" and "Email", and Loom's own Mastodon and Bluesky; the link is fetched when it opens. A link that can't be
 // opened is ShellA's shareError.
-DDialog {
+LoomDialog {
     id: root
     property string kind: "album"
     signal toast(string text)

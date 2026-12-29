@@ -7,7 +7,7 @@ import qs.DCommon.Common
 // The top bar's warning triangle list (docs: Alerts): background work in progress or finished, and what needs attention
 // (warning, error). Roon's own words come in the rows. An action goes to its Settings page (target) or opens its link
 // (url); the stale background work notice has Roon's "Remind Me Later".
-DDialog {
+LoomDialog {
     id: root
     readonly property var a: Roon.alerts || ({})
     readonly property var items: a.items || []
@@ -98,18 +98,17 @@ DDialog {
                         tooltipText: "More information"
                         onClicked: infoPopup.opened ? infoPopup.close() : infoPopup.open()
                     }
-                    Popup {
+                    LoomPopup {
                         id: infoPopup
+                        sheet: false
                         parent: infoBtn
                         x: infoBtn.width - width
                         y: infoBtn.height + Style.spacingXS
                         width: Math.min(320, root.width - Style.spacingXL * 2)
                         padding: Style.spacingM
                         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-                        background: Rectangle { color: Theme.inverseSurface; radius: Style.cornerRadiusS }
                         contentItem: LineText {
                             text: row.it.detail || ""
-                            color: Theme.inverseOnSurface
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
                             font.pixelSize: Style.fontSizeSmall

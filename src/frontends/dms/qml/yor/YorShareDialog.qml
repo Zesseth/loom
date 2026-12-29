@@ -4,7 +4,7 @@ import "Yor.js" as Y
 import qs.DCommon.Common
 
 // One page's share card: the preview, its format, and where it goes.
-DDialog {
+LoomDialog {
     id: root
     property var page: ({})
     property int year: 0

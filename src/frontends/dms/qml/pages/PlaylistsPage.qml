@@ -162,28 +162,15 @@ Flickable {
                 anchors.top: Ui.compact ? parent.top : undefined
                 anchors.topMargin: Ui.compact ? Style.buttonHeightXS + Style.spacingS : 0
                 spacing: Style.spacingXS
-                Rectangle {
+                FilterInput {
+                    id: filterInput
                     visible: root.filtering
                     onVisibleChanged: if (visible) filterInput.forceActiveFocus()
                     width: 220
-                    height: Style.buttonHeightXS
-                    radius: height / 2
-                    color: Theme.surfaceContainerHighest
                     anchors.verticalCenter: parent.verticalCenter
-                    TextInput {
-                        id: filterInput
-                        anchors.fill: parent
-                        anchors.leftMargin: Style.spacingM
-                        anchors.rightMargin: Style.spacingM
-                        verticalAlignment: TextInput.AlignVCenter
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Style.fontSizeMedium
-                        color: Theme.onSurface
-                        clip: true
-                        text: Roon.playlistsFilter
-                        onTextEdited: Roon.playlistsFilter = text
-                        Keys.onEscapePressed: { Roon.playlistsFilter = ""; root.filtering = false; }
-                    }
+                    text: Roon.playlistsFilter
+                    onEdited: Roon.playlistsFilter = text
+                    Keys.onEscapePressed: { Roon.playlistsFilter = ""; root.filtering = false; }
                 }
                 LoomButton {
                     id: newButton
@@ -448,7 +435,7 @@ Flickable {
     }
     function folderById(id) { return (Roon.playlistFolders || []).find(f => f.id === id) || ({ id: id, name: "" }); }
     // Roon's dialog_delete_folder: what the folder holds, the question, the warning, Delete / Cancel.
-    DDialog {
+    LoomDialog {
         id: deleteFolderDlg
         property var folder: ({})
         function begin(id) { folder = root.folderById(id); open(); }
@@ -477,7 +464,7 @@ Flickable {
     }
     // Roon's dialog_move_folders: "Move folder", "New folder", the folders to pick from (Playlists = the root),
     // "Move here" (not into the folder itself), Cancel.
-    DDialog {
+    LoomDialog {
         id: moveFolderDlg
         property var folder: ({})
         property string target: ""
@@ -500,7 +487,7 @@ Flickable {
         ]
     }
     // Roon's dialog_delete_folder: the name, what it holds, and the bold warning.
-    DDialog {
+    LoomDialog {
         id: delFolder
         property string fid
         readonly property var f: (Roon.playlistFolders || []).find(x => x.id === fid) || ({})

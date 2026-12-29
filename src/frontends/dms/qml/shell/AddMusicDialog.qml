@@ -6,7 +6,7 @@ import qs.DCommon.Common
 // Roon's "Add Music" dialog (dialog_add_music, offered by an empty Discover and an empty library): "Add a folder" with
 // "Choose this option to have Loom import your music, without moving or modifying your files." (Settings > Storage's add
 // dialog). Roon's TIDAL sign-up block is a service prompt and is left out; dropping files on the window imports by copy.
-DDialog {
+LoomDialog {
     id: root
     signal addFolder
     signal openWizard

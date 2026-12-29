@@ -9,7 +9,7 @@ import qs.DCommon.Common
 // profile" panel (Last.fm, ListenBrainz) with "Manage Services", and the ⋮ menu's "Delete profile"
 // (dialog_delete_profile). Create is createProfile {name, birthDate: "YYYYMMDD"}; Save is editProfile with
 // only what changed.
-DDialog {
+LoomDialog {
     id: root
     property var profile: null          // null: create
     readonly property bool editing: !!profile
@@ -163,7 +163,7 @@ DDialog {
         onAccepted: { root.imagePath = root.localPath(selectedFile); root.removeImage = false; }
     }
     // Roon's dialog_delete_profile.
-    DDialog {
+    LoomDialog {
         id: deleteDialog
         heading: root.profile ? root.profile.name || "" : ""
         LineText { width: parent.width; text: "Deleting this profile will destroy favorites, play history, and other data associated with this profile."; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant }

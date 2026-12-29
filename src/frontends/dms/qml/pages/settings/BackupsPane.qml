@@ -127,7 +127,7 @@ Column {
     }
 
     // --- dialog_automatic_backups -------------------------------------------------------------
-    DDialog {
+    LoomDialog {
         id: schedDlg
         heading: "Scheduled backups"
         dialogWidth: 600
@@ -194,7 +194,7 @@ Column {
     }
 
     // --- dialog_edit_backup -------------------------------------------------------------------
-    DDialog {
+    LoomDialog {
         id: editDlg
         property var sched: null
         property string location: ""
@@ -259,7 +259,7 @@ Column {
     }
 
     // --- dialog_backups_restore_items --------------------------------------------------------
-    DDialog {
+    LoomDialog {
         id: listDlg
         heading: (root.b.items || []).length ? "Backups found" : "Backups"
         dialogWidth: 620
@@ -319,7 +319,7 @@ Column {
 
     // --- dialog_delete_backup: progress, Hide / Cancel / Retry -----------------------------------
     readonly property var del: b.deleting || null
-    DDialog {
+    LoomDialog {
         id: delDlg
         visible: !!root.del && !!root.del.state && !root.del.done
         heading: "Delete backup"

@@ -366,7 +366,7 @@ Column {
     }
 
     // "Add mixing rule": input channel, output channel, gain.
-    DDialog {
+    LoomDialog {
         id: ruleDialog
         property var filter
         property int inIdx: 0

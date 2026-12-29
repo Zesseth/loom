@@ -86,7 +86,7 @@ LibraryListPage {
     // Screenshot hooks (Main.qml showPage history-delete / history-move).
     function openDeleteConfirm() { deleteDlg.open(); }
     function openMoveMenu() { openEditor(); moveDlg.open(); }
-    DDialog {
+    LoomDialog {
         id: editDlg
         property string chosen: ""
         heading: "History editor"
@@ -128,7 +128,7 @@ LibraryListPage {
         }
         buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: editDlg.close() } ]
     }
-    DDialog {
+    LoomDialog {
         id: moveDlg
         heading: root.editCount === 1 ? "Move 1 play" : "Move " + root.editCount + " plays"
         Repeater {

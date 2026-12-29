@@ -86,12 +86,11 @@ Flickable {
                     text: root.langs.length ? root.langs.join(", ") : "Languages"
                     maximumWidth: 220
                     onClicked: langPop.open()
-                    Popup {
+                    LoomPopup {
                         id: langPop
                         y: langBtn.height + Style.spacingXS
                         width: 280
                         padding: Style.spacingL
-                        background: Rectangle { color: Theme.surfaceContainer; radius: Style.cornerRadiusL }
                         contentItem: Column {
                             spacing: Style.spacingS
                             Item {

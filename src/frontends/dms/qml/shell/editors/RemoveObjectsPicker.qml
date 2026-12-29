@@ -5,7 +5,7 @@ import qs.DCommon.Common
 
 // Roon's popup_remove_objects_picker: the caller's title ("Remove credits", "Remove primary artist links"), "Filter", rows
 // with picture, title and subtitle; a tap marks one for removal; "Done" reports the marked ones.
-DDialog {
+LoomDialog {
     id: root
     property var items: []         // [{key, image, title, subtitle, value}]
     property var marked: []

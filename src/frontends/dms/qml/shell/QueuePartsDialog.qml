@@ -7,14 +7,15 @@ import qs.DCommon.Common
 // performers, then one row per part with its performers, its length and what it is right now (playing, Unavailable, Corrupt).
 // Clicking a part opens Roon's row menu for it without Remove: "Play this now" (not the playing part) and "Play from here".
 // The data is loomd's `queueParts` prop (docs: Item menus, Queue row). A dialog on a desktop width, a bottom sheet on a phone.
-Popup {
+LoomPopup {
     id: root
+    dialog: !Ui.compact
+    placesItself: true
     readonly property var q: Roon.queueParts || ({})
     // The queue row this view was opened for; the prop still holds the last one until queuePartsClear lands.
     property string itemId: ""
     readonly property bool mine: String(q.id || "") === itemId
     readonly property var parts: mine ? (q.parts || []) : []
-    readonly property bool sheet: parent ? parent.width < 600 : false
     signal openArtist(string key)
 
     function openFor(id) {
@@ -27,9 +28,6 @@ Popup {
     onQChanged: if (visible && mine && q.gone) close()
 
     parent: Overlay.overlay
-    modal: true
-    dim: true
-    focus: true
     padding: 0
     width: sheet ? parent.width : Math.min(560, parent ? parent.width - Style.spacingXL * 2 : 560)
     readonly property real maxHeight: parent ? parent.height * (sheet ? 0.85 : 0.8) : 600
@@ -37,19 +35,6 @@ Popup {
     x: sheet ? 0 : (parent ? (parent.width - width) / 2 : 0)
     y: sheet ? (parent ? parent.height - height : 0) : (parent ? (parent.height - height) / 2 : 0)
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
-    background: Rectangle {
-        color: Theme.surfaceContainerHigh
-        radius: Style.cornerRadiusXL
-        // The sheet sits on the window's bottom edge: its lower corners run off-screen.
-    }
-    enter: Transition {
-        ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
-            NumberAnimation { property: "scale"; from: root.sheet ? 1 : 0.94; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
-        }
-    }
-    exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Style.expressiveDurations.expressiveFastEffects } }
 
     // Screenshot hook: the row menu of part `i`.
     function shotMenu(i) { const r = partRep.itemAt(i); if (r) r.clicked(); }

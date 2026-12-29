@@ -280,7 +280,7 @@ Column {
                 color: Theme.error
                 font.pixelSize: Style.fontSizeSmall
                 onActivated: uncertifiedTip.open()
-                DDialog {
+                LoomDialog {
                     id: uncertifiedTip
                     dialogWidth: 360
                     LineText { width: parent.width; text: "This device has not been certified by Roon Labs and may not function properly."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
@@ -363,7 +363,7 @@ Column {
         onAccepted: text => { if (airplay.device) Roon.muse("enableAudioDevice", { oid: airplay.device.oid, password: text }); }
     }
     // dialog_uncertified_roonready.
-    DDialog {
+    LoomDialog {
         id: uncertified
         property var device: ({})
         function openFor(d) { device = d; open(); }
@@ -375,7 +375,7 @@ Column {
         buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: uncertified.close() } ]
     }
     // dialog_add_hqplayer.
-    DDialog {
+    LoomDialog {
         id: hqAdd
         heading: "Add HQPlayer output"
         dialogWidth: 440
@@ -407,7 +407,7 @@ Column {
         ]
     }
     // dialog_added_hqplayer.
-    DDialog {
+    LoomDialog {
         id: hqAdded
         property string host: ""
         heading: "HQPlayer added!"

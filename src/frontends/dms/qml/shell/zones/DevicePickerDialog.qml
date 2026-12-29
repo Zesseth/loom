@@ -9,7 +9,7 @@ import qs.DCommon.Common
 // device") the pick enables the device as that product. Data: zoneSetup.vendors (zoneSetupVendors)
 // and zoneSetup.products (zoneSetupProducts: the auto-detected matches with `device`, a vendor's
 // products with `vendor`, a search with `filter`).
-DDialog {
+LoomDialog {
     id: root
     property bool bridged: false
     property bool enableFlow: false

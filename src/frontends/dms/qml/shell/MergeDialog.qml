@@ -6,7 +6,7 @@ import qs.DCommon.Common
 // Roon's merge dialog (dialog_merge_performers / dialog_merge_works, docs/ipc-protocol.md "Merge"): the artists, composers or
 // compositions picked in the browser, "Select a primary ...", and a click on a row is the choice (mergeCommit {primary}); the
 // others' content is redirected to it. loomd answers `mergeInfo`; after the merge it becomes {merged: true|false}.
-DDialog {
+LoomDialog {
     id: root
     readonly property var info: Roon.mergeInfo || ({})
     readonly property bool works: info.kind === "work"

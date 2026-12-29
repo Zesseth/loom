@@ -4,7 +4,7 @@ import qs.DCommon.Common
 
 // Roon's "Manage presets": the list of presets with Rename and delete on each; Rename takes a
 // new name, delete asks first. Used for MUSE presets and for saved EQs.
-DDialog {
+LoomDialog {
     id: root
     property var presets: []
     property string emptyText: "You don't have any presets"

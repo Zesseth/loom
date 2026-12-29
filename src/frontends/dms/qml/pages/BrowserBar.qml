@@ -195,31 +195,17 @@ Column {
             anchors.top: root.narrow ? chips.bottom : parent.top
             anchors.topMargin: root.narrow ? Style.spacingS : 0
             spacing: Style.spacingS
-            Rectangle {
-                id: filterBox
+            FilterInput {
+                id: filterInput
                 parent: root.narrow ? toolbar : tools
                 x: 0
                 y: root.narrow ? chips.height + Style.spacingS + tools.height + Style.spacingS : 0
                 visible: root.filtering
                 onVisibleChanged: if (visible) filterInput.forceActiveFocus()
                 width: root.narrow ? toolbar.width : 220
-                height: Style.buttonHeightXS
-                radius: height / 2
-                color: Theme.surfaceContainerHighest
-                TextInput {
-                    id: filterInput
-                    anchors.fill: parent
-                    anchors.leftMargin: Style.spacingM
-                    anchors.rightMargin: Style.spacingM
-                    verticalAlignment: TextInput.AlignVCenter
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Style.fontSizeMedium
-                    color: Theme.onSurface
-                    clip: true
-                    text: root.view.filter || ""
-                    onTextEdited: filterDelay.restart()
-                    Keys.onEscapePressed: { text = ""; root.filtering = false; root.change({ filter: "" }); }
-                }
+                text: root.view.filter || ""
+                onEdited: filterDelay.restart()
+                Keys.onEscapePressed: { text = ""; root.filtering = false; root.change({ filter: "" }); }
                 Timer { id: filterDelay; interval: 300; onTriggered: root.change({ filter: filterInput.text }) }
             }
             Loader { sourceComponent: root.tools; active: root.tools !== null }

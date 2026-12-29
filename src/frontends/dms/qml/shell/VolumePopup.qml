@@ -8,9 +8,8 @@ import qs.DCommon.Common
 // switch zone, zone settings), then every endpoint by its volume control type: a level slider with
 // its hard-limit labels and the comfort limit, the - and + buttons (volumeStep, repeating while
 // held), Incremental controls with their hint text, and the fixed / unavailable lines.
-Popup {
+LoomPopup {
     id: root
-    focus: true
 
     // Compact windows (under 600 dp): a bottom sheet over a scrim instead of a popover at its button.
     readonly property bool sheet: Ui.compact && !!Overlay.overlay
@@ -20,11 +19,6 @@ Popup {
         x = parent.mapFromItem(Overlay.overlay, 0, 0).x;
         y = o.y;
     }
-    modal: sheet
-    dim: sheet
-    Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
-    onAboutToShow: Qt.callLater(placeSheet)
-    onHeightChanged: if (visible) placeSheet()
     signal openZones
     signal transferZone
     signal zoneSettings
@@ -55,13 +49,8 @@ Popup {
         Roon.muse("volumeStep", { output: o.id, dir: dir, limit: soft ? "softlimit" : "hardlimit" });
     }
 
-    width: sheet ? Overlay.overlay.width : 380
+    width: 380
     padding: Style.spacingL
-    background: PopupSurface {}
-    enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects }
-        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Style.expressiveDurations.expressiveSlowEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
-    }
 
     // A - or + button: one step on press, then repeating while held (Roon's add_timer_repeating).
     component StepButton: LoomIconButton {
@@ -83,8 +72,6 @@ Popup {
     }
 
     contentItem: Column {
-        Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         spacing: Style.spacingM
         Row {
             width: parent.width
@@ -137,27 +124,15 @@ Popup {
                 Timer { id: hintTimer; interval: 1200; onTriggered: out.hint = "" }
                 function flash(t) { hint = t; hintTimer.restart(); }
                 // A grouped zone names each endpoint (an editable field, placeholder "Unnamed").
-                Rectangle {
+                LoomTextField {
                     visible: root.grouped
                     width: Math.min(parent.width, 260)
-                    height: 30
-                    radius: Style.cornerRadiusXS
-                    color: nameIn.activeFocus ? Theme.surfaceContainerHighest : "transparent"
-                    border.width: nameIn.activeFocus ? 2 : 0
-                    border.color: Theme.primary
-                    TextInput {
-                        id: nameIn
-                        anchors.fill: parent
-                        anchors.leftMargin: Style.spacingXS
-                        verticalAlignment: TextInput.AlignVCenter
-                        clip: true
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Style.fontSizeMedium
-                        color: Theme.onSurfaceVariant
-                        Component.onCompleted: text = out.o.endpointName !== undefined ? out.o.endpointName : (out.o.name || "")
-                        onAccepted: { Roon.muse("outputRename", { output: out.o.id, name: text.trim() }); focus = false; }
-                        LineText { visible: nameIn.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "Unnamed"; color: Theme.onSurfaceVariant }
-                    }
+                    fieldHeight: Style.buttonHeightXS
+                    topPadding: 0
+                    bottomPadding: 0
+                    placeholderText: "Unnamed"
+                    Component.onCompleted: text = out.o.endpointName !== undefined ? out.o.endpointName : (out.o.name || "")
+                    onAccepted: { Roon.muse("outputRename", { output: out.o.id, name: text.trim() }); setFocus(false); }
                 }
                 // Fixed, none, unavailable.
                 Row {

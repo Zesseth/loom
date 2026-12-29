@@ -68,7 +68,7 @@ Item {
     }
 
     // dialog_add_or_browse.
-    DDialog {
+    LoomDialog {
         id: chooser
         heading: "Add station"
         Repeater {
@@ -88,7 +88,7 @@ Item {
     }
 
     // dialog_add_channel.
-    DDialog {
+    LoomDialog {
         id: urlDlg
         heading: "Enter station URL"
         dialogWidth: 520
@@ -119,7 +119,7 @@ Item {
     }
 
     // dialog_edit_channel.
-    DDialog {
+    LoomDialog {
         id: editor
         property var received: ({})
         property string imageFile: ""

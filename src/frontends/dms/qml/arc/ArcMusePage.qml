@@ -86,7 +86,7 @@ ArcPage {
         id: deviceDialog
         active: false
         function show() { active = true; item.open(); }
-        sourceComponent: DDialog {
+        sourceComponent: LoomDialog {
             id: dlg
             heading: "Device settings"
             dialogWidth: 520

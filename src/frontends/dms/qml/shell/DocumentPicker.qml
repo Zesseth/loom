@@ -15,7 +15,7 @@ Item {
     width: chip.width
     height: chip.height
     DChip { id: chip; iconName: "picture_as_pdf"; text: root.label; onClicked: picker.open() }
-    DDialog {
+    LoomDialog {
         id: picker
         heading: root.label
         Repeater {

@@ -8,7 +8,7 @@ import qs.DCommon.Common
 // chips in Roon's order, with the Sort by dropdown and Create Smart Playlist where the page has them, and "Done". The
 // Inspector column is a button that opens Roon's Inspector dialog (menu_focus_inspector: the counts, Exportable, Banned
 // (in library), Identified, Corrupt, Duplicates, Available) with its own "Done". Same signals as AlbumFocusPanel.
-DDialog {
+LoomDialog {
     id: root
     property var columns: []
     property var applied: []
@@ -105,7 +105,7 @@ DDialog {
 
     // Roon's Inspector dialog (menu_focus_inspector, focus_inspector_done).
     onInspectorChanged: if (inspector) inspectorDialog.open()
-    DDialog {
+    LoomDialog {
         id: inspectorDialog
         parent: Overlay.overlay
         heading: "Inspector"

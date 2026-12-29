@@ -7,7 +7,7 @@ import qs.DCommon.Common
 // "Duplicate track will be removed", "Matched to library"), each ticked by default, "Select all" /
 // "Select none", and "Save 1 improvement" / "Save N improvements" (commitImprovements {oid, items}).
 // Data: playlistImproverItems {oid} -> prop playlistImproverItems.
-DDialog {
+LoomDialog {
     id: root
     property string oid: ""
     property string label: ""

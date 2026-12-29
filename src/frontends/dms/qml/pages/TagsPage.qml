@@ -98,28 +98,15 @@ Item {
                     anchors.top: Ui.compact ? parent.top : undefined
                     anchors.topMargin: Ui.compact ? Style.buttonHeightXS + Style.spacingS : 0
                     spacing: Style.spacingXS
-                    Rectangle {
+                    FilterInput {
+                        id: filterInput
                         visible: root.filtering
                         onVisibleChanged: if (visible) filterInput.forceActiveFocus()
                         width: 220
-                        height: Style.buttonHeightXS
-                        radius: height / 2
-                        color: Theme.surfaceContainerHighest
                         anchors.verticalCenter: parent.verticalCenter
-                        TextInput {
-                            id: filterInput
-                            anchors.fill: parent
-                            anchors.leftMargin: Style.spacingM
-                            anchors.rightMargin: Style.spacingM
-                            verticalAlignment: TextInput.AlignVCenter
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Style.fontSizeMedium
-                            color: Theme.onSurface
-                            clip: true
-                            text: root.view.filter || ""
-                            onTextEdited: filterDelay.restart()
-                            Keys.onEscapePressed: { text = ""; root.filtering = false; Roon.setTagsView({ filter: "" }); }
-                        }
+                        text: root.view.filter || ""
+                        onEdited: filterDelay.restart()
+                        Keys.onEscapePressed: { text = ""; root.filtering = false; Roon.setTagsView({ filter: "" }); }
                         Timer { id: filterDelay; interval: 300; onTriggered: Roon.setTagsView({ filter: filterInput.text }) }
                     }
                     LoomButton {

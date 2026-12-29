@@ -247,12 +247,11 @@ Flickable {
                     maximumWidth: 360
                     text: root.genre === "" ? "All genres" : root.genre.split(",").map(id => root.genreName(id)).join(", ")
                     onClicked: genrePop.open()
-                    Popup {
+                    LoomPopup {
                         id: genrePop
                         y: genreBtn.height + Style.spacingXS
                         width: Math.min(480, root.width - root.margin * 2)
                         padding: Style.spacingL
-                        background: Rectangle { color: Theme.surfaceContainer; radius: Style.cornerRadiusL }
                         contentItem: Column {
                             spacing: Style.spacingS
                             Row {

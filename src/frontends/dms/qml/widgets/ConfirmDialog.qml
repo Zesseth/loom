@@ -2,7 +2,7 @@ import QtQuick
 import Loom
 
 // A yes/no question: heading, message, Cancel and the confirm button.
-DDialog {
+LoomDialog {
     id: root
     property string message
     property string confirmText: "Yes"

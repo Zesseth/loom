@@ -8,7 +8,7 @@ import qs.DCommon.Common
 // the count, "Streaming content will not be exported", "Choose folder", "Clean up duplicates", Export -> exportRun,
 // then dialog_exports with the run's state), "Soundiiz" and "Excel" ("Save to desktop" -> spreadsheetExport). What
 // the folder export takes comes from exportInfo (queueExport / itemExport); loomd copies and re-tags the files.
-DDialog {
+LoomDialog {
     id: root
     property string scope: "all"
     property string kind: "track"
@@ -108,7 +108,7 @@ DDialog {
     buttons: [ LoomButton { variant: "text"; text: "Done"; onClicked: root.close() } ]
 
     // --- dialog_export_to_folder -----------------------------------------------------------------
-    DDialog {
+    LoomDialog {
         id: toFolder
         property string dest: ""
         property bool cleanUp: false
@@ -137,7 +137,7 @@ DDialog {
         }
     }
     // --- dialog_exports: the running export ---------------------------------------------------------
-    DDialog {
+    LoomDialog {
         id: exports
         heading: "Exports"
         dialogWidth: 560

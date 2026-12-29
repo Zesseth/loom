@@ -253,29 +253,16 @@ Item {
                     anchors.top: toolbar.narrow ? chips.bottom : parent.top
                     anchors.topMargin: toolbar.narrow ? Style.spacingS : 0
                     spacing: Style.spacingS
-                    Rectangle {
+                    FilterInput {
+                        id: filterInput
                         parent: toolbar.narrow ? toolbar : tools
                         x: 0
                         y: toolbar.narrow ? chips.height + Style.spacingS + tools.height + Style.spacingS : 0
                         visible: root.filtering
                         onVisibleChanged: if (visible) filterInput.forceActiveFocus()
                         width: toolbar.narrow ? toolbar.width : 220
-                        height: Style.buttonHeightXS
-                        radius: height / 2
-                        color: Theme.surfaceContainerHighest
-                        TextInput {
-                            id: filterInput
-                            anchors.fill: parent
-                            anchors.leftMargin: Style.spacingM
-                            anchors.rightMargin: Style.spacingM
-                            verticalAlignment: TextInput.AlignVCenter
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Style.fontSizeMedium
-                            color: Theme.onSurface
-                            clip: true
-                            onTextEdited: filterDelay.restart()
-                            Keys.onEscapePressed: { text = ""; root.filtering = false; root.change({ filter: "" }); }
-                        }
+                        onEdited: filterDelay.restart()
+                        Keys.onEscapePressed: { text = ""; root.filtering = false; root.change({ filter: "" }); }
                         Timer { id: filterDelay; interval: 300; onTriggered: root.change({ filter: filterInput.text }) }
                     }
                     SortButton { id: sortButton; page: "albums" }
