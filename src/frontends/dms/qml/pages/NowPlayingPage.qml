@@ -905,10 +905,13 @@ Item {
         comingUp: true
         suppressBar: Ui.compact && root.queueRoom > 0
         onOpenQueue: root.openQueue()
-        width: Math.min(420, root.width - Style.spacingXL * 2)
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Style.spacingXL
+        // Never over the transport, volume and zone buttons: beside them where there is room, or right above them.
+        readonly property real edge: root.width - root.queueRoom - Style.spacingXL
+        readonly property real sideRoom: edge - fullControls.x - fullControls.width - Style.spacingL
+        readonly property bool beside: root.column && sideRoom >= 300
+        width: Math.min(420, beside ? sideRoom : root.width - root.queueRoom - Style.spacingXL * 2)
+        x: beside ? edge - width : (root.width - root.queueRoom - width) / 2
+        y: (beside || !fullControls.visible ? root.height - Style.spacingXL : fullControls.y - Style.spacingM) - height
     }
 
     // Roon's editorial text pages: an overline, the subject in the display face, the text of the

@@ -47,6 +47,7 @@
 #include <QStandardPaths>
 #include <QThread>
 #include <QTimer>
+#include <QWheelEvent>
 #include <cstdio>
 #include <unistd.h>
 
@@ -278,10 +279,11 @@ int main(int argc, char **argv)
     p.addOption({QStringLiteral("perf-scroll"), QStringLiteral("Perf hook: scroll the page from 0 to <y> over <duration> ms, one step per frame, from <start> ms."), QStringLiteral("start:duration:y")});
     p.addOption({QStringLiteral("perf-open"), QStringLiteral("Perf hook: open <page> (or album:<key>, queue, lyrics) at <ms>, logged."), QStringLiteral("what@ms")});
     p.addOption({QStringLiteral("perf-shots"), QStringLiteral("Perf hook: grab <count> frames every <interval> ms from <start> ms to <prefix>-NN.png."), QStringLiteral("start:interval:count:prefix")});
+    p.addOption({QStringLiteral("wheel"), QStringLiteral("Screenshot hook (needs --dry-run or --mock): turn the wheel over <x>,<y> by <notches> (down is positive) at <ms>."), QStringLiteral("x,y,notches@ms")});
     p.addOption({QStringLiteral("press"), QStringLiteral("Screenshot hook (needs --dry-run or --mock): press the visible button or menu entry labelled <text>@<ms>."), QStringLiteral("spec")});
     p.process(app);
 
-    if ((p.isSet(QStringLiteral("click")) || p.isSet(QStringLiteral("key")) || p.isSet(QStringLiteral("press"))) && !p.isSet(QStringLiteral("dry-run")) && !p.isSet(QStringLiteral("mock"))) {
+    if ((p.isSet(QStringLiteral("click")) || p.isSet(QStringLiteral("key")) || p.isSet(QStringLiteral("press")) || p.isSet(QStringLiteral("wheel"))) && !p.isSet(QStringLiteral("dry-run")) && !p.isSet(QStringLiteral("mock"))) {
         std::fprintf(stderr, "--click needs --dry-run or --mock: clicks must never reach the Core with a real action.\n");
         return 2;
     }
@@ -643,6 +645,17 @@ int main(int argc, char **argv)
                     });
                 }
             }
+        }
+        for (const QString &w : p.values(QStringLiteral("wheel"))) {
+            const QStringList at = w.split(QLatin1Char('@'));
+            const QPointF pt = pointAt(at.value(0));
+            const int notches = at.value(0).split(QLatin1Char(',')).value(2).toInt();
+            for (int i = 0; i < qAbs(notches); ++i)
+                QTimer::singleShot(at.value(1).toInt() + i * 40, win, [shown, pt, notches] {
+                    QQuickWindow *to = shown();
+                    QWheelEvent ev(pt, to->mapToGlobal(pt), QPoint(), QPoint(0, notches > 0 ? -120 : 120), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+                    QCoreApplication::sendEvent(to, &ev);
+                });
         }
         for (const QString &pr : p.values(QStringLiteral("press"))) {
             const int cut = pr.lastIndexOf(QLatin1Char('@'));

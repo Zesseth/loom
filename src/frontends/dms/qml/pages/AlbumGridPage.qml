@@ -53,7 +53,7 @@ Item {
             required property string image
             required property string format
             required property var model
-            readonly property int rating: model.rating !== undefined ? model.rating : -1
+            readonly property int rating: typeof model.rating === "number" ? model.rating : -1   // a paged model gives "" for a rating the row lacks
             readonly property bool isPick: !!model.isPick
             width: grid.cellWidth
             height: grid.cellHeight
