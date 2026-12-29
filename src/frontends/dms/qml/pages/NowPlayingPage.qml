@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
-import QtQuick.Effects
 import Loom
+import qs.DCommon.Common as DC
 
 // Now Playing (Roon's Ctrl+S overlay). Roon's pages, one at a time, in the order and with the
 // switches of her Customize list (Now playing, Lyrics, Composition, Review, Artist bio, Credits),
@@ -211,13 +211,14 @@ Item {
     }
 
     // --- cover: one item that moves between the hero spot and the compact column --------------
-    RectangularShadow {
+    DC.ElevationShadow {
         anchors.fill: cover
         visible: root.playing
-        radius: cover.radius
-        blur: root.hero ? 48 : 24
-        offset.y: root.hero ? 16 : 8
-        color: Theme.withAlpha(Theme.shadow, Theme.isLight ? 0.22 : 0.45)
+        targetRadius: cover.radius
+        targetColor: "transparent"
+        shadowBlurPx: root.hero ? 48 : 24
+        shadowOffsetY: root.hero ? 16 : 8
+        shadowColor: Theme.withAlpha(Theme.shadow, Theme.isLight ? 0.22 : 0.45)
     }
     // Roon's gallery strip right of the cover (fullscreen_nowplaying_documents_panel): previous, the
     // album's images (a tap shows one and stops the rotation), next, and the PDFs button.

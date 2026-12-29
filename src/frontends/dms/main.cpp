@@ -13,6 +13,7 @@
 #include "base/TestIsolation.h"
 #include "DmsLyrics.h"
 #include "DmsTheme.h"
+#include "duxfonts.h"
 #include "IpcProtocol.h"
 #include "RemoteSource.h"
 #include "RoonController.h"
@@ -87,23 +88,17 @@ public:
     }
 };
 
+// Material Symbols for DmsTheme; the library loads the rest of its fonts itself (qs.DCommon.Common Fonts).
 void loadFonts()
 {
-    const QStringList roots = {
-        QCoreApplication::applicationDirPath() + QStringLiteral("/../share/loom/fonts"),
-        QStringLiteral(LOOM_SOURCE_DIR "/assets/fonts"),
-    };
-    for (const QString &root : roots) {
-        const QString icons = root + QStringLiteral("/material-symbols/MaterialSymbolsRounded.ttf");
-        if (!QFile::exists(icons))
-            continue;
-        const int id = QFontDatabase::addApplicationFont(icons);
-        if (id >= 0)
-            DmsTheme::setIconFontFamily(QFontDatabase::applicationFontFamilies(id).value(0));
-        QFontDatabase::addApplicationFont(root + QStringLiteral("/dm-serif-display/DMSerifDisplay-Regular.ttf"));
+    const QString icons = duxFontsDir() + QStringLiteral("/material-design-icons/variablefont/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf");
+    const int id = QFontDatabase::addApplicationFont(icons);
+    if (id < 0) {
+        qWarning("loom: %s not found; icons will be missing", qPrintable(icons));
         return;
     }
-    qWarning("loom: bundled fonts not found; icons will be missing");
+    DmsTheme::setIconFontFamily(QFontDatabase::applicationFontFamilies(id).value(0));
+    QFontDatabase::addApplicationFont(duxFontsDir() + QStringLiteral("/dm-serif-display/DMSerifDisplay-Regular.ttf"));
 }
 
 QString findDaemonBinary(backend::Kind kind)
@@ -223,6 +218,10 @@ private:
 
 int main(int argc, char **argv)
 {
+    // Qt 6.12's incremental GC can free the JavaScript side of the library's SpringMotion while its component is still being
+    // created (QTBUG-152344), so collections run in one go. dux-music does the same.
+    if (!qEnvironmentVariableIsSet("QV4_GC_TIMELIMIT"))
+        qputenv("QV4_GC_TIMELIMIT", "0");
     loom::isolateTestRun(argc, argv);   // base/TestIsolation.h: test runs never touch the user's config, cache or data
     // Loom ARC: the same app on arcd instead of loomd, with settings of its own (docs/arc-ipc.md, "Starting and stopping").
     const bool arcMode = backend::arcRequested(argc, argv);
@@ -397,7 +396,9 @@ int main(int argc, char **argv)
         remote->start();
     }
 
+    DuxFontUrls fontUrls;   // outlives the engine
     QQmlApplicationEngine engine;
+    engine.addUrlInterceptor(&fontUrls);
     engine.setNetworkAccessManagerFactory(new ArtNamFactory);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); },
                      Qt::QueuedConnection);

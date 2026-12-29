@@ -1,0 +1,72 @@
+#include "duxfonts.h"
+
+#include <QDirIterator>
+#include <QFontDatabase>
+#include <QQmlComponent>
+#include <QQmlEngine>
+#include <QQuickItem>
+#include <QQuickView>
+#include <QTest>
+
+static QStringList s_warnings;
+static void collect(QtMsgType type, const QMessageLogContext &, const QString &msg)
+{
+    // Qt 6.12's note about a QML property named like one of its base type (ClippingRectangle.data, DDropdown.focusPolicy):
+    // those names are the library's and Quickshell's.
+    if (type != QtDebugMsg && type != QtInfoMsg && !msg.contains(QLatin1String("overrides a member of the base object")))
+        s_warnings << msg;
+}
+
+class TstDux : public QObject {
+    Q_OBJECT
+private slots:
+    // Files are compiled by their module name, so what a file imports has to be there too.
+    void everyTypeLoads_data()
+    {
+        QTest::addColumn<QString>("module");
+        QTest::addColumn<QString>("type");
+        for (const QString module : {QStringLiteral("Common"), QStringLiteral("Widgets"), QStringLiteral("Settings")}) {
+            QDirIterator it(QStringLiteral(":/qt/qml/qs/DCommon/") + module, {QStringLiteral("*.qml")});
+            while (it.hasNext()) {
+                it.next();
+                QTest::addRow("%s/%s", qPrintable(module), qPrintable(it.fileName())) << module << it.filePath();
+            }
+        }
+    }
+    void everyTypeLoads()
+    {
+        QFETCH(QString, type);
+        QQmlEngine engine;
+        QQmlComponent c(&engine, QUrl(QStringLiteral("qrc") + type));
+        if (c.isError())
+            QFAIL(qPrintable(c.errorString()));
+    }
+    void gallery()
+    {
+        s_warnings.clear();
+        auto *old = qInstallMessageHandler(collect);
+        loom::DuxFontUrls fonts;
+        QQmlEngine engine;
+        engine.addUrlInterceptor(&fonts);
+        QQuickView view(&engine, nullptr);
+        view.setSource(QUrl(QStringLiteral("qrc:/tst/Gallery.qml")));
+        const bool ready = view.status() == QQuickView::Ready;
+        view.show();
+        QTest::qWait(600);
+        QVariant ok;
+        if (ready)
+            QMetaObject::invokeMethod(view.rootObject(), "openMenu", Q_RETURN_ARG(QVariant, ok));
+        QTest::qWait(600);
+        const QString shot = qEnvironmentVariable("TST_DUX_SHOT");
+        if (!shot.isEmpty())
+            view.grabWindow().save(shot);
+        qInstallMessageHandler(old);
+        QVERIFY2(ready, qPrintable(s_warnings.join(QLatin1Char('\n'))));
+        QVERIFY(QFontDatabase::families().contains(QStringLiteral("Google Sans Flex")));
+        QVERIFY2(ok.toBool(), "the dropdown's menu didn't open");
+        QVERIFY2(s_warnings.isEmpty(), qPrintable(s_warnings.join(QLatin1Char('\n'))));
+    }
+};
+
+QTEST_MAIN(TstDux)
+#include "tst_dux.moc"

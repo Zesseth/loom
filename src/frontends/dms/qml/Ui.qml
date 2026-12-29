@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import QtCore
+import Loom
 
 // Design tokens, copied from Dux Modular Shell's DCommon/Common/Style.qml (MIT).
 // Colours, fonts and shape come from the live Theme singleton.

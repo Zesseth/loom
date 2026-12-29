@@ -4,6 +4,9 @@ qt_add_executable(loom-dms main.cpp)
 
 set_source_files_properties(qml/Ui.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
+# QTP0004's "prefer" qmldir in every QML subdirectory makes Qt 6.8 see the module twice ('"Loom" is ambiguous', nothing
+# loads), as in the Kirigami frontend. Every QML file imports Loom itself, so the redirects aren't needed.
+qt_policy(SET QTP0004 OLD)
 qt_add_qml_module(loom-dms
     URI Loom
     VERSION 1.0
@@ -317,6 +320,9 @@ qt_add_shaders(loom-dms "shaders"
           shaders/circular_wavy_progress.frag
 )
 
+add_subdirectory(quickshell)
+target_link_libraries(loom-dms PRIVATE loom_dux)
+
 # DmsTheme reads the fallback palette from here.
 qt_add_resources(loom-dms "theme_data"
     PREFIX "/loom/theme"
@@ -337,7 +343,7 @@ target_link_libraries(loom-dms PRIVATE loom_core loom_client Qt6::Gui Qt6::Widge
 target_compile_options(loom-dms PRIVATE -Wall -Wextra)
 
 install(TARGETS loom-dms RUNTIME DESTINATION bin)
-install(DIRECTORY ${PROJECT_SOURCE_DIR}/assets/fonts DESTINATION share/loom)
+install(DIRECTORY ${PROJECT_SOURCE_DIR}/third_party/dux-qml-common/DCommon/assets/fonts DESTINATION share/loom)
 install(FILES ${PROJECT_SOURCE_DIR}/codes.noa.Loom.desktop DESTINATION share/applications)
 if(LOOM_BUILD_ARC)
     install(FILES ${PROJECT_SOURCE_DIR}/codes.noa.Loom.Arc.desktop DESTINATION share/applications)
