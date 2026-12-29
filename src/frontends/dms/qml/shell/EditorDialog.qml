@@ -94,7 +94,7 @@ LoomDialog {
             width: parent.width - 56 - Style.spacingM
             anchors.verticalCenter: parent.verticalCenter
             LineText { width: parent.width; text: root.header.title || ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
-            LineText { width: parent.width; visible: !!root.header.performedBy; text: root.header.performedBy || ""; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; visible: !!root.header.performedBy; text: root.header.performedBy || ""; color: Style.onSurfaceVariant }
         }
     }
     LoadingState { compact: true; visible: !root.ready && !root.info.failed; width: parent.width }
@@ -103,7 +103,7 @@ LoomDialog {
         width: parent.width
         visible: root.ready && root.tabs.length > 0
         spacing: Style.spacingS
-        Repeater { model: root.tabs; delegate: DChip { required property var modelData; text: modelData.text; selected: root.tab === modelData.id; onClicked: root.goTab(modelData.id) } }
+        Repeater { model: root.tabs; delegate: LoomChip { required property var modelData; text: modelData.text; selected: root.tab === modelData.id; onClicked: root.goTab(modelData.id) } }
     }
 
     // --- Edit -----------------------------------------------------------------------------------
@@ -151,15 +151,15 @@ LoomDialog {
                         readonly property int addedN: vals ? vals.length - (baseN - removedN) : 0
                         implicitHeight: crCol.implicitHeight + Style.spacingM * 2
                         radius: Style.cornerRadiusM
-                        color: Theme.surfaceContainerLow
+                        color: Style.cardSurface
                         Column {
                             id: crCol
                             x: Style.spacingL; y: Style.spacingM; width: parent.width - Style.spacingL * 2
-                            LineText { text: fl.u.label || "Credits"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                            LineText { text: fl.u.label || "Credits"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                             LineText { text: parent.parent.baseN === 1 ? "1 credit" : parent.parent.baseN + " credits"; font.pixelSize: Style.fontSizeLarge }
-                            LineText { visible: parent.parent.removedN > 0; text: parent.parent.removedN + " removed"; color: Theme.error }
-                            LineText { visible: parent.parent.addedN > 0; text: parent.parent.addedN === 1 ? "1 credit added" : parent.parent.addedN + " credits added"; color: Theme.primary }
-                            LinkText { text: "Edit credits"; color: Theme.primary; onActivated: credits.begin(fl.u.base || [], root.draft.credits ? root.draft.credits.values : null, root.word) }
+                            LineText { visible: parent.parent.removedN > 0; text: parent.parent.removedN + " removed"; color: Style.error }
+                            LineText { visible: parent.parent.addedN > 0; text: parent.parent.addedN === 1 ? "1 credit added" : parent.parent.addedN + " credits added"; color: Style.primary }
+                            LinkText { text: "Edit credits"; color: Style.primary; onActivated: credits.begin(fl.u.base || [], root.draft.credits ? root.draft.credits.values : null, root.word) }
                         }
                     }
                 }
@@ -172,17 +172,17 @@ LoomDialog {
             implicitHeight: dmCol.implicitHeight + Style.spacingM * 2
             height: implicitHeight
             radius: Style.cornerRadiusM
-            color: Theme.surfaceContainerLow
+            color: Style.cardSurface
             Column {
                 id: dmCol
                 x: Style.spacingL; y: Style.spacingM; width: parent.width - Style.spacingL * 2
-                LineText { text: "Disc metadata"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { text: "Disc metadata"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                 LineText { text: root.info.discStatus || ""; font.pixelSize: Style.fontSizeLarge }
-                LineText { text: root.info.discText || ""; color: Theme.onSurfaceVariant }
-                LinkText { text: "Edit discs"; color: Theme.primary; onActivated: discs.open() }
+                LineText { text: root.info.discText || ""; color: Style.onSurfaceVariant }
+                LinkText { text: "Edit discs"; color: Style.primary; onActivated: discs.open() }
             }
         }
-        LinkText { visible: root.isAlbum; text: "Edit tracks"; color: Theme.primary; onActivated: tracksHelp.open() }
+        LinkText { visible: root.isAlbum; text: "Edit tracks"; color: Style.primary; onActivated: tracksHelp.open() }
     }
 
     // --- Metadata preference ----------------------------------------------------------------------
@@ -193,7 +193,7 @@ LoomDialog {
         spacing: 2
         readonly property var keys: root.isAlbum ? ["mainImage", "title", "performedBy", "originalReleaseDate", "releaseDate", "compilation", "labels", "country", "productCode", "catalogNumber"]
                                                  : ["title", "mediaNumber", "trackNumber", "performanceLocation", "performanceStartDate", "performanceEndDate", "live"]
-        LineText { width: parent.width; bottomPadding: Style.spacingS; text: "Roon uses data from its own metadata databases and your files to present you with the data you see. If you prefer some fields to come from files vs Roon, you can set that up here."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; bottomPadding: Style.spacingS; text: "Roon uses data from its own metadata databases and your files to present you with the data you see. If you prefer some fields to come from files vs Roon, you can set that up here."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText { text: "Set preference for 1 " + root.word + ":"; font.weight: Style.fontWeightMedium; bottomPadding: Style.spacingXS }
         Repeater {
             model: prefCol.keys.filter(k => !!root.info[k])
@@ -246,7 +246,7 @@ LoomDialog {
             width: optCol.width
             spacing: 2
             LineText { visible: op.title !== ""; text: op.title; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
-            LineText { width: parent.width; text: op.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: op.text; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             LoomButton { variant: "tonal"; iconName: op.icon; text: op.button; buttonHeight: Style.buttonHeightXS; onClicked: op.act() }
         }
         Option {
@@ -308,12 +308,12 @@ LoomDialog {
                     spacing: 2
                     LoomButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: fileOp.modelData.icon; text: root.isAlbum ? fileOp.modelData.album : fileOp.modelData.track
                               onClicked: { Roon.muse(fileOp.modelData.op, { kind: root.kind, oids: [root.oid] }); root.close(); } }
-                    LineText { width: parent.width; text: root.isAlbum ? fileOp.modelData.albumText : fileOp.modelData.trackText; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; text: root.isAlbum ? fileOp.modelData.albumText : fileOp.modelData.trackText; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
             }
             LoomButton { id: deleteBtn; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "delete_forever"; text: root.isAlbum ? "Delete album" : "Delete track"
                       onClicked: { const k = root.kind, o = root.oid; root.close(); Roon.requestRemoveFromLibrary(k, o); } }
-            LineText { width: parent.width; text: "Permanently deletes files from your hard drive. Tracks from streaming services will be removed from your favorites on the streaming service, and will no longer appear in your Loom library."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "Permanently deletes files from your hard drive. Tracks from streaming services will be removed from your favorites on the streaming service, and will no longer appear in your Loom library."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
         LoomButton { variant: "text"; iconName: "undo"; text: "Revert edits..."; buttonHeight: Style.buttonHeightXS; onClicked: revert.begin(root.info.revert || []) }
     }

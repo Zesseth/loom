@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // Roon's queue parts view (win_queue_parts), from a queue row's "View parts...": the work's title, its image, the composers and
 // performers, then one row per part with its performers, its length and what it is right now (playing, Unavailable, Corrupt).
@@ -117,16 +118,13 @@ LoomPopup {
         }
 
         // One row per part.
-        Flickable {
+        DFlickable {
             id: flick
             width: parent.width
             height: Math.min(partCol.implicitHeight + Style.spacingS, root.maxHeight - head.implicitHeight - Style.spacingXL * 2 - buttons.height)
             contentHeight: partCol.implicitHeight
             clip: true
-            boundsBehavior: Flickable.StopAtBounds
             interactive: contentHeight > height
-            ScrollBar.vertical: ScrollBar { policy: flick.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
-            SmoothWheel {}
             Column {
                 id: partCol
                 x: Style.spacingXL
@@ -146,7 +144,6 @@ LoomPopup {
                         height: Math.max(64, ptext.implicitHeight + Style.spacingM * 2)
                         first: index === 0
                         last: index === root.parts.length - 1
-                        restColor: Theme.surfaceContainerLow
                         selected: !!modelData.playing
                         onClicked: {
                             root.menuPart = String(modelData.id);
@@ -161,12 +158,12 @@ LoomPopup {
                             id: lead
                             width: 32; height: 32
                             anchors.verticalCenter: parent.verticalCenter
-                            NowPlayingBars { anchors.centerIn: parent; visible: !!prow.modelData.playing; color: Theme.onSecondaryContainer }
+                            NowPlayingBars { anchors.centerIn: parent; visible: !!prow.modelData.playing; color: Style.onSecondaryContainer }
                             LineText {
                                 anchors.centerIn: parent
                                 visible: !prow.modelData.playing
                                 text: prow.index + 1
-                                color: Theme.onSurfaceVariant
+                                color: Style.onSurfaceVariant
                                 font.features: { "tnum": 1 }
                             }
                         }
@@ -190,14 +187,14 @@ LoomPopup {
                                 visible: text !== ""
                                 readonly property var names: (prow.modelData.mainPerformers || []).map(p => p.name).filter(n => !!n)
                                 text: names.length > 0 ? "Performed by " + names.join(", ") : ""
-                                color: Theme.onSurfaceVariant
+                                color: Style.onSurfaceVariant
                                 font.pixelSize: Style.fontSizeSmall
                             }
                             LineText {
                                 width: parent.width
                                 visible: prow.dead
                                 text: prow.modelData.available === false ? "Unavailable" : "Corrupt"
-                                color: Theme.error
+                                color: Style.error
                                 font.pixelSize: Style.fontSizeSmall
                                 font.weight: Style.fontWeightMedium
                             }
@@ -207,7 +204,7 @@ LoomPopup {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             text: Ui.formatTime(prow.modelData.length || 0)
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                             font.features: { "tnum": 1 }
                         }
                     }

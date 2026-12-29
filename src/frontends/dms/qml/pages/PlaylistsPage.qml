@@ -7,7 +7,7 @@ import qs.DCommon.Common
 // My Playlists (Roon [N7]): folder breadcrumbs, sort menu (Name, Track count, Length,
 // Date modified), + New (Playlist / Smart Playlist / Folder), Filter, folder tiles
 // (TIDAL group tile + custom folders), then the playlists with their ⋯ menus.
-Flickable {
+DFlickable {
     id: root
     signal openPlaylist(string oid)
     signal itemMenu(string kind, string oid, var anchorItem, var hint)
@@ -35,8 +35,6 @@ Flickable {
     function focusFilter() { filtering = true; }
     contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    SmoothWheel {}
     Component.onDestruction: { Roon.playlistsFilter = ""; Roon.playlistFolderId = ""; }
 
     function currentFolder() {
@@ -107,7 +105,7 @@ Flickable {
                     readonly property bool last: index === root.ancestors().length - 1
                     spacing: Style.spacingXS
                     anchors.verticalCenter: parent.verticalCenter
-                    DIcon { name: "chevron_right"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    DIcon { name: "chevron_right"; size: Style.iconSizeSmall; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     LoomButton {
                         visible: !crumb.last
                         variant: "text"; text: crumb.modelData.name || ""; buttonHeight: Style.buttonHeightXS
@@ -118,7 +116,7 @@ Flickable {
                         anchors.verticalCenter: parent.verticalCenter
                         text: crumb.modelData.name || ""
                         font.weight: Style.fontWeightMedium
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                     }
                 }
             }
@@ -231,14 +229,14 @@ Flickable {
                         radius: Style.cornerRadiusM
                         // The icon by folderType (desktopplaylistbrowser.broo:148-217): Tidal, Qobuz, KKBox, Imported, iTunes, else a folder.
                         readonly property int ftype: frow.modelData.folderType !== undefined ? frow.modelData.folderType : (frow.modelData.tidal ? 5 : 0)
-                        color: ftype === 5 ? Theme.surfaceContainerHighest : Theme.secondaryContainer
+                        color: ftype === 5 ? Style.chipSurface : Style.secondaryContainer
                         TidalMark { anchors.centerIn: parent; visible: ficon.ftype === 5; size: 22 }
                         DIcon {
                             size: Style.iconSize
                             anchors.centerIn: parent
                             visible: ficon.ftype !== 5
                             name: ficon.ftype === 6 ? "cloud" : ficon.ftype === 7 ? "cloud_queue" : ficon.ftype === 3 ? "download" : ficon.ftype === 4 ? "library_music" : "folder"
-                            color: Theme.onSecondaryContainer
+                            color: Style.onSecondaryContainer
                         }
                     }
                     Column {
@@ -250,7 +248,7 @@ Flickable {
                         LineText { width: parent.width; text: frow.modelData.name || ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
                         LineText {
                             width: parent.width
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                             text: (frow.modelData.count || 0) === 1 ? "1 playlist" : (frow.modelData.count || 0) + " playlists"
                         }
                     }
@@ -275,7 +273,7 @@ Flickable {
             visible: root.folderGone
             width: parent.width
             spacing: Style.spacingM
-            LineText { width: parent.width; wrapMode: Text.Wrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "This folder has been deleted. Please select another." }
+            LineText { width: parent.width; wrapMode: Text.Wrap; elide: Text.ElideNone; color: Style.onSurfaceVariant; text: "This folder has been deleted. Please select another." }
             LoomButton { variant: "tonal"; text: "My Playlists"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.playlistFolderId = "" }
         }
         LineText {
@@ -283,7 +281,7 @@ Flickable {
             width: parent.width
             wrapMode: Text.Wrap
             elide: Text.ElideNone
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             text: "An error has occurred."
         }
         LineText {
@@ -291,7 +289,7 @@ Flickable {
             width: parent.width
             wrapMode: Text.Wrap
             elide: Text.ElideNone
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             text: Roon.playlistsFilter !== "" ? "No playlists or folders match \"" + Roon.playlistsFilter + "\""
                 : Roon.playlistFolderId !== "" ? "No playlists here yet!. Create a new playlist, or browse to another folder!"
                 : "Your playlists will go here. Create one to get started!"
@@ -343,8 +341,8 @@ Flickable {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 56; height: 56
                         radius: Style.cornerRadiusM
-                        color: pl.smart ? Theme.tertiaryContainer : Theme.secondaryContainer
-                        DIcon { size: Style.iconSize; anchors.centerIn: parent; name: pl.smart ? "auto_awesome_motion" : "queue_music"; color: pl.smart ? Theme.onTertiaryContainer : Theme.onSecondaryContainer }
+                        color: pl.smart ? Style.tertiaryContainer : Style.secondaryContainer
+                        DIcon { size: Style.iconSize; anchors.centerIn: parent; name: pl.smart ? "auto_awesome_motion" : "queue_music"; color: pl.smart ? Style.onTertiaryContainer : Style.onSecondaryContainer }
                         CoverArt { anchors.fill: parent; visible: pl.image !== "" && !pl.collage; imageKey: pl.image; radius: Style.cornerRadiusM; requestSize: 112 }
                         // No custom cover and not exactly one image: Roon's four-quarter collage.
                         Grid {
@@ -369,8 +367,8 @@ Flickable {
                             anchors.right: parent.right; anchors.bottom: parent.bottom
                             anchors.rightMargin: -4; anchors.bottomMargin: -4
                             width: 22; height: 22; radius: 11
-                            color: Theme.surfaceContainerHighest
-                            DIcon { anchors.centerIn: parent; name: "public"; size: Style.iconSizeSmall - 2; color: Theme.onSurfaceVariant }
+                            color: Style.chipSurface
+                            DIcon { anchors.centerIn: parent; name: "public"; size: Style.iconSizeSmall - 2; color: Style.onSurfaceVariant }
                         }
                     }
                     Column {
@@ -380,7 +378,7 @@ Flickable {
                         anchors.rightMargin: Style.spacingL
                         anchors.verticalCenter: parent.verticalCenter
                         LineText { width: parent.width; height: 24; text: pl.title; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
-                        LineText { width: parent.width; height: 20; text: pl.subtitle; color: Theme.onSurfaceVariant }
+                        LineText { width: parent.width; height: 20; text: pl.subtitle; color: Style.onSurfaceVariant }
                     }
                     LoomIconButton {
                         id: plMore
@@ -495,7 +493,7 @@ Flickable {
         readonly property int subs: (Roon.playlistFolders || []).filter(x => (x.parentId || "") === fid).length
         heading: "Delete folder"
         LineText { width: parent.width; text: "Are you sure you want to delete the folder " + (delFolder.f.name || "") + "?"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        LineText { width: parent.width; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
+        LineText { width: parent.width; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
             text: "This folder contains " + (delFolder.lists === 1 ? "1 playlist" : delFolder.lists + " playlists") + " and " + (delFolder.subs === 1 ? "1 subfolder" : delFolder.subs + " subfolders") + "." }
         LineText { width: parent.width; text: "Playlists and subfolders will be permanently deleted."; font.weight: Style.fontWeightBold; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [

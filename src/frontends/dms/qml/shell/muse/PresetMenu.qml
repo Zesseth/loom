@@ -34,7 +34,7 @@ LoomMenu {
         topPadding: Style.spacingS
         bottomPadding: Style.spacingS
         text: root.emptyText
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
     Repeater {
         model: root.presets

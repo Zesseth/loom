@@ -56,7 +56,7 @@ LoomPopup {
             bottomPadding: Style.spacingM
             textFormat: Text.StyledText
             text: "You don't have any zones! Go to <a href=\"audio\">Audio Setup</a> and configure your Audio devices."
-            linkColor: Theme.primary
+            linkColor: Style.primary
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
             onLinkActivated: { root.close(); root.openAudioSettings(); }
@@ -72,7 +72,7 @@ LoomPopup {
                 width: root.availableWidth
                 height: Math.max(56, zoneCol.implicitHeight + Style.spacingM * 2)
                 radius: Style.cornerRadiusM
-                color: current ? Theme.secondaryContainer : "transparent"
+                color: current ? Style.secondaryContainer : "transparent"
                 StateLayer {
                     id: zm
                     anchors.fill: parent
@@ -87,7 +87,7 @@ LoomPopup {
                         size: Style.iconSize
                         name: zoneIcons.symbol(zoneRow.modelData.iconKey || "default")
                         filled: zoneRow.modelData.state === "playing"
-                        color: zoneRow.current ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
+                        color: zoneRow.current ? Style.onSecondaryContainer : Style.onSurfaceVariant
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     Column {
@@ -98,14 +98,14 @@ LoomPopup {
                             text: zoneRow.modelData.name
                             width: zoneRow.textWidth
                             font.weight: zoneRow.current ? Style.fontWeightBold : Style.fontWeightMedium
-                            color: zoneRow.current ? Theme.onSecondaryContainer : Theme.onSurface
+                            color: zoneRow.current ? Style.onSecondaryContainer : Style.onSurface
                         }
                         LineText {
                             text: zoneRow.modelData.nowPlaying && zoneRow.modelData.nowPlaying.title ? zoneRow.modelData.nowPlaying.title + " · " + zoneRow.modelData.nowPlaying.artist
                                                                : root.stateText(zoneRow.modelData.state)
                             width: zoneRow.textWidth
                             font.pixelSize: Style.fontSizeSmall
-                            color: zoneRow.current ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
+                            color: zoneRow.current ? Style.onSecondaryContainer : Style.onSurfaceVariant
                         }
                         // One line per endpoint of the zone (a one-endpoint zone named after its endpoint shows its device line only).
                         Repeater {
@@ -115,8 +115,8 @@ LoomPopup {
                                 width: zoneRow.textWidth
                                 output: modelData
                                 renamable: true
-                                nameColor: zoneRow.current ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
-                                lineColor: zoneRow.current ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
+                                nameColor: zoneRow.current ? Style.onSecondaryContainer : Style.onSurfaceVariant
+                                lineColor: zoneRow.current ? Style.onSecondaryContainer : Style.onSurfaceVariant
                             }
                         }
                     }
@@ -139,7 +139,7 @@ LoomPopup {
             visible: !!Roon.raatEndpoint.compiled
             width: root.availableWidth
             height: 1
-            color: Theme.outlineVariant
+            color: Style.outlineVariant
             opacity: 0.5
         }
         Rectangle {
@@ -164,7 +164,7 @@ LoomPopup {
                 DIcon {
                     size: Style.iconSize
                     name: "headphones"
-                    color: Roon.raatEndpoint.running ? Theme.primary : Theme.onSurfaceVariant
+                    color: Roon.raatEndpoint.running ? Style.primary : Style.onSurfaceVariant
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Column {
@@ -179,7 +179,7 @@ LoomPopup {
                         width: parent.width
                         text: Roon.raatEndpoint.running ? "Active · " + (Roon.raatEndpoint.backend || "pipewire") : "Off"
                         font.pixelSize: Style.fontSizeSmall
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                     }
                 }
             }

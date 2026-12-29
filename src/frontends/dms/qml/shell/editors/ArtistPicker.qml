@@ -16,14 +16,12 @@ LoomDialog {
     function begin() { filter.text = ""; Roon.muse("artistPicker", { filter: "" }); open(); filter.forceActiveFocus(); }
     onClosed: Roon.muse("artistPickerClear")
     DSearchField { id: filter; width: parent.width; placeholderText: "Filter"; onTextEdited: delay.restart(); Timer { id: delay; interval: 300; onTriggered: Roon.muse("artistPicker", { filter: filter.text.trim() }) } }
-    ListView {
+    DListView {
         width: parent.width
         height: Math.min(360, Math.max(48, contentHeight))
         clip: true
         spacing: 2
         model: root.rows
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
         delegate: ListRow {
             id: ar
             required property var modelData
@@ -35,7 +33,7 @@ LoomDialog {
             Column {
                 anchors.left: av.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                 LineText { width: parent.width; text: ar.modelData.name || "" }
-                LineText { width: parent.width; visible: !!ar.modelData.subtitle; text: ar.modelData.subtitle || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; visible: !!ar.modelData.subtitle; text: ar.modelData.subtitle || ""; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
             }
         }
     }
@@ -47,7 +45,7 @@ LoomDialog {
         id: create
         heading: "Create artist"
         LoomTextField { id: createName; width: parent.width; labelText: "Name"; onAccepted: create.ok() }
-        LineText { id: createErr; visible: text !== ""; color: Theme.error }
+        LineText { id: createErr; visible: text !== ""; color: Style.error }
         function ok() { const n = createName.text.trim(); if (n === "") { createErr.text = "Invalid artist name"; return; } create.close(); root.close(); root.picked({ name: n }); }
         buttons: [
             LoomButton { variant: "text"; text: "Cancel"; onClicked: create.close() },

@@ -59,12 +59,12 @@ Column {
                         y: Style.spacingL
                         width: parent.width - (exp.visible ? exp.width : 0)
                         leftPadding: Style.spacingS
-                        LineText { width: parent.width - Style.spacingS; text: slot.modelData.section; font.weight: Style.fontWeightMedium; color: Theme.primary }
+                        LineText { width: parent.width - Style.spacingS; text: slot.modelData.section; font.weight: Style.fontWeightMedium; color: Style.primary }
                         LineText {
                             visible: slot.modelData.help !== ""
                             width: parent.width - Style.spacingS
                             text: slot.modelData.help
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                             font.pixelSize: Style.fontSizeSmall
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
@@ -92,7 +92,7 @@ Column {
                     width: slot.width
                     spacing: 2
                     LineText { width: parent.width; leftPadding: Style.spacingS; text: sc.c.label || ""; font.pixelSize: Style.fontSizeMedium; visible: text !== "" }
-                    LineText { width: parent.width; leftPadding: Style.spacingS; bottomPadding: Style.spacingS; text: sc.c.help || ""; visible: text !== ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; leftPadding: Style.spacingS; bottomPadding: Style.spacingS; text: sc.c.help || ""; visible: text !== ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     Repeater {
                         model: sc.c.options || []
                         delegate: Column {
@@ -104,7 +104,7 @@ Column {
                             readonly property bool tail: index === sc.c.options.length - 1 || sc.c.options[index + 1].series !== modelData.series
                             width: sc.width
                             spacing: 2
-                            LineText { visible: opt.head && !!opt.modelData.series; width: parent.width; leftPadding: Style.spacingS; topPadding: opt.index > 0 ? Style.spacingM : 0; bottomPadding: Style.spacingXS; text: opt.modelData.series || ""; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant }
+                            LineText { visible: opt.head && !!opt.modelData.series; width: parent.width; leftPadding: Style.spacingS; topPadding: opt.index > 0 ? Style.spacingM : 0; bottomPadding: Style.spacingXS; text: opt.modelData.series || ""; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Style.onSurfaceVariant }
                             ListRow {
                                 id: optRow
                                 width: parent.width
@@ -112,7 +112,6 @@ Column {
                                 first: opt.head
                                 last: opt.tail
                                 selected: opt.modelData.value === sc.c.value
-                                restColor: Theme.surfaceContainerLow
                                 onClicked: Roon.muse("dspSet", { oid: sc.c.oid, prop: sc.c.prop, value: opt.modelData.value })
                                 Column {
                                     id: optText
@@ -120,8 +119,8 @@ Column {
                                     anchors.right: parent.right
                                     anchors.verticalCenter: parent.verticalCenter
                                     spacing: 2
-                                    LineText { width: parent.width; text: opt.modelData.label !== undefined ? String(opt.modelData.label) : String(opt.modelData.value); font.pixelSize: Style.fontSizeLarge; color: optRow.selected ? Theme.onSecondaryContainer : Theme.onSurface }
-                                    LineText { visible: !!opt.modelData.description; width: parent.width; text: opt.modelData.description || ""; color: optRow.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                                    LineText { width: parent.width; text: opt.modelData.label !== undefined ? String(opt.modelData.label) : String(opt.modelData.value); font.pixelSize: Style.fontSizeLarge; color: optRow.selected ? Style.onSecondaryContainer : Style.onSurface }
+                                    LineText { visible: !!opt.modelData.description; width: parent.width; text: opt.modelData.description || ""; color: optRow.selected ? Style.onSecondaryContainer : Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                                 }
                             }
                         }
@@ -140,7 +139,6 @@ Column {
                     interactive: false
                     first: root.isFirst(slot.index)
                     last: root.isLast(slot.index)
-                    restColor: Theme.surfaceContainerLow
                     opacity: c.sensitive === false ? 0.38 : 1
                     Column {
                         id: mixCol
@@ -152,10 +150,10 @@ Column {
                             width: parent.width
                             height: mixLabel.implicitHeight
                             LineText { id: mixLabel; anchors.left: parent.left; anchors.right: pct.left; text: mix.c.label || ""; font.pixelSize: Style.fontSizeMedium }
-                            LineText { id: pct; anchors.right: parent.right; text: Math.round((slider.shownValue || 0) * 100) + "%"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                            LineText { id: pct; anchors.right: parent.right; text: Math.round((slider.shownValue || 0) * 100) + "%"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         }
-                        LineText { visible: !!mix.c.help; width: parent.width; text: mix.c.help || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                        DSlider {
+                        LineText { visible: !!mix.c.help; width: parent.width; text: mix.c.help || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                        LoomSlider {
                             id: slider
                             width: parent.width
                             enabled: mix.c.sensitive !== false
@@ -167,8 +165,8 @@ Column {
                         Item {
                             width: parent.width
                             height: dry.implicitHeight
-                            LineText { id: dry; text: mix.c.minLabel || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                            LineText { anchors.right: parent.right; text: mix.c.maxLabel || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                            LineText { id: dry; text: mix.c.minLabel || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                            LineText { anchors.right: parent.right; text: mix.c.maxLabel || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         }
                     }
                 }
@@ -188,7 +186,6 @@ Column {
                                     : Math.max(56, texts.implicitHeight + Style.spacingM * 2)
                     first: root.isFirst(slot.index)
                     last: root.isLast(slot.index)
-                    restColor: Theme.surfaceContainerLow
                     onClicked: if (modelData.type === "switch") Roon.muse("dspSet", { oid: modelData.oid, prop: modelData.prop, value: !modelData.value })
                     Column {
                         id: texts
@@ -201,7 +198,7 @@ Column {
                             width: parent.width
                             visible: !!row.modelData.help
                             text: row.modelData.help || ""
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                             font.pixelSize: Style.fontSizeSmall
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
@@ -210,7 +207,7 @@ Column {
                             width: parent.width
                             visible: !!row.modelData.rangeHint
                             text: row.modelData.rangeHint || ""
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                             font.pixelSize: Style.fontSizeSmall
                         }
                     }

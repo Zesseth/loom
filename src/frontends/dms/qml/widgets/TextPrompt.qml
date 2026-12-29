@@ -36,7 +36,7 @@ LoomDialog {
         visible: root.message !== ""
         width: parent.width
         text: root.message
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }

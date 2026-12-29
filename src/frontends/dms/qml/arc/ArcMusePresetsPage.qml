@@ -54,7 +54,7 @@ ArcPage {
                     size: Style.iconSize
                     visible: !row.first || !row.last
                     name: "drag_indicator"
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     MouseArea {
                         anchors.fill: parent
                         anchors.margins: -8

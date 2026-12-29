@@ -21,7 +21,6 @@ Column {
             height: Style.spacingM + nm.height + Style.spacingS + spkFlow.height + Style.spacingM
             interactive: false
             first: index === 0
-            restColor: Theme.surfaceContainerLow
             LineText {
                 id: nm
                 anchors.top: parent.top
@@ -34,7 +33,7 @@ Column {
                 anchors.right: parent.right
                 anchors.verticalCenter: nm.verticalCenter
                 text: root.num(row.modelData.delayMs).toFixed(2) + " ms delay"
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 font.pixelSize: Style.fontSizeSmall
             }
             Flow {
@@ -46,7 +45,7 @@ Column {
                 spacing: Style.spacingM
                 Column {
                     spacing: 2
-                    LineText { text: "Distance (cm)"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { text: "Distance (cm)"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     NumberField {
                         from: 0; to: 3000; step: 1; decimals: 0
                         value: root.num(row.modelData.distanceCm)
@@ -55,7 +54,7 @@ Column {
                 }
                 Column {
                     spacing: 2
-                    LineText { text: "Gain (dB)"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { text: "Gain (dB)"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     NumberField {
                         from: -30; to: 12; step: 0.5; decimals: 1
                         value: root.num(row.modelData.gainDb)

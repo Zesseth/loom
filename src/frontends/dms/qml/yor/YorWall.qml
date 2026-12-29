@@ -50,11 +50,11 @@ Item {
                     anchors.fill: parent
                     radius: Math.min(width * 0.09, Style.cornerRadiusL * root.k.u)
                     // Over the covers behind "+N" the page's own colour, thick enough to read the number on.
-                    color: tile.modelData.month ? root.k.c.accent : (tile.modelData.images || []).length ? Theme.withAlpha(root.k.c.bg, 0.72) : root.k.c.fill
+                    color: tile.modelData.month ? root.k.c.accent : (tile.modelData.images || []).length ? Style.withAlpha(root.k.c.bg, 0.72) : root.k.c.fill
                     Text {
                         anchors.centerIn: parent
                         text: tile.modelData.month || "+" + tile.modelData.more
-                        font.family: Theme.displayFontFamily
+                        font.family: Style.displayFontFamily
                         font.pixelSize: Math.max(1, Math.min(tile.width * 0.34, tile.width * 0.9 / Math.max(1, text.length) * 1.7))
                         renderType: Text.QtRendering
                         color: tile.modelData.month ? root.k.c.onAccent : root.k.c.fg

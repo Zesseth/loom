@@ -91,7 +91,7 @@ Item {
             }
             LineText {
                 text: root.model ? (root.model.total + (root.kind === "tracks" ? " tracks" : root.kind === "artists" ? " artists" : root.kind === "albums" ? " albums" : " playlists")) : ""
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
             }
             LoadingState { visible: !!root.model && root.model.count === 0 && !!root.model.loading; width: parent.width }
             EmptyState { visible: !!root.model && root.model.count === 0 && !root.model.loading; width: parent.width; icon: "search_off"; text: "Nothing to show here yet." }
@@ -102,16 +102,16 @@ Item {
                 height: visible ? 32 : 0
                 leftPadding: Style.spacingL
                 spacing: Style.spacingM
-                LineText { width: 44 + Style.spacingM + tracksView.titleWidth; text: "Track"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; height: parent.height }
-                LineText { width: tracksView.colWidth; text: "Artist"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; height: parent.height }
-                LineText { width: tracksView.colWidth; text: "Album"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; height: parent.height }
-                LineText { width: 56; text: "Length"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; horizontalAlignment: Text.AlignRight; height: parent.height }
+                LineText { width: 44 + Style.spacingM + tracksView.titleWidth; text: "Track"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; height: parent.height }
+                LineText { width: tracksView.colWidth; text: "Artist"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; height: parent.height }
+                LineText { width: tracksView.colWidth; text: "Album"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; height: parent.height }
+                LineText { width: 56; text: "Length"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; horizontalAlignment: Text.AlignRight; height: parent.height }
             }
         }
     }
 
     // --- grids ----------------------------------------------------------------------------
-    GridView {
+    DGridView {
         id: gridView
         visible: root.kind !== "tracks"
         anchors.fill: parent
@@ -119,9 +119,6 @@ Item {
         // Every cell leaves a spacingL gap on its right, so the grid runs spacingL past the gutter and the last column ends on it.
         anchors.rightMargin: root.margin - Style.spacingL
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        SmoothWheel {}
         model: visible ? root.model : null
         header: header
         footer: Item { width: 1; height: (Style.spacingXL + Style.spacingS) }
@@ -152,12 +149,12 @@ Item {
                 visible: cell.pickable
                 width: cell.inner; height: cell.height - Style.spacingL
                 radius: Style.cornerRadiusL; color: "transparent"
-                border.width: cell.ticked ? 3 : 0; border.color: Theme.primary
+                border.width: cell.ticked ? 3 : 0; border.color: Style.primary
                 Rectangle {
                     x: Style.spacingS; y: Style.spacingS; width: 24; height: 24; radius: 12
-                    color: cell.ticked ? Theme.primary : Theme.withAlpha(Theme.surfaceContainerHighest, 0.92)
-                    border.width: cell.ticked ? 0 : 2; border.color: Theme.onSurfaceVariant
-                    DIcon { anchors.centerIn: parent; visible: cell.ticked; name: "check"; size: Style.iconSizeSmall; color: Theme.onPrimary }
+                    color: cell.ticked ? Style.primary : Style.withAlpha(Style.chipSurface, 0.92)
+                    border.width: cell.ticked ? 0 : 2; border.color: Style.onSurfaceVariant
+                    DIcon { anchors.centerIn: parent; visible: cell.ticked; name: "check"; size: Style.iconSizeSmall; color: Style.onPrimary }
                 }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.pick(cell.model) }
             }
@@ -220,16 +217,13 @@ Item {
     }
 
     // --- track table ------------------------------------------------------------------------
-    ListView {
+    DListView {
         id: tracksView
         visible: root.kind === "tracks"
         anchors.fill: parent
         anchors.leftMargin: root.margin
         anchors.rightMargin: root.margin
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        SmoothWheel {}
         model: visible ? root.model : null
         header: header
         footer: Item { width: 1; height: (Style.spacingXL + Style.spacingS) }
@@ -286,8 +280,8 @@ Item {
                         font.weight: Style.fontWeightMedium
                     }
                     ExplicitBadge { visible: row.model.explicit === true; anchors.verticalCenter: tt.verticalCenter }
-                    TidalMark { visible: row.model.tidal === true; size: 13; color: Theme.onSurfaceVariant; anchors.verticalCenter: tt.verticalCenter }
-                    DIcon { visible: row.model.inLibrary === true; name: "library_music"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: tt.verticalCenter }
+                    TidalMark { visible: row.model.tidal === true; size: 13; color: Style.onSurfaceVariant; anchors.verticalCenter: tt.verticalCenter }
+                    DIcon { visible: row.model.inLibrary === true; name: "library_music"; size: Style.iconSizeSmall; color: Style.onSurfaceVariant; anchors.verticalCenter: tt.verticalCenter }
                 }
                 Item {
                     width: tracksView.colWidth
@@ -296,7 +290,7 @@ Item {
                         width: Math.min(implicitWidth, parent.width)
                         anchors.verticalCenter: parent.verticalCenter
                         text: row.model.artist
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                         linkEnabled: !!row.model.artistKey
                         onActivated: root.openArtist(row.model.artistKey)
                     }
@@ -308,7 +302,7 @@ Item {
                         width: Math.min(implicitWidth, parent.width)
                         anchors.verticalCenter: parent.verticalCenter
                         text: row.model.album
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                         linkEnabled: !!row.model.albumKey
                         onActivated: root.openAlbum(row.model.albumKey)
                     }
@@ -321,7 +315,7 @@ Item {
                 width: 56
                 horizontalAlignment: Text.AlignRight
                 text: row.model.length
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 font.features: { "tnum": 1 }
             }
             LoomIconButton {

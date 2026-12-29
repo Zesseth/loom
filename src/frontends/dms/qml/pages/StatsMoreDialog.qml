@@ -45,7 +45,7 @@ LoomDialog {
     LineText {
         visible: root.mine && !root.info.loading && root.rows.length === 0
         text: root.info.failed ? "Loom couldn't load this list." : "Nothing played in that time."
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
     Repeater {
         model: root.rows
@@ -57,7 +57,6 @@ LoomDialog {
             height: 64
             first: index === 0
             last: index === root.rows.length - 1
-            restColor: Theme.surfaceContainerLow
             onClicked: {
                 root.close();
                 if (root.kind === "artists") root.openArtist(modelData.key);
@@ -72,7 +71,7 @@ LoomDialog {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Style.spacingM
-                LineText { width: 28; anchors.verticalCenter: parent.verticalCenter; text: String(row.index + 1); horizontalAlignment: Text.AlignRight; color: Theme.onSurfaceVariant; font.features: { "tnum": 1 } }
+                LineText { width: 28; anchors.verticalCenter: parent.verticalCenter; text: String(row.index + 1); horizontalAlignment: Text.AlignRight; color: Style.onSurfaceVariant; font.features: { "tnum": 1 } }
                 CoverArt {
                     width: 44; height: 44
                     anchors.verticalCenter: parent.verticalCenter
@@ -88,11 +87,11 @@ LoomDialog {
                     Item {
                         width: parent.width; height: Math.max(nameT.height, timeT.height)
                         LineText { id: nameT; width: parent.width - timeT.width - Style.spacingS; text: row.modelData.title || row.modelData.name || ""; font.weight: Style.fontWeightMedium }
-                        LineText { id: timeT; anchors.right: parent.right; text: root.hm(row.modelData.minutes); font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                        LineText { id: timeT; anchors.right: parent.right; text: root.hm(row.modelData.minutes); font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                     }
                     Rectangle {
-                        width: parent.width; height: 6; radius: 3; color: Theme.secondaryContainer
-                        Rectangle { width: parent.width * (row.modelData.minutes || 0) / Math.max(1, root.info.max || 1); height: parent.height; radius: 3; color: Theme.primary }
+                        width: parent.width; height: 6; radius: 3; color: Style.secondaryContainer
+                        Rectangle { width: parent.width * (row.modelData.minutes || 0) / Math.max(1, root.info.max || 1); height: parent.height; radius: 3; color: Style.primary }
                     }
                 }
             }

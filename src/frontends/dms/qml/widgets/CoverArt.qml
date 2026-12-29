@@ -24,12 +24,12 @@ Item {
         id: placeholder
         anchors.fill: parent
         radius: root.circle ? width / 2 : root.radius
-        color: Theme.surfaceContainerHigh
+        color: Style.chipSurface
         DIcon {
             anchors.centerIn: parent
             name: root.placeholderIcon
             size: parent.width < 96 ? Math.round(parent.width * 0.55) : Math.min(48, parent.width / 3)
-            color: Theme.withAlpha(Theme.onSurfaceVariant, 0.5)
+            color: Style.withAlpha(Style.onSurfaceVariant, 0.5)
             visible: img.status !== Image.Ready && root.placeholderText === ""
         }
         LineText {
@@ -40,7 +40,7 @@ Item {
             font.weight: Ui.displayWeight(text)
             font.pixelSize: parent.width * 0.32
             renderType: Text.QtRendering
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
     }
     Image {

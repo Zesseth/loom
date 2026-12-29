@@ -35,8 +35,8 @@ LoomDialog {
     function togglePick(list, v) { return list.indexOf(v) >= 0 ? list.filter(x => x !== v) : list.concat([v]); }
 
     LoadingState { compact: true; visible: !!root.az.loading; width: parent.width }
-    LineText { visible: !!root.az.warning; width: parent.width; text: root.az.warning || ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-    LineText { visible: !!root.az.summary; width: parent.width; text: root.az.summary || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: !!root.az.warning; width: parent.width; text: root.az.warning || ""; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: !!root.az.summary; width: parent.width; text: root.az.summary || ""; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     Flow {
         width: parent.width
         spacing: Style.spacingL
@@ -44,7 +44,7 @@ LoomDialog {
         Column {
             width: Ui.compact ? root.availableWidth : 300
             spacing: Style.spacingXS
-            LineText { text: "Edit discs"; font.weight: Style.fontWeightMedium; color: Theme.primary }
+            LineText { text: "Edit discs"; font.weight: Style.fontWeightMedium; color: Style.primary }
             Flow {
                 width: parent.width
                 spacing: 2
@@ -72,8 +72,8 @@ LoomDialog {
                         id: drCol
                         anchors.left: dck.right; anchors.right: dUpDown.left; anchors.verticalCenter: parent.verticalCenter
                         LineText { width: parent.width; text: dr.modelData.title || ("Disc " + dr.modelData.mediaNumber); font.weight: Style.fontWeightMedium }
-                        LineText { width: parent.width; text: (dr.modelData.trackCount === 1 ? "1 track" : dr.modelData.trackCount + " tracks") + " · " + root.len(dr.modelData.lengthSeconds); font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
-                        Repeater { model: dr.modelData.markers || []; delegate: LineText { required property string modelData; text: modelData; font.pixelSize: Style.fontSizeSmall; color: modelData === "Currently editing" ? Theme.primary : Theme.error } }
+                        LineText { width: parent.width; text: (dr.modelData.trackCount === 1 ? "1 track" : dr.modelData.trackCount + " tracks") + " · " + root.len(dr.modelData.lengthSeconds); font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
+                        Repeater { model: dr.modelData.markers || []; delegate: LineText { required property string modelData; text: modelData; font.pixelSize: Style.fontSizeSmall; color: modelData === "Currently editing" ? Style.primary : Style.error } }
                     }
                     Column {
                         id: dUpDown
@@ -91,8 +91,8 @@ LoomDialog {
             Flow {
                 width: parent.width
                 spacing: Style.spacingS
-                LineText { height: 40; text: root.cur.title || ""; font.weight: Style.fontWeightMedium; color: Theme.primary }
-                LineText { height: 40; text: "Disc number"; color: Theme.onSurfaceVariant }
+                LineText { height: 40; text: root.cur.title || ""; font.weight: Style.fontWeightMedium; color: Style.primary }
+                LineText { height: 40; text: "Disc number"; color: Style.onSurfaceVariant }
                 LoomTextField { width: 60; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; text: String(root.cur.mediaNumber || ""); onAccepted: Roon.muse("albumizerSetDisc", { disc: root.cur.mediaNumber, mediaNumber: parseInt(text) }) }
                 LoomIconButton { iconName: "format_list_numbered"; tooltipText: "Re-number tracks"; enabled: !!root.cur.canRenumberTracks; onClicked: Roon.muse("albumizerRenumberTracks", { disc: root.cur.mediaNumber }) }
                 LoomIconButton { iconName: "sort"; tooltipText: "Sort tracks"; enabled: !!root.cur.canSortTracks; onClicked: Roon.muse("albumizerSortTracks", { disc: root.cur.mediaNumber }) }
@@ -110,7 +110,7 @@ LoomDialog {
                     interactive: false
                     first: index === 0
                     last: index === (root.cur.tracks || []).length - 1
-                    restColor: modelData.duplicate ? Theme.errorContainer : modelData.edited ? Theme.secondaryContainer : Theme.surfaceContainerLow
+                    restColor: modelData.duplicate ? Style.errorContainer : modelData.edited ? Style.secondaryContainer : Style.cardSurface
                     DCheck { id: tck; width: 32; anchors.verticalCenter: parent.verticalCenter; checked: root.pickedTracks.indexOf(tr.modelData.oid) >= 0; onToggled: root.pickedTracks = root.togglePick(root.pickedTracks, tr.modelData.oid) }
                     LoomTextField {
                         id: tnum
@@ -122,7 +122,7 @@ LoomDialog {
                     Column {
                         anchors.left: tnum.right; anchors.leftMargin: Style.spacingS; anchors.right: tBtns.left; anchors.verticalCenter: parent.verticalCenter
                         LineText { width: parent.width; text: tr.modelData.title || "" }
-                        LineText { width: parent.width; text: [tr.modelData.artist, tr.modelData.album, tr.modelData.duration].filter(x => !!x).join(" · "); font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                        LineText { width: parent.width; text: [tr.modelData.artist, tr.modelData.album, tr.modelData.duration].filter(x => !!x).join(" · "); font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                     }
                     Row {
                         id: tBtns
@@ -159,7 +159,7 @@ LoomDialog {
         id: fixDup
         heading: "Organize discs"
         LineText { width: parent.width; text: "These tracks contain duplicate disc and track numbers, which Roon can try to fix automatically."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        LineText { width: parent.width; text: "Don't worry, you can re-arrange or revert later."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Don't worry, you can re-arrange or revert later."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ LoomButton { variant: "text"; text: "Skip"; onClicked: fixDup.close() }, LoomButton { variant: "filled"; text: "Organize discs"; onClicked: { fixDup.close(); Roon.muse("albumizerOrganize"); } } ]
     }
     // dialog_albumizer_renumber_warning
@@ -216,15 +216,15 @@ LoomDialog {
         dialogWidth: 760
         bodySpacing: 2
         function begin() { picked = []; findText.text = ""; open(); }
-        LineText { width: parent.width; bottomPadding: Style.spacingS; text: "Search tracks in your library by file name, artist, album, and track tags. This search can take a few seconds, so please be patient."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; bottomPadding: Style.spacingS; text: "Search tracks in your library by file name, artist, album, and track tags. This search can take a few seconds, so please be patient."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         DSearchField { id: findText; width: parent.width; placeholderText: "Search for tracks in your library"; onAccepted: Roon.muse("albumizerFindMissing", { text: text.trim() }) }
         LoadingState { compact: true; visible: !!findMissing.fm.loading; text: "Searching…"; width: parent.width }
-        LineText { visible: !!findMissing.fm.countText; text: findMissing.fm.countText || ""; color: Theme.onSurfaceVariant; topPadding: Style.spacingS }
+        LineText { visible: !!findMissing.fm.countText; text: findMissing.fm.countText || ""; color: Style.onSurfaceVariant; topPadding: Style.spacingS }
         Row {
             visible: (findMissing.fm.results || []).length > 0
             width: parent.width
             leftPadding: 40
-            Repeater { model: [["#", 0.1], ["Title", 0.4], ["Album", 0.25], ["Artist", 0.25]]; delegate: LineText { required property var modelData; width: (findMissing.availableWidth - 40) * modelData[1]; text: modelData[0]; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant } }
+            Repeater { model: [["#", 0.1], ["Title", 0.4], ["Album", 0.25], ["Artist", 0.25]]; delegate: LineText { required property var modelData; width: (findMissing.availableWidth - 40) * modelData[1]; text: modelData[0]; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant } }
         }
         Repeater {
             model: findMissing.fm.results || []
@@ -240,8 +240,8 @@ LoomDialog {
                     readonly property real w: findMissing.availableWidth - 40
                     LineText { width: parent.w * 0.1; text: fr.modelData.number || "" }
                     LineText { width: parent.w * 0.4; text: fr.modelData.title || "" }
-                    LineText { width: parent.w * 0.25; text: fr.modelData.album || ""; color: Theme.onSurfaceVariant }
-                    LineText { width: parent.w * 0.25; text: fr.modelData.artist || ""; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.w * 0.25; text: fr.modelData.album || ""; color: Style.onSurfaceVariant }
+                    LineText { width: parent.w * 0.25; text: fr.modelData.artist || ""; color: Style.onSurfaceVariant }
                 }
             }
         }
@@ -287,7 +287,7 @@ LoomDialog {
             delegate: Row {
                 required property var modelData
                 width: parent.width
-                LineText { width: parent.width * 0.35; text: modelData.key; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width * 0.35; text: modelData.key; color: Style.onSurfaceVariant }
                 LineText { width: parent.width * 0.65; text: modelData.value; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
             }
         }

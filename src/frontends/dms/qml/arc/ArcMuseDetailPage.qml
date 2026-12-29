@@ -3,6 +3,7 @@ import qs.DCommon.Widgets
 import Loom
 import "ArcFmt.js" as Fmt
 import qs.DCommon.Common
+import qs.DCommon.Settings
 
 // One MUSE block of ARC's (block: eq, hpeq, crossfeed, leveling, balance, src, dsd, headroom): what it does, its switch and its
 // controls. Every change applies to what plays at once.
@@ -80,7 +81,7 @@ ArcPage {
                     onSelected: v => eq.sel = v
                 }
             }
-            SettingsSection { text: "Band " + (eq.sel + 1) }
+            SettingsSectionLabel { text: "Band " + (eq.sel + 1) }
             ToggleRow { first: true; title: "On"; checked: eq.band.is_enabled !== false; onToggled: on => eq.setBand(eq.sel, { is_enabled: on }) }
             Choice { title: "Filter type"; choices: Fmt.BAND_TYPES; value: eq.band.type || "peak_dip"; onChosen: v => eq.setBand(eq.sel, { type: v }) }
             ArcSliderRow {
@@ -116,7 +117,7 @@ ArcPage {
                 format: v => Number(v).toFixed(2)
                 onCommitted: v => eq.setBand(eq.sel, { q: v })
             }
-            SettingsSection { text: "All bands" }
+            SettingsSectionLabel { text: "All bands" }
             ArcSliderRow {
                 first: true
                 label: "Preamp"
@@ -131,7 +132,7 @@ ArcPage {
                 detail: "Every band back to 0 dB."
                 trailing: LoomButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "undo"; text: "Reset"; onClicked: page.set({ gain_db: 0, bands: Fmt.flatBands() }) }
             }
-            SettingsSection { text: "Saved EQs" }
+            SettingsSectionLabel { text: "Saved EQs" }
             Repeater {
                 id: saved
                 model: ArcApi.muse.eqPresets || []
@@ -208,7 +209,7 @@ ArcPage {
                 onClicked: picker.open()
                 trailing: [
                     LoomButton { visible: !!hp.line; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove"; onClicked: ArcApi.call("clearHeadphoneEq") },
-                    DIcon { size: Style.iconSize; name: "chevron_right"; color: Theme.onSurfaceVariant }
+                    DIcon { size: Style.iconSize; name: "chevron_right"; color: Style.onSurfaceVariant }
                 ]
             }
         }

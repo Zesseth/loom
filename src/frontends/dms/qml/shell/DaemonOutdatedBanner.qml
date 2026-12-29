@@ -12,7 +12,7 @@ Rectangle {
     visible: info.outdated === true
     height: visible ? text.implicitHeight + Style.spacingM * 2 : 0
     radius: Style.cornerRadiusL
-    color: Theme.surfaceContainerHigh
+    color: Style.chipSurface
 
     DIcon {
         id: icon
@@ -20,7 +20,7 @@ Rectangle {
         x: Style.spacingL
         y: Style.spacingM + 2
         name: "warning"
-        color: Theme.error
+        color: Style.error
     }
     LineText {
         id: text

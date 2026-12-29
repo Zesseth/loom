@@ -34,11 +34,11 @@ LoomDialog {
             Row {
                 anchors.fill: parent
                 spacing: Style.spacingM
-                DIcon { size: Style.iconSize; name: root.off[modelData.id] ? "check_box_outline_blank" : "check_box"; filled: !root.off[modelData.id]; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+                DIcon { size: Style.iconSize; name: root.off[modelData.id] ? "check_box_outline_blank" : "check_box"; filled: !root.off[modelData.id]; color: Style.primary; anchors.verticalCenter: parent.verticalCenter }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     LineText { text: (modelData.new && modelData.new.title) || (modelData.old && modelData.old.title) || ""; font.weight: Style.fontWeightMedium }
-                    LineText { text: modelData.label || ""; color: Theme.primary; font.pixelSize: Style.fontSizeSmall }
+                    LineText { text: modelData.label || ""; color: Style.primary; font.pixelSize: Style.fontSizeSmall }
                 }
             }
         }

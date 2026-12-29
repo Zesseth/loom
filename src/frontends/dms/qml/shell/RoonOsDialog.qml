@@ -12,7 +12,7 @@ LoomDialog {
     heading: "Roon OS Devices"
     bodySpacing: 2
     LoadingState { compact: true; visible: !!root.ro.searching || (root.ro.items || []).length === 0; width: parent.width; text: "Searching for Roon OS Server…" }
-    LineText { visible: (root.ro.items || []).length === 0; width: parent.width; text: "Make sure your Nucleus or Roon OS Server is turned on and connected to your network."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: (root.ro.items || []).length === 0; width: parent.width; text: "Make sure your Nucleus or Roon OS Server is turned on and connected to your network."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     Repeater {
         model: root.ro.items || []
         delegate: ListRow {
@@ -27,9 +27,9 @@ LoomDialog {
                 id: osCol
                 anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                 LineText { width: parent.width; text: [modelData.vendor, modelData.model].filter(x => !!x).join(" ") || "Roon OS"; font.pixelSize: Style.fontSizeLarge }
-                LineText { width: parent.width; text: modelData.ip || ""; color: Theme.primary }
-                LineText { width: parent.width; visible: !!modelData.version; text: "Version: " + (modelData.version || ""); color: Theme.onSurfaceVariant }
-                LineText { width: parent.width; visible: !!modelData.serial; text: "Serial: " + (modelData.serial || ""); color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; text: modelData.ip || ""; color: Style.primary }
+                LineText { width: parent.width; visible: !!modelData.version; text: "Version: " + (modelData.version || ""); color: Style.onSurfaceVariant }
+                LineText { width: parent.width; visible: !!modelData.serial; text: "Serial: " + (modelData.serial || ""); color: Style.onSurfaceVariant }
             }
         }
     }

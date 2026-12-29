@@ -3,12 +3,13 @@ import QtQuick.Controls.Basic
 import QtCore
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // Roon's Live Radio category page (component_internetradio_category_details, radiobrowser.broo): the
 // category's name and description, then "Local stations" (Sort by, More), "Categories" (its child
 // categories as cards; "Locations" lists its places this way) and "Stations" (Sort by; its More page is
 // "<category> stations"). radioCategoryOpen {key} fills `radioCategory`; the sections are lists.
-Flickable {
+DFlickable {
     id: root
     property string key: ""
     signal openStation(var row)
@@ -18,9 +19,6 @@ Flickable {
     readonly property real margin: Style.spacingXL
     contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
-    SmoothWheel {}
     Settings { id: sorts; category: "liveradio"; property string localSort: "frequency"; property bool localFlip: false; property string popularSort: "popularity"; property bool popularFlip: false }
     function load() {
         if (!key) return;
@@ -43,7 +41,7 @@ Flickable {
         spacing: Style.spacingXL
         PageHeader { title: root.c.name || "" }
         LoadingState { visible: !!root.c.loading && !root.c.failed; width: parent.width }
-        LineText { visible: !!root.c.description; width: parent.width; text: root.c.description || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: !!root.c.description; width: parent.width; text: root.c.description || ""; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         EmptyState { visible: !!root.c.failed; width: parent.width; icon: "error"; text: "Error loading content" }
         RadioSection {
             width: parent.width

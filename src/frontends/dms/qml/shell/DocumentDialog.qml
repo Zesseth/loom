@@ -17,12 +17,12 @@ LoomDialog {
             required property var modelData
             width: parent.width
             spacing: Style.spacingM
-            DIcon { size: Style.iconSize; name: "picture_as_pdf"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+            DIcon { size: Style.iconSize; name: "picture_as_pdf"; color: Style.primary; anchors.verticalCenter: parent.verticalCenter }
             Column {
                 width: parent.width - 24 - openBtn.width - Style.spacingM * 2
                 anchors.verticalCenter: parent.verticalCenter
                 LineText { width: parent.width; text: modelData.fileName || modelData.title || "" }
-                LineText { width: parent.width; visible: text !== ""; text: modelData.relativePath || modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { width: parent.width; visible: text !== ""; text: modelData.relativePath || modelData.subtitle || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             }
             LoomButton { id: openBtn; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "Open file"; enabled: !!modelData.url; anchors.verticalCenter: parent.verticalCenter; onClicked: Ui.openWeb(modelData.url) }
         }

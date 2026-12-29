@@ -45,7 +45,7 @@ LoomDialog {
         width: parent.width
         visible: text !== ""
         text: root.info.text || ""
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
@@ -67,7 +67,7 @@ LoomDialog {
                 height: root.works ? 88 : 72
                 first: index === 0
                 last: index === root.items.length - 1
-                restColor: Theme.surfaceContainerHighest
+                restColor: Style.chipSurface
                 onClicked: Roon.muse("mergeCommit", { primary: String(row.modelData.oid) })
                 CoverArt {
                     id: art
@@ -86,13 +86,13 @@ LoomDialog {
                     anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: row.modelData.name || row.modelData.title || ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
                     // Artists and composers: their albums and compositions. Compositions: recordings, then Roon's labelled facts.
-                    LineText { width: parent.width; visible: text !== ""; text: row.modelData.albums || row.modelData.recordings || ""; color: Theme.onSurfaceVariant }
-                    LineText { width: parent.width; visible: text !== ""; text: row.modelData.compositions || ""; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.width; visible: text !== ""; text: row.modelData.albums || row.modelData.recordings || ""; color: Style.onSurfaceVariant }
+                    LineText { width: parent.width; visible: text !== ""; text: row.modelData.compositions || ""; color: Style.onSurfaceVariant }
                     LineText {
                         width: parent.width
                         visible: root.works && text !== ""
                         font.pixelSize: Style.fontSizeSmall
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                         text: [["Period", row.modelData.period], ["Date", row.modelData.dates], ["Form", row.modelData.form], ["For", row.modelData.instrumentation]]
                               .filter(p => !!p[1]).map(p => p[0] + ": " + p[1]).join(" · ")
                     }

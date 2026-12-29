@@ -34,7 +34,7 @@ LoomDialog {
                 color: "transparent"
                 opacity: card.settled ? 1 : 0
                 YorCard { id: card; page: root.page; year: root.year; feed: root.feed; scale: shot.fit; transformOrigin: Item.TopLeft }
-                Rectangle { anchors.fill: parent; color: "transparent"; border.width: 1; border.color: Theme.outlineVariant }
+                Rectangle { anchors.fill: parent; color: "transparent"; border.width: 1; border.color: Style.outlineVariant }
             }
         }
         Column {
@@ -75,7 +75,7 @@ LoomDialog {
                 width: parent.width
                 text: "For Mastodon and Bluesky the card is copied first. Paste it into your post."
                 font.pixelSize: Style.fontSizeSmall
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
             }

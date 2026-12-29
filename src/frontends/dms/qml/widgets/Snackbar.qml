@@ -33,7 +33,7 @@ Rectangle {
     width: Math.min(label.implicitWidth, maxLabel) + Style.spacingL * 2 + actionWidth
     height: Math.max(48, label.height + Style.spacingM * 2)
     radius: Style.cornerRadiusXS
-    color: Theme.inverseSurface
+    color: Style.inverseSurface
     opacity: 0
     visible: opacity > 0
     Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
@@ -46,7 +46,7 @@ Rectangle {
         width: root.width - Style.spacingL * 2 - root.actionWidth
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
-        color: Theme.inverseOnSurface
+        color: Style.inverseOnSurface
     }
     LineText {
         id: actionBtn

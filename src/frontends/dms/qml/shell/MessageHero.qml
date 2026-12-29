@@ -51,7 +51,7 @@ DialogFrame {
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
         }
-        LineText { width: parent.width; text: root.h.body || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: root.h.body || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LoomButton {
             visible: !!root.h.actionLabel
             variant: "filled"

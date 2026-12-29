@@ -31,8 +31,8 @@ LoomDialog {
         spacing: Style.spacingM
         Rectangle {
             width: 44; height: 44; radius: 22
-            color: Theme.secondaryContainer
-            DIcon { size: Style.iconSize; anchors.centerIn: parent; name: icons.symbol(root.zone.iconKey || "default"); color: Theme.onSecondaryContainer }
+            color: Style.secondaryContainer
+            DIcon { size: Style.iconSize; anchors.centerIn: parent; name: icons.symbol(root.zone.iconKey || "default"); color: Style.onSecondaryContainer }
         }
         Column {
             width: parent.width - 44 - Style.spacingM
@@ -44,7 +44,7 @@ LoomDialog {
             }
         }
     }
-    LineText { text: "Transfer to"; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
+    LineText { text: "Transfer to"; color: Style.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
     Repeater {
         model: root.others
         delegate: Rectangle {
@@ -54,7 +54,7 @@ LoomDialog {
             width: parent.width
             height: Math.max(56, tzCol.implicitHeight + Style.spacingM * 2)
             radius: Style.cornerRadiusM
-            color: Theme.surfaceContainerHighest
+            color: Style.chipSurface
             enabled: !root.transferring
             StateLayer {
                 id: tm
@@ -65,14 +65,14 @@ LoomDialog {
                 anchors.fill: parent
                 anchors.margins: Style.spacingM
                 spacing: Style.spacingM
-                DIcon { size: Style.iconSize; name: icons.symbol(tz.modelData.iconKey || "default"); color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                DIcon { size: Style.iconSize; name: icons.symbol(tz.modelData.iconKey || "default"); color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                 Column {
                     id: tzCol
                     width: parent.width - 24 - tzPlay.width - Style.spacingM * 2
                     anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: tz.modelData.name; font.weight: Style.fontWeightMedium }
-                    LineText { width: parent.width; text: tz.np.title || "Nothing playing"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                    LineText { width: parent.width; visible: text !== ""; text: tz.np.title ? tz.np.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { width: parent.width; text: tz.np.title || "Nothing playing"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { width: parent.width; visible: text !== ""; text: tz.np.title ? tz.np.artist || "" : ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
                 LoomIconButton {
                     id: tzPlay
@@ -89,13 +89,13 @@ LoomDialog {
         visible: root.failed
         width: parent.width
         text: "Error: " + (root.op.error || "the zone could not be transferred.")
-        color: Theme.error
+        color: Style.error
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
     buttons: [
         DLoadingIndicator { visible: root.transferring; running: visible; size: 32; },
-        LineText { visible: root.transferring; text: "Transferring..."; color: Theme.onSurfaceVariant },
+        LineText { visible: root.transferring; text: "Transferring..."; color: Style.onSurfaceVariant },
         LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
     ]
 }

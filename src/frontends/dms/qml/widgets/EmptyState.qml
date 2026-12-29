@@ -18,7 +18,7 @@ Rectangle {
 
     implicitHeight: content.implicitHeight + (compact ? Style.spacingL : (Style.spacingXL + Style.spacingS)) * 2
     radius: Style.cornerRadiusXL
-    color: compact ? "transparent" : Theme.surfaceContainerLow
+    color: compact ? "transparent" : Style.cardSurface
 
     Column {
         id: content
@@ -30,8 +30,8 @@ Rectangle {
             width: root.compact ? 48 : 72
             height: width
             radius: width / 2
-            color: Theme.secondaryContainer
-            DIcon { anchors.centerIn: parent; name: root.icon; size: root.compact ? Style.iconSize : Style.iconSizeLarge; color: Theme.onSecondaryContainer }
+            color: Style.secondaryContainer
+            DIcon { anchors.centerIn: parent; name: root.icon; size: root.compact ? Style.iconSize : Style.iconSizeLarge; color: Style.onSecondaryContainer }
         }
         LineText {
             width: parent.width
@@ -45,7 +45,7 @@ Rectangle {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: root.hint
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             wrapMode: Text.Wrap
         }
         LoomButton {

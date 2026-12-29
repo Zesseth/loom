@@ -38,7 +38,7 @@ LoomMenu {
             text: parent.entry.text || ""
             font.pixelSize: Style.fontSizeSmall
             font.weight: Style.fontWeightMedium
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             Accessible.role: Accessible.Heading
         }
     }

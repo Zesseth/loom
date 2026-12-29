@@ -71,7 +71,7 @@ LoomDialog {
                 width: slot.width
                 height: slot.height
                 radius: Style.cornerRadiusM
-                color: handle.drag.active ? Theme.surfaceContainerHighest : "transparent"
+                color: handle.drag.active ? Style.chipSurface : "transparent"
                 Drag.active: handle.drag.active
                 Drag.source: row
                 Drag.hotSpot.x: 24
@@ -88,7 +88,7 @@ LoomDialog {
                     spacing: Style.spacingS
                     DIcon {
                         size: Style.iconSize
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                         anchors.verticalCenter: parent.verticalCenter
                         name: "drag_indicator"
                         MouseArea {
@@ -128,7 +128,7 @@ LoomDialog {
         }
     }
 
-    Rectangle { width: parent.width; height: 1; color: Theme.outlineVariant }
+    Rectangle { width: parent.width; height: 1; color: Style.outlineVariant }
     Row {
         spacing: Style.spacingS
         DToggle {

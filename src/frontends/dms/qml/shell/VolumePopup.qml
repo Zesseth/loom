@@ -89,7 +89,7 @@ LoomPopup {
                     id: power
                     visible: root.standbyOutputs.length > 0
                     iconName: "power_settings_new"
-                    iconColor: root.standbyOutputs.some(o => !!o.isStandby) ? Theme.error : Theme.onSurfaceVariant
+                    iconColor: root.standbyOutputs.some(o => !!o.isStandby) ? Style.error : Style.onSurfaceVariant
                     tooltipText: "Standby"
                     onClicked: {
                         if (root.standbyOutputs.length === 1) Roon.muse("standby", { output: root.standbyOutputs[0].id });
@@ -138,11 +138,11 @@ LoomPopup {
                 Row {
                     visible: !out.slider && !out.incremental
                     spacing: Style.spacingS
-                    DIcon { size: Style.iconSize; name: "volume_up"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    DIcon { size: Style.iconSize; name: "volume_up"; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     LineText {
                         anchors.verticalCenter: parent.verticalCenter
                         text: out.o.available === false ? "Audio device is unavailable" : out.type === "TemporarilyUnavailable" ? "Volume control is unavailable" : "Volume control is fixed"
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                     }
                 }
                 // Incremental: mute, the hint, - and +.
@@ -151,7 +151,7 @@ LoomPopup {
                     width: parent.width
                     spacing: Style.spacingS
                     LoomIconButton { iconName: out.o.muted ? "volume_off" : "volume_up"; tooltipText: "Mute"; anchors.verticalCenter: parent.verticalCenter; onClicked: { Roon.toggleMute(out.o.id); out.flash("Toggle mute"); } }
-                    LineText { width: parent.width - 40 * 3 - Style.spacingS * 3; text: out.hint; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { width: parent.width - 40 * 3 - Style.spacingS * 3; text: out.hint; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     StepButton { output: out.o; dir: "down"; anchors.verticalCenter: parent.verticalCenter; onStepped: out.flash("Volume down") }
                     StepButton { output: out.o; dir: "up"; anchors.verticalCenter: parent.verticalCenter; onStepped: out.flash("Volume up") }
                 }
@@ -175,10 +175,10 @@ LoomPopup {
                             height: 4
                             radius: 2
                             y: sl.y + sl.height + 2
-                            color: Theme.error
+                            color: Style.error
                             opacity: 0.6
                         }
-                        DSlider {
+                        LoomSlider {
                             id: sl
                             width: parent.width
                             y: 4
@@ -188,8 +188,8 @@ LoomPopup {
                             opacity: out.o.muted ? 0.45 : 1
                             onMoved: v => Roon.muse("volume", { output: out.o.id, value: Math.min(v > out.soft && (out.o.volume || 0) <= out.soft ? out.soft : v, out.o.max) })
                         }
-                        LineText { anchors.left: parent.left; anchors.bottom: parent.bottom; text: root.levelText(out.o, out.o.min); font.pixelSize: 10; color: Theme.onSurfaceVariant }
-                        LineText { anchors.right: parent.right; anchors.bottom: parent.bottom; text: root.levelText(out.o, out.o.max); font.pixelSize: 10; color: Theme.onSurfaceVariant }
+                        LineText { anchors.left: parent.left; anchors.bottom: parent.bottom; text: root.levelText(out.o, out.o.min); font.pixelSize: 10; color: Style.onSurfaceVariant }
+                        LineText { anchors.right: parent.right; anchors.bottom: parent.bottom; text: root.levelText(out.o, out.o.max); font.pixelSize: 10; color: Style.onSurfaceVariant }
                     }
                     StepButton { output: out.o; dir: "up"; anchors.verticalCenter: parent.verticalCenter }
                     LineText {
@@ -220,14 +220,14 @@ LoomPopup {
                 width: parent.width - limitsBtn.width - Style.spacingM
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Volume limits ensure your music doesn't get too loud."
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 font.pixelSize: Style.fontSizeSmall
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
             }
             LoomButton { id: limitsBtn; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Set limits now"; onClicked: root.setLimits() }
         }
-        Rectangle { width: parent.width; height: 1; color: Theme.outlineVariant; opacity: 0.6 }
+        Rectangle { width: parent.width; height: 1; color: Style.outlineVariant; opacity: 0.6 }
         // Roon's volume popup entries: Display zone (cast / Web display) and MUSE (DSP / Signal path).
         Row {
             width: parent.width

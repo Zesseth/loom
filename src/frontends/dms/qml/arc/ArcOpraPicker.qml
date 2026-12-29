@@ -53,12 +53,12 @@ LoomDialog {
     component Picture: Item {
         property alias source: img.source
         Image { id: img; anchors.fill: parent; sourceSize.width: 200; fillMode: Image.PreserveAspectFit; asynchronous: true }
-        DIcon { size: Style.iconSize; anchors.centerIn: parent; name: "headphones"; color: Theme.onSurfaceVariant; visible: img.status !== Image.Ready }
+        DIcon { size: Style.iconSize; anchors.centerIn: parent; name: "headphones"; color: Style.onSurfaceVariant; visible: img.status !== Image.Ready }
     }
 
     LoomButton { visible: !root.top; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "arrow_back"; text: root.product && root.vendor ? root.vendor.name : "All headphones"; onClicked: root.back() }
     DSearchField { id: search; fieldHeight: Style.buttonHeightS; visible: root.top; width: parent.width; placeholderText: "Model or manufacturer"; onAccepted: root.find() }
-    LineText { visible: root.error !== ""; width: parent.width; text: root.error; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: root.error !== ""; width: parent.width; text: root.error; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     LoadingState { visible: root.loading; compact: true; width: parent.width; running: visible && root.opened }
 
     Grid {
@@ -75,7 +75,7 @@ LoomDialog {
                 width: (grid.width - (grid.columns - 1) * grid.spacing) / grid.columns
                 height: 104
                 radius: Style.cornerRadiusM
-                color: Theme.surfaceContainerLow
+                color: Style.cardSurface
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.name || ""
@@ -125,7 +125,7 @@ LoomDialog {
         visible: !root.loading && root.error === "" && text !== ""
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         text: root.product ? (root.eqs.length === 0 ? "No presets for these headphones." : "")
             : root.products.length === 0 && (root.vendor || (root.terms !== "" && root.vendors.length === 0)) ? "No headphones found." : ""
     }

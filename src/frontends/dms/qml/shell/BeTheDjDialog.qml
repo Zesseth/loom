@@ -18,7 +18,7 @@ LoomDialog {
     LineText {
         width: parent.width
         text: "Music Similar to " + (Roon.radioInfo.seed || "")
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
@@ -37,7 +37,7 @@ LoomDialog {
                     text: "VS"
                     font.pixelSize: Style.fontSizeXLarge
                     font.weight: Style.fontWeightBold
-                    color: Theme.primary
+                    color: Style.primary
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Column {
@@ -55,7 +55,7 @@ LoomDialog {
                         }
                     }
                     LineText { width: parent.width; text: modelData.workTitle || modelData.title || ""; font.weight: Style.fontWeightBold }
-                    LineText { width: parent.width; text: modelData.artist || ""; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.width; text: modelData.artist || ""; color: Style.onSurfaceVariant }
                     LoomButton { variant: "tonal"; iconName: "add"; text: "Add to queue"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("radioAddToQueue", { id: modelData.id }) }
                 }
             }
@@ -64,7 +64,7 @@ LoomDialog {
     LinkText {
         visible: !!root.rec.reloadable && root.items.length >= 2
         text: "Reload suggestions"
-        color: Theme.primary
+        color: Style.primary
         onActivated: Roon.muse("radioPickAnother", { ids: [root.items[1].id, root.items[0].id] })
     }
     buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: root.close() } ]

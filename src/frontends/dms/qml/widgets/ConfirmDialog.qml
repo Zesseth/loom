@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // A yes/no question: heading, message, Cancel and the confirm button.
 LoomDialog {
@@ -13,7 +14,7 @@ LoomDialog {
     LineText {
         width: parent.width
         text: root.message
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }

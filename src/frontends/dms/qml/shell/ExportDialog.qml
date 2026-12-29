@@ -67,8 +67,8 @@ LoomDialog {
             anchors.left: parent.left; anchors.right: cardBtn.left; anchors.rightMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter
             spacing: 2
             LineText { width: parent.width; text: card.title; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
-            LineText { width: parent.width; text: card.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            LinkText { visible: card.linkText !== ""; text: card.linkText; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; onActivated: Ui.openWebLink(card.link) }
+            LineText { width: parent.width; text: card.text; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LinkText { visible: card.linkText !== ""; text: card.linkText; color: Style.primary; font.pixelSize: Style.fontSizeSmall; onActivated: Ui.openWebLink(card.link) }
         }
         LoomButton { id: cardBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; text: card.action; buttonHeight: Style.buttonHeightXS; onClicked: card.act() }
     }
@@ -102,7 +102,7 @@ LoomDialog {
         visible: !!root.sheet.format && (root.sheet.loading || !!root.sheet.path || !!root.sheet.failed)
         width: parent.width
         wrapMode: Text.WrapAnywhere; elide: Text.ElideNone
-        color: root.sheet.failed ? Theme.error : Theme.onSurfaceVariant
+        color: root.sheet.failed ? Style.error : Style.onSurfaceVariant
         text: root.sheet.loading ? "Saving" : root.sheet.failed ? (root.sheet.status || "Export failed to complete.") : root.sheet.path || ""
     }
     buttons: [ LoomButton { variant: "text"; text: "Done"; onClicked: root.close() } ]
@@ -117,7 +117,7 @@ LoomDialog {
         onClosed: if (!exports.visible) Roon.clearExportInfo()
         LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
             text: root.info.loading ? "Loading" : toFolder.n + " " + (toFolder.n === 1 ? root.word(root.kind).replace(/s$/, "") : root.word(root.kind)) + " will be exported" }
-        LineText { width: parent.width; text: "Streaming content will not be exported"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+        LineText { width: parent.width; text: "Streaming content will not be exported"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         Row {
             width: parent.width
             spacing: Style.spacingS
@@ -157,7 +157,7 @@ LoomDialog {
         readonly property string stateText: r.status === "InProgress" ? "Exporting" : r.status === "Queued" ? "Queued" : r.status === "Paused" ? "Paused"
             : r.status === "NotAvailable" ? "Failed, destination not available" : r.status === "OutOfSpace" ? "Failed, out of space" : r.status === "Unauthorized" ? "Failed, not authorized"
             : r.status === "Failed" ? "Failed" : r.status === "Success" ? "Export completed" : (r.title || "")
-        LineText { visible: exports.queue ? exports.rows.length === 0 : !exports.r.status && !exports.r.running; text: "No current exports."; color: Theme.onSurfaceVariant }
+        LineText { visible: exports.queue ? exports.rows.length === 0 : !exports.r.status && !exports.r.running; text: "No current exports."; color: Style.onSurfaceVariant }
         Repeater {
             model: exports.queue ? exports.rows : []
             delegate: ListRow {
@@ -173,10 +173,10 @@ LoomDialog {
                     id: xrCol
                     anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: xr.modelData.location || ""; elide: Text.ElideMiddle; font.weight: Style.fontWeightMedium }
-                    LineText { visible: !!xr.modelData.statusText; width: parent.width; text: xr.modelData.statusText || ""; color: String(xr.modelData.statusText).indexOf("Failed") === 0 ? Theme.error : Theme.onSurfaceVariant }
-                    LineText { visible: !!xr.modelData.progressText; width: parent.width; text: xr.modelData.progressText || ""; color: Theme.onSurfaceVariant }
-                    LineText { visible: !!xr.modelData.failedText; width: parent.width; text: xr.modelData.failedText || ""; color: Theme.error }
-                    LineText { visible: !!xr.modelData.started; width: parent.width; text: exports.startedText(xr.modelData.started); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { visible: !!xr.modelData.statusText; width: parent.width; text: xr.modelData.statusText || ""; color: String(xr.modelData.statusText).indexOf("Failed") === 0 ? Style.error : Style.onSurfaceVariant }
+                    LineText { visible: !!xr.modelData.progressText; width: parent.width; text: xr.modelData.progressText || ""; color: Style.onSurfaceVariant }
+                    LineText { visible: !!xr.modelData.failedText; width: parent.width; text: xr.modelData.failedText || ""; color: Style.error }
+                    LineText { visible: !!xr.modelData.started; width: parent.width; text: exports.startedText(xr.modelData.started); color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
             }
         }
@@ -190,10 +190,10 @@ LoomDialog {
                 id: exCol
                 anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                 LineText { width: parent.width; text: exports.r.dest || ""; elide: Text.ElideMiddle; font.weight: Style.fontWeightMedium }
-                LineText { width: parent.width; text: exports.stateText; color: String(exports.r.status).indexOf("Fail") >= 0 || exports.r.status === "NotAvailable" ? Theme.error : Theme.onSurfaceVariant }
-                LineText { width: parent.width; color: Theme.onSurfaceVariant
+                LineText { width: parent.width; text: exports.stateText; color: String(exports.r.status).indexOf("Fail") >= 0 || exports.r.status === "NotAvailable" ? Style.error : Style.onSurfaceVariant }
+                LineText { width: parent.width; color: Style.onSurfaceVariant
                     text: (exports.r.completedTrackCount || 0) + " of " + ((exports.r.trackCount || 0) === 1 ? "1 track" : (exports.r.trackCount || 0) + " tracks") }
-                LineText { visible: (exports.r.failedTrackCount || 0) > 0; width: parent.width; color: Theme.error
+                LineText { visible: (exports.r.failedTrackCount || 0) > 0; width: parent.width; color: Style.error
                     text: exports.r.failedTrackCount === 1 ? "1 track failed" : exports.r.failedTrackCount + " tracks failed" }
             }
         }

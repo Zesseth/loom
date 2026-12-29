@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // An album grid over any paged album model (a genre, a tag...), header + cells.
 Item {
@@ -12,7 +13,7 @@ Item {
     signal openAlbum(string key)
     readonly property real margin: Style.spacingXL
 
-    GridView {
+    DGridView {
         id: grid
         anchors.fill: parent
         anchors.leftMargin: root.margin - gap / 2
@@ -23,9 +24,6 @@ Item {
         cellHeight: cellWidth - gap + 72
         clip: true
         model: root.albums
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        SmoothWheel {}
         header: Column {
             width: grid.width
             leftPadding: grid.gap / 2

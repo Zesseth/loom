@@ -5,7 +5,7 @@ import Loom
 
 // What a dialog or a sheet lays over the window, in the library's scrim. The overlay turns its opacity.
 Rectangle {
-    color: Theme.withAlpha(Style.backdropColor, Style.scrimAlpha)
+    color: Style.withAlpha(Style.backdropColor, Style.scrimAlpha)
     Behavior on opacity {
         enabled: !Style.reduceMotion
         DAnim {

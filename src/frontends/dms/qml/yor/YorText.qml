@@ -20,8 +20,8 @@ Text {
     text: { const t = rich ? Y.html(value, String(k.c.accent)) : plainText; return display && !rich ? Y.whole(t) : t; }
     textFormat: rich ? Text.StyledText : Text.PlainText
     color: tint
-    font.family: display ? Ui.displayFamily(plainText) : Theme.fontFamily
-    font.weight: display ? Ui.displayWeight(plainText) : strong ? Style.fontWeightBold : Theme.fontWeight
+    font.family: display ? Ui.displayFamily(plainText) : Style.fontFamily
+    font.weight: display ? Ui.displayWeight(plainText) : strong ? Style.fontWeightBold : Style.fontWeight
     font.pixelSize: Math.max(1, k.f(px * (display ? Y.shrink(plainText, Ui.hasCjk(plainText)) : 1)))
     lineHeight: display && !Ui.hasCjk(plainText) ? 0.8 : 1.08
     wrapMode: Text.Wrap

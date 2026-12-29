@@ -42,7 +42,7 @@ Item {
         id: confirm
         heading: "Import"
         LineText { width: parent.width; text: "Do you want to copy these files to your Loom library?"; font.pixelSize: Style.fontSizeLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        LineText { width: parent.width; text: root.paths.length === 1 ? root.paths[0] : root.paths.length + " items"; color: Theme.onSurfaceVariant; elide: Text.ElideMiddle }
+        LineText { width: parent.width; text: root.paths.length === 1 ? root.paths[0] : root.paths.length + " items"; color: Style.onSurfaceVariant; elide: Text.ElideMiddle }
         LineText { text: "Copy these files to:"; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
         Repeater {
             model: root.locs
@@ -58,10 +58,10 @@ Item {
                 opacity: modelData.online === false ? 0.5 : 1
                 onClicked: root.location = modelData.oid
                 LineText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
-                LineText { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.online === false ? modelData.offlineReason : modelData.freeText || ""; color: Theme.onSurfaceVariant }
+                LineText { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.online === false ? modelData.offlineReason : modelData.freeText || ""; color: Style.onSurfaceVariant }
             }
         }
-        LineText { width: parent.width; textFormat: Text.StyledText; linkColor: Theme.primary; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant
+        LineText { width: parent.width; textFormat: Text.StyledText; linkColor: Style.primary; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant
             text: 'If you would prefer to leave them where they are, you can <a href="add">Add A Folder</a>.'
             onLinkActivated: { confirm.close(); root.addFolder(); } }
         buttons: [
@@ -85,11 +85,11 @@ Item {
         dialogWidth: 700
         bodySpacing: 2
         LineText { width: parent.width; text: root.st.duplicatesText || "Duplicate files were found while importing."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        LineText { width: parent.width; text: root.st.duplicatesHint || "Select which files you would like to import."; color: Theme.onSurfaceVariant; bottomPadding: Style.spacingS }
+        LineText { width: parent.width; text: root.st.duplicatesHint || "Select which files you would like to import."; color: Style.onSurfaceVariant; bottomPadding: Style.spacingS }
         Row {
             width: parent.width
             leftPadding: 40
-            Repeater { model: root.st.duplicatesColumns || ["New file name", "Existing track", "Source"]; delegate: LineText { required property string modelData; width: (dups.availableWidth - 40) / 3; text: modelData; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant } }
+            Repeater { model: root.st.duplicatesColumns || ["New file name", "Existing track", "Source"]; delegate: LineText { required property string modelData; width: (dups.availableWidth - 40) / 3; text: modelData; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant } }
         }
         Repeater {
             model: dups.rows
@@ -105,7 +105,7 @@ Item {
                     readonly property real w: (dups.availableWidth - 40) / 3
                     LineText { width: parent.w; text: dr.modelData.fileName || "" }
                     LineText { width: parent.w; text: dr.modelData.existingTrack ? dr.modelData.existingTrack.title || "" : "" }
-                    LineText { width: parent.w; text: dr.modelData.existingTrack ? dr.modelData.existingTrack.contentSource || "" : ""; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.w; text: dr.modelData.existingTrack ? dr.modelData.existingTrack.contentSource || "" : ""; color: Style.onSurfaceVariant }
                 }
             }
         }
@@ -119,7 +119,7 @@ Item {
         id: picker
         heading: "Import location"
         bodySpacing: 2
-        LineText { visible: !!Roon.storage.importLocationMissingText; width: parent.width; text: Roon.storage.importLocationMissingText || ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Style.spacingS }
+        LineText { visible: !!Roon.storage.importLocationMissingText; width: parent.width; text: Roon.storage.importLocationMissingText || ""; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Style.spacingS }
         Repeater {
             model: root.locs
             delegate: ListRow {
@@ -133,7 +133,7 @@ Item {
                 interactive: modelData.online !== false
                 onClicked: { Roon.muse("storageSetImportLocation", { oid: modelData.oid }); picker.close(); }
                 LineText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
-                LineText { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.online === false ? modelData.offlineReason : modelData.freeText || ""; color: Theme.onSurfaceVariant }
+                LineText { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.online === false ? modelData.offlineReason : modelData.freeText || ""; color: Style.onSurfaceVariant }
             }
         }
         buttons: [
@@ -154,7 +154,7 @@ Item {
         heading: "Folders"
         bodySpacing: 2
         readonly property var list: Roon.storage.locations || []
-        LineText { width: parent.width; bottomPadding: Style.spacingS; text: "Roon will monitor folders for new music. Your files are left in the folder and won't be copied or modified in any way, unless you explicitly choose to add or delete them from your library."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; bottomPadding: Style.spacingS; text: "Roon will monitor folders for new music. Your files are left in the folder and won't be copied or modified in any way, unless you explicitly choose to add or delete them from your library."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         Repeater {
             model: folders.list
             delegate: ListRow {
@@ -167,7 +167,7 @@ Item {
                 last: index === folders.list.length - 1
                 Column { anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: modelData.name || modelData.path || "" }
-                    LineText { width: parent.width; text: modelData.path || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall } }
+                    LineText { width: parent.width; text: modelData.path || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall } }
             }
         }
         buttons: [ LoomButton { variant: "text"; iconName: "create_new_folder"; text: "Add folder"; onClicked: { folders.close(); root.addFolder(); } }, LoomButton { variant: "filled"; text: "Done"; onClicked: folders.close() } ]

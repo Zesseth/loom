@@ -422,7 +422,7 @@ LoomMenu {
                 width: parent.width
                 visible: text !== ""
                 text: root.head.subtitle || root.t.subtitle || ""
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
             }
         }
         LoomIconButton {
@@ -432,7 +432,7 @@ LoomMenu {
             anchors.verticalCenter: parent.verticalCenter
             iconName: "favorite"
             iconFilled: root.head.heart === "unfavorite"
-            iconColor: root.head.heart === "unfavorite" ? Theme.primary : Theme.onSurfaceVariant
+            iconColor: root.head.heart === "unfavorite" ? Style.primary : Style.onSurfaceVariant
             tooltipText: "Favorite"
             onClicked: root.heartTrigger()
         }
@@ -453,14 +453,14 @@ LoomMenu {
                 required property var modelData
                 required property int index
                 readonly property bool on: !!modelData.selected
-                readonly property color contentColor: !enabled ? Style.onSurface_38 : on ? Theme.onSecondaryContainer : Theme.onSurface
+                readonly property color contentColor: !enabled ? Style.onSurface_38 : on ? Style.onSecondaryContainer : Style.onSurface
                 width: (quickRow.width - quickRow.spacing * (root.quick.length - 1)) / root.quick.length
                 height: 72
                 topLeftRadius: index === 0 ? Style.cornerRadiusM : Style.cornerRadiusXS
                 bottomLeftRadius: topLeftRadius
                 topRightRadius: index === root.quick.length - 1 ? Style.cornerRadiusM : Style.cornerRadiusXS
                 bottomRightRadius: topRightRadius
-                color: on ? Theme.secondaryContainer : Theme.surfaceContainerHigh
+                color: on ? Style.secondaryContainer : Style.chipSurface
                 enabled: !!modelData.enabled
                 text: modelData.label
                 Accessible.checked: on
@@ -544,6 +544,6 @@ LoomMenu {
         width: parent.width
         height: visible ? 56 : 0
         DLoadingIndicator { anchors.centerIn: parent; size: 32; visible: !root.gaveUp; running: visible }
-        LineText { anchors.centerIn: parent; visible: root.gaveUp; text: "Your Roon Server didn't send this menu."; color: Theme.onSurfaceVariant }
+        LineText { anchors.centerIn: parent; visible: root.gaveUp; text: "Your Roon Server didn't send this menu."; color: Style.onSurfaceVariant }
     }
 }

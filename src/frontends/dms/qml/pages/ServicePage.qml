@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // A signed-in streaming service. TIDAL follows Roon's TIDAL browser (desktoptidal.broo):
 // tabs WHAT'S NEW / EXPLORE / PLAYLISTS / MY TIDAL COLLECTION, each a stack of shelves in
 // Roon's order with Roon's titles and the Tidal::Get<X> call behind each one; MORE opens
 // the whole list, a genre or mood tile opens its page.
-Flickable {
+DFlickable {
     id: root
     property string service: "tidal"
     property string serviceName: "TIDAL"
@@ -177,9 +178,6 @@ Flickable {
     onActiveSectionChanged: contentY = 0
     contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
-    SmoothWheel {}
 
     Column {
         id: col
@@ -201,7 +199,7 @@ Flickable {
             Row {
                 visible: root.accountText !== ""
                 spacing: Style.spacingM
-                LineText { anchors.verticalCenter: parent.verticalCenter; text: root.accountText; color: Theme.onSurfaceVariant }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: root.accountText; color: Style.onSurfaceVariant }
                 LoomButton { variant: "tonal"; text: "Settings"; onClicked: root.openPage("settings", { tab: "services" }) }
             }
             // On a phone the tabs wrap onto a second line (no chip is ever cut off); wider windows keep the connected group.
@@ -264,7 +262,7 @@ Flickable {
                                 spacing: Style.spacingS
                                 Repeater {
                                     model: root.genreIds()
-                                    delegate: DChip {
+                                    delegate: LoomChip {
                                         required property string modelData
                                         text: root.genreName(modelData)
                                         selected: root.genre.split(",").indexOf(modelData) >= 0

@@ -51,7 +51,7 @@ LoomPopup {
         id: body
         spacing: Style.spacingM
         // The phone sheet's drag handle.
-        Rectangle { visible: root.sheet; width: 32; height: 4; radius: 2; color: Theme.onSurfaceVariant; opacity: 0.4; anchors.horizontalCenter: parent.horizontalCenter }
+        Rectangle { visible: root.sheet; width: 32; height: 4; radius: 2; color: Style.onSurfaceVariant; opacity: 0.4; anchors.horizontalCenter: parent.horizontalCenter }
         Row {
             width: parent.width
             LineText { width: parent.width - 40 * 3; text: "Essentials"; font.pixelSize: Style.fontSizeXLarge; anchors.verticalCenter: parent.verticalCenter }
@@ -67,7 +67,7 @@ LoomPopup {
             Rectangle {
                 anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: Style.spacingM
                 width: 40; height: 32; radius: 16
-                color: Theme.withAlpha("#000000", 0.55)
+                color: Style.withAlpha("#000000", 0.55)
                 NowPlayingBars { anchors.centerIn: parent; color: "white"; visible: !!audio.item && !audio.item.loading }
                 DLoadingIndicator { anchors.centerIn: parent; size: 24; running: !!audio.item && audio.item.loading; visible: running }
             }
@@ -76,7 +76,7 @@ LoomPopup {
                 visible: root.muted && !root.mutedNoticeClosed
                 anchors.fill: parent
                 radius: Style.cornerRadiusXL
-                color: Theme.withAlpha("#000000", 0.7)
+                color: Style.withAlpha("#000000", 0.7)
                 Column {
                     anchors.centerIn: parent
                     width: parent.width - Style.spacingXL * 2
@@ -91,7 +91,7 @@ LoomPopup {
                 visible: root.clipFailed && !(root.muted && !root.mutedNoticeClosed)
                 anchors.fill: parent
                 radius: Style.cornerRadiusXL
-                color: Theme.withAlpha("#000000", 0.6)
+                color: Style.withAlpha("#000000", 0.6)
                 Column {
                     anchors.centerIn: parent
                     spacing: Style.spacingS
@@ -118,8 +118,8 @@ LoomPopup {
                     linkEnabled: !!root.card.albumKey
                     onActivated: { root.close(); root.openAlbum(root.card.albumKey); }
                 }
-                LineText { width: parent.width; visible: text !== ""; text: root.card.subtitle || ""; color: Theme.onSurfaceVariant }
-                LinkText { visible: !!root.card.sharedBy; text: root.card.sharedBy || ""; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; onActivated: dropsInfo.open() }
+                LineText { width: parent.width; visible: text !== ""; text: root.card.subtitle || ""; color: Style.onSurfaceVariant }
+                LinkText { visible: !!root.card.sharedBy; text: root.card.sharedBy || ""; color: Style.primary; font.pixelSize: Style.fontSizeSmall; onActivated: dropsInfo.open() }
             }
             LoomIconButton {
                 visible: !!root.deck.listenLaterSupported && !!root.card.listenLaterReady
@@ -147,9 +147,9 @@ LoomPopup {
             width: parent.width
             spacing: Style.spacingS
             LoomIconButton { iconName: root.muted ? "volume_off" : "volume_up"; tooltipText: root.muted ? "Unmute" : "Mute"; onClicked: { root.muted = !root.muted; root.mutedNoticeClosed = false; } }
-            DSlider { width: parent.width - 40 - Style.spacingS; from: 0; to: 1; value: root.volume; anchors.verticalCenter: parent.verticalCenter; onMoved: v => root.volume = v }
+            LoomSlider { width: parent.width - 40 - Style.spacingS; from: 0; to: 1; value: root.volume; anchors.verticalCenter: parent.verticalCenter; onMoved: v => root.volume = v }
         }
-        LineText { width: parent.width; text: "Drops play on this device, not through your Roon zone."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap }
+        LineText { width: parent.width; text: "Drops play on this device, not through your Roon zone."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap }
     }
     DropsInfoDialog { id: dropsInfo }
 }

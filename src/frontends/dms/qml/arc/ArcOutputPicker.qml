@@ -3,6 +3,7 @@ import QtQuick.Controls.Basic
 import Loom
 import "ArcFmt.js" as Fmt
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // Loom ARC plays on this machine, so where a zone picker would be it lists the outputs: the system's default, PipeWire's
 // sinks and the sound cards themselves (arc:outputs). The chosen one's bit-perfect switch is under the list.
@@ -28,13 +29,11 @@ LoomPopup {
     contentItem: Column {
         spacing: Style.spacingM
         LineText { text: "Outputs"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
-        Flickable {
+        DFlickable {
             width: parent.width
             height: Math.min(list.height, (Overlay.overlay ? Overlay.overlay.height : 800) * 0.5)
             contentHeight: list.height
             clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
             Column {
                 id: list
                 width: parent.width
@@ -44,7 +43,6 @@ LoomPopup {
                     last: root.rows.length === 0
                     interactive: true
                     selected: root.out.selected === "default"
-                    restColor: Theme.surfaceContainerHigh
                     iconName: "volume_up"
                     title: "System default"
                     detail: (root.rows.find(r => r.isDefault) || {}).name || ""
@@ -60,7 +58,6 @@ LoomPopup {
                         interactive: here
                         opacity: here ? 1 : 0.5
                         selected: root.out.selected === modelData.id
-                        restColor: Theme.surfaceContainerHigh
                         iconName: Fmt.presetSymbol(modelData.icon)
                         title: modelData.name || ""
                         detail: [here ? "" : "Not connected", modelData.kind === "alsa" ? "Sound card, no other app can play" : "", modelData.bitPerfect ? "Bit-perfect" : ""].filter(t => t !== "").join(" · ")
@@ -73,7 +70,6 @@ LoomPopup {
             visible: !!root.used
             first: true
             last: true
-            restColor: Theme.surfaceContainerHigh
             title: "Bit-perfect"
             detail: !root.used ? "" : root.used.kind === "alsa"
                     ? "Tracks go to the sound card unchanged. MUSE and volume leveling are skipped."

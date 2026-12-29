@@ -2,10 +2,11 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // Roon's Discover (docs: Discover): shelves loomd builds from Library::GetDiscoverData, in the order the Core's data has them.
 // Titles beyond the ones the docs quote ("Blast from your past", "Featured Artist", "Featured Performer", "Featured Composition") are plain descriptions of what each shelf holds.
-Flickable {
+DFlickable {
     id: root
     signal openAlbum(string key)
     signal openArtist(string key)
@@ -26,9 +27,6 @@ Flickable {
     SelectionBar { parent: root.parent; sel: boxSel.state; visible: boxSel.active }
     contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
-    SmoothWheel {}
 
     Component.onCompleted: Roon.loadDiscover()
     Component.onDestruction: Roon.clearDiscover()
@@ -150,7 +148,7 @@ Flickable {
         Column {
             visible: !root.d.loading && Object.keys(root.shelves).length === 0
             spacing: Style.spacingM
-            LineText { text: "There isn't enough music in your library."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge }
+            LineText { text: "There isn't enough music in your library."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge }
             LoomButton { variant: "tonal"; text: "Add Music"; onClicked: root.addMusic() }
         }
     }

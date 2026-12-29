@@ -105,7 +105,7 @@ LibraryListPage {
                 height: Style.buttonHeightS
                 verticalAlignment: Text.AlignVCenter
                 text: root.shownCount() + " of " + (root.rows ? root.rows.count : 0) + " Tracks"
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
             }
             // playlist_spreadsheet_menu: the columns the rows carry, and Restore defaults.
             LoomIconButton {
@@ -162,7 +162,7 @@ LibraryListPage {
         bodySpacing: Style.spacingL
         LineText {
             width: parent.width
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
             text: root.improver.loading ? "Checking " + (root.info.title || "playlist") + "…"
@@ -185,13 +185,12 @@ LibraryListPage {
                     // A row with improvements starts Roon's improver overlay for that kind.
                     interactive: modelData.count > 0
                     onClicked: { improveDialog.close(); improverItems.begin(root.info.oid, modelData.label); }
-                    restColor: Theme.surfaceContainerLow
                     DIcon {
                         id: catIcon
                         size: Style.iconSize
                         anchors.verticalCenter: parent.verticalCenter
                         name: modelData.icon
-                        color: modelData.count > 0 ? Theme.primary : Theme.onSurfaceVariant
+                        color: modelData.count > 0 ? Style.primary : Style.onSurfaceVariant
                     }
                     Column {
                         anchors.left: catIcon.right
@@ -203,7 +202,7 @@ LibraryListPage {
                         LineText {
                             width: parent.width
                             font.pixelSize: Style.fontSizeSmall
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                             text: modelData.count === 1 ? modelData.one : modelData.count > 1 ? modelData.count + modelData.many : modelData.zero
                         }
                     }
@@ -214,14 +213,14 @@ LibraryListPage {
                         width: Math.max(28, badgeLbl.implicitWidth + 16)
                         height: 28
                         radius: 14
-                        color: modelData.count > 0 ? Theme.primaryContainer : Theme.surfaceContainerHighest
+                        color: modelData.count > 0 ? Style.primaryContainer : Style.chipSurface
                         LineText {
                             id: badgeLbl
                             anchors.centerIn: parent
                             text: modelData.count
                             font.pixelSize: Style.fontSizeSmall
                             font.weight: Style.fontWeightMedium
-                            color: modelData.count > 0 ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
+                            color: modelData.count > 0 ? Style.onPrimaryContainer : Style.onSurfaceVariant
                         }
                     }
                 }

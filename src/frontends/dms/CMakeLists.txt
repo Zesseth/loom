@@ -22,16 +22,16 @@ qt_add_qml_module(loom-dms
         qml/DuxBackends.qml
         qml/widgets/LineText.qml
         qml/widgets/LoomIconButton.qml
-        qml/widgets/DTooltip.qml
+        qml/widgets/LoomTooltip.qml
         qml/widgets/LoomButton.qml
         qml/widgets/LoomSplitButton.qml
         qml/widgets/ActionMenu.qml
         qml/widgets/LoomMenu.qml
         qml/widgets/TooltipOnce.qml
         qml/widgets/TouchArea.qml
-        qml/widgets/DSlider.qml
+        qml/widgets/LoomSlider.qml
         qml/widgets/DSeekbar.qml
-        qml/widgets/DChip.qml
+        qml/widgets/LoomChip.qml
         qml/widgets/SortButton.qml
         qml/widgets/FocusChip.qml
         qml/widgets/CoverArt.qml
@@ -46,7 +46,6 @@ qt_add_qml_module(loom-dms
         qml/widgets/LyricsView.qml
         qml/widgets/LyricsLine.qml
         qml/widgets/LyricsModel.js
-        qml/widgets/SmoothWheel.qml
         qml/widgets/Snackbar.qml
         qml/widgets/CreditLine.qml
         qml/widgets/LinkText.qml
@@ -309,7 +308,6 @@ qt_target_qml_sources(loom-dms QML_FILES
     qml/widgets/SettingRow.qml
     qml/widgets/ToggleRow.qml
     qml/widgets/ChoiceRow.qml
-    qml/widgets/SettingsSection.qml
     qml/widgets/SettingsNote.qml
 )
 

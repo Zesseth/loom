@@ -19,12 +19,12 @@ LoomDialog {
         width: root.availableWidth
         height: chCol.implicitHeight + Style.spacingL * 2
         onClicked: { root.close(); ch.picked(); }
-        DIcon { id: chIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: ch.icon; color: Theme.primary }
+        DIcon { id: chIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: ch.icon; color: Style.primary }
         Column {
             id: chCol
             anchors.left: chIcon.right; anchors.leftMargin: Style.spacingL; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             LineText { width: parent.width; text: ch.title; font.pixelSize: Style.fontSizeLarge }
-            LineText { width: parent.width; text: ch.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: ch.text; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
     }
     Choice { first: true; icon: "radio"; title: "Live Radio browser"; text: "Browse hundreds of stations in the Live Radio browser."; onPicked: root.browse() }

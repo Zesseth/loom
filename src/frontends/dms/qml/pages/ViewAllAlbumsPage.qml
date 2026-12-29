@@ -3,6 +3,7 @@ import QtQml.Models
 import QtQuick.Controls.Basic
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // Roon's view-all album pages that take their list from the page that opened them: "Your Daily Picks"
 // (component_view_all_daily_picks: title, the box's date, Filter, the box's albums) and Discover's genre
@@ -40,7 +41,7 @@ Item {
 
     // The albums in rows of `columns` cells (a row that holds the first album of a year is taller by the year label, so
     // the other rows keep the plain cell rhythm instead of every row reserving room for a label).
-    ListView {
+    DListView {
         id: grid
         currentIndex: -1   // no current row: new rows would take the focus from the header's search field (see TablePage)
         HeaderFocus { view: grid }
@@ -80,7 +81,7 @@ Item {
                             height: grid.yearRow
                             verticalAlignment: Text.AlignBottom
                             text: cell.album.yearLabel || ""
-                            font.family: Theme.displayFontFamily
+                            font.family: Style.displayFontFamily
                             font.pixelSize: Style.fontSizeXXLarge
                             renderType: Text.QtRendering
                         }
@@ -110,15 +111,12 @@ Item {
                 }
             }
         }
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        SmoothWheel {}
         header: Column {
             width: grid.width
             leftPadding: grid.gap / 2
             bottomPadding: Style.spacingXL
             spacing: Style.spacingM
-            LineText { visible: root.header !== ""; text: root.header.toUpperCase(); font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.primary; font.letterSpacing: 1 }
+            LineText { visible: root.header !== ""; text: root.header.toUpperCase(); font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Style.primary; font.letterSpacing: 1 }
             PageHeader { title: root.title; subtitle: root.subtitle }
             FilterField {
                 id: filterField
@@ -128,7 +126,7 @@ Item {
             LineText {
                 visible: root.filter !== "" && root.shown.length === 0
                 text: "No albums match \"" + root.filter + "\""
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 font.pixelSize: Style.fontSizeLarge
             }
         }

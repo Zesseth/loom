@@ -18,7 +18,7 @@ ApplicationWindow {
     visible: true
     readonly property string appName: Roon.arcMode ? "Loom ARC" : "Loom"
     title: Roon.nowPlaying.title ? Roon.nowPlaying.title + " · " + appName : appName
-    color: Theme.surfaceContainer
+    color: Style.hostSurface
 
     readonly property real inset: Style.spacingM   // DMS windowInset
 
@@ -1355,7 +1355,7 @@ ApplicationWindow {
     Rectangle {
         anchors.fill: parent
         z: 19
-        color: Theme.withAlpha(Theme.scrim, 0.32)
+        color: Style.withAlpha(Theme.scrim, 0.32)
         opacity: win.compact && win.drawerOpen ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveFastEffects } }
@@ -1373,7 +1373,7 @@ ApplicationWindow {
         anchors.bottom: player.top
         anchors.bottomMargin: win.inset
         radius: Style.cornerRadiusXL
-        color: Theme.surface
+        color: Style.hostSurface
         clip: true
         // Keys nothing on the page took: Roon's type to jump on the browsers (shell/ShellA.qml).
         Keys.onPressed: ev => { if (shellA.typeKey(ev)) ev.accepted = true; }
@@ -1862,8 +1862,8 @@ ApplicationWindow {
         heading: "Need help finding your Roon Server?"
         bodySpacing: Style.spacingL
         Text {
-            width: parent.width; wrapMode: Text.WordWrap; color: Theme.onSurfaceVariant; textFormat: Text.RichText
-            font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium
+            width: parent.width; wrapMode: Text.WordWrap; color: Style.onSurfaceVariant; textFormat: Text.RichText
+            font.family: Style.fontFamily; font.pixelSize: Style.fontSizeMedium
             text: "To connect to a Roon Server on another device, please check that:<br><br>&bull; This Loom is connected to your network.<br>&bull; The other device is powered on and connected to your network.<br>&bull; Roon Server is running on the other device.<br>&bull; Roon Server on the other device is configured to accept "
                   + "Remote connections."
                   + "<br><br>If you're sure everything else is working properly, you can also suggest an IP address or hostname for us to scan."
@@ -1875,7 +1875,7 @@ ApplicationWindow {
             placeholderText: "IP address or hostname   (ex. 1.2.3.4)"
             onAccepted: globalManualCoreDialog.submit()
         }
-        LineText { visible: globalManualCoreDialog.invalid; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Please enter a valid IP address or hostname to scan"; color: Theme.error }
+        LineText { visible: globalManualCoreDialog.invalid; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Please enter a valid IP address or hostname to scan"; color: Style.error }
         Item {
             width: parent.width; height: Style.buttonHeightS
             LoomButton {

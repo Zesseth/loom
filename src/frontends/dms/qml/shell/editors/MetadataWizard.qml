@@ -35,7 +35,7 @@ LoomDialog {
             readonly property real w: width
             LineText { width: parent.w * 0.35; text: arow.a.performedBy || "" }
             LineText { width: parent.w * 0.5; text: arow.a.title || ""; font.weight: Style.fontWeightMedium }
-            LineText { width: parent.w * 0.15; text: arow.a.year || ""; color: Theme.onSurfaceVariant }
+            LineText { width: parent.w * 0.15; text: arow.a.year || ""; color: Style.onSurfaceVariant }
         }
     }
 
@@ -46,14 +46,14 @@ LoomDialog {
         spacing: Style.spacingS
         LineText { text: "Automatically detecting your album"; font.pixelSize: Style.fontSizeXLarge }
         LoadingState { compact: true; visible: root.idf.status === "InProgress"; width: parent.width }
-        LineText { visible: root.idf.status === "Success"; text: "Please check if your album is below. If so, select it to continue."; color: Theme.onSurfaceVariant }
-        LineText { visible: !!(root.idf.error || (root.idf.status && root.idf.status !== "Success" && root.idf.status !== "InProgress")); text: "Error while trying to detect your album: " + (root.idf.error || root.idf.status || ""); color: Theme.error }
+        LineText { visible: root.idf.status === "Success"; text: "Please check if your album is below. If so, select it to continue."; color: Style.onSurfaceVariant }
+        LineText { visible: !!(root.idf.error || (root.idf.status && root.idf.status !== "Success" && root.idf.status !== "InProgress")); text: "Error while trying to detect your album: " + (root.idf.error || root.idf.status || ""); color: Style.error }
         Column {
             width: parent.width
             spacing: 2
             Repeater { model: root.idf.list || []; delegate: AlbumRow { required property var modelData; a: modelData } }
         }
-        LinkText { text: "Manually search for album"; color: Theme.primary; onActivated: root.manual = true }
+        LinkText { text: "Manually search for album"; color: Style.primary; onActivated: root.manual = true }
     }
 
     // --- Search ---------------------------------------------------------------------------------
@@ -62,7 +62,7 @@ LoomDialog {
         width: parent.width
         spacing: Style.spacingS
         LineText { text: "Manually search for your album"; font.pixelSize: Style.fontSizeXLarge }
-        LineText { text: "Give us some clues to help find your album."; color: Theme.onSurfaceVariant }
+        LineText { text: "Give us some clues to help find your album."; color: Style.onSurfaceVariant }
         Row {
             width: parent.width
             spacing: Style.spacingS
@@ -76,17 +76,17 @@ LoomDialog {
             LineText { text: "Use file tag info"; anchors.verticalCenter: parent.verticalCenter }
             DToggle { checked: !!root.idf.useFileTags; onToggled: on => Roon.muse("identifyUseFileTags", { on: on }) }
         }
-        LineText { id: sErr; visible: text !== ""; color: Theme.error }
-        LineText { visible: root.mode === "search" && root.idf.searchStatus === "NetworkError"; text: "Please check your network connection and try again."; color: Theme.error }
+        LineText { id: sErr; visible: text !== ""; color: Style.error }
+        LineText { visible: root.mode === "search" && root.idf.searchStatus === "NetworkError"; text: "Please check your network connection and try again."; color: Style.error }
         EmptyState { compact: true; visible: root.mode === "search" && root.idf.searchStatus === "Success" && (root.idf.list || []).length === 0; width: parent.width; icon: "search_off"; text: "No results found." }
         Row {
             visible: root.mode === "search" && (root.idf.list || []).length > 0
             width: parent.width
             leftPadding: 40 + Style.spacingM + Style.spacingL
             readonly property real w: width - leftPadding - Style.spacingL
-            LineText { width: parent.w * 0.35; text: "Artist"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
-            LineText { width: parent.w * 0.5; text: "Album"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
-            LineText { width: parent.w * 0.15; text: "Release year"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { width: parent.w * 0.35; text: "Artist"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
+            LineText { width: parent.w * 0.5; text: "Album"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
+            LineText { width: parent.w * 0.15; text: "Release year"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
         }
         Column {
             visible: root.mode === "search"
@@ -106,7 +106,7 @@ LoomDialog {
             width: parent.width
             height: edRow.implicitHeight + Style.spacingM * 2
             radius: Style.cornerRadiusM
-            color: Theme.surfaceContainerLow
+            color: Style.cardSurface
             Row {
                 id: edRow
                 x: Style.spacingL; y: Style.spacingM
@@ -115,8 +115,8 @@ LoomDialog {
                 Column {
                     width: parent.width - nav.width - Style.spacingM
                     LineText { width: parent.width; text: root.ed.releaseTitle || ""; font.weight: Style.fontWeightMedium }
-                    LineText { width: parent.width; text: [root.ed.releaseDate, root.ed.labels].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant }
-                    LineText { width: parent.width; text: root.ed.format || "Other release"; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.width; text: [root.ed.releaseDate, root.ed.labels].filter(x => !!x).join(" · "); color: Style.onSurfaceVariant }
+                    LineText { width: parent.width; text: root.ed.format || "Other release"; color: Style.onSurfaceVariant }
                 }
                 Row {
                     id: nav
@@ -128,7 +128,7 @@ LoomDialog {
             }
         }
         LineText { text: "Let's make sure everything is in order"; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
-        LineText { text: "Match your files with the correct metadata track"; color: Theme.onSurfaceVariant }
+        LineText { text: "Match your files with the correct metadata track"; color: Style.onSurfaceVariant }
         Column {
             width: parent.width
             spacing: 2
@@ -162,7 +162,7 @@ LoomDialog {
                                 LoomTextField { width: parent.parent.width - 160; placeholderText: "Untitled"; labelText: "Title"; onAccepted: Roon.muse("identifyEditRow", { row: rr.index, title: text }) }
                             }
                         }
-                        LineText { width: parent.half; anchors.verticalCenter: parent.verticalCenter; color: rr.modelData.badLength ? Theme.error : Theme.onSurface
+                        LineText { width: parent.half; anchors.verticalCenter: parent.verticalCenter; color: rr.modelData.badLength ? Style.error : Style.onSurface
                             text: rr.f ? (rr.f.filename || rr.f.title || "") + "  " + root.len(rr.f.length) : "" }
                     }
                     Row {
@@ -174,10 +174,10 @@ LoomDialog {
                 }
             }
         }
-        LineText { width: parent.width; text: "If you have files on the right side that don't match with anything on the left side, adding a row can help you fix up the album."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "If you have files on the right side that don't match with anything on the left side, adding a row can help you fix up the album."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LoomButton { variant: "text"; iconName: "add"; text: "Add row"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("identifyAddRow") }
-        LineText { visible: !!root.idf.mismatchText; width: parent.width; text: root.idf.mismatchText || ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        LineText { visible: root.idf.status === "SaveFailed"; text: "Error Saving changes. Please try again later."; color: Theme.error }
+        LineText { visible: !!root.idf.mismatchText; width: parent.width; text: root.idf.mismatchText || ""; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: root.idf.status === "SaveFailed"; text: "Error Saving changes. Please try again later."; color: Style.error }
     }
     onIdfChanged: if (idf.saved) close()
     buttons: [

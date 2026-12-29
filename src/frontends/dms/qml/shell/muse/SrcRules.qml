@@ -44,12 +44,11 @@ Column {
             interactive: false
             first: index === 0
             last: index === root.rules.length - 1
-            restColor: Theme.surfaceContainerLow
             Row {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Style.spacingS
                 LineText { text: root.rate(row.modelData.input); font.pixelSize: Style.fontSizeMedium; anchors.verticalCenter: parent.verticalCenter }
-                DIcon { name: "arrow_forward"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                DIcon { name: "arrow_forward"; size: Style.iconSizeSmall; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             }
             ChoiceField {
                 anchors.right: parent.right

@@ -44,7 +44,7 @@ Column {
             anchors.right: parent.right
             y: parent.stacked ? 40 + Style.spacingXS : (parent.height - height) / 2
             spacing: Style.spacingXS
-            LineText { visible: root.sortOptions.length > 0 && !Ui.compact; anchors.verticalCenter: parent.verticalCenter; text: "SORT BY"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant }
+            LineText { visible: root.sortOptions.length > 0 && !Ui.compact; anchors.verticalCenter: parent.verticalCenter; text: "SORT BY"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Style.onSurfaceVariant }
             LoomButton {
                 id: sortBtn
                 visible: root.sortOptions.length > 0
@@ -83,19 +83,19 @@ Column {
                     Rectangle {
                         anchors.fill: parent
                         radius: Style.cornerRadiusL
-                        color: Theme.withAlpha(Theme.primary, card.modelData.image ? 0.45 : 0.9)
+                        color: Style.withAlpha(Style.primary, card.modelData.image ? 0.45 : 0.9)
                     }
                     LineText {
                         anchors.fill: parent; anchors.margins: Style.spacingM
                         verticalAlignment: Text.AlignBottom
                         text: card.modelData.title || ""
-                        color: Theme.onPrimary
+                        color: Style.onPrimary
                         font.family: Ui.displayFamily(text); font.weight: Ui.displayWeight(text)
                         font.pixelSize: Style.fontSizeXLarge
                         renderType: Text.QtRendering
                         wrapMode: Text.WordWrap
                     }
-                    StateLayer { id: catArea; stateColor: Theme.onPrimary; cornerRadius: Style.cornerRadiusL; anchors.fill: parent; onClicked: root.openCategory(card.modelData) }
+                    StateLayer { id: catArea; stateColor: Style.onPrimary; cornerRadius: Style.cornerRadiusL; anchors.fill: parent; onClicked: root.openCategory(card.modelData) }
                 }
                 AlbumCell {
                     visible: root.kind === "station"

@@ -209,7 +209,7 @@ Item {
         visible: !root.playing
         text: "Nothing playing."
         font.pixelSize: Style.fontSizeXLarge
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
 
     // --- cover: one item that moves between the hero spot and the compact column --------------
@@ -220,7 +220,7 @@ Item {
         targetColor: "transparent"
         shadowBlurPx: root.hero ? 48 : 24
         shadowOffsetY: root.hero ? 16 : 8
-        shadowColor: Theme.withAlpha(Theme.shadow, Theme.isLight ? 0.22 : 0.45)
+        shadowColor: Style.withAlpha(Theme.shadow, Style.isLightMode ? 0.22 : 0.45)
     }
     // Roon's gallery strip right of the cover (fullscreen_nowplaying_documents_panel): previous, the
     // album's images (a tap shows one and stops the rotation), next, and the PDFs button.
@@ -240,9 +240,9 @@ Item {
                 required property var modelData
                 required property int index
                 width: 48; height: 48; radius: Style.cornerRadiusS
-                color: Theme.surfaceContainerHigh
+                color: Style.chipSurface
                 border.width: root.galleryIndex === root.stripTop + index ? 2 : 0
-                border.color: Theme.primary
+                border.color: Style.primary
                 Image { anchors.fill: parent; anchors.margins: 2; source: modelData.url ? modelData.url + (modelData.url.indexOf("?") < 0 ? "?scale=96sq" : "") : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.galleryHeld = true; root.galleryIndex = root.stripTop + index; } }
             }
@@ -253,7 +253,7 @@ Item {
             visible: n > 0
             width: 48
             LoomIconButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "picture_as_pdf"; variant: "tonal"; tooltipText: parent.n === 1 ? "1 PDF" : parent.n + " PDFs"; onClicked: docPicker.openWith(root.npAlbum.documents) }
-            LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: parent.n === 1 ? "1 PDF" : parent.n + " PDFs"; font.pixelSize: 10; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: parent.n === 1 ? "1 PDF" : parent.n + " PDFs"; font.pixelSize: 10; color: Style.onSurfaceVariant }
         }
     }
     DocumentDialog { id: docPicker }
@@ -271,7 +271,7 @@ Item {
             sourceSize.width: 1000
         }
         requestSize: 1000
-        radius: Theme.radius(root.hero ? "xl" : "l")
+        radius: root.hero ? Style.cornerRadiusXL : Style.cornerRadiusL
         x: root.hero ? root.heroX : root.gutter
         y: root.hero ? root.heroY : root.bodyTop + Style.spacingS
         width: root.hero ? root.heroCover : root.split ? root.colW : 72
@@ -298,7 +298,7 @@ Item {
         Row {
             visible: root.inputMode
             spacing: Style.spacingS
-            DIcon { size: Style.iconSize; name: "input"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+            DIcon { size: Style.iconSize; name: "input"; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             LineText { text: root.audioInput.displayName || ""; font.pixelSize: Style.fontSizeLarge; anchors.verticalCenter: parent.verticalCenter }
             LoomIconButton { iconName: "close"; tooltipText: "Stop"; anchors.verticalCenter: parent.verticalCenter; onClicked: Roon.stop() }
         }
@@ -313,7 +313,7 @@ Item {
                 id: stationCard
                 width: parent.width - stationHeart.width - Style.spacingS
                 LineText { width: parent.width; text: root.channel.name || ""; font.pixelSize: Style.fontSizeXXLarge; wrapMode: Text.WordWrap }
-                LineText { visible: text !== ""; text: root.channel.location || ""; color: Theme.onSurfaceVariant }
+                LineText { visible: text !== ""; text: root.channel.location || ""; color: Style.onSurfaceVariant }
             }
             MouseArea {
                 anchors.fill: stationCard
@@ -328,7 +328,7 @@ Item {
                 visible: !!(root.channel.oid || root.channel.key)
                 iconName: "favorite"
                 iconFilled: !!root.channel.inLibrary
-                iconColor: root.channel.inLibrary ? Theme.error : Theme.onSurfaceVariant
+                iconColor: root.channel.inLibrary ? Style.error : Style.onSurfaceVariant
                 tooltipText: root.channel.inLibrary ? "Remove from library" : "Add to library"
                 onClicked: Roon.muse("stationLibrary", { oid: root.channel.oid || root.channel.key, add: !root.channel.inLibrary })
             }
@@ -337,7 +337,7 @@ Item {
         LineText {
             visible: text !== ""
             text: root.currentRow && root.currentRow.available === false ? "Unavailable" : (root.currentRow && root.currentRow.corrupt) || (root.npFile.file || {}).corrupt ? "Corrupt" : ""
-            color: Theme.error
+            color: Style.error
             font.pixelSize: Style.fontSizeSmall
             font.weight: Style.fontWeightMedium
         }
@@ -347,7 +347,7 @@ Item {
             width: parent.width
             LineText { width: parent.width; text: root.audioInput.threeLine1 || ""; font.pixelSize: Style.fontSizeXXLarge; wrapMode: Text.WordWrap }
             LineText { width: parent.width; visible: text !== ""; text: root.audioInput.threeLine2 || ""; font.pixelSize: Style.fontSizeXLarge; wrapMode: Text.WordWrap }
-            LineText { width: parent.width; visible: text !== ""; text: root.audioInput.threeLine3 || ""; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; visible: text !== ""; text: root.audioInput.threeLine3 || ""; color: Style.onSurfaceVariant }
         }
 
         // An interesting performance: Roon shows the work's title as a link to the composition.
@@ -356,7 +356,7 @@ Item {
             width: Math.min(implicitWidth, parent.width)
             text: root.info.composition ? root.info.composition.title || "" : ""
             font.pixelSize: Style.fontSizeXLarge
-            color: Theme.primary
+            color: Style.primary
             onActivated: Window.window.openWork(root.info.composition.key)
         }
         // Title (opens the album) and the heart.
@@ -398,7 +398,7 @@ Item {
             visible: !root.inputMode && count > 1
             width: parent.width
             spacing: Style.spacingXS
-            LinkText { text: "Part " + parent.part + " of " + parent.count; color: Theme.primary; onActivated: root.viewParts(root.currentRow.id) }
+            LinkText { text: "Part " + parent.part + " of " + parent.count; color: Style.primary; onActivated: root.viewParts(root.currentRow.id) }
             Flow {
                 width: parent.width
                 spacing: Style.spacingXS
@@ -408,15 +408,15 @@ Item {
                         required property int index
                         readonly property bool on: index + 1 === parent.parent.part
                         width: 28; height: 28; radius: 14
-                        color: on ? Theme.primary : Theme.surfaceContainerHighest
-                        LineText { anchors.centerIn: parent; text: String(index + 1); color: parent.on ? Theme.onPrimary : Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                        color: on ? Style.primary : Style.chipSurface
+                        LineText { anchors.centerIn: parent; text: String(index + 1); color: parent.on ? Style.onPrimary : Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.viewParts(root.currentRow.id) }
                     }
                 }
                 LinkText {
                     visible: parent.parent.count > parent.parent.maxParts
                     text: (parent.parent.count - parent.parent.maxParts) + " more..."
-                    color: Theme.primary
+                    color: Style.primary
                     onActivated: root.viewParts(root.currentRow.id)
                 }
             }
@@ -436,7 +436,7 @@ Item {
             visible: !!root.npFile.isShow && text !== ""
             width: parent.width
             text: root.npFile.showLine || ""
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
         Column {
             width: parent.width
@@ -461,14 +461,14 @@ Item {
                 visible: !(root.info.performedBy || []).length && text !== ""
                 text: root.channelMode ? [root.channel.mainPerformer || root.channel.subtitle || "", root.channel.albumTitle ? "on " + root.channel.albumTitle : ""].filter(x => !!x).join(" · ") : (root.np.artist || "")
                 font.pixelSize: Style.fontSizeLarge
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 wrapMode: Text.WordWrap
             }
             // Roon's "More..." when the performers don't fit: the whole list (queue_performers_menu).
             LinkText {
                 visible: (root.info.performedBy || []).length > 3
                 text: "More..."
-                color: Theme.primary
+                color: Style.primary
                 onActivated: performersList.open()
             }
         }
@@ -477,7 +477,7 @@ Item {
             visible: !root.inputMode && !!root.npFile.source && root.npFile.source !== "local" && !root.npFile.isShow && !!root.info.oid
             text: root.npFile.albumInLibrary ? "In my library" : "Add album to library"
             linkEnabled: !root.npFile.albumInLibrary
-            color: root.npFile.albumInLibrary ? Theme.onSurfaceVariant : Theme.primary
+            color: root.npFile.albumInLibrary ? Style.onSurfaceVariant : Style.primary
             onActivated: Roon.itemAction("track", root.info.oid, "addLibrary")
         }
         // The format line and dynamic range (Show track format).
@@ -494,7 +494,7 @@ Item {
             spacing: Style.spacingS
             LineText {
                 text: root.thanked ? "Got it! your feedback helps improve Roon Radio" : "Picked by Roon Radio"
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 font.pixelSize: Style.fontSizeSmall
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -504,7 +504,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 iconName: "thumb_up"
                 iconFilled: !!root.feedbackRow && !!root.feedbackRow.thumbsUp
-                iconColor: iconFilled ? Theme.primary : Theme.onSurfaceVariant
+                iconColor: iconFilled ? Style.primary : Style.onSurfaceVariant
                 tooltipText: iconFilled ? "Remove thumbs up" : "Thumbs up"
                 onClicked: { const up = !root.feedbackRow.thumbsUp; Roon.muse("radioThumb", { id: root.feedbackRow.id, up: up }); if (up) { root.thanked = true; thanks.restart(); } }
             }
@@ -513,7 +513,7 @@ Item {
                 visible: !root.thanked
                 anchors.verticalCenter: parent.verticalCenter
                 iconName: "thumb_down"
-                iconColor: Theme.onSurfaceVariant
+                iconColor: Style.onSurfaceVariant
                 tooltipText: "Thumbs down"
                 onClicked: { Roon.muse("radioThumbDown", { id: root.feedbackRow.id }); npAlerts.thumbDown({ id: root.feedbackRow.id, title: root.np.title }); }
             }
@@ -589,7 +589,7 @@ Item {
             width: parent.width
             visible: !(root.info.performedBy || []).length && text !== ""
             text: root.np.artist || ""
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
     }
 
@@ -706,20 +706,17 @@ Item {
         }
         PageSlot {
             type: "Credits"
-            Flickable {
+            DFlickable {
                 anchors.fill: parent
                 contentHeight: creditsCol.height + Style.spacingXL
                 clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                ScrollBar.vertical: ScrollBar {}
-                SmoothWheel {}
                 Column {
                     id: creditsCol
                     width: Math.min(parent.width, 760 * root.textScale)
                     spacing: Style.spacingL * root.textScale
                     // The role column is as wide as its longest role (at most 35 %), so the roles sit by the
                     // section titles instead of floating mid-page.
-                    FontMetrics { id: roleFm; font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeLarge * root.textScale }
+                    FontMetrics { id: roleFm; font.family: Style.fontFamily; font.pixelSize: Style.fontSizeLarge * root.textScale }
                     readonly property real roleW: {
                         let m = 0;
                         for (const s of sections) for (const r of s.rows) m = Math.max(m, roleFm.advanceWidth(r.role || ""));
@@ -745,20 +742,20 @@ Item {
                             required property var modelData
                             width: creditsCol.width
                             spacing: Style.spacingXS
-                            LineText { text: modelData.title; font.pixelSize: Style.fontSizeMedium * root.textScale; font.weight: Style.fontWeightMedium; color: Theme.primary }
+                            LineText { text: modelData.title; font.pixelSize: Style.fontSizeMedium * root.textScale; font.weight: Style.fontWeightMedium; color: Style.primary }
                             Repeater {
                                 model: modelData.rows
                                 delegate: Row {
                                     required property var modelData
                                     width: creditsCol.width
                                     spacing: Style.spacingL
-                                    LineText { width: creditsCol.roleW; horizontalAlignment: Text.AlignRight; text: modelData.role || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge * root.textScale }
+                                    LineText { width: creditsCol.roleW; horizontalAlignment: Text.AlignRight; text: modelData.role || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge * root.textScale }
                                     LinkText {
                                         width: Math.min(implicitWidth, parent.width * 0.6)
                                         text: modelData.name || ""
                                         font.pixelSize: Style.fontSizeLarge * root.textScale
                                         linkEnabled: !!modelData.key || modelData.role === "Label"
-                                        color: linkEnabled ? Theme.primary : Theme.onSurface
+                                        color: linkEnabled ? Style.primary : Style.onSurface
                                         onActivated: modelData.key ? root.openArtist(modelData.key) : Window.window.openLabel(modelData.name)
                                     }
                                 }
@@ -771,7 +768,7 @@ Item {
                             required property var modelData
                             width: creditsCol.width
                             spacing: Style.spacingXS
-                            LineText { text: modelData.label; font.pixelSize: Style.fontSizeMedium * root.textScale; color: Theme.onSurfaceVariant }
+                            LineText { text: modelData.label; font.pixelSize: Style.fontSizeMedium * root.textScale; color: Style.onSurfaceVariant }
                             CreditLine {
                                 width: parent.width
                                 people: modelData.people
@@ -856,7 +853,7 @@ Item {
         visible: !!root.info.oid
         iconName: banned ? "heart_broken" : "favorite"
         iconFilled: fav || banned
-        iconColor: banned ? Theme.error : fav ? Theme.primary : Theme.onSurfaceVariant
+        iconColor: banned ? Style.error : fav ? Style.primary : Style.onSurfaceVariant
         tooltipText: banned ? "Banned" : fav ? "Favorite" : "Not a favorite"
         onClicked: {
             if (banned) Roon.itemAction("track", root.info.oid, "unban");
@@ -876,7 +873,7 @@ Item {
                 width: parent.width
                 text: modelData.name || ""
                 linkEnabled: !!modelData.key
-                color: modelData.key ? Theme.primary : Theme.onSurface
+                color: modelData.key ? Style.primary : Style.onSurface
                 onActivated: { performersList.close(); root.openArtist(modelData.key); }
             }
         }
@@ -893,7 +890,7 @@ Item {
 
     // Roon's editorial text pages: an overline, the subject in the display face, the text of the
     // first source in her order, chips for the other sources.
-    component TextPage: Flickable {
+    component TextPage: DFlickable {
         id: tp
         property string overline
         property string heading
@@ -908,14 +905,11 @@ Item {
         onTextsChanged: sourceIndex = 0
         contentHeight: tpCol.height + Style.spacingXL
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        SmoothWheel {}
         Column {
             id: tpCol
             width: Math.min(tp.width, 760 * root.textScale)
             spacing: Style.spacingM * root.textScale
-            LineText { text: tp.overline; font.pixelSize: Style.fontSizeMedium * root.textScale; font.weight: Style.fontWeightMedium; color: Theme.primary }
+            LineText { text: tp.overline; font.pixelSize: Style.fontSizeMedium * root.textScale; font.weight: Style.fontWeightMedium; color: Style.primary }
             Row {
                 width: parent.width
                 spacing: Style.spacingS
@@ -945,14 +939,14 @@ Item {
                     }
                 }
             }
-            LineText { visible: tp.about !== "" && tp.texts.length > 1; text: tp.about; font.pixelSize: Style.fontSizeMedium * root.textScale; color: Theme.onSurfaceVariant }
+            LineText { visible: tp.about !== "" && tp.texts.length > 1; text: tp.about; font.pixelSize: Style.fontSizeMedium * root.textScale; color: Style.onSurfaceVariant }
             Flow {
                 visible: tp.texts.length > 1
                 width: parent.width
                 spacing: Style.spacingXS
                 Repeater {
                     model: tp.texts
-                    delegate: DChip {
+                    delegate: LoomChip {
                         required property var modelData
                         required property int index
                         text: modelData.source + (modelData.language ? " · " + modelData.language : "")
@@ -964,7 +958,7 @@ Item {
             LineText {
                 id: tpBody
                 width: parent.width
-                text: tp.shown ? Ui.formatEditorialHtml(tp.shown.text || "", Theme.primary) : ""
+                text: tp.shown ? Ui.formatEditorialHtml(tp.shown.text || "", Style.primary) : ""
                 textFormat: Text.RichText
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
@@ -985,7 +979,7 @@ Item {
                 visible: !!tp.shown
                 text: tp.shown ? "From " + tp.shown.source + (tp.shown.author ? " · " + tp.shown.author : "") : ""
                 font.pixelSize: Style.fontSizeSmall * root.textScale
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
             }
             // "Mentioned in this review / biography": the albums and artists the text links to.
             LineText {
@@ -1001,7 +995,7 @@ Item {
                 spacing: Style.spacingS
                 Repeater {
                     model: tp.shown ? tp.shown.mentions || [] : []
-                    delegate: DChip {
+                    delegate: LoomChip {
                         required property var modelData
                         iconName: modelData.kind === "album" ? "album" : "person"
                         text: modelData.name
@@ -1016,7 +1010,7 @@ Item {
                     required property var modelData
                     width: tpCol.width
                     spacing: Style.spacingL
-                    LineText { width: 160 * root.textScale; text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeMedium * root.textScale }
+                    LineText { width: 160 * root.textScale; text: modelData.label; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeMedium * root.textScale }
                     LineText { width: parent.width - 160 * root.textScale - Style.spacingL; text: modelData.value; font.pixelSize: Style.fontSizeMedium * root.textScale; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
             }

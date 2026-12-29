@@ -23,16 +23,16 @@ Item {
         id: layer
         width: 40; height: 40; radius: 20
         anchors.verticalCenter: parent.verticalCenter
-        color: root.checked ? Theme.primary : Theme.onSurface
+        color: root.checked ? Style.primary : Style.onSurface
         opacity: mouse.pressed ? Style.stateLayerPressed : mouse.containsMouse ? Style.stateLayerHover : 0
     }
     Rectangle {
         anchors.centerIn: layer
         width: 18; height: 18; radius: 2
-        color: root.checked ? Theme.primary : "transparent"
+        color: root.checked ? Style.primary : "transparent"
         border.width: root.checked ? 0 : 2
-        border.color: Theme.onSurfaceVariant
-        DIcon { anchors.centerIn: parent; visible: root.checked; name: "check"; size: 16; weight: 600; color: Theme.onPrimary }
+        border.color: Style.onSurfaceVariant
+        DIcon { anchors.centerIn: parent; visible: root.checked; name: "check"; size: 16; weight: 600; color: Style.onPrimary }
     }
     Column {
         id: labels
@@ -40,7 +40,7 @@ Item {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         LineText { width: parent.width; text: root.text; visible: text !== "" }
-        LineText { width: parent.width; text: root.detail; visible: text !== ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+        LineText { width: parent.width; text: root.detail; visible: text !== ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
     }
     MouseArea {
         id: mouse

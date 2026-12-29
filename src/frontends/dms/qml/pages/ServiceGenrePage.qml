@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // A TIDAL genre or mood opened from its tile (Roon's component_tidal_view_genre): the name
 // as the title, then New playlists, New albums and New tracks for a genre
 // (Tidal::GetGenrePlaylists/GetGenreAlbums/GetGenreTracks(TidalGenre, ...)), or the mood's
 // playlists (GetMoodPlaylists(TidalMood, ...)). Each shelf has MORE.
-Flickable {
+DFlickable {
     id: root
     property var spec: ({})   // { service, kind: "genre"|"mood", name, path }
     readonly property var shelfArgs: ({ kind: spec.kind || "genre", name: spec.name || "", path: spec.path || "" })
@@ -26,9 +27,6 @@ Flickable {
 
     contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
-    SmoothWheel {}
 
     Column {
         id: col

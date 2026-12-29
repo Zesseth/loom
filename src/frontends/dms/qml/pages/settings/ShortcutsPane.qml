@@ -17,7 +17,7 @@ Column {
         ["/ (slash)", "Filter (on music browsers)"], ["Ctrl+G", "Toggle focus (on music browsers)"],
         ["Ctrl+\\", "Show or hide the sidebar"], ["F1", "Keyboard shortcuts"]
     ].filter(r => r[0] === "Ctrl+Y" ? Roon.features.history : r[0] === "Ctrl+B" ? Roon.features.bookmarks : r[0] === "Ctrl+I" ? Roon.features.metadataEdit : true)
-    LineText { width: parent.width; topPadding: Style.spacingL; bottomPadding: Style.spacingS; text: "Keyboard shortcuts"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; color: Theme.primary }
+    LineText { width: parent.width; topPadding: Style.spacingL; bottomPadding: Style.spacingS; text: "Keyboard shortcuts"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; color: Style.primary }
     Repeater {
         model: root.rows
         delegate: ListRow {
@@ -34,7 +34,7 @@ Column {
                 height: 28
                 anchors.verticalCenter: parent.verticalCenter
                 radius: Style.cornerRadiusXS
-                color: Theme.surfaceContainerHighest
+                color: Style.chipSurface
                 LineText { id: keyText; anchors.centerIn: parent; text: modelData[0]; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
             }
             LineText { id: desc; anchors.left: key.right; anchors.leftMargin: Style.spacingL; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData[1]; wrapMode: Text.WordWrap; elide: Text.ElideNone }

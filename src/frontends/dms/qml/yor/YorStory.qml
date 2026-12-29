@@ -23,7 +23,7 @@ Popup {
     readonly property bool last: ok && index === count - 1
     readonly property var page: (ok && !last && pages[index]) || ({})
     readonly property var c: Y.scheme(ok && !last ? page.kind : "opening", Theme)
-    readonly property bool motion: !Theme.reduceMotion
+    readonly property bool motion: !Style.reduceMotion
     readonly property bool tall: width < 760 || width < height * 0.85
 
     parent: Overlay.overlay
@@ -139,7 +139,7 @@ Popup {
                 spacing: 4
                 Repeater {
                     model: root.count
-                    delegate: Rectangle { required property int index; width: (bits.width - bits.spacing * (root.count - 1)) / root.count; height: 4; radius: 2; color: index <= root.index ? root.c.accent : Theme.withAlpha(root.c.accent, 0.25) }
+                    delegate: Rectangle { required property int index; width: (bits.width - bits.spacing * (root.count - 1)) / root.count; height: 4; radius: 2; color: index <= root.index ? root.c.accent : Style.withAlpha(root.c.accent, 0.25) }
                 }
             }
             YorMusic { id: music; c: root.c; narrow: root.tall; anchors.right: exit_.left; anchors.rightMargin: Style.spacingXS; anchors.verticalCenter: parent.verticalCenter }
@@ -147,7 +147,7 @@ Popup {
         }
 
         // --- the page ---
-        Flickable {
+        DFlickable {
             id: flick
             visible: root.ok
             anchors.top: head.bottom
@@ -157,10 +157,7 @@ Popup {
             contentHeight: Math.max(height, (root.last ? cards.implicitHeight : pg.implicitHeight) + pad * 2)
             readonly property real pad: root.tall ? Style.spacingS : Style.spacingL
             clip: true
-            boundsBehavior: Flickable.StopAtBounds
             interactive: contentHeight > height
-            ScrollBar.vertical: ScrollBar { policy: flick.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
-            SmoothWheel {}
             Item {
                 id: sheet
                 width: flick.width

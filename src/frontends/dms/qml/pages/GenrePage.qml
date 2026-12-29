@@ -8,7 +8,7 @@ import qs.DCommon.Common
 // link and Play; the description (expandable); Albums / Artists in your library (MORE opens the
 // full grids); New releases for fans of <genre>; Recommended albums and artists; Subgenres.
 // Laid out the DMS/M3E way: hero card, carousels, photo tiles.
-Flickable {
+DFlickable {
     id: root
     property string name
     signal openAlbum(string key)
@@ -46,9 +46,6 @@ Flickable {
 
     contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
-    SmoothWheel {}
 
     Column {
         id: col
@@ -62,7 +59,7 @@ Flickable {
             readonly property bool photo: !!root.genre.image
             height: photo ? Math.min(width * 7 / 16, 440) : heroText.height + Style.spacingL * 2
             radius: Style.cornerRadiusXL
-            color: Theme.surfaceContainerLow
+            color: Style.cardSurface
             clip: true
 
             CoverArt {
@@ -80,13 +77,13 @@ Flickable {
                 radius: hero.radius
                 gradient: Gradient {
                     GradientStop { position: 0.3; color: "transparent" }
-                    GradientStop { position: 1.0; color: Theme.withAlpha("#000000", 0.66) }
+                    GradientStop { position: 1.0; color: Style.withAlpha("#000000", 0.66) }
                 }
             }
             Column {
                 id: heroText
-                readonly property color fg: hero.photo ? "#ffffff" : Theme.onSurface
-                readonly property color fgDim: hero.photo ? Theme.withAlpha("#ffffff", 0.82) : Theme.onSurfaceVariant
+                readonly property color fg: hero.photo ? "#ffffff" : Style.onSurface
+                readonly property color fgDim: hero.photo ? Style.withAlpha("#ffffff", 0.82) : Style.onSurfaceVariant
                 x: Style.spacingXL
                 width: parent.width - Style.spacingXL * 2
                 y: hero.photo ? hero.height - height - Style.spacingL : Style.spacingL
@@ -159,7 +156,7 @@ Flickable {
             width: parent.width
             height: descCol.height + Style.spacingL * 2
             radius: Style.cornerRadiusXL
-            color: Theme.surfaceContainerLow
+            color: Style.cardSurface
             Column {
                 id: descCol
                 x: Style.spacingL; y: Style.spacingL
@@ -227,7 +224,7 @@ Flickable {
                 width: 360
                 height: 168
                 radius: Style.cornerRadiusL
-                color: Theme.surfaceContainerLow
+                color: Style.cardSurface
                 CoverArt {
                     id: cardCover
                     anchors.right: parent.right
@@ -246,28 +243,28 @@ Flickable {
                     spacing: 2
                     LineText { width: parent.width; text: card.modelData.artist || ""; font.family: Ui.displayFamily(text); font.weight: Ui.displayWeight(text); font.pixelSize: Style.fontSizeXLarge; renderType: Text.QtRendering }
                     LineText { width: parent.width; text: card.modelData.title || ""; font.pixelSize: Style.fontSizeLarge }
-                    LineText { width: parent.width; text: card.modelData.date || ""; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.width; text: card.modelData.date || ""; color: Style.onSurfaceVariant }
                     // Roon's source badge (TIDAL / Qobuz) on streaming releases.
                     Rectangle {
                         visible: card.modelData.source === "tidal" || card.modelData.source === "qobuz"
                         width: badge.implicitWidth + Style.spacingS * 2
                         height: badge.implicitHeight + 4
                         radius: height / 2
-                        color: Theme.secondaryContainer
+                        color: Style.secondaryContainer
                         LineText {
                             id: badge
                             anchors.centerIn: parent
                             text: card.modelData.source === "qobuz" ? "Qobuz" : "TIDAL"
                             font.pixelSize: Style.fontSizeSmall
                             font.weight: Style.fontWeightMedium
-                            color: Theme.onSecondaryContainer
+                            color: Style.onSecondaryContainer
                         }
                     }
                     LineText {
                         width: parent.width
                         visible: !!card.modelData.review
                         text: card.modelData.review || ""
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                         font.pixelSize: Style.fontSizeSmall
                         wrapMode: Text.WordWrap
                         maximumLineCount: 2
@@ -292,20 +289,20 @@ Flickable {
                     width: Ui.compact ? parent.width : (parent.width - Style.spacingM) / 2
                     height: 72
                     first: true; last: true
-                    restColor: Theme.secondaryContainer
+                    restColor: Style.secondaryContainer
                     onClicked: {
                         const f = [{ column: "genres", id: root.name, text: root.name, exclude: false }];
                         if (tile.modelData.page === "albums") Roon.setAlbumsView(Object.assign({}, Roon.albumsView, { focus: f }));
                         else Roon.setBrowserView("artists", Object.assign({}, (Roon.browserViews || ({})).artists || ({}), { focus: f }));
                         Window.window.navigate(tile.modelData.page, {});
                     }
-                    DIcon { id: tIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: tile.modelData.icon; color: Theme.onSecondaryContainer }
+                    DIcon { id: tIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: tile.modelData.icon; color: Style.onSecondaryContainer }
                     Column {
                         anchors.left: tIcon.right; anchors.leftMargin: Style.spacingM
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        LineText { width: parent.width; text: tile.modelData.text; font.weight: Style.fontWeightMedium; color: Theme.onSecondaryContainer }
-                        LineText { visible: tile.modelData.n > 0; width: parent.width; text: Ui.countOf(tile.modelData.n, tile.modelData.page); color: Theme.onSecondaryContainer }
+                        LineText { width: parent.width; text: tile.modelData.text; font.weight: Style.fontWeightMedium; color: Style.onSecondaryContainer }
+                        LineText { visible: tile.modelData.n > 0; width: parent.width; text: Ui.countOf(tile.modelData.n, tile.modelData.page); color: Style.onSecondaryContainer }
                     }
                 }
             }
@@ -398,7 +395,7 @@ Flickable {
                         Column {
                             anchors.left: gsc.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                             LineText { width: parent.width; text: modelData.title; font.weight: Style.fontWeightMedium }
-                            LineText { width: parent.width; text: modelData.subtitle || ""; color: Theme.onSurfaceVariant }
+                            LineText { width: parent.width; text: modelData.subtitle || ""; color: Style.onSurfaceVariant }
                         }
                     }
                 }
@@ -458,7 +455,7 @@ Flickable {
                         width: tiles.tileWidth
                         height: width * 7 / 16
                         radius: Style.cornerRadiusL
-                        color: Theme.surfaceContainerHigh
+                        color: Style.chipSurface
                         clip: true
                         CoverArt {
                             anchors.fill: parent
@@ -473,7 +470,7 @@ Flickable {
                             radius: tile.radius
                             gradient: Gradient {
                                 GradientStop { position: 0.25; color: "transparent" }
-                                GradientStop { position: 1.0; color: Theme.withAlpha("#000000", 0.66) }
+                                GradientStop { position: 1.0; color: Style.withAlpha("#000000", 0.66) }
                             }
                         }
                         Column {
@@ -493,7 +490,7 @@ Flickable {
                             LineText {
                                 text: tile.modelData.albums + (tile.modelData.albums === 1 ? " album" : " albums")
                                 font.pixelSize: Style.fontSizeSmall
-                                color: Theme.withAlpha("#ffffff", 0.82)
+                                color: Style.withAlpha("#ffffff", 0.82)
                             }
                         }
                         StateLayer { id: ta; cornerRadius: tile.radius; anchors.fill: parent; onClicked: { if (!tctx.consumeClick()) root.openGenre(tile.modelData.name); } }
@@ -509,14 +506,14 @@ Flickable {
             width: parent.width
             wrapMode: Text.WordWrap
             text: "The genre \"" + root.name + "\" was not found in your library."
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
         LineText {
             visible: !!root.genre.missing
             width: parent.width
             wrapMode: Text.WordWrap
             text: "It may have existed in the past, but your library no longer has any " + root.name + "."
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
     }
 

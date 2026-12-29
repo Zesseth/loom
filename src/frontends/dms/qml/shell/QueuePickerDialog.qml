@@ -38,7 +38,7 @@ LoomDialog {
         width: parent.width
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         text: root.what === "tag" ? "Select which queue items you want to add, then press continue to select a tag."
             : root.what === "export" ? "Select which queue items you want to add, then press continue to choose export options."
             : "Select which queue items you want to add, then press continue to select a playlist."
@@ -62,7 +62,7 @@ LoomDialog {
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
         font.pixelSize: Style.fontSizeSmall
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         text: "To select individual queue items, right-click or long press them in the queue."
     }
     buttons: [

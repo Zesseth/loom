@@ -10,7 +10,7 @@ import qs.DCommon.Common
 // a click opens the category page) and "Popular stations" ("Sort by" Popularity / Name), each with "More"
 // (the section's view-all). The language picker ("Languages", "Reset") narrows the local stations; the
 // Filter ("/") narrows every section on the client. Sorts are remembered (radio_browse_*_sort[_flip]).
-Flickable {
+DFlickable {
     id: root
     signal activated(var row)
     signal openStation(var row)
@@ -19,9 +19,6 @@ Flickable {
     readonly property real margin: Style.spacingXL
     contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
-    SmoothWheel {}
 
     Settings {
         id: sorts
@@ -103,7 +100,7 @@ Flickable {
                                 spacing: Style.spacingS
                                 Repeater {
                                     model: Roon.liveRadio.languages || []
-                                    delegate: DChip {
+                                    delegate: LoomChip {
                                         required property var modelData
                                         readonly property string lang: typeof modelData === "string" ? modelData : modelData.name
                                         text: lang
@@ -127,19 +124,19 @@ Flickable {
             visible: root.networkError
             width: parent.width
             spacing: Style.spacingS
-            DIcon { name: "cloud_off"; size: Style.iconSizeLarge; color: Theme.onSurfaceVariant }
-            LineText { text: "Network error: Please check your internet connection."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            DIcon { name: "cloud_off"; size: Style.iconSizeLarge; color: Style.onSurfaceVariant }
+            LineText { text: "Network error: Please check your internet connection."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
         LineText {
             visible: !root.networkError && root.allEmpty && root.filterText !== ""
             text: "No stations match \"" + root.filterText + "\"."
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             font.pixelSize: Style.fontSizeLarge
         }
         LineText {
             visible: !root.networkError && root.allEmpty && root.filterText === "" && root.langs.length > 0
             text: "No stations match the current focus"
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             font.pixelSize: Style.fontSizeLarge
         }
         RadioSection {

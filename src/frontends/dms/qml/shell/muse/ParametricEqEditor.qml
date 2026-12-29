@@ -146,7 +146,7 @@ Column {
             text: "Frequency response"
             font.pixelSize: Style.fontSizeMedium
             font.weight: Style.fontWeightMedium
-            color: Theme.primary
+            color: Style.primary
         }
         // Roon's "Save/load EQ" link and menu_parametric_equalizer: a row loads (no confirm), its ⋮ renames or
         // deletes, "Save EQ as..." saves the current curve.
@@ -179,7 +179,7 @@ Column {
         width: parent.width
         height: 240
         radius: Style.cornerRadiusL
-        color: Theme.surfaceContainerLow
+        color: Style.cardSurface
         readonly property real padL: 44
         readonly property real padR: 14
         readonly property real padT: 14
@@ -218,7 +218,7 @@ Column {
                     const y = Math.round(g.gy(d)) + 0.5;
                     ctx.strokeStyle = d === 0 ? Qt.rgba(0.5, 0.5, 0.5, 0.55) : Qt.rgba(0.5, 0.5, 0.5, 0.2);
                     ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
-                    ctx.fillStyle = Theme.onSurfaceVariant;
+                    ctx.fillStyle = Style.onSurfaceVariant;
                     ctx.textAlign = "right";
                     ctx.fillText(d + "", g.padL - 6, y);
                 }
@@ -229,7 +229,7 @@ Column {
                     const x = Math.round(g.fx(f)) + 0.5;
                     ctx.strokeStyle = Qt.rgba(0.5, 0.5, 0.5, 0.2);
                     ctx.beginPath(); ctx.moveTo(x, g.padT); ctx.lineTo(x, g.padT + g.plotH); ctx.stroke();
-                    ctx.fillStyle = Theme.onSurfaceVariant;
+                    ctx.fillStyle = Style.onSurfaceVariant;
                     ctx.fillText(f >= 1000 ? (f / 1000) + "k" : f + "", x, g.height - 8);
                 }
                 // the response
@@ -237,7 +237,7 @@ Column {
                 ctx.beginPath(); ctx.rect(g.padL, g.padT, g.plotW, g.plotH); ctx.clip();
                 ctx.lineWidth = 2.5;
                 ctx.lineJoin = "round";
-                ctx.strokeStyle = Theme.primary;
+                ctx.strokeStyle = Style.primary;
                 ctx.beginPath();
                 const n = 160;
                 for (let i = 0; i <= n; i++) {
@@ -265,7 +265,7 @@ Column {
                 color: root.bandColors[index % root.bandColors.length]
                 opacity: b.enabled ? 1 : 0.4
                 border.width: 2
-                border.color: picked ? Theme.onSurface : Theme.surfaceContainerLow
+                border.color: picked ? Style.onSurface : Style.cardSurface
                 Accessible.role: Accessible.Slider
                 Accessible.name: "Band " + (index + 1)
                 LineText {
@@ -324,7 +324,7 @@ Column {
         width: parent.width
         height: 44
         LineText { id: pgLabel; anchors.verticalCenter: parent.verticalCenter; text: "Pre-gain"; font.weight: Style.fontWeightMedium }
-        DSlider {
+        LoomSlider {
             anchors.left: pgLabel.right
             anchors.leftMargin: Style.spacingL
             anchors.right: pgField.left
@@ -378,8 +378,8 @@ Column {
                         width: bandMenu.availableWidth
                         height: 52
                         radius: root.sel === index ? height / 2 : Style.cornerRadiusXS
-                        color: root.sel === index ? Theme.tertiaryContainer : "transparent"
-                        StateLayer { id: bmMouse; stateColor: Theme.onSurface; anchors.fill: parent; onClicked: { bandMenu.close(); root.sel = bm.index; } }
+                        color: root.sel === index ? Style.tertiaryContainer : "transparent"
+                        StateLayer { id: bmMouse; stateColor: Style.onSurface; anchors.fill: parent; onClicked: { bandMenu.close(); root.sel = bm.index; } }
                         Rectangle { id: bmDot; x: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5; color: root.bandColors[bm.index % root.bandColors.length]; opacity: bm.b.enabled ? 1 : 0.35 }
                         Column {
                             anchors.left: bmDot.right
@@ -387,12 +387,12 @@ Column {
                             anchors.right: parent.right
                             anchors.rightMargin: Style.spacingM
                             anchors.verticalCenter: parent.verticalCenter
-                            LineText { width: parent.width; text: "Band " + (bm.index + 1); font.weight: Style.fontWeightMedium; color: root.sel === bm.index ? Theme.onTertiaryContainer : Theme.onSurface }
-                            LineText { width: parent.width; text: root.bandSummary(bm.b); font.pixelSize: Style.fontSizeSmall; color: root.sel === bm.index ? Theme.onTertiaryContainer : Theme.onSurfaceVariant }
+                            LineText { width: parent.width; text: "Band " + (bm.index + 1); font.weight: Style.fontWeightMedium; color: root.sel === bm.index ? Style.onTertiaryContainer : Style.onSurface }
+                            LineText { width: parent.width; text: root.bandSummary(bm.b); font.pixelSize: Style.fontSizeSmall; color: root.sel === bm.index ? Style.onTertiaryContainer : Style.onSurfaceVariant }
                         }
                     }
                 }
-                Rectangle { width: bandMenu.availableWidth; height: 9; color: "transparent"; Rectangle { anchors.centerIn: parent; width: parent.width - Style.spacingS * 2; height: 1; color: Theme.outlineVariant } }
+                Rectangle { width: bandMenu.availableWidth; height: 9; color: "transparent"; Rectangle { anchors.centerIn: parent; width: parent.width - Style.spacingS * 2; height: 1; color: Style.outlineVariant } }
                 Rectangle {
                     width: bandMenu.availableWidth
                     height: 44
@@ -402,10 +402,10 @@ Column {
                         x: Style.spacingM
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Style.spacingM
-                        DIcon { name: "add"; size: Style.iconSizeMedium; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-                        LineText { text: "Add band"; color: Theme.primary; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+                        DIcon { name: "add"; size: Style.iconSizeMedium; color: Style.primary; anchors.verticalCenter: parent.verticalCenter }
+                        LineText { text: "Add band"; color: Style.primary; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
                     }
-                    StateLayer { id: addMouse; stateColor: Theme.onSurface; anchors.fill: parent; onClicked: { bandMenu.close(); root.openTypePicker(true); } }
+                    StateLayer { id: addMouse; stateColor: Style.onSurface; anchors.fill: parent; onClicked: { bandMenu.close(); root.openTypePicker(true); } }
                 }
             }
         }
@@ -415,7 +415,7 @@ Column {
         width: parent.width
         leftPadding: Style.spacingS
         text: "Tap above to add a band."
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
 
     // --- the selected band ------------------------------------------------------------------
@@ -434,7 +434,6 @@ Column {
             interactive: false
             first: isFirst
             last: isLast
-            restColor: Theme.surfaceContainerLow
             LineText { id: lab; anchors.verticalCenter: parent.verticalCenter; width: Ui.compact ? 80 : 96; font.pixelSize: Style.fontSizeMedium }
             Item { id: slot; anchors.left: lab.right; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; height: 48 }
         }
@@ -461,7 +460,7 @@ Column {
         BandRow {
             label: "Frequency"
             controlItem: [
-                DSlider {
+                LoomSlider {
                     id: fSlider
                     anchors.left: parent.left
                     anchors.right: fNum.left
@@ -598,7 +597,7 @@ Column {
                         const ctx = getContext("2d");
                         ctx.reset();
                         const b = Object.assign(root.defaultsFor(tr.modelData.value, {}), { enabled: true, gainDb: tr.modelData.value === "low_shelf" || tr.modelData.value === "high_shelf" || tr.modelData.value === "equalize_frequency" ? 9 : null, q: 1.4, order: 3 });
-                        ctx.strokeStyle = Theme.primary;
+                        ctx.strokeStyle = Style.primary;
                         ctx.lineWidth = 2;
                         ctx.beginPath();
                         for (let i = 0; i <= 40; i++) {
@@ -616,8 +615,8 @@ Column {
                     anchors.leftMargin: Style.spacingL
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: tr.modelData.label; font.pixelSize: Style.fontSizeLarge; color: tr.selected ? Theme.onSecondaryContainer : Theme.onSurface }
-                    LineText { width: parent.width; text: tr.modelData.description; color: tr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; text: tr.modelData.label; font.pixelSize: Style.fontSizeLarge; color: tr.selected ? Style.onSecondaryContainer : Style.onSurface }
+                    LineText { width: parent.width; text: tr.modelData.description; color: tr.selected ? Style.onSecondaryContainer : Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
             }
         }

@@ -55,7 +55,7 @@ LoomDialog {
         width: parent.width
         text: root.enableFlow ? "To finish enabling this device, choose your product below so that Roon can use the proper artwork and audio settings for your setup."
                               : "By selecting your device Roon can use the proper artwork and audio settings for your setup."
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
@@ -63,7 +63,7 @@ LoomDialog {
     Column {
         visible: root.deviceName !== ""
         width: parent.width
-        LineText { text: "Device name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+        LineText { text: "Device name"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         LineText { width: parent.width; text: root.deviceName }
     }
     Row {
@@ -72,10 +72,10 @@ LoomDialog {
         spacing: Style.spacingM
         Column {
             width: parent.width - clearLink.width - Style.spacingM
-            LineText { text: "Current device"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { text: "Current device"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             LineText { width: parent.width; text: root.currentProduct.name || "" }
         }
-        LinkText { id: clearLink; text: "Clear"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter; onActivated: root.choose(null) }
+        LinkText { id: clearLink; text: "Clear"; color: Style.primary; anchors.verticalCenter: parent.verticalCenter; onActivated: root.choose(null) }
     }
 
     // A vendor's page: back arrow, its products.
@@ -88,7 +88,7 @@ LoomDialog {
     LineText {
         visible: !root.vendor
         text: root.filter !== "" ? "Filtered on \"" + root.filter + "\"" : "Possible matches"
-        color: Theme.primary
+        color: Style.primary
         font.weight: Style.fontWeightMedium
     }
     Column {
@@ -109,7 +109,7 @@ LoomDialog {
                 width: Ui.compact ? parent.width : (parent.width - Style.spacingS) / 2
                 height: 64
                 radius: Style.cornerRadiusL
-                color: current ? Theme.secondaryContainer : Theme.surfaceContainerHighest
+                color: current ? Style.secondaryContainer : Style.chipSurface
                 Row {
                     anchors.fill: parent
                     anchors.margins: Style.spacingM
@@ -119,7 +119,7 @@ LoomDialog {
                         width: parent.width - 40 - Style.spacingM
                         anchors.verticalCenter: parent.verticalCenter
                         LineText { width: parent.width; text: modelData.name || modelData.model || "" }
-                        LineText { width: parent.width; text: (modelData.vendor || "") + (modelData.roonReady ? " · Roon Ready" : modelData.roonTested ? " · Roon Tested" : ""); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                        LineText { width: parent.width; text: (modelData.vendor || "") + (modelData.roonReady ? " · Roon Ready" : modelData.roonTested ? " · Roon Tested" : ""); color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     }
                 }
                 StateLayer { id: pm; anchors.fill: parent; onClicked: root.choose(modelData.oid) }
@@ -131,12 +131,12 @@ LoomDialog {
             width: Ui.compact ? parent.width : (parent.width - Style.spacingS) / 2
             height: 64
             radius: Style.cornerRadiusL
-            color: Theme.surfaceContainerHighest
-            LineText { anchors.centerIn: parent; text: "My device isn't here"; color: Theme.primary; font.weight: Style.fontWeightMedium }
+            color: Style.chipSurface
+            LineText { anchors.centerIn: parent; text: "My device isn't here"; color: Style.primary; font.weight: Style.fontWeightMedium }
             StateLayer { id: nm; anchors.fill: parent; onClicked: root.choose(null) }
         }
     }
-    LineText { visible: !root.vendor && root.vendors.length > 0; text: "All manufacturers"; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
+    LineText { visible: !root.vendor && root.vendors.length > 0; text: "All manufacturers"; color: Style.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
     Flow {
         visible: !root.vendor
         width: parent.width
@@ -148,7 +148,7 @@ LoomDialog {
                 width: 112
                 height: 72
                 radius: Style.cornerRadiusL
-                color: Theme.surfaceContainerHighest
+                color: Style.chipSurface
                 Column {
                     anchors.centerIn: parent
                     width: parent.width - Style.spacingS * 2

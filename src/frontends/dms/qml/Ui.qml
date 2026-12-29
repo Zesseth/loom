@@ -62,7 +62,7 @@ QtObject {
         return !!text && cjkPattern.test(text);
     }
     function displayFamily(text) {
-        return hasCjk(text) ? Theme.fontFamily : Theme.displayFontFamily;
+        return hasCjk(text) ? Style.fontFamily : Style.displayFontFamily;
     }
     // The serif face is regular; sans at display sizes needs more weight to hold up.
     function displayWeight(text) {

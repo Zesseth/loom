@@ -43,14 +43,14 @@ LoomDialog {
 
     Line {
         visible: !root.done && root.state_ !== "waiting"
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         text: root.how === "browser" ? "If you already have a " + root.name + " account, log in now."
             : root.how === "password" ? "Enter your " + root.name + " email and password:"
             : root.how === "token" ? "Get your user token from ListenBrainz.org > Settings > User Token."
             : "Loom opens Dropbox in your browser. Allow Roon to use your account, then paste the code Dropbox gives you here."
     }
     Line { visible: root.state_ === "waiting"; text: root.how === "code" ? "Dropbox is open in your browser. Paste its code here." : "Waiting for " + root.name + " login" }
-    LinkText { visible: root.state_ === "waiting"; text: "Click here if you weren't redirected"; color: Theme.primary; onActivated: Ui.openExternal(root.url) }
+    LinkText { visible: root.state_ === "waiting"; text: "Click here if you weren't redirected"; color: Style.primary; onActivated: Ui.openExternal(root.url) }
     DLoadingIndicator { visible: root.working || (root.state_ === "waiting" && root.how === "browser"); running: visible && root.opened; anchors.horizontalCenter: parent.horizontalCenter }
     LoomTextField { id: user; visible: root.how === "password" && !root.done; enabled: !root.working; width: parent.width; labelText: "Email"; inputMethodHints: Qt.ImhEmailCharactersOnly | Qt.ImhNoAutoUppercase; onAccepted: secret.focusAndSelect() }
     LoomTextField {
@@ -68,13 +68,13 @@ LoomDialog {
         width: parent.width
         height: why.implicitHeight + Style.spacingM * 2
         radius: Style.cornerRadiusM
-        color: Theme.errorContainer
-        LineText { id: why; x: Style.spacingL; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter; text: root.now.error || ""; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        color: Style.errorContainer
+        LineText { id: why; x: Style.spacingL; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter; text: root.now.error || ""; color: Style.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     }
     Row {
         visible: root.done
         spacing: Style.spacingM
-        DIcon { size: Style.iconSize; name: "check_circle"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+        DIcon { size: Style.iconSize; name: "check_circle"; color: Style.primary; anchors.verticalCenter: parent.verticalCenter }
         LineText { anchors.verticalCenter: parent.verticalCenter; text: "Successfully signed in." }
     }
     buttons: [

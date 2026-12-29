@@ -8,13 +8,13 @@ Item {
     id: root
     property string name
     property string tip
-    property color color: Theme.onSurfaceVariant
+    property color color: Style.onSurfaceVariant
     property real size: Style.iconSizeSmall
     width: size
     height: size
     DIcon { anchors.centerIn: parent; name: root.name; size: root.size; color: root.color; filled: true }
     MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
-    Loader { active: root.tip !== "" && hover.containsMouse; sourceComponent: Item { DTooltip { target: root; text: root.tip } } }
+    Loader { active: root.tip !== "" && hover.containsMouse; sourceComponent: Item { LoomTooltip { target: root; text: root.tip } } }
     Accessible.role: Accessible.StaticText
     Accessible.name: tip
 }

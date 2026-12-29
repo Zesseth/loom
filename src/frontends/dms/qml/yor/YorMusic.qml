@@ -34,7 +34,7 @@ Rectangle {
 
     // The width the slider has, growing as it opens.
     property real room: open ? volumeKeys.width + Style.spacingM + Style.spacingXS : 0
-    Behavior on room { enabled: !Theme.reduceMotion; NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
+    Behavior on room { enabled: !Style.reduceMotion; NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
 
     visible: there
     implicitWidth: mute.width + eq.width + room
@@ -81,7 +81,7 @@ Rectangle {
             if (v !== undefined) root.setVolume(v);
             ev.accepted = true;
         }
-        DSlider {
+        LoomSlider {
             id: slider
             anchors.fill: parent
             enabled: volumeKeys.opacity > 0   // until it shows, a press belongs to the button
@@ -89,10 +89,9 @@ Rectangle {
             value: root.volume
             trackHeight: 12
             handleHeight: 24
-            showStop: false
-            keepDrag: true
-            accent: root.c.accent
-            track: Theme.withAlpha(root.c.accent, 0.25)
+            showStops: false
+            fillColor: root.c.accent
+            trackColor: Style.withAlpha(root.c.accent, 0.25)
             Accessible.ignored: true
             onMoved: v => root.setVolume(v)
             onReleased: settle.restart()
@@ -129,7 +128,7 @@ Rectangle {
             Timer {
                 interval: 150
                 repeat: true
-                running: root.playing && root.visible && !Theme.reduceMotion && !!bars.Window.window && bars.Window.window.visibility !== Window.Minimized
+                running: root.playing && root.visible && !Style.reduceMotion && !!bars.Window.window && bars.Window.window.visibility !== Window.Minimized
                 onTriggered: bars.beat = (bars.beat + 1) % 8
             }
         }

@@ -89,7 +89,7 @@ Item {
 
     readonly property real margin: Style.spacingXL
 
-    ListView {
+    DListView {
         id: list
         anchors.fill: parent
         anchors.leftMargin: root.margin
@@ -97,9 +97,6 @@ Item {
         clip: true
         spacing: 2
         model: root.rows
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        SmoothWheel {}
         // The header grows while its parts load (the playlist's cover and buttons arrive after the page opens). A view that
         // sat at the top would be left scrolled by the growth and hide the title: keep it at the top.
         property real headerH: 0
@@ -139,7 +136,7 @@ Item {
                 width: parent.width
                 height: emptyCol.height + (Style.spacingXL + Style.spacingS) * 2
                 radius: Style.cornerRadiusXL
-                color: Theme.surfaceContainerLow
+                color: Style.cardSurface
                 Column {
                     id: emptyCol
                     anchors.centerIn: parent
@@ -148,12 +145,12 @@ Item {
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: 64; height: 64; radius: 32
-                        color: Theme.secondaryContainer
-                        DIcon { anchors.centerIn: parent; name: root.emptyIcon; size: Style.iconSizeLarge; color: Theme.onSecondaryContainer }
+                        color: Style.secondaryContainer
+                        DIcon { anchors.centerIn: parent; name: root.emptyIcon; size: Style.iconSizeLarge; color: Style.onSecondaryContainer }
                     }
                     Item { width: 1; height: Style.spacingXS }
                     LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.emptyTitle; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium }
-                    LineText { width: parent.width; visible: text !== ""; horizontalAlignment: Text.AlignHCenter; text: root.emptyText; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; visible: text !== ""; horizontalAlignment: Text.AlignHCenter; text: root.emptyText; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     Item { width: 1; height: Style.spacingS; visible: root.emptyActionText !== "" }
                     LoomButton {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -180,7 +177,7 @@ Item {
                 leftPadding: Style.spacingS
                 font.pixelSize: Style.fontSizeLarge
                 font.weight: Style.fontWeightMedium
-                color: Theme.primary
+                color: Style.primary
             }
         }
         delegate: ListRow {
@@ -226,8 +223,8 @@ Item {
                     width: root.showArt ? 44 : 18; height: 44
                     anchors.verticalCenter: parent.verticalCenter
                     visible: row.nowPlaying
-                    Rectangle { anchors.fill: parent; visible: root.showArt; radius: Style.cornerRadiusS; color: Theme.withAlpha(Theme.secondaryContainer, 0.85); z: 1 }
-                    NowPlayingBars { anchors.centerIn: parent; z: 2; color: Theme.onSecondaryContainer }
+                    Rectangle { anchors.fill: parent; visible: root.showArt; radius: Style.cornerRadiusS; color: Style.withAlpha(Style.secondaryContainer, 0.85); z: 1 }
+                    NowPlayingBars { anchors.centerIn: parent; z: 2; color: Style.onSecondaryContainer }
                 }
                 CoverArt {
                     visible: root.showArt && !row.nowPlaying
@@ -254,7 +251,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             Repeater {
                                 model: parent.parent.tags
-                                delegate: LineText { required property var modelData; text: modelData.text; color: modelData.color || Theme.error; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
+                                delegate: LineText { required property var modelData; text: modelData.text; color: modelData.color || Style.error; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
                             }
                         }
                     }
@@ -271,14 +268,14 @@ Item {
                                 required property var modelData
                                 required property int index
                                 spacing: Style.spacingXS
-                                LineText { id: lkDot; visible: lk.index > 0; text: "\u00b7"; color: Theme.onSurfaceVariant }
+                                LineText { id: lkDot; visible: lk.index > 0; text: "\u00b7"; color: Style.onSurfaceVariant }
                                 // The line's last link that doesn't fit elides at the row's text edge (a long album title ran
                                 // under the row's buttons on a phone); links past it get no width.
                                 LinkText {
                                     width: Math.max(0, Math.min(implicitWidth, linkLine.width - lk.x - (lkDot.visible ? lkDot.width + lk.spacing : 0)))
                                     visible: width > 0
                                     elide: Text.ElideRight
-                                    text: lk.modelData.text; linkEnabled: !!lk.modelData.key; color: Theme.onSurfaceVariant; onActivated: root.linkActivated(lk.modelData.kind, lk.modelData.key)
+                                    text: lk.modelData.text; linkEnabled: !!lk.modelData.key; color: Style.onSurfaceVariant; onActivated: root.linkActivated(lk.modelData.kind, lk.modelData.key)
                                 }
                             }
                         }
@@ -287,7 +284,7 @@ Item {
                         width: parent.width
                         visible: text !== "" && !linkLine.visible
                         text: root.subtitleOf ? root.subtitleOf(row.model) : [row.model.subtitle || "", row.model.detail || "", Ui.compact ? (root.trailingOf ? root.trailingOf(row.full) : row.model.trailing || "") : ""].filter(s => s !== "").join(" · ")
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                     }
                 }
             }
@@ -349,7 +346,7 @@ Item {
                 anchors.rightMargin: (root.reorderable || root.showRemove || root.showMore) ? Style.spacingS : 0
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.trailingOf ? root.trailingOf(row.full) : row.model.trailing || ""
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 font.features: { "tnum": 1 }
             }
         }

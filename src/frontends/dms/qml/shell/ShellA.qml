@@ -235,12 +235,12 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 x: edge.isBack ? Style.spacingS : parent.width - width - Style.spacingS
                 width: Style.buttonHeightM; height: width; radius: width / 2
-                color: Theme.secondaryContainer
+                color: Style.secondaryContainer
                 opacity: edgeHover.hovered ? 0.95 : 0
                 scale: edgeHover.hovered ? 1 : 0.8
                 Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
                 Behavior on scale { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
-                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: edge.modelData.icon; color: Theme.onSecondaryContainer }
+                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: edge.modelData.icon; color: Style.onSecondaryContainer }
                 Accessible.role: Accessible.Button
                 Accessible.name: edge.modelData.tip
                 StateLayer {
@@ -440,7 +440,7 @@ Item {
         readonly property bool wanted: !!s.failed || !!err.title
         onWantedChanged: if (wanted) open()
         heading: err.title || "Can't Access this Content"
-        LineText { width: parent.width; text: shareError.err.text || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant }
+        LineText { width: parent.width; text: shareError.err.text || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant }
         buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: shareError.close() } ]
     }
 
@@ -473,7 +473,7 @@ Item {
     LoomDialog {
         id: cannotJumpDlg
         property string message
-        LineText { width: parent.width; text: cannotJumpDlg.message; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: cannotJumpDlg.message; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: cannotJumpDlg.close() } ]
     }
     ScrollBubble {

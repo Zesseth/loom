@@ -76,17 +76,17 @@ Column {
         width: parent ? parent.width : 0
         Repeater {
             model: root.statusLines(stc.st)
-            delegate: LineText { required property var modelData; width: parent.width; text: modelData.text; color: modelData.alert ? Theme.error : Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            delegate: LineText { required property var modelData; width: parent.width; text: modelData.text; color: modelData.alert ? Style.error : Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
     }
 
-    LineText { width: parent.width; topPadding: Style.spacingL; bottomPadding: Style.spacingS; text: "Backups"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; color: Theme.primary }
+    LineText { width: parent.width; topPadding: Style.spacingL; bottomPadding: Style.spacingS; text: "Backups"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; color: Style.primary }
     LineText {
         width: parent.width; rightPadding: Style.spacingS; bottomPadding: Style.spacingS
         text: "Roon backups contain a copy of your entire Roon database. This includes your account information, settings, edits, and all your profile information, including playlists, favorites, and play history. Backup regularly to ensure your Roon library is safe. If possible, we recommend backing up to multiple locations."
-        color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
+        color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
     }
-    LineText { visible: root.schedules.length === 0; width: parent.width; bottomPadding: Style.spacingS; text: "Warning! You have no scheduled backups configured."; color: Theme.error; font.weight: Style.fontWeightMedium }
+    LineText { visible: root.schedules.length === 0; width: parent.width; bottomPadding: Style.spacingS; text: "Warning! You have no scheduled backups configured."; color: Style.error; font.weight: Style.fontWeightMedium }
     ListRow {
         width: parent.width
         height: Math.max(72, schedText.implicitHeight + Style.spacingM * 2)
@@ -96,7 +96,7 @@ Column {
             id: schedText
             anchors.left: parent.left; anchors.right: schedBtn.left; anchors.rightMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter
             LineText { width: parent.width; text: "Scheduled backups"; font.pixelSize: Style.fontSizeLarge }
-            LineText { width: parent.width; text: root.schedules.length === 1 ? "1 scheduled backup" : root.schedules.length + " scheduled backups"; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; text: root.schedules.length === 1 ? "1 scheduled backup" : root.schedules.length + " scheduled backups"; color: Style.onSurfaceVariant }
         }
         LoomButton { id: schedBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; text: "View"; buttonHeight: Style.buttonHeightXS; onClicked: schedDlg.open() }
     }
@@ -108,7 +108,7 @@ Column {
             id: manText
             anchors.left: parent.left; anchors.right: manBtn.left; anchors.rightMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter
             LineText { width: parent.width; text: "Manual backup"; font.pixelSize: Style.fontSizeLarge }
-            LineText { width: parent.width; text: "Backup your Roon database immediately. Playback will stop and Roon will be unavailable for a few minutes before the backup starts."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "Backup your Roon database immediately. Playback will stop and Roon will be unavailable for a few minutes before the backup starts."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             Status { st: root.b.immediate }
         }
         LoomButton { id: manBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "filled"; iconName: "backup"; text: "Start"; buttonHeight: Style.buttonHeightXS; onClicked: { root.pickFor = "manual"; root.picker.pickFolder("Choose folder to backup to"); } }
@@ -121,7 +121,7 @@ Column {
         Column {
             anchors.left: parent.left; anchors.right: findBtn.left; anchors.rightMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter
             LineText { width: parent.width; text: "Restore from backup"; font.pixelSize: Style.fontSizeLarge }
-            LineText { width: parent.width; text: "Find backups in a folder, then restore or delete them."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "Find backups in a folder, then restore or delete them."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
         LoomButton { id: findBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; iconName: "folder_open"; text: "Find backups"; buttonHeight: Style.buttonHeightXS; onClicked: { root.pickFor = "find"; root.picker.pickFolder("Choose folder that contains your backup"); } }
     }
@@ -132,7 +132,7 @@ Column {
         heading: "Scheduled backups"
         dialogWidth: 600
         bodySpacing: 2
-        LineText { visible: root.schedules.length === 0; width: parent.width; text: "Warning! You have no scheduled backups configured."; color: Theme.error }
+        LineText { visible: root.schedules.length === 0; width: parent.width; text: "Warning! You have no scheduled backups configured."; color: Style.error }
         Repeater {
             model: root.schedules
             delegate: ListRow {
@@ -144,12 +144,11 @@ Column {
                 interactive: false
                 first: index === 0
                 last: index === root.schedules.length - 1
-                restColor: Theme.surfaceContainerLow
                 Column {
                     id: srCol
                     anchors.left: parent.left; anchors.right: srMore.left; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: (sr.modelData.location && (sr.modelData.location.path || sr.modelData.location.name)) || "Backup"; font.pixelSize: Style.fontSizeLarge; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
-                    LineText { width: parent.width; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
+                    LineText { width: parent.width; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
                         text: "Backing up every " + root.days(sr.modelData.secondsBetweenBackups || 86400) + " at " + root.timeText(sr.modelData.secondsAfterMidnightLocal || 0) + ", maximum " + (sr.modelData.backupsKept || 0) + " backups." }
                     Status { st: sr.modelData.status }
                 }
@@ -224,25 +223,25 @@ Column {
             else Roon.muse("backupScheduleAdd", args);
             close();
         }
-        LineText { visible: root.immediateRunning; width: parent.width; text: "Backup in progress. Please save after backup is complete."; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: root.immediateRunning; width: parent.width; text: "Backup in progress. Please save after backup is complete."; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText { text: "Backup period"; font.weight: Style.fontWeightMedium }
-        LineText { width: parent.width; text: "How often to conduct the backup. If the backup fails, Roon will try again the next day. If the backup succeeds, Roon will try again after this period."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "How often to conduct the backup. If the backup fails, Roon will try again the next day. If the backup succeeds, Roon will try again after this period."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         Row { spacing: Style.spacingS
             LoomTextField { id: periodField; width: 80; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly }
             LineText { anchors.verticalCenter: parent.verticalCenter; text: periodField.text === "1" ? "Day" : "Days" } }
         LineText { text: "Time to start backups"; font.weight: Style.fontWeightMedium }
-        LineText { width: parent.width; text: "Backups will always start at this time."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+        LineText { width: parent.width; text: "Backups will always start at this time."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         Row { spacing: Style.spacingS
             LoomTextField { id: hourField; width: 80; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly }
             ConnectedButtonGroup { anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; value: editDlg.pm ? "pm" : "am"; options: [{ text: "AM", value: "am" }, { text: "PM", value: "pm" }]; onSelected: v => editDlg.pm = v === "pm" } }
         LineText { text: "Number of backups to keep"; font.weight: Style.fontWeightMedium }
-        LineText { width: parent.width; text: "These backups are incremental, so they shouldn't consume a lot of disk storage. Valid values are 2 - 99"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "These backups are incremental, so they shouldn't consume a lot of disk storage. Valid values are 2 - 99"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LoomTextField { id: keptField; width: 80; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly }
         LineText { text: "Backup location"; font.weight: Style.fontWeightMedium }
-        LineText { width: parent.width; text: "This is where you want your database to be backed up to. We will create a folder called \"RoonBackups\" in the folder you choose, and that folder can support backing up multiple Roon Servers."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "This is where you want your database to be backed up to. We will create a folder called \"RoonBackups\" in the folder you choose, and that folder can support backing up multiple Roon Servers."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText { visible: editDlg.locationPath !== ""; width: parent.width; text: editDlg.locationPath; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
         LoomButton { variant: "tonal"; iconName: "folder_open"; text: "Choose folder to backup to"; buttonHeight: Style.buttonHeightXS; onClicked: { root.pickFor = "schedule"; root.picker.pickFolder("Choose folder to backup to"); } }
-        LineText { visible: editDlg.error !== ""; width: parent.width; text: editDlg.error; color: Theme.error }
+        LineText { visible: editDlg.error !== ""; width: parent.width; text: editDlg.error; color: Style.error }
         buttons: [
             LoomButton { id: delBtn; visible: !!editDlg.sched; variant: "text"; text: "Delete"; onClicked: removeConfirm.open() },
             Item { width: delBtn.visible ? Math.max(0, editDlg.availableWidth - delBtn.width - cBtn.width - sBtn.width - Style.spacingS * 3) : 0; height: 1 },
@@ -281,14 +280,13 @@ Column {
                 interactive: false
                 first: index === 0
                 last: index === (root.b.items || []).length - 1
-                restColor: Theme.surfaceContainerLow
                 Column {
                     id: brCol
                     anchors.left: parent.left; anchors.right: brBtns.left; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: br.modelData.machineName || ""; font.pixelSize: Style.fontSizeLarge }
-                    LineText { width: parent.width; text: br.modelData.machineId || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                    LineText { width: parent.width; text: root.ymd(br.modelData.dateMs); color: Theme.onSurfaceVariant }
-                    LineText { visible: !!br.modelData.description; width: parent.width; text: br.modelData.description || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; text: br.modelData.machineId || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { width: parent.width; text: root.ymd(br.modelData.dateMs); color: Style.onSurfaceVariant }
+                    LineText { visible: !!br.modelData.description; width: parent.width; text: br.modelData.description || ""; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
                 Row {
                     id: brBtns
@@ -324,7 +322,7 @@ Column {
         visible: !!root.del && !!root.del.state && !root.del.done
         heading: "Delete backup"
         LineText { width: parent.width; text: root.del ? (root.del.stalled ? "Stalled due to network issues" : root.del.text || "Deleting selected backup files") : ""; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        LineText { visible: !!root.del && root.del.percent > 0; text: Math.round(root.del ? root.del.percent || 0 : 0) + "%"; color: Theme.onSurfaceVariant }
+        LineText { visible: !!root.del && root.del.percent > 0; text: Math.round(root.del ? root.del.percent || 0 : 0) + "%"; color: Style.onSurfaceVariant }
         buttons: [
             LoomButton { visible: !!root.del && !!root.del.stalled; variant: "text"; text: "Retry"; onClicked: Roon.muse("backupDeleteRetry") },
             LoomButton { variant: "text"; text: "Cancel"; onClicked: Roon.muse("backupDeleteCancel") },
@@ -338,7 +336,7 @@ Column {
         parent: Overlay.overlay
         anchors.fill: parent
         visible: !!root.rest.text || !!root.rest.resultText || root.immediateRunning
-        color: Theme.surface
+        color: Style.cardSurface
         z: 1000
         MouseArea { anchors.fill: parent; hoverEnabled: true }
         Column {
@@ -347,7 +345,7 @@ Column {
             spacing: Style.spacingL
             LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; font.pixelSize: Style.fontSizeXXLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone
                 text: root.immediateRunning && !root.rest.text && !root.rest.resultText ? "Snapshotting databases for backup..." : "Restoring backup" }
-            LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
+            LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
                 text: root.immediateRunning && !root.rest.text && !root.rest.resultText ? "This can take a few minutes or an hour, depending on the size of your Roon Library." : (root.rest.resultText || root.rest.text || "") }
             LoomButton { visible: !!root.rest.resultText; anchors.horizontalCenter: parent.horizontalCenter; variant: "filled"; text: "OK"; onClicked: Roon.muse("backupRestoreClear") }
         }

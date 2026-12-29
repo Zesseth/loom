@@ -23,7 +23,7 @@ LoomDialog {
         delegate: Column {
             required property var modelData
             width: parent.width
-            LineText { text: modelData[0]; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { text: modelData[0]; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             LineText { width: parent.width; text: String(modelData[1]) }
         }
     }
@@ -31,18 +31,18 @@ LoomDialog {
         visible: !!root.info.firmwareUpdateRecommended
         width: parent.width
         text: root.info.firmwareText || "Please update your Expert to the latest firmware version available from Devialet."
-        color: Theme.error
+        color: Style.error
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
     Column {
         visible: !!root.info.networkText
         width: parent.width
-        LineText { text: "Network info"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+        LineText { text: "Network info"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         LineText { width: parent.width; text: root.info.networkText || "" }
-        LineText { width: parent.width; visible: text !== ""; text: root.info.signalText || ""; color: Theme.onSurfaceVariant }
+        LineText { width: parent.width; visible: text !== ""; text: root.info.signalText || ""; color: Style.onSurfaceVariant }
     }
-    LineText { visible: root.facts.length === 0 && !root.info.networkText; text: "No info"; color: Theme.onSurfaceVariant }
+    LineText { visible: root.facts.length === 0 && !root.info.networkText; text: "No info"; color: Style.onSurfaceVariant }
     buttons: [
         LoomButton { visible: !!root.info.configUrl; variant: "tonal"; iconName: "open_in_new"; text: "Configure device"; onClicked: Ui.openWeb(root.info.configUrl) },
         LoomButton { variant: "text"; text: "Close"; onClicked: root.close() }

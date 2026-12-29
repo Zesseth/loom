@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 Item {
     id: root
@@ -53,7 +54,7 @@ Item {
     function shotApply(c, v) { const b = bar(); if (b) b.shotApply(c, v); }
     function shotMore(c) { const b = bar(); if (b) b.shotMore(c); }
 
-    GridView {
+    DGridView {
         id: grid
         currentIndex: -1   // no current row: new rows would take the focus from the header's search field (see TablePage)
         HeaderFocus { view: grid }
@@ -68,9 +69,6 @@ Item {
         cellHeight: cellWidth - gap + 48
         clip: true
         model: root.artists
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        SmoothWheel {}
         // The header changes height (Focus panel, chips): keep the top in view unless the user scrolled away.
         // "At the top" is read when the header changes, from where the view sits against the old header (the view
         // holds the first row still, or has already moved to the new top), so a wheel, the scroll bar or the keys
@@ -138,12 +136,12 @@ Item {
                     visible: root.toggleText !== ""
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Style.spacingS
-                    LineText { text: root.countText; color: Theme.onSurfaceVariant }
-                    LineText { text: "·"; color: Theme.onSurfaceVariant }
+                    LineText { text: root.countText; color: Style.onSurfaceVariant }
+                    LineText { text: "·"; color: Style.onSurfaceVariant }
                     LinkText {
                         objectName: "composersToggle"
                         text: root.toggleText
-                        color: Theme.primary
+                        color: Style.primary
                         font.weight: Style.fontWeightMedium
                         onActivated: root.toggled()
                     }
@@ -155,7 +153,7 @@ Item {
                 visible: root.emptyText !== "" && root.artists.count === 0 && !root.artists.loading && !bar.narrowed
                 topPadding: Style.spacingXL
                 spacing: Style.spacingM
-                LineText { text: root.emptyText; font.pixelSize: Style.fontSizeLarge; color: Theme.onSurfaceVariant }
+                LineText { text: root.emptyText; font.pixelSize: Style.fontSizeLarge; color: Style.onSurfaceVariant }
                 LoomButton { visible: root.toggleText !== ""; variant: "tonal"; text: root.toggleText; onClicked: root.toggled() }
             }
         }

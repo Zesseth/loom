@@ -48,7 +48,7 @@ LoomDialog {
         visible: root.errorText !== ""
         width: parent.width
         text: root.errorText
-        color: Theme.error
+        color: Style.error
         font.pixelSize: Style.fontSizeSmall
     }
     buttons: [

@@ -24,16 +24,16 @@ LoomDialog {
     function year(d) { const e = root.edits[d.mediaNumber]; const v = e && e.releaseDate !== undefined ? e.releaseDate : d.releaseDate; return v ? String(v).slice(0, 4) : "—"; }
     function title(d) { const e = root.edits[d.mediaNumber]; return e && e.title !== undefined ? e.title : (d.displayTitle || "Disc " + d.mediaNumber); }
     LineText { width: parent.width; text: ((root.info.header || {}).title || "") + " · " + ((root.info.header || {}).performedBy || ""); font.weight: Style.fontWeightMedium }
-    LineText { width: parent.width; text: root.info.discStatus || ""; color: Theme.onSurfaceVariant; bottomPadding: Style.spacingS }
-    LineText { visible: root.noDetails; width: parent.width; text: "Loom has no per-disc details for this set yet. Open a disc to add a title, year or artwork, or to identify it."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Style.spacingS }
+    LineText { width: parent.width; text: root.info.discStatus || ""; color: Style.onSurfaceVariant; bottomPadding: Style.spacingS }
+    LineText { visible: root.noDetails; width: parent.width; text: "Loom has no per-disc details for this set yet. Open a disc to add a title, year or artwork, or to identify it."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Style.spacingS }
     DSearchField { width: parent.width; placeholderText: "Filter"; onTextEdited: root.filter = text.trim() }
     Row {
         width: parent.width
         topPadding: Style.spacingS
         readonly property var cols: [["#", 0.07], ["Disc title", 0.37], ["Tracks", 0.1], [root.discs.some(d => d.identified) ? "Year" : "Length", 0.1], ["Linked album", 0.3]]
-        Repeater { model: parent.cols; delegate: LineText { required property var modelData; width: (root.availableWidth - 40) * modelData[1]; text: modelData[0]; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant } }
+        Repeater { model: parent.cols; delegate: LineText { required property var modelData; width: (root.availableWidth - 40) * modelData[1]; text: modelData[0]; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant } }
     }
-    LineText { visible: root.shown.length === 0 && root.filter !== ""; text: "No discs match \"" + root.filter + "\""; color: Theme.onSurfaceVariant }
+    LineText { visible: root.shown.length === 0 && root.filter !== ""; text: "No discs match \"" + root.filter + "\""; color: Style.onSurfaceVariant }
     Repeater {
         model: root.shown
         delegate: ListRow {
@@ -54,13 +54,13 @@ LoomDialog {
                     LineText { width: parent.width - 44; text: root.title(dr.modelData); anchors.verticalCenter: parent.verticalCenter } }
                 LineText { width: dr.w * 0.1; text: dr.modelData.trackCount; anchors.verticalCenter: parent.verticalCenter }
                 LineText { width: dr.w * 0.1; text: dr.modelData.identified ? root.year(dr.modelData) : root.len(dr.modelData.lengthSeconds); anchors.verticalCenter: parent.verticalCenter }
-                LineText { width: dr.w * 0.3; anchors.verticalCenter: parent.verticalCenter; color: dr.modelData.identified ? Theme.onSurface : Theme.onSurfaceVariant
+                LineText { width: dr.w * 0.3; anchors.verticalCenter: parent.verticalCenter; color: dr.modelData.identified ? Style.onSurface : Style.onSurfaceVariant
                     text: dr.modelData.memberAlbumTitle ? dr.modelData.memberAlbumTitle : dr.modelData.identified ? "An album in your library" : "Not identified" }
             }
             LoomIconButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; iconName: "edit"; tooltipText: "Edit"; buttonSize: 32; onClicked: disc.begin(dr.modelData) }
         }
     }
-    LineText { topPadding: Style.spacingS; text: root.lastAction !== "" ? root.lastAction : root.shown.length + " of " + root.discs.length + " discs"; color: Theme.onSurfaceVariant }
+    LineText { topPadding: Style.spacingS; text: root.lastAction !== "" ? root.lastAction : root.shown.length + " of " + root.discs.length + " discs"; color: Style.onSurfaceVariant }
     buttons: [ LoomButton { variant: "filled"; text: "Done"; onClicked: root.close() } ]
 
     // --- dialog_edit_disc ------------------------------------------------------------------------
@@ -78,10 +78,10 @@ LoomDialog {
             width: parent.width
             spacing: Style.spacingXS
             LineText { text: "Not identified"; font.weight: Style.fontWeightMedium }
-            LineText { width: parent.width; text: "Match this disc to an album to fill in title, year and artwork."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "Match this disc to an album to fill in title, year and artwork."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             LoomButton { variant: "tonal"; iconName: "manage_search"; text: "Identify disc"; buttonHeight: Style.buttonHeightXS; onClicked: ident.begin(disc.d) }
         }
-        LineText { text: "Or edit manually"; color: Theme.onSurfaceVariant; topPadding: Style.spacingS }
+        LineText { text: "Or edit manually"; color: Style.onSurfaceVariant; topPadding: Style.spacingS }
         LoomTextField { width: parent.width; labelText: "Disc title"; text: disc.e.title !== undefined ? disc.e.title : (disc.d.title || ""); onEdited: disc.put("title", text) }
         LoomTextField { width: 120; labelText: "Release date"; placeholderText: "YYYY"; inputMethodHints: Qt.ImhDigitsOnly; text: disc.e.releaseDate !== undefined ? disc.e.releaseDate : String(disc.d.releaseDate || "").slice(0, 4); onEdited: disc.put("releaseDate", text.trim()) }
         LayeredField {
@@ -130,7 +130,7 @@ LoomDialog {
             ident.close(); disc.close();
         }
         onClosed: Roon.muse("identifyClear")
-        LineText { width: parent.width; text: ident.idf.text || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: ident.idf.text || ""; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         Row {
             width: parent.width
             spacing: Style.spacingS
@@ -142,14 +142,14 @@ LoomDialog {
             spacing: Style.spacingS
             LineText { text: "Use file tag info"; anchors.verticalCenter: parent.verticalCenter }
             DToggle { checked: !!ident.idf.useFileTags; onToggled: on => Roon.muse("discIdentifyUseFileTags", { on: on }) }
-            LineText { text: ident.idf.useFileTags ? "Yes" : "No"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+            LineText { text: ident.idf.useFileTags ? "Yes" : "No"; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
         }
         Row {
             spacing: Style.spacingS
             LineText { text: ident.idf.showingResults ? "Search results" : ident.idf.noSuggestions ? "No albums match this disc's track layout" : "Suggested from this disc's track layout"; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
-            LinkText { visible: !!ident.idf.showingResults; text: "Back to suggestions"; color: Theme.primary; onActivated: Roon.muse("discIdentifyBack") }
+            LinkText { visible: !!ident.idf.showingResults; text: "Back to suggestions"; color: Style.primary; onActivated: Roon.muse("discIdentifyBack") }
         }
-        LineText { visible: !!ident.idf.error; text: ident.idf.error === "search" ? "The search failed." : "Couldn't look up suggestions"; color: Theme.error }
+        LineText { visible: !!ident.idf.error; text: ident.idf.error === "search" ? "The search failed." : "Couldn't look up suggestions"; color: Style.error }
         EmptyState { compact: true; visible: ident.mine && ident.rows.length === 0 && !!ident.idf.showingResults; width: parent.width; icon: "search_off"; text: "No albums found. Try fewer words." }
         Repeater {
             model: ident.rows
@@ -169,12 +169,12 @@ LoomDialog {
                     id: srCol
                     anchors.left: sr.modelData.isSet ? parent.left : sc.right; anchors.leftMargin: sr.modelData.isSet ? 0 : Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: sr.modelData.isSet ? "This is the set you are editing. Choosing it leaves the disc as \"Disc " + ident.d.mediaNumber + "\"." : (sr.modelData.title || ""); wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                    LineText { visible: !sr.modelData.isSet; width: parent.width; text: [sr.modelData.performedBy, sr.modelData.year].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                    LineText { visible: !!sr.modelData.linkedElsewhere; text: "Already linked to another disc in this set."; color: Theme.error; font.pixelSize: Style.fontSizeSmall }
+                    LineText { visible: !sr.modelData.isSet; width: parent.width; text: [sr.modelData.performedBy, sr.modelData.year].filter(x => !!x).join(" · "); color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { visible: !!sr.modelData.linkedElsewhere; text: "Already linked to another disc in this set."; color: Style.error; font.pixelSize: Style.fontSizeSmall }
                 }
             }
         }
-        LineText { visible: ident.mine && ident.rows.length === 0 && !ident.idf.showingResults; width: parent.width; text: "Search by artist and album above, or leave the disc as \"Disc " + ident.d.mediaNumber + "\"."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: ident.mine && ident.rows.length === 0 && !ident.idf.showingResults; width: parent.width; text: "Search by artist and album above, or leave the disc as \"Disc " + ident.d.mediaNumber + "\"."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
             LoomButton { variant: "text"; text: "Edit manually instead"; onClicked: ident.close() },
             LoomButton { variant: "text"; text: "Cancel"; onClicked: { ident.close(); disc.close(); } }

@@ -66,7 +66,7 @@ Item {
         spacing: Style.spacingS
         Rectangle {
             width: 40; height: 40; radius: who.round ? 20 : Style.cornerRadiusXS; clip: true
-            color: Theme.secondaryContainer
+            color: Style.secondaryContainer
             anchors.verticalCenter: parent.verticalCenter
             Image { anchors.fill: parent; source: who.o && who.o.image ? Ui.imageSource(Roon.artUrl(who.o.image, 80)) : ""; fillMode: Image.PreserveAspectCrop; visible: status === Image.Ready }
         }
@@ -95,7 +95,7 @@ Item {
                 first: index === 0
                 last: index === unmerge.rows.length - 1
                 Who { id: src; o: ur.modelData.source; round: unmerge.kind === "artist"; nameWidth: Math.max(60, (ur.width - 260) / 2); anchors.verticalCenter: parent.verticalCenter }
-                DIcon { id: arrow; size: Style.iconSize; anchors.left: src.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "arrow_forward"; color: Theme.onSurfaceVariant }
+                DIcon { id: arrow; size: Style.iconSize; anchors.left: src.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "arrow_forward"; color: Style.onSurfaceVariant }
                 Who { anchors.left: arrow.right; anchors.leftMargin: Style.spacingS; o: ur.modelData.target; round: unmerge.kind === "artist"; nameWidth: Math.max(60, (ur.width - 260) / 2); anchors.verticalCenter: parent.verticalCenter }
                 LoomButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: "Unmerge"; buttonHeight: Style.buttonHeightXS
                     onClicked: Roon.muse("unmerge", { kind: unmerge.kind, sources: [ur.modelData.source.oid] }) }
@@ -122,8 +122,8 @@ Item {
         Row {
             width: parent.width
             topPadding: Style.spacingS
-            LineText { width: parent.width / 2; text: "Genres from your files"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
-            LineText { width: parent.width / 2; text: "Genres in Loom"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width / 2; text: "Genres from your files"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
+            LineText { width: parent.width / 2; text: "Genres in Loom"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
         }
         LoadingState { compact: true; visible: !!root.lm.loading; width: parent.width }
         Repeater {
@@ -137,11 +137,11 @@ Item {
                 first: index === 0
                 last: index === genres.rows.length - 1
                 onClicked: editMapping.begin(gr.modelData)
-                LineText { width: parent.width / 2 - 20; anchors.verticalCenter: parent.verticalCenter; text: gr.modelData.fileGenre; color: gr.modelData.edited ? Theme.primary : Theme.onSurface }
-                DIcon { x: parent.width / 2 - 28; anchors.verticalCenter: parent.verticalCenter; name: "arrow_forward"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width / 2 - 20; anchors.verticalCenter: parent.verticalCenter; text: gr.modelData.fileGenre; color: gr.modelData.edited ? Style.primary : Style.onSurface }
+                DIcon { x: parent.width / 2 - 28; anchors.verticalCenter: parent.verticalCenter; name: "arrow_forward"; size: Style.iconSizeSmall; color: Style.onSurfaceVariant }
                 LineText { x: parent.width / 2; width: parent.width / 2 - 80; anchors.verticalCenter: parent.verticalCenter
                     text: gr.modelData.hidden ? "Hidden" : (gr.modelData.genre && (gr.modelData.genre.name || gr.modelData.genre)) || ""
-                    color: gr.modelData.edited ? Theme.primary : gr.modelData.hidden ? Theme.onSurfaceVariant : Theme.onSurface }
+                    color: gr.modelData.edited ? Style.primary : gr.modelData.hidden ? Style.onSurfaceVariant : Style.onSurface }
                 LoomButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: "Edit"; buttonHeight: Style.buttonHeightXS; onClicked: editMapping.begin(gr.modelData) }
             }
         }
@@ -153,7 +153,7 @@ Item {
         heading: "Genre mapping"
         LineText { width: parent.width; text: "Genre mappings let you customize Roon's handling of the genre tags embedded in your files. This ensures everything is organized properly."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText { width: parent.width; textFormat: Text.StyledText; text: "These mappings only affect how your genres are displayed in Loom, and <b>Your files are not modified.</b>"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        LineText { width: parent.width; text: "Note that to see mapped Genres in Loom, you will need to choose \"Show Genres From File tags\" in Import settings."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Note that to see mapped Genres in Loom, you will need to choose \"Show Genres From File tags\" in Import settings."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: genreHelp.close() } ]
     }
     // dialog_edit_genre_mapping: Hide, Set to default, the Roon genre tree with a filter, Save / Cancel.
@@ -192,7 +192,7 @@ Item {
                 }
             }
         }
-        LineText { width: parent.width; text: editMapping.chosen ? editMapping.chosen.name : "Select genre above"; color: editMapping.chosen ? Theme.onSurface : Theme.onSurfaceVariant; font.weight: Style.fontWeightMedium }
+        LineText { width: parent.width; text: editMapping.chosen ? editMapping.chosen.name : "Select genre above"; color: editMapping.chosen ? Style.onSurface : Style.onSurfaceVariant; font.weight: Style.fontWeightMedium }
         buttons: [
             LoomButton { variant: "text"; text: "Cancel"; onClicked: editMapping.close() },
             LoomButton { variant: "filled"; text: "Save"; enabled: !!editMapping.chosen; onClicked: { Roon.muse("genreMappingSet", { fileGenre: editMapping.row.fileGenre, genre: editMapping.chosen.oid }); editMapping.close(); } }
@@ -221,7 +221,7 @@ Item {
         property string pick: "Scheduled"
         property string speed: "Normal"
         heading: "Background audio analysis"
-        LineText { width: parent.width; text: "Music files in your library are analyzed to enable volume leveling, crossfade, and waveform displays."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Music files in your library are analyzed to enable volume leveling, crossfade, and waveform displays."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         component Box: ListRow {
             id: box
             property string value
@@ -234,14 +234,14 @@ Item {
             first: true; last: true
             selected: mode.pick === value
             onClicked: mode.pick = value
-            DIcon { id: radio; size: Style.iconSize; anchors.top: parent.top; anchors.topMargin: Style.spacingL; name: mode.pick === box.value ? "radio_button_checked" : "radio_button_unchecked"; color: Theme.primary }
+            DIcon { id: radio; size: Style.iconSize; anchors.top: parent.top; anchors.topMargin: Style.spacingL; name: mode.pick === box.value ? "radio_button_checked" : "radio_button_unchecked"; color: Style.primary }
             Column {
                 id: boxCol
                 anchors.left: radio.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                 spacing: Style.spacingXS
                 LineText { width: parent.width; text: box.title; font.pixelSize: Style.fontSizeLarge }
-                LineText { width: parent.width; text: box.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                LinkText { visible: box.withSchedule; text: root.scheduleText(); color: Theme.primary; onActivated: root.openSchedule() }
+                LineText { width: parent.width; text: box.text; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                LinkText { visible: box.withSchedule; text: root.scheduleText(); color: Style.primary; onActivated: root.openSchedule() }
                 ChoiceField { visible: box.withSpeed; fieldWidth: 200; options: root.speedOptions; value: mode.speed === "Fast" ? "Fast:" + (root.an.parallel || 1) : mode.speed; onChoose: v => mode.speed = v }
             }
         }
@@ -268,16 +268,16 @@ Item {
         function seed() { startH = Math.floor((root.an.scheduleStart || 0) / 3600) % 24; endH = Math.floor((root.an.scheduleEnd || 0) / 3600) % 24; disabled = !!root.an.scheduleDisabled; error = ""; }
         function span() { return ((endH - startH) + 24) % 24; }
         readonly property var hours: Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: String(i + 1) }))
-        LineText { width: parent.width; textFormat: Text.StyledText; linkColor: Theme.primary; onLinkActivated: l => Ui.openWebLink(l); wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant
+        LineText { width: parent.width; textFormat: Text.StyledText; linkColor: Style.primary; onLinkActivated: l => Ui.openWebLink(l); wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant
             text: 'Configure when your server can run background metadata updates and maintenance processes.' }
         LineText { text: "Start time"; font.weight: Style.fontWeightMedium; opacity: work.disabled ? 0.38 : 1 }
         HourPick { enabled: !work.disabled; opacity: enabled ? 1 : 0.38; h24: work.startH; onPicked: h => { work.startH = h; work.error = ""; } }
-        LineText { text: "To"; color: Theme.onSurfaceVariant; opacity: work.disabled ? 0.38 : 1 }
+        LineText { text: "To"; color: Style.onSurfaceVariant; opacity: work.disabled ? 0.38 : 1 }
         LineText { text: "End time"; font.weight: Style.fontWeightMedium; opacity: work.disabled ? 0.38 : 1 }
         HourPick { enabled: !work.disabled; opacity: enabled ? 1 : 0.38; h24: work.endH; onPicked: h => { work.endH = h; work.error = ""; } }
-        LineText { visible: work.error !== ""; text: work.error; color: Theme.error }
+        LineText { visible: work.error !== ""; text: work.error; color: Style.error }
         DCheck { width: parent.width; text: "Disable schedule (run continuously)"; checked: work.disabled; onToggled: on => work.disabled = on }
-        LinkText { text: "Reset to defaults"; color: Theme.primary; onActivated: { work.startH = 1; work.endH = 5; work.disabled = false; work.error = ""; } }
+        LinkText { text: "Reset to defaults"; color: Style.primary; onActivated: { work.startH = 1; work.endH = 5; work.disabled = false; work.error = ""; } }
         buttons: [
             LoomButton { variant: "text"; text: "Cancel"; onClicked: work.close() },
             LoomButton { variant: "filled"; text: "Save"; onClicked: {

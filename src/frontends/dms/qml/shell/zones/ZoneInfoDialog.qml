@@ -33,14 +33,14 @@ LoomDialog {
         visible: root.outs.length > 1
         width: parent.width
         spacing: Style.spacingXS
-        LineText { text: "Grouped zone name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+        LineText { text: "Grouped zone name"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         NameField {
             placeholderText: root.defaultName()
             initial: root.zone.name !== root.defaultName() ? (root.zone.name || "") : ""
             onSubmitted: t => Roon.renameAudioZone(root.zone.zoneOid || "", t)
         }
     }
-    LineText { text: "Zones"; color: Theme.primary; font.weight: Style.fontWeightMedium }
+    LineText { text: "Zones"; color: Style.primary; font.weight: Style.fontWeightMedium }
     Repeater {
         model: root.outs
         delegate: Rectangle {
@@ -49,7 +49,7 @@ LoomDialog {
             width: parent.width
             height: epCol.implicitHeight + Style.spacingL * 2
             radius: Style.cornerRadiusL
-            color: Theme.surfaceContainerHighest
+            color: Style.chipSurface
             opacity: modelData.available === false ? 0.5 : 1
             Column {
                 id: epCol
@@ -57,9 +57,9 @@ LoomDialog {
                 anchors.margins: Style.spacingL
                 spacing: Style.spacingXS
                 LineText { width: parent.width; text: epCard.modelData.typeText || "Networked Audio device"; font.weight: Style.fontWeightMedium }
-                LineText { width: parent.width; visible: text !== ""; text: epCard.modelData.device || ""; color: Theme.onSurfaceVariant }
-                LineText { width: parent.width; visible: text !== ""; text: epCard.modelData.deviceInfo || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                LineText { text: "Zone name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; topPadding: Style.spacingXS }
+                LineText { width: parent.width; visible: text !== ""; text: epCard.modelData.device || ""; color: Style.onSurfaceVariant }
+                LineText { width: parent.width; visible: text !== ""; text: epCard.modelData.deviceInfo || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { text: "Zone name"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; topPadding: Style.spacingXS }
                 NameField {
                     placeholderText: "Unnamed"
                     initial: epCard.modelData.endpointName !== undefined ? epCard.modelData.endpointName : (epCard.modelData.name || "")

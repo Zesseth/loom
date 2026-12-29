@@ -54,7 +54,7 @@ Rectangle {
 
     implicitHeight: col.implicitHeight + Style.spacingM * 2
     radius: Style.cornerRadiusM
-    color: Theme.surfaceContainerLow
+    color: Style.cardSurface
     Column {
         id: col
         x: Style.spacingL
@@ -69,25 +69,25 @@ Rectangle {
                 anchors.left: parent.left
                 anchors.right: resetBtn.left
                 anchors.verticalCenter: parent.verticalCenter
-                LineText { width: parent.width; text: root.unit.label || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; text: root.unit.label || ""; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                 Row {
                     width: parent.width
                     spacing: Style.spacingS
                     Rectangle {
                         height: 20; width: srcText.implicitWidth + Style.spacingS * 2; radius: 10
                         anchors.verticalCenter: parent.verticalCenter
-                        color: root.pref === "edit" ? Theme.tertiaryContainer : Theme.secondaryContainer
+                        color: root.pref === "edit" ? Style.tertiaryContainer : Style.secondaryContainer
                         visible: root.has(root.current)
                         LineText { id: srcText; anchors.centerIn: parent; font.pixelSize: Style.fontSizeSmall
                             text: ({ meta: "Roon", file: "File", edit: "Edit", base: "Best" })[root.pref] || ""
-                            color: root.pref === "edit" ? Theme.onTertiaryContainer : Theme.onSecondaryContainer }
+                            color: root.pref === "edit" ? Style.onTertiaryContainer : Style.onSecondaryContainer }
                     }
-                    LineText { width: parent.width - 80; text: root.show(root.current); font.pixelSize: Style.fontSizeLarge; color: root.has(root.current) ? Theme.onSurface : Theme.onSurfaceVariant }
+                    LineText { width: parent.width - 80; text: root.show(root.current); font.pixelSize: Style.fontSizeLarge; color: root.has(root.current) ? Style.onSurface : Style.onSurfaceVariant }
                 }
             }
             LoomIconButton { id: resetBtn; visible: root.edited; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; iconName: "check"; tooltipText: "Revert"; buttonSize: 32; onClicked: root.changed(undefined) }
         }
-        LineText { visible: root.caption !== ""; width: parent.width; text: root.caption; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: root.caption !== ""; width: parent.width; text: root.caption; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         ConnectedButtonGroup {
             visible: root.choices.length > 1 && !Ui.compact
             buttonHeight: Style.buttonHeightXS
@@ -135,7 +135,7 @@ Rectangle {
                         text: dr.p[index]
                         onEdited: { const q = dr.p.slice(); q[index] = text.trim(); root.changed({ pref: "edit", value: root.joinDate(q) }); }
                     }
-                    LineText { text: modelData.c; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { text: modelData.c; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                 }
             }
         }
@@ -159,15 +159,15 @@ Rectangle {
                             text: tr.p[index]
                             onEdited: { const q = tr.p.slice(); q[index] = text.trim(); root.changed({ pref: "edit", value: root.joinTime(q) }); }
                         }
-                        LineText { text: modelData.c; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                        LineText { text: modelData.c; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                     }
                 }
             }
             Row {
                 visible: root.importDate
                 spacing: Style.spacingM
-                LinkText { visible: !root.unit.fileTimes || root.unit.fileTimes.fromCreation !== false; text: "Set from file creation date"; color: Theme.primary; onActivated: root.setFromFile("creation") }
-                LinkText { visible: !root.unit.fileTimes || root.unit.fileTimes.fromModification !== false; text: "Set from file modification date"; color: Theme.primary; onActivated: root.setFromFile("modification") }
+                LinkText { visible: !root.unit.fileTimes || root.unit.fileTimes.fromCreation !== false; text: "Set from file creation date"; color: Style.primary; onActivated: root.setFromFile("creation") }
+                LinkText { visible: !root.unit.fileTimes || root.unit.fileTimes.fromModification !== false; text: "Set from file modification date"; color: Style.primary; onActivated: root.setFromFile("modification") }
             }
         }
     }
@@ -200,7 +200,7 @@ Rectangle {
                     width: 72; height: 72; radius: Style.cornerRadiusS
                     color: "transparent"
                     border.width: root.current && root.current.oid === modelData.oid ? 3 : 0
-                    border.color: Theme.primary
+                    border.color: Style.primary
                     CoverArt { anchors.fill: parent; anchors.margins: 3; imageKey: modelData.key || ""; requestSize: 144 }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.changed({ pref: "edit", value: { oid: modelData.oid } }); onDoubleClicked: if (modelData.key) Ui.bigImage(modelData.key) }
                 }
@@ -213,7 +213,7 @@ Rectangle {
         Column {
             width: parent ? parent.width : 0
             spacing: Style.spacingXS
-            LineText { width: parent.width; text: "Since neither your files nor Roon provide composition/part information, Roon is attempting to re-construct this information using track titles."; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; visible: !root.unit.hasFile && !root.unit.hasMeta }
+            LineText { width: parent.width; text: "Since neither your files nor Roon provide composition/part information, Roon is attempting to re-construct this information using track titles."; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; visible: !root.unit.hasFile && !root.unit.hasMeta }
             DCheck { width: parent.width; text: "Disable multi-part compositions on this album"; checked: root.pref === "edit"; onToggled: on => root.changed(on ? { pref: "edit" } : undefined) }
         }
     }

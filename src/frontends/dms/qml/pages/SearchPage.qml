@@ -28,7 +28,7 @@ Item {
 
     readonly property real margin: Style.spacingXL
     // Roon draws classical results on its classical background (atom-classical-background): a tertiary wash here.
-    Rectangle { anchors.fill: parent; z: -1; visible: !!root.view.isClassical && root.typed; color: Theme.withAlpha(Theme.tertiaryContainer, 0.35) }
+    Rectangle { anchors.fill: parent; z: -1; visible: !!root.view.isClassical && root.typed; color: Style.withAlpha(Style.tertiaryContainer, 0.35) }
     readonly property var view: Roon.searchView
     // Autocomplete (docs: Search autocomplete): the dropdown shows while she types, until Enter,
     // "See all results" or a pick. The full search (the results page) runs on those.
@@ -272,21 +272,21 @@ Item {
                 required property string modelData
                 width: modelData === "library" ? Style.iconSizeSmall : badge.width
                 height: 16
-                DIcon { color: Theme.onSurfaceVariant; visible: parent.modelData === "library"; name: "library_music"; size: Style.iconSizeSmall; anchors.centerIn: parent }
+                DIcon { color: Style.onSurfaceVariant; visible: parent.modelData === "library"; name: "library_music"; size: Style.iconSizeSmall; anchors.centerIn: parent }
                 Rectangle {
                     id: badge
                     visible: parent.modelData !== "library"
                     width: badgeText.implicitWidth + Style.spacingS
                     height: 16
                     radius: Style.cornerRadiusXS
-                    color: Theme.surfaceContainerHighest
+                    color: Style.chipSurface
                     LineText {
                         id: badgeText
                         anchors.centerIn: parent
                         text: root.sourceLabel(parent.parent.modelData)
                         font.pixelSize: 10
                         font.weight: Style.fontWeightBold
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                     }
                 }
             }
@@ -318,7 +318,7 @@ Item {
         radius: Style.cornerRadiusM
         color: "transparent"
         border.width: rr.ticked ? 3 : 0
-        border.color: Theme.primary
+        border.color: Style.primary
         StateLayer { id: rrMouse; cornerRadius: rr.radius; anchors.fill: parent; onClicked: { if (!rrCtx.consumeClick()) rr.activated(); } }
         // Right-click / long-press: the row's ⋯ menu at the pointer.
         Item { id: rrPointer; objectName: "pointer"; width: 1; height: 1 }
@@ -350,7 +350,7 @@ Item {
             Line {
                 width: parent.width
                 base: 35
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 text: rr.item.kind === "track" ? [rr.item.subtitle, rr.item.detail].filter(s => !!s).join(" · ") : (rr.item.subtitle || "")
             }
             Row {
@@ -364,7 +364,7 @@ Item {
                     text: rr.item.format || ""
                     visible: text !== ""
                     font.pixelSize: Style.fontSizeSmall
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                 }
             }
         }
@@ -397,7 +397,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 radius: cc.round ? width / 2 : ccArt.radius
-                color: Theme.onSurface
+                color: Style.onSurface
                 opacity: ccMouse.pressed ? Style.stateLayerPressed : ccMouse.containsMouse ? Style.stateLayerHover : 0
                 Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
             }
@@ -419,11 +419,11 @@ Item {
                 width: parent.width
                 base: 35
                 text: cc.item.subtitle || ""
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
             }
         }
-        Rectangle { visible: cc.ticked; x: 0; y: 0; width: ccArt.width; height: ccArt.height; radius: cc.round ? width / 2 : ccArt.radius; color: "transparent"; border.width: 3; border.color: Theme.primary }
-        Rectangle { visible: cc.ticked; x: Style.spacingS; y: Style.spacingS; width: 24; height: 24; radius: 12; color: Theme.primary; DIcon { anchors.centerIn: parent; name: "check"; size: Style.iconSizeSmall; color: Theme.onPrimary } }
+        Rectangle { visible: cc.ticked; x: 0; y: 0; width: ccArt.width; height: ccArt.height; radius: cc.round ? width / 2 : ccArt.radius; color: "transparent"; border.width: 3; border.color: Style.primary }
+        Rectangle { visible: cc.ticked; x: Style.spacingS; y: Style.spacingS; width: 24; height: 24; radius: 12; color: Style.primary; DIcon { anchors.centerIn: parent; name: "check"; size: Style.iconSizeSmall; color: Style.onPrimary } }
         MouseArea { id: ccMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (!ccCtx.consumeClick()) cc.activated(); } }
         ContextTap { id: ccCtx; onRequested: (x, y) => root.menuAt(cc.item, cc, x, y, cc.round) }
     }
@@ -492,7 +492,7 @@ Item {
                     radius: Style.cornerRadiusM
                     color: "transparent"
                     border.width: root.isTicked(wk.modelData) ? 3 : 0
-                    border.color: Theme.primary
+                    border.color: Style.primary
                     StateLayer { id: wkArea; cornerRadius: wk.radius; disabled: !(!!wk.modelData.key); anchors.fill: parent; enabled: !!wk.modelData.key; onClicked: { if (!wkCtx.consumeClick()) root.activate(wk.modelData); } }
                     ContextTap { id: wkCtx; onRequested: (x, y) => root.menuAt(wk.modelData, wk, x, y, false) }
                     CoverArt {
@@ -519,7 +519,7 @@ Item {
                             visible: !!wk.modelData.subtitle
                             base: 35
                             text: "Composed by "
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                         }
                         LinkText {
                             visible: !!wk.modelData.subtitle
@@ -541,7 +541,7 @@ Item {
             spacing: Style.spacingS
             Repeater {
                 model: sec.info.style === "chips" ? sec.shown : []
-                delegate: DChip {
+                delegate: LoomChip {
                     required property var modelData
                     text: modelData.title
                     iconName: modelData.kind === "tag" ? "sell" : "category"
@@ -558,8 +558,8 @@ Item {
         width: root.width - root.margin * 2
         height: 56
         radius: height / 2
-        color: Theme.surfaceContainerHigh
-        DIcon { id: fieldIcon; size: Style.iconSize; color: Theme.onSurfaceVariant; name: "search"; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter }
+        color: Style.chipSurface
+        DIcon { id: fieldIcon; size: Style.iconSize; color: Style.onSurfaceVariant; name: "search"; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter }
         TextInput {
             id: input
             anchors.left: fieldIcon.right
@@ -567,11 +567,11 @@ Item {
             anchors.right: clearButton.visible ? clearButton.left : filterToggle.left
             anchors.rightMargin: Style.spacingS
             anchors.verticalCenter: parent.verticalCenter
-            color: Theme.onSurface
-            font.family: Theme.fontFamily
+            color: Style.onSurface
+            font.family: Style.fontFamily
             font.pixelSize: Style.fontSizeLarge
-            selectionColor: Theme.primaryContainer
-            selectedTextColor: Theme.onPrimaryContainer
+            selectionColor: Style.primaryContainer
+            selectedTextColor: Style.onPrimaryContainer
             focus: true
             clip: true
             onAccepted: root.submit()
@@ -592,7 +592,7 @@ Item {
             LineText {
                 anchors.fill: parent
                 text: "Artists, albums, tracks, composers…"
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 font.pixelSize: Style.fontSizeLarge
                 visible: input.text === ""
             }
@@ -613,7 +613,7 @@ Item {
                 input.forceActiveFocus();
             }
         }
-        DChip {
+        LoomChip {
             id: filterToggle
             anchors.right: libToggle.left
             anchors.rightMargin: Style.spacingS
@@ -623,7 +623,7 @@ Item {
             selected: root.filtering
             onClicked: { root.filtering = !root.filtering; if (!root.filtering) root.resultFilter = ""; else filterField.forceActiveFocus(); }
         }
-        DChip {
+        LoomChip {
             id: libToggle
             anchors.right: parent.right
             anchors.rightMargin: Style.spacingM
@@ -636,7 +636,7 @@ Item {
         }
     }
 
-    Flickable {
+    DFlickable {
         id: scroller
         anchors.top: field.bottom
         anchors.topMargin: Style.spacingL
@@ -645,9 +645,6 @@ Item {
         anchors.bottom: parent.bottom
         contentHeight: body.height + (Style.spacingXL + Style.spacingS)
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        SmoothWheel {}
 
         Column {
             id: body
@@ -695,8 +692,8 @@ Item {
                                 visible: rec.modelData.kind === "query"
                                 width: 40; height: 40; radius: 20
                                 anchors.verticalCenter: parent.verticalCenter
-                                color: Theme.surfaceContainerHighest
-                                DIcon { color: Theme.onSurfaceVariant; anchors.centerIn: parent; name: "search"; size: Style.iconSizeMedium }
+                                color: Style.chipSurface
+                                DIcon { color: Style.onSurfaceVariant; anchors.centerIn: parent; name: "search"; size: Style.iconSizeMedium }
                             }
                             CoverArt {
                                 visible: rec.modelData.kind !== "query"
@@ -720,7 +717,7 @@ Item {
                                     visible: text !== ""
                                     width: parent.width
                                     font.pixelSize: Style.fontSizeSmall
-                                    color: Theme.onSurfaceVariant
+                                    color: Style.onSurfaceVariant
                                     text: [rec.modelData.label, rec.modelData.subtitle].filter(s => !!s).join(" · ")
                                 }
                             }
@@ -741,11 +738,11 @@ Item {
                     width: parent.width
                     topPadding: (Style.spacingXL + Style.spacingS) * 2
                     spacing: Style.spacingM
-                    DIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "search"; size: 48; color: Theme.withAlpha(Theme.onSurfaceVariant, 0.6) }
+                    DIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "search"; size: 48; color: Style.withAlpha(Style.onSurfaceVariant, 0.6) }
                     LineText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "Search your library and streaming services."
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                         font.pixelSize: Style.fontSizeLarge
                     }
                 }
@@ -776,13 +773,13 @@ Item {
                 width: parent.width
                 height: 48
                 radius: Style.cornerRadiusL
-                color: Theme.secondaryContainer
+                color: Style.secondaryContainer
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
                     x: Style.spacingL
                     spacing: Style.spacingM
-                    DIcon { size: Style.iconSize; name: "cloud_off"; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
-                    LineText { text: "Can't connect to Roon Search. Library results only."; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
+                    DIcon { size: Style.iconSize; name: "cloud_off"; color: Style.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { text: "Can't connect to Roon Search. Library results only."; color: Style.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
             // Top result: the one the Core picked (its library pick with Library only on).
@@ -792,7 +789,7 @@ Item {
                 width: Math.min(parent.width, 520)
                 height: 160
                 radius: Style.cornerRadiusXL
-                color: Theme.surfaceContainerLow
+                color: Style.cardSurface
                 readonly property bool round: root.topHit.kind === "artist" || root.topHit.kind === "composer"
                 readonly property bool live: root.canOpen(root.topHit)
                 CoverArt {
@@ -815,7 +812,7 @@ Item {
                     anchors.rightMargin: Style.spacingL
                     anchors.verticalCenter: parent.verticalCenter
                     height: 100
-                    Line { base: 16; text: "Top result"; color: Theme.onSurfaceVariant; font.weight: Style.fontWeightMedium }
+                    Line { base: 16; text: "Top result"; color: Style.onSurfaceVariant; font.weight: Style.fontWeightMedium }
                     Line {
                         width: parent.width
                         base: 54
@@ -828,12 +825,12 @@ Item {
                         width: kindText.implicitWidth + Style.spacingM * 2
                         height: 28
                         radius: Style.cornerRadiusS
-                        color: Theme.secondaryContainer
+                        color: Style.secondaryContainer
                         LineText {
                             id: kindText
                             anchors.centerIn: parent
                             text: [root.topHit.label, root.topHit.kind === "artist" || root.topHit.kind === "composer" ? "" : root.topHit.subtitle].filter(s => !!s).join(" · ")
-                            color: Theme.onSecondaryContainer
+                            color: Style.onSecondaryContainer
                             font.weight: Style.fontWeightMedium
                         }
                     }
@@ -874,7 +871,7 @@ Item {
                     spacing: Style.spacingS
                     Repeater {
                         model: (root.nugsTab === "venues" ? root.nugsVenues : root.nugsSongs).slice(0, 12)
-                        delegate: DChip { required property var modelData; iconName: root.nugsTab === "venues" ? "location_on" : "music_note"; text: modelData.title || ""; onClicked: root.open(modelData) }
+                        delegate: LoomChip { required property var modelData; iconName: root.nugsTab === "venues" ? "location_on" : "music_note"; text: modelData.title || ""; onClicked: root.open(modelData) }
                     }
                 }
             }
@@ -899,7 +896,7 @@ Item {
                     visible: root.view.state === "done" && root.view.terms === input.text && !(root.libraryOnly && root.anyUnfiltered)
                     width: parent.width
                     wrapMode: Text.Wrap
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     text: "Please make sure your words are spelled correctly, or use fewer or different keywords."
                 }
                 LoomButton {
@@ -922,19 +919,16 @@ Item {
         width: field.width
         height: Math.min(sugCol.implicitHeight + Style.spacingS * 2, root.height - y - Style.spacingL)
         radius: Style.cornerRadiusXL
-        color: Theme.surfaceContainerHigh
+        color: Style.chipSurface
         border.width: 1
-        border.color: Theme.outlineVariant
+        border.color: Style.outlineVariant
         clip: true
-        Flickable {
+        DFlickable {
             id: sugFlick
             anchors.fill: parent
             anchors.margins: Style.spacingS
             contentHeight: sugCol.implicitHeight
             clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
-            SmoothWheel {}
             Column {
                 id: sugCol
                 width: sugFlick.width
@@ -943,7 +937,7 @@ Item {
                     width: parent.width
                     padding: Style.spacingM
                     text: root.sug.notice || ""
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
                 }
@@ -970,7 +964,7 @@ Item {
                         readonly property bool round: modelData.suggestKind === "artist"
                         width: sugList.width
                         height: 52
-                        Rectangle { anchors.fill: parent; radius: Style.cornerRadiusM; color: sugList.activeFocus && sugList.currentIndex === sr.index ? Theme.secondaryContainer : "transparent" }
+                        Rectangle { anchors.fill: parent; radius: Style.cornerRadiusM; color: sugList.activeFocus && sugList.currentIndex === sr.index ? Style.secondaryContainer : "transparent" }
                         Item {
                             id: sLead
                             x: Style.spacingM
@@ -978,7 +972,7 @@ Item {
                             width: 36; height: 36
                             DIcon {
                                     size: Style.iconSize
-                                    color: Theme.onSurfaceVariant
+                                    color: Style.onSurfaceVariant
                                     visible: sr.isText || sr.modelData.suggestKind === "tag" || sr.modelData.suggestKind === "genre"; anchors.centerIn: parent
                                     name: sr.isText ? "search" : sr.modelData.suggestKind === "tag" ? "sell" : "category" }
                             CoverArt {
@@ -998,7 +992,7 @@ Item {
                             anchors.rightMargin: Style.spacingM
                             anchors.verticalCenter: parent.verticalCenter
                             LineText { width: parent.width; text: sr.modelData.title || "" }
-                            LineText { width: parent.width; visible: text !== ""; text: sr.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                            LineText { width: parent.width; visible: text !== ""; text: sr.modelData.subtitle || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         }
                         StateLayer { id: sm; cornerRadius: Style.cornerRadiusM; anchors.fill: parent; onClicked: root.pickSuggestion(sr.modelData) }
                     }
@@ -1007,7 +1001,7 @@ Item {
                     width: parent.width
                     height: 48
                     Rectangle { anchors.fill: parent; radius: Style.cornerRadiusM; color: "transparent" }
-                    LineText { anchors.centerIn: parent; text: "See all results"; color: Theme.primary; font.weight: Style.fontWeightMedium }
+                    LineText { anchors.centerIn: parent; text: "See all results"; color: Style.primary; font.weight: Style.fontWeightMedium }
                     StateLayer { id: allMouse; cornerRadius: Style.cornerRadiusM; anchors.fill: parent; onClicked: root.submit() }
                 }
             }

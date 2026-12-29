@@ -31,7 +31,7 @@ LoomDialog {
     readonly property real maxMinutes: tab === "Performers" ? (d.maxPerformer || 1) : tab === "Albums" ? (d.maxAlbum || 1)
                                        : Math.max(1, ...((d.genres || []).map(g => g.minutes || 0)))
 
-    LineText { visible: !!root.d.range; text: root.d.range || ""; color: Theme.onSurfaceVariant }
+    LineText { visible: !!root.d.range; text: root.d.range || ""; color: Style.onSurfaceVariant }
     ConnectedButtonGroup {
         buttonHeight: Style.buttonHeightXS
         value: root.tab
@@ -80,11 +80,11 @@ LoomDialog {
                 Item {
                     width: parent.width; height: nm.height
                     LineText { id: nm; width: parent.width - tm.width - Style.spacingS; text: r.modelData.title || ""; font.weight: Style.fontWeightMedium }
-                    LineText { id: tm; anchors.right: parent.right; text: root.hm(r.modelData.minutes); font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { id: tm; anchors.right: parent.right; text: root.hm(r.modelData.minutes); font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                 }
                 Rectangle {
-                    width: parent.width; height: 6; radius: 3; color: Theme.secondaryContainer
-                    Rectangle { width: parent.width * Math.min(1, (r.modelData.minutes || 0) / root.maxMinutes); height: parent.height; radius: 3; color: Theme.primary }
+                    width: parent.width; height: 6; radius: 3; color: Style.secondaryContainer
+                    Rectangle { width: parent.width * Math.min(1, (r.modelData.minutes || 0) / root.maxMinutes); height: parent.height; radius: 3; color: Style.primary }
                 }
             }
         }

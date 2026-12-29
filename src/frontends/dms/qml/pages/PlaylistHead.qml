@@ -81,17 +81,17 @@ Column {
             spacing: Style.spacingXS
             LineText {
                 text: [(root.info.tracks === 1 ? "1 Track" : (root.info.tracks || 0) + " Tracks"), root.info.length ? root.lengthText(root.info.length) : "", root.serviceName].filter(x => !!x).join(" / ")
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
             }
             // The playlist's folder (the root shows none).
             LinkText {
                 visible: root.mine && !!root.ex.folder
                 text: root.ex.folder ? "Folder: " + (root.ex.folder.name || "") : ""
-                color: Theme.primary
+                color: Style.primary
                 onActivated: { const id = String(root.ex.folder.id || ""); Window.window.navigate("playlists", {}); Roon.playlistFolderId = id; }
             }
-            LineText { visible: root.mine && !!root.ex.readOnlyNote; width: 480; text: root.ex.readOnlyNote || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap }
-            LineText { visible: !!root.ex.coverError; text: root.ex.coverError || ""; color: Theme.error; font.pixelSize: Style.fontSizeSmall }
+            LineText { visible: root.mine && !!root.ex.readOnlyNote; width: 480; text: root.ex.readOnlyNote || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap }
+            LineText { visible: !!root.ex.coverError; text: root.ex.coverError || ""; color: Style.error; font.pixelSize: Style.fontSizeSmall }
         }
     }
     // An editorial (Roon curated) playlist: its description (expandable), "more info" and the genres.
@@ -102,13 +102,13 @@ Column {
         LineText { width: parent.width; text: root.ex.description || ""; wrapMode: Text.WordWrap; maximumLineCount: root.descOpen ? 1000 : 3; elide: Text.ElideRight }
         Row {
             spacing: Style.spacingL
-            LinkText { visible: (root.ex.description || "").length > 200; text: root.descOpen ? "Show less" : "Read more"; color: Theme.primary; onActivated: root.descOpen = !root.descOpen }
-            LinkText { visible: !!root.ex.externalLink; text: "more info"; color: Theme.primary; onActivated: Ui.openWeb(root.ex.externalLink) }
+            LinkText { visible: (root.ex.description || "").length > 200; text: root.descOpen ? "Show less" : "Read more"; color: Style.primary; onActivated: root.descOpen = !root.descOpen }
+            LinkText { visible: !!root.ex.externalLink; text: "more info"; color: Style.primary; onActivated: Ui.openWeb(root.ex.externalLink) }
         }
         Flow {
             width: parent.width
             spacing: Style.spacingS
-            Repeater { model: root.ex.genres || []; delegate: DChip { required property var modelData; text: modelData.name || modelData; onClicked: Window.window.openGenre(modelData.name || modelData) } }
+            Repeater { model: root.ex.genres || []; delegate: LoomChip { required property var modelData; text: modelData.name || modelData; onClicked: Window.window.openGenre(modelData.name || modelData) } }
         }
     }
     // A smart playlist: its focus as chips (the kind, the criteria, "Not ..." exclusions), and "Edit Focus".
@@ -119,7 +119,7 @@ Column {
         LineText { text: root.sf.kind === "album" ? "Albums" : "Tracks"; font.weight: Style.fontWeightMedium; height: 32; verticalAlignment: Text.AlignVCenter }
         Repeater {
             model: Array.prototype.slice.call(root.sf.criteria || [])
-            delegate: DChip { required property var modelData; enabled: false; text: (modelData.exclude ? "Not " : "") + (modelData.text || modelData.label || modelData.value || String(modelData)) }
+            delegate: LoomChip { required property var modelData; enabled: false; text: (modelData.exclude ? "Not " : "") + (modelData.text || modelData.label || modelData.value || String(modelData)) }
         }
         LoomButton {
             variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "filter_alt"; text: "Edit Focus"

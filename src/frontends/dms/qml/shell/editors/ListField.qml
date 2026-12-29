@@ -31,7 +31,7 @@ Rectangle {
     readonly property string pickKind: key === "genres" ? "genres" : key === "labels" ? "labels" : ""
     implicitHeight: col.implicitHeight + Style.spacingM * 2
     radius: Style.cornerRadiusM
-    color: Theme.surfaceContainerLow
+    color: Style.cardSurface
     Column {
         id: col
         x: Style.spacingL; y: Style.spacingM; width: parent.width - Style.spacingL * 2
@@ -39,7 +39,7 @@ Rectangle {
         Item {
             width: parent.width
             height: lbl.implicitHeight
-            LineText { id: lbl; text: root.unit.label || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { id: lbl; text: root.unit.label || ""; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
             LoomIconButton { visible: root.entry !== undefined; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; iconName: "check"; tooltipText: "Revert"; buttonSize: 28; onClicked: root.changed(undefined) }
         }
         Row {
@@ -48,7 +48,7 @@ Rectangle {
             LoomButton { variant: root.pref === "meta" ? "tonal" : "text"; text: "Prefer Roon"; buttonHeight: Style.buttonHeightXS; onClicked: root.changed({ values: root.values, pref: "meta" }) }
             LoomButton { variant: root.pref === "file" ? "tonal" : "text"; text: "Prefer file"; buttonHeight: Style.buttonHeightXS; onClicked: root.changed({ values: root.values, pref: "file" }) }
         }
-        LineText { visible: root.values.length === 0; text: "No value set"; color: Theme.onSurfaceVariant }
+        LineText { visible: root.values.length === 0; text: "No value set"; color: Style.onSurfaceVariant }
         Flow {
             width: parent.width
             spacing: Style.spacingXS
@@ -61,15 +61,15 @@ Rectangle {
                     height: 32
                     width: chipRow.implicitWidth + Style.spacingM + 4
                     radius: Style.cornerRadiusS
-                    color: src === "Edit" ? Theme.tertiaryContainer : Theme.secondaryContainer
+                    color: src === "Edit" ? Style.tertiaryContainer : Style.secondaryContainer
                     Row {
                         id: chipRow
                         x: Style.spacingS
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Style.spacingXS
                         CoverArt { visible: root.people; width: 22; height: 22; circle: true; imageKey: root.people ? chip.modelData.image || "" : ""; placeholderIcon: "person"; requestSize: 44; anchors.verticalCenter: parent.verticalCenter }
-                        LineText { text: root.people ? chip.modelData.name || "" : String(chip.modelData); anchors.verticalCenter: parent.verticalCenter; color: chip.src === "Edit" ? Theme.onTertiaryContainer : Theme.onSecondaryContainer }
-                        LineText { text: chip.src; font.pixelSize: Style.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
+                        LineText { text: root.people ? chip.modelData.name || "" : String(chip.modelData); anchors.verticalCenter: parent.verticalCenter; color: chip.src === "Edit" ? Style.onTertiaryContainer : Style.onSecondaryContainer }
+                        LineText { text: chip.src; font.pixelSize: Style.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter; color: Style.onSurfaceVariant }
                         LoomIconButton { buttonSize: 24; iconSize: 16; iconName: "close"; tooltipText: "Remove"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.set(root.values.filter(v => !root.same(v, chip.modelData))) }
                     }
                 }
@@ -104,7 +104,7 @@ Rectangle {
             spacing: Style.spacingXS
             Repeater {
                 model: (root.picker.items || []).slice(0, 8)
-                delegate: DChip { required property var modelData; text: modelData.name; onClicked: { root.add(modelData.name); entryField.text = ""; } }
+                delegate: LoomChip { required property var modelData; text: modelData.name; onClicked: { root.add(modelData.name); entryField.text = ""; } }
             }
         }
     }

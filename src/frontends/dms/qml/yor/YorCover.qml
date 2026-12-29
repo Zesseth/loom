@@ -30,7 +30,7 @@ Item {
             requestSize: root.size > 520 ? 1000 : root.size > 260 ? 600 : 300
             radius: Math.min(root.size * 0.09, Style.cornerRadiusL * root.k.u)
             circle: root.circle
-            fade: !root.k.card && !Theme.reduceMotion
+            fade: !root.k.card && !Style.reduceMotion
             opacity: root.dim ? 0.38 : 1
             onLoadingChanged: root.k.pending += loading ? 1 : -1
             Component.onDestruction: if (loading) root.k.pending -= 1
@@ -43,5 +43,5 @@ Item {
         hoverEnabled: enabled
         acceptedButtons: Qt.NoButton
     }
-    Loader { active: mouse.enabled && mouse.containsMouse; sourceComponent: Item { DTooltip { target: root; text: root.about } } }
+    Loader { active: mouse.enabled && mouse.containsMouse; sourceComponent: Item { LoomTooltip { target: root; text: root.about } } }
 }

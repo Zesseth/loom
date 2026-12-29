@@ -75,7 +75,7 @@ LoomDialog {
         spacing: Style.spacingL
         Rectangle {
             width: 72; height: 72; radius: 36
-            color: Theme.secondaryContainer
+            color: Style.secondaryContainer
             clip: true
             Image {
                 anchors.fill: parent
@@ -83,7 +83,7 @@ LoomDialog {
                 fillMode: Image.PreserveAspectCrop
                 source: root.imagePath !== "" ? "file://" + root.imagePath : !root.removeImage && root.profile && root.profile.image ? Ui.imageSource(Roon.artUrl(root.profile.image, 144)) : ""
             }
-            LineText { anchors.centerIn: parent; visible: !root.profile || !root.profile.image || root.removeImage; text: Ui.initials(nameField.text); font.pixelSize: Style.fontSizeXLarge; color: Theme.onSecondaryContainer }
+            LineText { anchors.centerIn: parent; visible: !root.profile || !root.profile.image || root.removeImage; text: Ui.initials(nameField.text); font.pixelSize: Style.fontSizeXLarge; color: Style.onSecondaryContainer }
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter
@@ -92,7 +92,7 @@ LoomDialog {
         }
     }
     LoomTextField { id: nameField; width: parent.width; labelText: "Name"; onAccepted: root.save(); onEdited: root.errorText = "" }
-    LineText { text: "Birthdate"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+    LineText { text: "Birthdate"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
     Row {
         spacing: Style.spacingS
         LoomTextField { id: dayField; width: 64; placeholderText: "DD"; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; onEdited: root.errorText = "" }
@@ -102,7 +102,7 @@ LoomDialog {
     LineText {
         width: parent.width
         text: "Your age and birthday are used to improve and personalize music recommendations. Roon never shares your age with anyone."
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         font.pixelSize: Style.fontSizeSmall
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
@@ -112,7 +112,7 @@ LoomDialog {
         visible: root.editing && root.scrobblers.length > 0
         width: parent.width
         spacing: 2
-        LineText { text: "Connected to your profile"; font.weight: Style.fontWeightMedium; color: Theme.primary; bottomPadding: Style.spacingXS }
+        LineText { text: "Connected to your profile"; font.weight: Style.fontWeightMedium; color: Style.primary; bottomPadding: Style.spacingXS }
         Repeater {
             model: root.scrobblers
             delegate: ListRow {
@@ -128,14 +128,14 @@ LoomDialog {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Style.spacingXS
-                    DIcon { visible: modelData.status === "LoginSucceeded"; name: "check"; size: Style.iconSizeMedium; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-                    LineText { text: root.stateText(modelData); color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    DIcon { visible: modelData.status === "LoginSucceeded"; name: "check"; size: Style.iconSizeMedium; color: Style.primary; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { text: root.stateText(modelData); color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
         }
-        LinkText { text: "Manage Services"; color: Theme.primary; topPadding: Style.spacingXS; onActivated: { root.close(); root.manageServices(); } }
+        LinkText { text: "Manage Services"; color: Style.primary; topPadding: Style.spacingXS; onActivated: { root.close(); root.manageServices(); } }
     }
-    LineText { visible: root.errorText !== ""; width: parent.width; text: root.errorText; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: root.errorText !== ""; width: parent.width; text: root.errorText; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
 
     buttons: [
         LoomIconButton {
@@ -166,9 +166,9 @@ LoomDialog {
     LoomDialog {
         id: deleteDialog
         heading: root.profile ? root.profile.name || "" : ""
-        LineText { width: parent.width; text: "Deleting this profile will destroy favorites, play history, and other data associated with this profile."; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant }
-        LineText { width: parent.width; text: "This can not be undone."; color: Theme.error; font.weight: Style.fontWeightMedium }
-        LineText { width: parent.width; textFormat: Text.StyledText; text: 'Are you sure you want to <font color="' + Theme.error + '">delete</font> this profile?'; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Deleting this profile will destroy favorites, play history, and other data associated with this profile."; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant }
+        LineText { width: parent.width; text: "This can not be undone."; color: Style.error; font.weight: Style.fontWeightMedium }
+        LineText { width: parent.width; textFormat: Text.StyledText; text: 'Are you sure you want to <font color="' + Style.error + '">delete</font> this profile?'; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
             LoomButton { variant: "text"; text: "Cancel"; onClicked: deleteDialog.close() },
             LoomButton { variant: "filled"; text: "Permanently Delete"; onClicked: { deleteDialog.close(); Roon.deleteProfile(String(root.profile.oid)); root.close(); } }

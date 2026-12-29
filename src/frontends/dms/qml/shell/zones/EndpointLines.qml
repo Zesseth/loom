@@ -10,8 +10,8 @@ Column {
     id: root
     property var output: ({})
     property bool renamable: false
-    property color nameColor: Theme.onSurface
-    property color lineColor: Theme.onSurfaceVariant
+    property color nameColor: Style.onSurface
+    property color lineColor: Style.onSurfaceVariant
     property bool bold: false
     readonly property string epName: output.endpointName !== undefined ? output.endpointName : (output.name || "")
     spacing: 0
@@ -23,7 +23,7 @@ Column {
             width: Math.min(implicitWidth, root.width - badges.width - Style.spacingXS)
             text: root.epName !== "" ? root.epName : "Unnamed"
             color: root.nameColor
-            font.weight: root.bold ? Style.fontWeightMedium : Theme.fontWeight
+            font.weight: root.bold ? Style.fontWeightMedium : Style.fontWeight
             anchors.verticalCenter: parent.verticalCenter
         }
         LoomTextField {
@@ -41,7 +41,7 @@ Column {
             spacing: Style.spacingXS
             anchors.verticalCenter: parent.verticalCenter
             TipIcon { visible: !!root.output.isPrivate; name: "lock"; tip: "Private audio output" }
-            TipIcon { visible: root.output.available === false; name: "error"; color: Theme.error; tip: "Zone is not available" }
+            TipIcon { visible: root.output.available === false; name: "error"; color: Style.error; tip: "Zone is not available" }
         }
     }
     LineText {

@@ -15,7 +15,7 @@ Rectangle {
 
     implicitHeight: content.implicitHeight + (compact ? Style.spacingL : (Style.spacingXL + Style.spacingS)) * 2
     radius: Style.cornerRadiusXL
-    color: compact ? "transparent" : Theme.surfaceContainerLow
+    color: compact ? "transparent" : Style.cardSurface
     Accessible.role: Accessible.StaticText
     Accessible.name: text
 
@@ -34,7 +34,7 @@ Rectangle {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: root.text
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
     }
 }

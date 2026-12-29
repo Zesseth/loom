@@ -62,14 +62,14 @@ Item {
         bottomPadding: Style.spacingXS
         font.pixelSize: Style.fontSizeSmall
         font.weight: Style.fontWeightMedium
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
     component Divider: Rectangle {
         visible: !root.expanded
         width: 40
         height: visible ? 1 : 0
         anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
-        color: Theme.outlineVariant
+        color: Style.outlineVariant
     }
 
     Rectangle {
@@ -79,7 +79,7 @@ Item {
         anchors.bottomMargin: Style.spacingM
         anchors.rightMargin: Style.spacingM
         radius: Style.cornerRadiusXL
-        color: Theme.surfaceContainerLow
+        color: Style.cardSurface
     }
     Column {
         id: top
@@ -105,7 +105,7 @@ Item {
                 anchors.leftMargin: Style.spacingXS
                 anchors.verticalCenter: parent.verticalCenter
                 text: Roon.arcMode ? "Loom ARC" : "Loom"
-                font.family: Theme.displayFontFamily
+                font.family: Style.displayFontFamily
                 font.pixelSize: 28
                 renderType: Text.QtRendering
                 // Roon's sidebar header: a click scrolls the sidebar back to the top.
@@ -120,30 +120,30 @@ Item {
             width: root.expanded ? fabRow.implicitWidth + Style.spacingL * 2 : 56
             height: 56
             radius: Style.cornerRadiusL
-            color: Theme.primaryContainer
+            color: Style.primaryContainer
             activeFocusOnTab: true
             Keys.onPressed: ev => { if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_Space) { root.search(); ev.accepted = true; } }
-            Rectangle { visible: fab.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: Style.cornerRadiusL + 3; color: "transparent"; border.width: 2; border.color: Theme.primary }
+            Rectangle { visible: fab.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: Style.cornerRadiusL + 3; color: "transparent"; border.width: 2; border.color: Style.primary }
             // Icon at 16, label 8 after it: the same columns as the rail items below.
             Row {
                 id: fabRow
                 anchors.centerIn: parent
                 spacing: Style.spacingS
-                DIcon { size: Style.iconSize; name: "search"; color: Theme.onPrimaryContainer; anchors.verticalCenter: parent.verticalCenter }
+                DIcon { size: Style.iconSize; name: "search"; color: Style.onPrimaryContainer; anchors.verticalCenter: parent.verticalCenter }
                 LineText {
                     visible: root.expanded
                     text: "Search"
                     font.weight: Style.fontWeightMedium
-                    color: Theme.onPrimaryContainer
+                    color: Style.onPrimaryContainer
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
-            StateLayer { id: fabMouse; stateColor: Theme.onPrimaryContainer; anchors.fill: parent; onClicked: root.search() }
-            Loader { active: fabMouse.containsMouse && !fabMouse.pressed; sourceComponent: Item { DTooltip { target: fab; text: "Search (Ctrl+F)" } } }
+            StateLayer { id: fabMouse; stateColor: Style.onPrimaryContainer; anchors.fill: parent; onClicked: root.search() }
+            Loader { active: fabMouse.containsMouse && !fabMouse.pressed; sourceComponent: Item { LoomTooltip { target: fab; text: "Search (Ctrl+F)" } } }
         }
     }
 
-    Flickable {
+    DFlickable {
         id: flick
         anchors.top: top.bottom
         anchors.topMargin: Style.spacingS
@@ -151,9 +151,6 @@ Item {
         width: root.layoutWidth
         contentHeight: col.height + Style.spacingL
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-        SmoothWheel {}
 
         Column {
             id: col
@@ -210,7 +207,7 @@ Item {
                         id: plLink
                         height: parent.height
                         width: plLinkRow.width
-                        readonly property color tint: plLinkMouse.containsMouse ? Theme.primary : Theme.onSurfaceVariant
+                        readonly property color tint: plLinkMouse.containsMouse ? Style.primary : Style.onSurfaceVariant
                         Row {
                             id: plLinkRow
                             height: parent.height
@@ -293,7 +290,7 @@ Item {
         width: root.layoutWidth
         height: 52
         color: "transparent"
-        Rectangle { anchors.top: parent.top; width: parent.width - Style.spacingXL; x: Style.spacingM; height: 1; color: Theme.outlineVariant }
+        Rectangle { anchors.top: parent.top; width: parent.width - Style.spacingXL; x: Style.spacingM; height: 1; color: Style.outlineVariant }
         Row {
             anchors.centerIn: parent
             spacing: 0
@@ -301,7 +298,7 @@ Item {
             LoomIconButton {
                 visible: (Roon.alerts.total || 0) > 0 || root.working
                 iconName: (Roon.alerts.count || 0) > 0 ? "warning" : "sync"
-                iconColor: (Roon.alerts.count || 0) > 0 ? Theme.error : Theme.onSurfaceVariant
+                iconColor: (Roon.alerts.count || 0) > 0 ? Style.error : Style.onSurfaceVariant
                 tooltipText: (Roon.alerts.count || 0) > 0 ? "Alerts" : "Background work"
                 buttonSize: 36; iconSize: Style.iconSizeMedium
                 onClicked: root.openAlerts()

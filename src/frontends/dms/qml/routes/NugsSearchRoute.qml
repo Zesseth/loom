@@ -6,7 +6,7 @@ import Loom
 import qs.DCommon.Common
 
 // View all nugs search results (SV-47): Venues / Songs with their counts, the Filter, Roon's titles and empties.
-Flickable {
+DFlickable {
     id: ns
     readonly property var a: win.current.args
     property string tab: a.tab || "venues"
@@ -18,8 +18,6 @@ Flickable {
     readonly property var shown: all.filter(x => filter === "" || String(x.title || "").toLowerCase().indexOf(filter.toLowerCase()) >= 0)
     contentHeight: nsCol.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
     Column {
         id: nsCol
         x: Style.spacingXL
@@ -47,7 +45,7 @@ Flickable {
             spacing: Style.spacingS
             Repeater {
                 model: ns.shown
-                delegate: DChip {
+                delegate: LoomChip {
                     required property var modelData
                     iconName: ns.tab === "venues" ? "location_on" : "music_note"
                     text: modelData.title || ""

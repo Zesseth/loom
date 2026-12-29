@@ -31,7 +31,7 @@ Item {
         property string original: ""
         width: parent ? parent.width : 0
         spacing: 2
-        LineText { id: lab; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+        LineText { id: lab; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         Row {
             width: parent.width
             spacing: Style.spacingXS
@@ -80,7 +80,7 @@ Item {
                 height: 56
                 first: index === 0; last: index === 1
                 onClicked: { chooser.close(); if (modelData.act === "browse") root.browse(); else root.addByUrl(); }
-                DIcon { id: ci; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; color: Theme.primary }
+                DIcon { id: ci; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; color: Style.primary }
                 LineText { anchors.left: ci.right; anchors.leftMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.pixelSize: Style.fontSizeLarge }
             }
         }
@@ -98,7 +98,7 @@ Item {
             root.expectEditor = true;
             Roon.muse("liveRadioStationAdd", { url: urlField.text.trim() });
         }
-        LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "Enter the URL of any internet radio stream in MP3, AAC, or FLAC format. You can also enter links to TuneIn stations" }
+        LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant; text: "Enter the URL of any internet radio stream in MP3, AAC, or FLAC format. You can also enter links to TuneIn stations" }
         LoomTextField { id: urlField; width: parent.width; labelText: "URL"; placeholderText: "https://"; onAccepted: urlDlg.submit() }
         LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "content_paste"; text: "Paste from clipboard"; onClicked: { urlField.inputItem.selectAll(); urlField.inputItem.paste(); } }
         // Roon's closable error banner.
@@ -107,8 +107,8 @@ Item {
             width: parent.width
             height: visible ? errText.height + Style.spacingM * 2 : 0
             radius: Style.cornerRadiusM
-            color: Theme.errorContainer
-            LineText { id: errText; x: Style.spacingM; y: Style.spacingM; width: parent.width - Style.spacingM * 2 - 40; text: (root.lr.addError || {}).text || ""; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            color: Style.errorContainer
+            LineText { id: errText; x: Style.spacingM; y: Style.spacingM; width: parent.width - Style.spacingM * 2 - 40; text: (root.lr.addError || {}).text || ""; color: Style.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; buttonSize: 36; iconName: "close"; tooltipText: "Close"; onClicked: Roon.muse("liveRadioAddErrorClear", {}) }
         }
         DLoadingIndicator { visible: !!root.lr.adding; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
@@ -153,7 +153,7 @@ Item {
         Column {
             width: parent.width
             spacing: 2
-            LineText { text: "Stream URL"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { text: "Stream URL"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             Row {
                 width: parent.width
                 spacing: Style.spacingXS
@@ -177,7 +177,7 @@ Item {
                 }
             }
         }
-        LineText { visible: !!(root.se.error || {}).text; width: parent.width; text: (root.se.error || {}).text || ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: !!(root.se.error || {}).text; width: parent.width; text: (root.se.error || {}).text || ""; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
             LoomButton { variant: "text"; text: "Cancel"; onClicked: editor.close() },
             LoomButton { variant: "filled"; text: root.se.saveLabel || "Save"; enabled: !root.se.saving; onClicked: editor.save() }

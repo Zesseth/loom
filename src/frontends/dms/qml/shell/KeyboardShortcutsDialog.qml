@@ -26,7 +26,7 @@ LoomDialog {
             required property var modelData
             width: parent.width
             spacing: Style.spacingXS
-            LineText { text: grp.modelData.title; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
+            LineText { text: grp.modelData.title; color: Style.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
             Repeater {
                 model: grp.modelData.rows.filter(root.wired)
                 delegate: Row {
@@ -38,7 +38,7 @@ LoomDialog {
                         width: Math.max(150, keys.implicitWidth + Style.spacingM * 2)
                         height: 28
                         radius: Style.cornerRadiusXS
-                        color: Theme.surfaceContainerHighest
+                        color: Style.chipSurface
                         LineText { id: keys; anchors.centerIn: parent; text: modelData[0]; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
                     }
                     LineText { width: parent.width - keyCap.width - Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData[1]; wrapMode: Text.WordWrap; elide: Text.ElideNone }

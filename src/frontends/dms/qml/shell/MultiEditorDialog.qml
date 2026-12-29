@@ -212,7 +212,7 @@ LoomDialog {
         width: parent.width
         visible: root.ready || root.many
         text: (root.info.header || ({})).title || ""
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
     LoadingState { compact: true; visible: !root.ready && !root.failed; width: parent.width }
     EmptyState { compact: true; visible: root.failed; width: parent.width; icon: "error"; text: "Your Roon Server didn't send the editor." }
@@ -223,7 +223,7 @@ LoomDialog {
         spacing: Style.spacingS
         Repeater {
             model: [{ text: root.isAlbum ? "Album options" : "Track options", value: "options" }, { text: "Metadata preference", value: "preferences" }].concat(root.many ? [] : [{ text: root.isAlbum ? "Edit albums" : "Edit tracks", value: "metadata" }])
-            delegate: DChip { required property var modelData; text: modelData.text; selected: root.tab === modelData.value; onClicked: root.tab = modelData.value }
+            delegate: LoomChip { required property var modelData; text: modelData.text; selected: root.tab === modelData.value; onClicked: root.tab = modelData.value }
         }
     }
 
@@ -242,7 +242,7 @@ LoomDialog {
                 readonly property bool mixedNow: !root.touched(modelData.key) && !!u.mixed
                 width: parent.width
                 spacing: 2
-                LineText { text: fld.modelData.label; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { text: fld.modelData.label; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                 ChoiceField {
                     visible: fld.modelData.type === "choice"
                     width: parent.width
@@ -271,7 +271,7 @@ LoomDialog {
                         value: fld.v
                         onSelected: val => root.setEdit(fld.modelData.key, val)
                     }
-                    LineText { visible: fld.mixedNow; anchors.verticalCenter: parent.verticalCenter; text: "Mixed"; color: Theme.onSurfaceVariant }
+                    LineText { visible: fld.mixedNow; anchors.verticalCenter: parent.verticalCenter; text: "Mixed"; color: Style.onSurfaceVariant }
                 }
             }
         }
@@ -283,13 +283,13 @@ LoomDialog {
                 required property var modelData
                 width: parent.width
                 spacing: Style.spacingXS
-                LineText { text: lst.modelData.label; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { text: lst.modelData.label; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                 Flow {
                     width: parent.width
                     spacing: Style.spacingS
                     Repeater {
                         model: root.listValues(lst.modelData.key)
-                        delegate: DChip {
+                        delegate: LoomChip {
                             required property string modelData
                             text: modelData
                             selected: true
@@ -298,7 +298,7 @@ LoomDialog {
                             onRemoved: root.listRemove(lst.modelData.key, modelData)
                         }
                     }
-                    LineText { visible: root.listValues(lst.modelData.key).length === 0; text: "No value set"; color: Theme.onSurfaceVariant }
+                    LineText { visible: root.listValues(lst.modelData.key).length === 0; text: "No value set"; color: Style.onSurfaceVariant }
                 }
                 Row {
                     width: parent.width
@@ -317,7 +317,7 @@ LoomDialog {
                     spacing: Style.spacingS
                     Repeater {
                         model: root.listSuggestions(lst.modelData.key)
-                        delegate: DChip { required property string modelData; text: modelData; onClicked: root.listAdd(lst.modelData.key, modelData) }
+                        delegate: LoomChip { required property string modelData; text: modelData; onClicked: root.listAdd(lst.modelData.key, modelData) }
                     }
                 }
             }
@@ -332,19 +332,19 @@ LoomDialog {
                 readonly property var ed: root.objEdits[modelData]
                 width: parent.width
                 spacing: Style.spacingXS
-                LineText { text: obj.cred ? "Credits" : "Primary artist links"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
-                LineText { text: (root.fields[obj.modelData].values || []).length + (obj.cred ? " credits" : " primary artist links"); color: Theme.onSurfaceVariant }
+                LineText { text: obj.cred ? "Credits" : "Primary artist links"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
+                LineText { text: (root.fields[obj.modelData].values || []).length + (obj.cred ? " credits" : " primary artist links"); color: Style.onSurfaceVariant }
                 Flow {
                     width: parent.width
                     spacing: Style.spacingXS
                     Repeater {
                         model: obj.ed.adds
-                        delegate: DChip { required property var modelData; required property int index; text: obj.cred ? modelData.performer.name + " (" + modelData.role + ")" : modelData.name; selected: true; removable: true
+                        delegate: LoomChip { required property var modelData; required property int index; text: obj.cred ? modelData.performer.name + " (" + modelData.role + ")" : modelData.name; selected: true; removable: true
                             onRemoved: root.setObj(obj.modelData, "adds", obj.ed.adds.filter((x, i) => i !== index)) }
                     }
                     Repeater {
                         model: obj.ed.removes
-                        delegate: DChip { required property var modelData; required property int index; text: (obj.cred ? modelData.performer.name + " (" + modelData.role + ")" : modelData.name) + " removed"; removable: true
+                        delegate: LoomChip { required property var modelData; required property int index; text: (obj.cred ? modelData.performer.name + " (" + modelData.role + ")" : modelData.name) + " removed"; removable: true
                             onRemoved: root.setObj(obj.modelData, "removes", obj.ed.removes.filter((x, i) => i !== index)) }
                     }
                 }
@@ -363,18 +363,18 @@ LoomDialog {
             visible: !root.isAlbum && !!root.info.importDate
             width: parent.width
             spacing: Style.spacingXS
-            LineText { text: "Import date"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { text: "Import date"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
             Flow {
                 width: parent.width
                 spacing: Style.spacingS
-                DChip {
+                LoomChip {
                     text: "Set from file creation date"
                     selected: root.importDraft === "creation"
                     enabled: !!(root.info.importDate || {}).fromCreation
                     opacity: enabled ? 1 : 0.38
                     onClicked: root.importDraft = root.importDraft === "creation" ? "" : "creation"
                 }
-                DChip {
+                LoomChip {
                     text: "Set from file modification date"
                     selected: root.importDraft === "modification"
                     enabled: !!(root.info.importDate || {}).fromModification
@@ -393,7 +393,7 @@ LoomDialog {
         LineText {
             width: parent.width
             text: "Roon uses data from its own metadata databases and your files to present you with the data you see. If you prefer some fields to come from files vs Roon, you can set that up here."
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             font.pixelSize: Style.fontSizeSmall
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
@@ -444,7 +444,7 @@ LoomDialog {
             width: parent.width
             spacing: 2
             LineText { text: root.isAlbum ? "Merge albums" : "Group tracks"; font.weight: Style.fontWeightMedium }
-            LineText { width: parent.width; text: root.isAlbum ? "Merges the selected albums into one new album." : "Opens the track grouping editor, where you can confirm the track list and create a new album."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: root.isAlbum ? "Merges the selected albums into one new album." : "Opens the track grouping editor, where you can confirm the track list and create a new album."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             LoomButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "call_merge"; text: root.isAlbum ? "Merge albums" : "Group tracks"
                 onClicked: { const o = root.editOids, a = root.isAlbum; root.close(); multiAlbumizer.begin(a ? { albums: o } : { tracks: o }); } }
         }
@@ -453,7 +453,7 @@ LoomDialog {
             width: parent.width
             spacing: 2
             LineText { text: "Group alternate versions"; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
-            LineText { width: parent.width; text: "Groups multiple versions of the same album so they appear as a single cover in Loom. You can still access every version of the album by clicking “Other versions of this album”."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "Groups multiple versions of the same album so they appear as a single cover in Loom. You can still access every version of the album by clicking “Other versions of this album”."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             LoomButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "library_books"; text: "Group alternate versions"; onClicked: { Roon.muse("versionsGroup", { oids: root.editOids }); root.close(); } }
         }
         // Roon's "Visibility in Loom": Hide and Unhide, each with its text; they act at once and close the editor.
@@ -462,11 +462,11 @@ LoomDialog {
             spacing: 2
             LineText { text: "Visibility in Loom"; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
             LoomButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "visibility_off"; text: "Hide " + root.noun; onClicked: { Roon.muse("libHide", { kind: root.kind, oids: root.editOids, hide: true }); root.close(); } }
-            LineText { width: parent.width; text: root.isAlbum ? "Sets these albums as hidden. By default, hidden albums are not shown in Loom, although this can be changed from Settings." : "Sets these tracks as hidden. Hidden tracks are not shown in Loom by default, although this can be changed from Settings."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: root.isAlbum ? "Sets these albums as hidden. By default, hidden albums are not shown in Loom, although this can be changed from Settings." : "Sets these tracks as hidden. Hidden tracks are not shown in Loom by default, although this can be changed from Settings."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             LoomButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "visibility"; text: "Unhide " + root.noun; onClicked: { Roon.muse("libHide", { kind: root.kind, oids: root.editOids, hide: false }); root.close(); } }
-            LineText { width: parent.width; text: root.isAlbum ? "Unhides albums you’ve previously hidden in Loom. To see all hidden albums, visit Settings." : "Unhides tracks you’ve previously hidden in Loom. To see all hidden tracks, visit Settings."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: root.isAlbum ? "Unhides albums you’ve previously hidden in Loom. To see all hidden albums, visit Settings." : "Unhides tracks you’ve previously hidden in Loom. To see all hidden tracks, visit Settings."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
-        LineText { text: "Your file"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant; topPadding: Style.spacingS }
+        LineText { text: "Your file"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Style.onSurfaceVariant; topPadding: Style.spacingS }
         Repeater {
             id: opsRep
             model: optionsTab.ops
@@ -484,7 +484,7 @@ LoomDialog {
                 LineText {
                     width: parent.width
                     text: root.isAlbum ? opItem.modelData.albumText : opItem.modelData.text
-                    color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
+                    color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
                     wrapMode: Text.WordWrap; elide: Text.ElideNone
                 }
             }
@@ -503,7 +503,7 @@ LoomDialog {
             LineText {
                 width: parent.width
                 text: "Permanently deletes files from your hard drive. Tracks from streaming services will be removed from your favorites on the streaming service, and will no longer appear in your Loom library."
-                color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
+                color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
                 wrapMode: Text.WordWrap; elide: Text.ElideNone
             }
         }

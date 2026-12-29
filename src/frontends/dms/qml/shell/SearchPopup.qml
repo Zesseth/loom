@@ -82,14 +82,14 @@ LoomPopup {
         LineText {
             visible: root.typed !== "" && !!root.sug.notice
             width: parent.width; padding: Style.spacingM
-            text: root.sug.notice || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
+            text: root.sug.notice || ""; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
         }
         LoadingState { compact: true; visible: root.typed !== "" && root.rows.length === 0 && (!!root.sug.loading || root.sug.terms !== root.typed); width: parent.width; text: "Searching…" }
         EmptyState { compact: true; visible: root.typed !== "" && root.rows.length === 0 && !root.sug.loading && root.sug.terms === root.typed; width: parent.width; icon: "search_off"; text: "No results found" }
         LineText {
             visible: root.typed === "" && root.rows.length > 0
             width: parent.width; leftPadding: Style.spacingM; topPadding: Style.spacingXS
-            text: "Recent searches"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
+            text: "Recent searches"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
         }
         ListView {
             id: list
@@ -106,12 +106,12 @@ LoomPopup {
                 required property int index
                 width: list.width
                 height: 52
-                Rectangle { anchors.fill: parent; radius: Style.cornerRadiusM; color: list.currentIndex === sr.index ? Theme.secondaryContainer : "transparent" }
+                Rectangle { anchors.fill: parent; radius: Style.cornerRadiusM; color: list.currentIndex === sr.index ? Style.secondaryContainer : "transparent" }
                 Item {
                     id: lead
                     x: Style.spacingM; anchors.verticalCenter: parent.verticalCenter
                     width: 36; height: 36
-                    DIcon { size: Style.iconSize; color: Theme.onSurfaceVariant; visible: !sr.modelData.image; anchors.centerIn: parent; name: root.iconFor(sr.modelData) }
+                    DIcon { size: Style.iconSize; color: Style.onSurfaceVariant; visible: !sr.modelData.image; anchors.centerIn: parent; name: root.iconFor(sr.modelData) }
                     CoverArt {
                         visible: !!sr.modelData.image
                         anchors.fill: parent
@@ -127,7 +127,7 @@ LoomPopup {
                     anchors.right: parent.right; anchors.rightMargin: Style.spacingM
                     anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: sr.modelData.title || "" }
-                    LineText { width: parent.width; visible: text !== ""; text: sr.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { width: parent.width; visible: text !== ""; text: sr.modelData.subtitle || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
                 StateLayer { id: rowMouse; cornerRadius: Style.cornerRadiusM; anchors.fill: parent; onClicked: root.pick(sr.modelData) }
             }
@@ -135,7 +135,7 @@ LoomPopup {
         Item {
             visible: root.typed !== ""
             width: parent.width; height: 48
-            LineText { anchors.centerIn: parent; text: "See all results"; color: Theme.primary; font.weight: Style.fontWeightMedium }
+            LineText { anchors.centerIn: parent; text: "See all results"; color: Style.primary; font.weight: Style.fontWeightMedium }
             StateLayer { id: allMouse; cornerRadius: Style.cornerRadiusM; anchors.fill: parent; onClicked: root.submit() }
         }
     }

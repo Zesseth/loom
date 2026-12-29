@@ -58,7 +58,7 @@ Column {
     component Card: Rectangle {
         width: Math.min(root.width, 420)
         radius: Style.cornerRadiusL
-        color: Theme.inverseSurface
+        color: Style.inverseSurface
         anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
     }
 
@@ -76,12 +76,12 @@ Column {
                     width: parent.width - 32
                     textFormat: Text.StyledText
                     text: "Skipped <b>" + ((root.skipped && (root.skipped.workTitle || root.skipped.title)) || "") + "</b>. Tell us why:"
-                    color: Theme.inverseOnSurface
+                    color: Style.inverseOnSurface
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
                     anchors.verticalCenter: parent.verticalCenter
                 }
-                LoomIconButton { iconName: "close"; buttonSize: 32; iconColor: Theme.inverseOnSurface; tooltipText: "Dismiss"; onClicked: { feedbackTimer.stop(); root.skipped = null; } }
+                LoomIconButton { iconName: "close"; buttonSize: 32; iconColor: Style.inverseOnSurface; tooltipText: "Dismiss"; onClicked: { feedbackTimer.stop(); root.skipped = null; } }
             }
             Repeater {
                 model: root.more ? [["Not related", "bad_for_seed"], ["Bad for radio", "bad_for_radio"], ["Holiday music", "holiday"]]
@@ -107,20 +107,20 @@ Column {
             anchors.fill: parent
             anchors.margins: Style.spacingM
             spacing: Style.spacingM
-            DIcon { size: Style.iconSize; name: "queue_music"; color: Theme.inverseOnSurface; anchors.verticalCenter: parent.verticalCenter }
+            DIcon { size: Style.iconSize; name: "queue_music"; color: Style.inverseOnSurface; anchors.verticalCenter: parent.verticalCenter }
             Column {
                 width: parent.width - 24 - 40 - Style.spacingM * 2
                 anchors.verticalCenter: parent.verticalCenter
-                LineText { text: "ADDED TO QUEUE"; color: Theme.inverseOnSurface; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
-                LineText { width: parent.width; text: root.added; color: Theme.inverseOnSurface }
+                LineText { text: "ADDED TO QUEUE"; color: Style.inverseOnSurface; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
+                LineText { width: parent.width; text: root.added; color: Style.inverseOnSurface }
             }
-            LoomIconButton { iconName: "arrow_forward"; iconColor: Theme.inverseOnSurface; tooltipText: "Queue"; anchors.verticalCenter: parent.verticalCenter; onClicked: { root.added = ""; root.openQueue(); } }
+            LoomIconButton { iconName: "arrow_forward"; iconColor: Style.inverseOnSurface; tooltipText: "Queue"; anchors.verticalCenter: parent.verticalCenter; onClicked: { root.added = ""; root.openQueue(); } }
         }
     }
     Card {
         visible: root.showBar
         height: 64
-        color: Theme.surfaceContainerHighest
+        color: Style.chipSurface
         Row {
             anchors.fill: parent
             anchors.margins: Style.spacingS
@@ -129,9 +129,9 @@ Column {
             Column {
                 width: parent.width - 48 - 32 * 3 - Style.spacingM * 4
                 anchors.verticalCenter: parent.verticalCenter
-                LineText { text: "Coming up in " + root.secondsLeft + " seconds"; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
+                LineText { text: "Coming up in " + root.secondsLeft + " seconds"; color: Style.primary; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
                 LineText { width: parent.width; text: root.item ? (root.item.workTitle || root.item.title) : ""; font.weight: Style.fontWeightBold }
-                LineText { width: parent.width; text: root.item ? root.item.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { width: parent.width; text: root.item ? root.item.artist || "" : ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             }
             LoomIconButton { iconName: "thumb_up"; buttonSize: 32; tooltipText: "Add to queue"; anchors.verticalCenter: parent.verticalCenter; onClicked: { const t = root.item.workTitle || root.item.title; Roon.muse("radioAddToQueue", { id: root.item.id }); root.addedToQueue(t); } }
             LoomIconButton { iconName: "thumb_down"; buttonSize: 32; tooltipText: "Pick another"; anchors.verticalCenter: parent.verticalCenter; onClicked: { const it = root.item; Roon.muse("radioPickAnother", { id: it.id }); root.thumbDown(it); } }
@@ -142,7 +142,7 @@ Column {
     Card {
         visible: root.showBar && (root.popups.count || 0) >= 3 && !root.popups.hideDisablePopup
         height: disCol.implicitHeight + Style.spacingM * 2
-        color: Theme.surfaceContainerHighest
+        color: Style.chipSurface
         Column {
             id: disCol
             anchors.fill: parent
@@ -153,8 +153,8 @@ Column {
                 LineText { width: parent.width - 32; text: "Disable Roon Radio notifications? You can turn them back on in Settings > Setup."; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
                 LoomIconButton { iconName: "close"; buttonSize: 32; tooltipText: "Dismiss"; onClicked: root.setPopups({ hideDisablePopup: true }) }
             }
-            LinkText { text: "Disable Roon Radio notifications"; color: Theme.primary; onActivated: root.setPopups({ hideRadioPopup: true }) }
-            LinkText { text: "Keep notifications enabled"; color: Theme.primary; onActivated: root.setPopups({ hideDisablePopup: true }) }
+            LinkText { text: "Disable Roon Radio notifications"; color: Style.primary; onActivated: root.setPopups({ hideRadioPopup: true }) }
+            LinkText { text: "Keep notifications enabled"; color: Style.primary; onActivated: root.setPopups({ hideDisablePopup: true }) }
         }
     }
 }

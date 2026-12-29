@@ -6,7 +6,7 @@ import qs.DCommon.Common
 
 // Album page: Roon's content (play, radio, library actions, tracks with per-track
 // actions) in an M3E hero card plus an expressive segmented track list.
-Flickable {
+DFlickable {
     id: root
     readonly property var album: Roon.album
     // The format alone (albumRow's formatName; the grid's format line follows the album-display prefs).
@@ -132,9 +132,6 @@ Flickable {
 
     contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
-    SmoothWheel {}
 
     Column {
         id: col
@@ -154,7 +151,7 @@ Flickable {
                 horizontalAlignment: Text.AlignHCenter
                 text: root.album.statusText || (root.album.status === "Deleted" ? "This album has been deleted." : "")
                 font.pixelSize: Style.fontSizeLarge
-                color: root.album.status === "InProgress" ? Theme.onSurfaceVariant : Theme.error
+                color: root.album.status === "InProgress" ? Style.onSurfaceVariant : Style.error
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
             }
@@ -169,7 +166,7 @@ Flickable {
             height: Ui.compact ? cover.height + Style.spacingL * 3 + heroText.height
                                : Math.max(cover.height, heroText.height) + Style.spacingL * 2
             radius: Style.cornerRadiusXL
-            color: Theme.surfaceContainerLow
+            color: Style.cardSurface
 
             CoverArt {
                 id: cover
@@ -205,7 +202,7 @@ Flickable {
                     width: parent.width
                     visible: text !== ""
                     text: root.album.date || ""
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                 }
                 LineText {
                     id: albumTitle
@@ -226,32 +223,32 @@ Flickable {
                 Row {
                     spacing: Style.spacingM
                     visible: root.album.identified === false || !!root.album.isDuplicate
-                    LinkText { visible: root.album.identified === false; text: "Unidentified"; color: Theme.error; onActivated: Ui.editRequested("album", root.album.oid || "") }
-                    LineText { visible: !!root.album.isDuplicate; text: "Duplicate"; color: Theme.onSurfaceVariant }
+                    LinkText { visible: root.album.identified === false; text: "Unidentified"; color: Style.error; onActivated: Ui.editRequested("album", root.album.oid || "") }
+                    LineText { visible: !!root.album.isDuplicate; text: "Duplicate"; color: Style.onSurfaceVariant }
                 }
                 // "N Images" (the gallery) and "1 PDF" / "N PDFs" (the document picker).
                 Row {
                     spacing: Style.spacingL
                     visible: root.album.available !== false && ((root.album.imageCount || 0) > 0 || (root.album.documents || []).length > 0)
-                    LinkText { visible: (root.album.imageCount || 0) > 0; text: root.album.imageCount === 1 ? "1 Image" : (root.album.imageCount || 0) + " Images"; color: Theme.primary; onActivated: root.showImages() }
-                    LinkText { readonly property int n: (root.album.documents || []).length; visible: n > 0; text: n === 1 ? "1 PDF" : n + " PDFs"; color: Theme.primary; onActivated: albumDocs.openWith(root.album.documents) }
+                    LinkText { visible: (root.album.imageCount || 0) > 0; text: root.album.imageCount === 1 ? "1 Image" : (root.album.imageCount || 0) + " Images"; color: Style.primary; onActivated: root.showImages() }
+                    LinkText { readonly property int n: (root.album.documents || []).length; visible: n > 0; text: n === 1 ? "1 PDF" : n + " PDFs"; color: Style.primary; onActivated: albumDocs.openWith(root.album.documents) }
                 }
                 // The album artist(s), each a link to their page.
                 CreditLine {
                     width: parent.width
                     people: (root.album.artists || []).slice(0, 3)
                     fontSize: Style.fontSizeXLarge
-                    nameColor: Theme.onSurfaceVariant
+                    nameColor: Style.onSurfaceVariant
                     onOpenArtist: key => root.openArtist(key)
                 }
                 // More than three: Roon's artist chooser (album_performers_menu).
                 LinkText {
                     visible: (root.album.artists || []).length > 3
                     text: "+ " + ((root.album.artists || []).length - 3) + " more"
-                    color: Theme.primary
+                    color: Style.primary
                     onActivated: performersMenu.open()
                 }
-                LineText { width: parent.width; visible: !(root.album.artists || []).length; text: root.album.artist || ""; font.pixelSize: Style.fontSizeXLarge; color: Theme.primary }
+                LineText { width: parent.width; visible: !(root.album.artists || []).length; text: root.album.artist || ""; font.pixelSize: Style.fontSizeXLarge; color: Style.primary }
                 // The album type is a plain label (it does nothing), then the genres as chips
                 // (each opens its genre page): only things you can press look like chips.
                 Flow {
@@ -264,7 +261,7 @@ Flickable {
                         height: 32
                         text: root.album.typeName || ""
                         font.weight: Style.fontWeightMedium
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                         rightPadding: (root.album.genres || []).length ? Style.spacingXS : 0
                     }
                     LineText {
@@ -272,17 +269,17 @@ Flickable {
                         height: 32
                         text: "Hidden"
                         font.weight: Style.fontWeightMedium
-                        color: Theme.error
+                        color: Style.error
                         rightPadding: Style.spacingXS
                     }
                     Repeater {
                         model: root.album.genres || []
-                        delegate: DChip { required property string modelData; text: modelData; onClicked: root.openGenre(modelData) }
+                        delegate: LoomChip { required property string modelData; text: modelData; onClicked: root.openGenre(modelData) }
                     }
                     // The album's tags (album.tags [{key, oid, name}]): each opens its tag page.
                     Repeater {
                         model: root.album.tags || []
-                        delegate: DChip { required property var modelData; text: modelData.name || ""; onClicked: Window.window.openTag(modelData.key) }
+                        delegate: LoomChip { required property var modelData; text: modelData.name || ""; onClicked: Window.window.openTag(modelData.key) }
                     }
                 }
                 // Roon's "Rating" (this profile's, half stars) and the album Pick.
@@ -290,7 +287,7 @@ Flickable {
                     width: parent.width
                     spacing: Style.spacingM
                     visible: !!root.album.oid
-                    LineText { height: stars.height; verticalAlignment: Text.AlignVCenter; text: "Rating"; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant }
+                    LineText { height: stars.height; verticalAlignment: Text.AlignVCenter; text: "Rating"; font.weight: Style.fontWeightMedium; color: Style.onSurfaceVariant }
                     // The stars (hers, else the editorial one) open Roon's rating menu (menu_albumdetails_rating).
                     StarRating {
                         id: stars
@@ -303,7 +300,7 @@ Flickable {
                         variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Clear"
                         onClicked: Roon.muse("albumRating", { oid: root.album.oid, clear: true })
                     }
-                    DChip {
+                    LoomChip {
                         text: "Pick"
                         iconName: "workspace_premium"
                         selected: !!root.album.isPick
@@ -391,7 +388,7 @@ Flickable {
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         LineText { text: root.album.title || ""; font.weight: Style.fontWeightMedium }
-                        LineText { text: modelData.text || ""; color: Theme.primary }
+                        LineText { text: modelData.text || ""; color: Style.primary }
                     }
                 }
             }
@@ -436,7 +433,7 @@ Flickable {
             dialogWidth: 460
             onClosed: Roon.muse("discVersionsClear")
             DLoadingIndicator { visible: !!discVersions.dv.loading; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
-            LineText { visible: discVersions.dv.status === "notfound"; text: "This album was not found."; color: Theme.error }
+            LineText { visible: discVersions.dv.status === "notfound"; text: "This album was not found."; color: Style.error }
             Repeater {
                 model: discVersions.dv.rows || []
                 delegate: ListRow {
@@ -451,7 +448,7 @@ Flickable {
                         LineText {
                             width: parent.width
                             text: [modelData.tracksText || "", modelData.formatText || modelData.format || "", modelData.isLocal ? "Library" : "", modelData.onTidal ? "TIDAL" : "", modelData.onQobuz ? "Qobuz" : "", modelData.onKkbox ? "KKBOX" : ""].filter(x => !!x).join(" · ")
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                             font.pixelSize: Style.fontSizeSmall
                         }
                     }
@@ -481,7 +478,7 @@ Flickable {
                 spacing: Style.spacingS
                 Repeater {
                     model: parent.parent.mentions
-                    delegate: DChip {
+                    delegate: LoomChip {
                         required property var modelData
                         iconName: modelData.kind === "album" ? "album" : "person"
                         text: modelData.name
@@ -513,7 +510,7 @@ Flickable {
                             anchors.centerIn: parent
                             text: tab.modelData.text
                             font.weight: Style.fontWeightMedium
-                            color: tab.on ? Theme.primary : Theme.onSurfaceVariant
+                            color: tab.on ? Style.primary : Style.onSurfaceVariant
                         }
                         Rectangle {
                             anchors.bottom: parent.bottom
@@ -521,14 +518,14 @@ Flickable {
                             width: label.implicitWidth
                             height: 3
                             topLeftRadius: 3; topRightRadius: 3
-                            color: Theme.primary
+                            color: Style.primary
                             visible: tab.on
                         }
                         StateLayer { id: ta; cornerRadius: 0; anchors.fill: parent; onClicked: root.tab = tab.modelData.id }
                     }
                 }
             }
-            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.outlineVariant }
+            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Style.outlineVariant }
         }
 
         // Versions: library copies first, then streaming ones (Roon's VERSIONS tab). Library rows
@@ -546,7 +543,7 @@ Flickable {
                 LineText {
                     width: parent.width
                     text: "Groups multiple versions of the same album so they appear as a single cover in Loom. You can still access every version of the album by clicking Other versions of this album."
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     font.pixelSize: Style.fontSizeSmall
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
@@ -580,7 +577,7 @@ Flickable {
                         text: vgroup.modelData.label + " · " + vgroup.rows.length
                         topPadding: Style.spacingM; bottomPadding: Style.spacingXS
                         font.weight: Style.fontWeightMedium
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                     }
                     Repeater {
                         model: vgroup.rows
@@ -617,17 +614,17 @@ Flickable {
                                     width: parent.width
                                     spacing: Style.spacingXS
                                     // Round 3: `primary` marks the version of the group that is not a duplicate of another (inferred by loomd).
-                                    DIcon { visible: !!vrow.modelData.primary; anchors.verticalCenter: parent.verticalCenter; name: "star"; size: Style.iconSizeSmall; filled: true; color: Theme.primary }
+                                    DIcon { visible: !!vrow.modelData.primary; anchors.verticalCenter: parent.verticalCenter; name: "star"; size: Style.iconSizeSmall; filled: true; color: Style.primary }
                                     LineText { width: parent.width - (vrow.modelData.primary ? Style.iconSizeSmall + Style.spacingXS : 0); text: vrow.modelData.title; font.weight: Style.fontWeightMedium; elide: Text.ElideRight }
                                 }
-                                LineText { width: parent.width; text: [vrow.modelData.artist || "", vrow.modelData.primary ? "Primary version" : "", vrow.modelData.grouped ? "Grouped" : ""].filter(x => x !== "").join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                                LineText { visible: Ui.compact && text !== ""; width: parent.width; text: vrow.statusText; color: vrow.modelData.current ? Theme.primary : Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                                LineText { width: parent.width; text: [vrow.modelData.artist || "", vrow.modelData.primary ? "Primary version" : "", vrow.modelData.grouped ? "Grouped" : ""].filter(x => x !== "").join(" · "); color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                                LineText { visible: Ui.compact && text !== ""; width: parent.width; text: vrow.statusText; color: vrow.modelData.current ? Style.primary : Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                                 LineText {
                                     visible: Ui.compact && text !== ""
                                     width: parent.width
                                     wrapMode: Text.Wrap; maximumLineCount: 2
                                     text: [vrow.modelData.formatText || vrow.modelData.format || "", vrow.modelData.dynamicRange ? "Dynamic range " + vrow.modelData.dynamicRange : "", vrow.storageText].filter(x => x !== "").join(" · ")
-                                    color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
+                                    color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
                                 }
                                 LoomButton {
                                     visible: Ui.compact && !!vrow.modelData.canAddToLibrary
@@ -643,10 +640,10 @@ Flickable {
                                 anchors.rightMargin: Style.spacingS
                                 anchors.verticalCenter: parent.verticalCenter
                                 readonly property real cap: Math.max(120, vrow.width * 0.4)   // a long storage location elides instead of running under the cover
-                                LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; text: vrow.statusText; color: vrow.modelData.current ? Theme.primary : Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                                LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; text: vrow.modelData.formatText || vrow.modelData.format || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                                LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; visible: !!vrow.modelData.dynamicRange; text: "Dynamic range " + (vrow.modelData.dynamicRange || ""); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                                LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; visible: vrow.storageText !== ""; text: vrow.storageText; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                                LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; text: vrow.statusText; color: vrow.modelData.current ? Style.primary : Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                                LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; text: vrow.modelData.formatText || vrow.modelData.format || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                                LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; visible: !!vrow.modelData.dynamicRange; text: "Dynamic range " + (vrow.modelData.dynamicRange || ""); color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                                LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; visible: vrow.storageText !== ""; text: vrow.storageText; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                                 LoomButton {
                                     anchors.right: parent.right
                                     visible: !!vrow.modelData.canAddToLibrary
@@ -711,8 +708,8 @@ Flickable {
                 delegate: Row {
                     required property var modelData
                     spacing: Style.spacingL
-                    LineText { width: 100; text: modelData[0]; color: Theme.onSurfaceVariant }
-                    LinkText { text: modelData[1]; linkEnabled: modelData[0] === "Label"; color: linkEnabled ? Theme.primary : Theme.onSurface; onActivated: Window.window.openLabel((root.album.labels || [])[0].name || (root.album.labels || [])[0]) }
+                    LineText { width: 100; text: modelData[0]; color: Style.onSurfaceVariant }
+                    LinkText { text: modelData[1]; linkEnabled: modelData[0] === "Label"; color: linkEnabled ? Style.primary : Style.onSurface; onActivated: Window.window.openLabel((root.album.labels || [])[0].name || (root.album.labels || [])[0]) }
                 }
             }
         }
@@ -764,20 +761,20 @@ Flickable {
                             verticalAlignment: Text.AlignTop
                             horizontalAlignment: Text.AlignHCenter
                             text: person.modelData.role || ""
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                             font.pixelSize: Style.fontSizeSmall
                             wrapMode: Text.WordWrap
                             maximumLineCount: 2
                             lineHeightMode: Text.FixedHeight
                             lineHeight: roleMetrics.height
-                            FontMetrics { id: roleMetrics; font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeSmall }
+                            FontMetrics { id: roleMetrics; font.family: Style.fontFamily; font.pixelSize: Style.fontSizeSmall }
                         }
                         LineText {
                             id: countLink
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
                             text: person.modelData.trackCount === 1 ? "1 track" : person.modelData.trackCount + " tracks"
-                            color: Theme.primary
+                            color: Style.primary
                             font.pixelSize: Style.fontSizeSmall
                             font.underline: countArea.containsMouse
                             // Roon: the "N tracks" link filters the track list to that person.
@@ -809,15 +806,15 @@ Flickable {
             width: parent.width
             height: 120
             radius: Style.cornerRadiusXL
-            color: Theme.surfaceContainerLow
+            color: Style.cardSurface
             Column {
                 anchors.centerIn: parent
                 spacing: Style.spacingS
-                DIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "group"; size: Style.iconSizeLarge; color: Theme.onSurfaceVariant }
+                DIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "group"; size: Style.iconSizeLarge; color: Style.onSurfaceVariant }
                 LineText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.album.credited === undefined ? "Loading the credits…" : "Loom has no credits for this album."
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                 }
             }
         }
@@ -831,14 +828,14 @@ Flickable {
                 width: parent.width
                 spacing: Style.spacingS
                 bottomPadding: Style.spacingS
-                DChip {
+                LoomChip {
                     iconName: "favorite"
                     selected: root.onlyFavorites
                     onClicked: root.onlyFavorites = !root.onlyFavorites
                     Accessible.name: "Only favourites"
                 }
                 // A dropdown chip like the toolbar's other chips (Focus opens its menu the same way).
-                DChip {
+                LoomChip {
                     id: discChip
                     visible: !!root.album.multiDisc
                     iconName: "album"
@@ -856,13 +853,13 @@ Flickable {
                     }
                 }
                 FilterField { onChanged: t => root.trackFilter = t }
-                DChip {
+                LoomChip {
                     iconName: "checklist"
                     text: "Select"
                     selected: root.selecting
                     onClicked: trackSel.toggleMode()
                 }
-                DChip {
+                LoomChip {
                     id: focusChip
                     iconName: "filter_alt"
                     text: "Focus"
@@ -885,7 +882,7 @@ Flickable {
                         onTriggered: a => { const i = a.indexOf("\u0001"); root.creditFilter = { key: a.slice(0, i), name: a.slice(i + 1) }; }
                     }
                 }
-                DChip {
+                LoomChip {
                     visible: !!root.creditFilter
                     text: root.creditFilter ? root.creditFilter.name : ""
                     iconName: "badge"
@@ -899,13 +896,13 @@ Flickable {
             Row {
                 visible: !!root.creditFilter
                 spacing: Style.spacingL
-                LineText { text: root.creditFilter ? (root.shownTracks.length === 1 ? "1 track with " : root.shownTracks.length + " tracks with ") + root.creditFilter.name : ""; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                LinkText { text: "View complete album"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter; onActivated: root.creditFilter = null }
+                LineText { text: root.creditFilter ? (root.shownTracks.length === 1 ? "1 track with " : root.shownTracks.length + " tracks with ") + root.creditFilter.name : ""; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                LinkText { text: "View complete album"; color: Style.primary; anchors.verticalCenter: parent.verticalCenter; onActivated: root.creditFilter = null }
             }
             LineText {
                 visible: root.shownTracks.length === 0 && (root.album.tracks || []).length > 0
                 text: "No tracks match."
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 topPadding: Style.spacingM
             }
             Repeater {
@@ -961,7 +958,7 @@ Flickable {
                                     readonly property int sec: trackWrap.discMeta.lengthSeconds || 0
                                     text: [trackWrap.discMeta.date || "", tc ? (tc === 1 ? "1 song" : tc + " songs") + (sec > 0 ? " " + Ui.formatTime(sec) : "") : ""].filter(x => !!x).join(" · ")
                                     font.pixelSize: Style.fontSizeSmall
-                                    color: Theme.onSurfaceVariant
+                                    color: Style.onSurfaceVariant
                                 }
                             }
                             // A disc that is an album of its own: its other versions (dialog_disc_versions).
@@ -969,7 +966,7 @@ Flickable {
                                 visible: !!trackWrap.discMeta.memberAlbumKey
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "Other versions"
-                                color: Theme.primary
+                                color: Style.primary
                                 onActivated: { Roon.muse("discVersions", { disc: trackWrap.discNum, key: trackWrap.discMeta.memberAlbumKey }); discVersions.open(); }
                             }
                         }
@@ -1010,14 +1007,14 @@ Flickable {
                             id: lead
                             width: 32; height: 32
                             anchors.verticalCenter: parent.verticalCenter
-                            NowPlayingBars { anchors.centerIn: parent; visible: tr.nowPlaying && !root.selecting; color: Theme.onSecondaryContainer }
+                            NowPlayingBars { anchors.centerIn: parent; visible: tr.nowPlaying && !root.selecting; color: Style.onSecondaryContainer }
                             DIcon {
                                 anchors.centerIn: parent
                                 visible: !tr.nowPlaying && !root.selecting
                                 name: "play_circle"
                                 filled: true
                                 size: Style.iconSize
-                                color: Theme.primary
+                                color: Style.primary
                             }
                             DIcon {
                                 anchors.centerIn: parent
@@ -1025,7 +1022,7 @@ Flickable {
                                 name: tr.ticked ? "check_circle" : "radio_button_unchecked"
                                 filled: tr.ticked
                                 size: Style.iconSize
-                                color: tr.ticked ? Theme.primary : Theme.onSurfaceVariant
+                                color: tr.ticked ? Style.primary : Style.onSurfaceVariant
                             }
                         }
                         LineText {
@@ -1036,7 +1033,7 @@ Flickable {
                             anchors.verticalCenter: parent.verticalCenter
                             // Roon writes "disc - track" (1 - 1) when track numbers are on.
                             text: !Roon.showTrackNumbers || !tr.modelData.number ? "" : (tr.modelData.disc ? tr.modelData.disc + " - " : (root.album.discs > 1 ? "" : "1 - ")) + tr.modelData.number
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                             font.features: { "tnum": 1 }
                         }
                         Column {
@@ -1053,7 +1050,7 @@ Flickable {
                                 text: tr.modelData.format || ""
                                 font.pixelSize: Style.fontSizeSmall
                                 font.weight: Style.fontWeightMedium
-                                color: Theme.onSurfaceVariant
+                                color: Style.onSurfaceVariant
                             }
                             // Roon's credit lines (survey: docs/roon-ui-survey.md "Track credit lines").
                             CreditLine { width: parent.width; label: "Performed by"; people: root.credits(tr.modelData).performed; onOpenArtist: key => root.openArtist(key) }
@@ -1069,7 +1066,7 @@ Flickable {
                                 visible: text !== ""
                                 text: [tr.modelData.location || "", tr.modelData.performanceDate || "", root.album.mixedFormats && tr.modelData.format ? tr.modelData.format : "", tr.modelData.kbps ? tr.modelData.kbps + " kbps" : ""].filter(x => !!x).join(" · ")
                                 font.pixelSize: Style.fontSizeSmall
-                                color: Theme.onSurfaceVariant
+                                color: Style.onSurfaceVariant
                             }
                             CreditLine { width: parent.width; label: "Playlists:"; people: Roon.showPlaylistLinks ? (tr.modelData.playlists || []) : []; onOpenArtist: key => root.openPlaylist(key) }
                             TagChipLine { width: parent.width; tags: Roon.showTagLinks ? (tr.modelData.tags || []) : []; itemKind: "track"; itemOid: String(tr.modelData.oid || ""); onOpenTag: key => root.openTag(key) }
@@ -1094,8 +1091,8 @@ Flickable {
                                     id: recRow
                                     anchors.centerIn: parent
                                     spacing: 2
-                                    DIcon { name: parent.parent.libraryOnly ? "library_music" : "album"; size: Style.iconSizeSmall; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-                                    LineText { text: parent.parent.count; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter }
+                                    DIcon { name: parent.parent.libraryOnly ? "library_music" : "album"; size: Style.iconSizeSmall; color: Style.primary; anchors.verticalCenter: parent.verticalCenter }
+                                    LineText { text: parent.parent.count; color: Style.primary; font.pixelSize: Style.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter }
                                 }
                                 StateLayer {
                                     id: recMouse
@@ -1108,21 +1105,21 @@ Flickable {
                             }
                             DIcon {
                                 visible: !!tr.modelData.isPick
-                                name: "workspace_premium"; filled: true; size: Style.iconSizeSmall; color: Theme.tertiary
+                                name: "workspace_premium"; filled: true; size: Style.iconSizeSmall; color: Style.tertiary
                                 anchors.verticalCenter: parent.verticalCenter
                                 ToolTip.visible: pickTip.containsMouse; ToolTip.text: "Pick"
                                 MouseArea { id: pickTip; anchors.fill: parent; hoverEnabled: true }
                             }
                             DIcon {
                                 visible: !!tr.modelData.hidden
-                                name: "visibility_off"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant
+                                name: "visibility_off"; size: Style.iconSizeSmall; color: Style.onSurfaceVariant
                                 anchors.verticalCenter: parent.verticalCenter
                                 ToolTip.visible: hidTip.containsMouse; ToolTip.text: "Hidden"
                                 MouseArea { id: hidTip; anchors.fill: parent; hoverEnabled: true }
                             }
                             // M3 toggle icon button: outlined heart at rest, filled in primary when on.
                             LoomIconButton {
-                                iconColor: iconFilled ? Theme.primary : Theme.onSurfaceVariant
+                                iconColor: iconFilled ? Style.primary : Style.onSurfaceVariant
                                 iconName: "favorite"
                                 variant: "standard"
                                 iconFilled: !!tr.modelData.favorite
@@ -1137,17 +1134,17 @@ Flickable {
                                 horizontalAlignment: Text.AlignRight
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: Ui.formatTime(tr.modelData.length)
-                                color: Theme.onSurfaceVariant
+                                color: Style.onSurfaceVariant
                                 font.features: { "tnum": 1 }
                             }
                             Row {
                                 width: 44   // Roon shows ▶0 too, so the column never collapses
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 2
-                                DIcon { name: "play_arrow"; filled: true; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                                LineText { text: tr.modelData.plays || 0; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter; font.features: { "tnum": 1 } }
+                                DIcon { name: "play_arrow"; filled: true; size: Style.iconSizeSmall; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                                LineText { text: tr.modelData.plays || 0; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter; font.features: { "tnum": 1 } }
                                 MouseArea { id: playsHover; width: 44; height: parent.height; hoverEnabled: true; acceptedButtons: Qt.NoButton }
-                                Loader { active: playsHover.containsMouse && !!tr.modelData.lastPlayed; sourceComponent: Item { DTooltip { target: playsHover; text: "Last played " + tr.modelData.lastPlayed } } }
+                                Loader { active: playsHover.containsMouse && !!tr.modelData.lastPlayed; sourceComponent: Item { LoomTooltip { target: playsHover; text: "Last played " + tr.modelData.lastPlayed } } }
                             }
                         }
                         // Narrow rows: the credits button (Roon's menu_track_credits).
@@ -1243,7 +1240,7 @@ Flickable {
                 required property var modelData
                 text: modelData.name || ""
                 linkEnabled: !!modelData.key
-                color: linkEnabled ? Theme.primary : Theme.onSurface
+                color: linkEnabled ? Style.primary : Style.onSurface
                 onActivated: { performersMenu.close(); root.openArtist(modelData.key); }
             }
         }
@@ -1270,8 +1267,8 @@ Flickable {
                 width: lbl.implicitWidth + Style.spacingS * 2
                 height: 22
                 radius: 11
-                color: current ? Theme.secondaryContainer : Theme.withAlpha(Theme.surfaceContainerHigh, 0.9)
-                LineText { id: lbl; anchors.centerIn: parent; text: "Disc " + modelData; font.pixelSize: Style.fontSizeSmall; font.weight: parent.current ? Style.fontWeightBold : Theme.fontWeight }
+                color: current ? Style.secondaryContainer : Style.withAlpha(Style.chipSurface, 0.9)
+                LineText { id: lbl; anchors.centerIn: parent; text: "Disc " + modelData; font.pixelSize: Style.fontSizeSmall; font.weight: parent.current ? Style.fontWeightBold : Style.fontWeight }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (parent.head) root.contentY = Math.max(0, Math.min(root.contentHeight - root.height, parent.headY - Style.spacingS)) }
             }
         }
@@ -1283,7 +1280,7 @@ Flickable {
         function openFor(p) { person = p || ({}); open(); }
         heading: person.name || ""
         dialogWidth: 520
-        LineText { text: "Credited on " + (root.album.title || ""); color: Theme.onSurfaceVariant }
+        LineText { text: "Credited on " + (root.album.title || ""); color: Style.onSurfaceVariant }
         Repeater {
             model: (root.album.tracks || []).map((t, i) => Object.assign({ _i: i }, t)).filter(t => creditedOn.person.key && root.personIn(t, creditedOn.person.key))
             delegate: ListRow {
@@ -1294,13 +1291,13 @@ Flickable {
                 Row {
                     anchors.fill: parent
                     spacing: Style.spacingM
-                    LineText { width: 28; text: String(modelData.number || modelData._i + 1); color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { width: 28; text: String(modelData.number || modelData._i + 1); color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     Column {
                         width: parent.width - 28 - 60 - Style.spacingM * 2
                         anchors.verticalCenter: parent.verticalCenter
                         LineText { width: parent.width; text: modelData.title || ""; font.weight: Style.fontWeightMedium }
                     }
-                    LineText { width: 60; horizontalAlignment: Text.AlignRight; text: Ui.formatTime(modelData.length || 0); color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { width: 60; horizontalAlignment: Text.AlignRight; text: Ui.formatTime(modelData.length || 0); color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
         }
@@ -1311,9 +1308,9 @@ Flickable {
         id: ratingMenu
         heading: "Rating"
         dialogWidth: 340
-        LineText { text: "Editorial rating"; color: Theme.onSurfaceVariant }
+        LineText { text: "Editorial rating"; color: Style.onSurfaceVariant }
         StarRating { editable: false; value: root.album.rating !== undefined ? root.album.rating : -1 }
-        LineText { text: "Your rating"; color: Theme.onSurfaceVariant }
+        LineText { text: "Your rating"; color: Style.onSurfaceVariant }
         StarRating {
             value: root.album.profileRating !== undefined ? root.album.profileRating : -1
             onRated: n => Roon.muse("albumRating", n > 0 && n !== root.album.profileRating ? { oid: root.album.oid, stars: n } : { oid: root.album.oid, clear: true })

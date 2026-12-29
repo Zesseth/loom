@@ -2,10 +2,11 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // My Library > Folders, as Roon lays it out: FAVORITES (folders hearted on their page),
 // then FOLDERS, the storage roots, each with where it lives ("Core › / › Music").
-Flickable {
+DFlickable {
     id: root
     signal openFolder(string location, string path)
     readonly property real margin: Style.spacingXL
@@ -17,9 +18,6 @@ Flickable {
 
     contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
-    SmoothWheel {}
     Component.onCompleted: Roon.loadList("folders")
     // Opened before the Core's session was up (or it came back): ask again.
     readonly property string link: Roon.internalLink
@@ -31,7 +29,7 @@ Flickable {
         leftPadding: Style.spacingS
         font.pixelSize: Style.fontSizeLarge
         font.weight: Style.fontWeightMedium
-        color: Theme.primary
+        color: Style.primary
     }
     component FolderRow: ListRow {
         id: row
@@ -61,14 +59,14 @@ Flickable {
             anchors.rightMargin: Style.spacingL
             anchors.verticalCenter: parent.verticalCenter
             LineText { width: parent.width; text: row.modelData.title || ""; font.pixelSize: Style.fontSizeLarge }
-            LineText { width: parent.width; visible: text !== ""; text: row.modelData.subtitle || ""; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; visible: text !== ""; text: row.modelData.subtitle || ""; color: Style.onSurfaceVariant }
         }
         LineText {
             id: trailing
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: row.modelData.trailing || ""
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             font.features: { "tnum": 1 }
         }
     }
@@ -95,7 +93,7 @@ Flickable {
                 width: parent.width
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Click the favorite button on a folder to add it to your favorites"
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
             }

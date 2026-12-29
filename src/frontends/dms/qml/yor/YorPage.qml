@@ -24,7 +24,7 @@ Item {
     signal listenLater
 
     function s(px) { return Math.round(px * u); }
-    function f(px) { return Math.round(px * u * (card ? 1 : Theme.fontScale * Ui.textScale)); }
+    function f(px) { return Math.round(px * u * (card ? 1 : Style.fontScale * Ui.textScale)); }
     function pick(wide, narrow) { return tall ? narrow : wide; }
     readonly property bool known: !!kinds[page.kind]
     readonly property var kinds: ({
@@ -277,7 +277,7 @@ Item {
                             spacing: pg.s(2)
                             YorText { k: pg; width: parent.width; px: pg.pick(36, 22); display: true; tint: gcard.ink; value: gcard.modelData.name }
                             YorText { k: pg; width: parent.width; px: pg.pick(18, 14); strong: true; tint: gcard.ink; value: gcard.modelData.artist || "" }
-                            YorText { k: pg; width: parent.width; px: pg.pick(16, 13); tint: Theme.withAlpha(gcard.ink, 0.8); value: gcard.modelData.album || "" }
+                            YorText { k: pg; width: parent.width; px: pg.pick(16, 13); tint: Style.withAlpha(gcard.ink, 0.8); value: gcard.modelData.album || "" }
                         }
                         YorText { id: gs; k: pg; anchors.right: parent.right; anchors.rightMargin: pg.s(pg.pick(28, 16)); anchors.verticalCenter: parent.verticalCenter; px: pg.pick(72, 38); display: true; tint: gcard.ink; value: gcard.modelData.share + "%"; wrapMode: Text.NoWrap }
                     }
@@ -427,7 +427,7 @@ Item {
                                     bottomLeftRadius: topLeftRadius
                                     topRightRadius: last ? Math.min(end, width / 2) : pg.s(4)
                                     bottomRightRadius: topRightRadius
-                                    color: modelData.label === (pg.page.sources || [])[0] ? pg.c.accent : Qt.tint(pg.c.bg, Theme.withAlpha(pg.c.accent, 0.5))
+                                    color: modelData.label === (pg.page.sources || [])[0] ? pg.c.accent : Qt.tint(pg.c.bg, Style.withAlpha(pg.c.accent, 0.5))
                                 }
                             }
                         }
@@ -441,7 +441,7 @@ Item {
                                 id: key
                                 required property var modelData
                                 spacing: pg.s(8)
-                                Rectangle { width: pg.s(12); height: width; radius: width / 2; anchors.verticalCenter: parent.verticalCenter; color: key.modelData.label === (pg.page.sources || [])[0] ? pg.c.accent : Qt.tint(pg.c.bg, Theme.withAlpha(pg.c.accent, 0.5)) }
+                                Rectangle { width: pg.s(12); height: width; radius: width / 2; anchors.verticalCenter: parent.verticalCenter; color: key.modelData.label === (pg.page.sources || [])[0] ? pg.c.accent : Qt.tint(pg.c.bg, Style.withAlpha(pg.c.accent, 0.5)) }
                                 YorText { k: pg; px: pg.pick(16, 13); quiet: true; value: key.modelData.label + (bar.parts.length > 1 ? " " + key.modelData.share + "%" : "") }
                             }
                         }
@@ -550,7 +550,7 @@ Item {
                     onClicked: pg.savePlaylist()
                 }
             }
-            LineText { visible: !pg.card && text !== ""; width: parent.width; text: sp.play.state === "failed" ? sp.play.text || "" : ""; color: Theme.error; wrapMode: Text.Wrap; elide: Text.ElideNone }
+            LineText { visible: !pg.card && text !== ""; width: parent.width; text: sp.play.state === "failed" ? sp.play.text || "" : ""; color: Style.error; wrapMode: Text.Wrap; elide: Text.ElideNone }
             art: Row {
                 spacing: pg.s(32)
                 Repeater {

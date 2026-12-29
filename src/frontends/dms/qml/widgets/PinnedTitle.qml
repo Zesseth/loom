@@ -22,12 +22,12 @@ Rectangle {
     opacity: shown ? 1 : 0
     Behavior on y { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
     Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
-    color: Theme.surfaceContainer
+    color: Style.cardSurface
     Row {
         anchors.verticalCenter: parent.verticalCenter
         x: Style.spacingXL
         spacing: Style.spacingS
-        LineText { visible: root.overline !== ""; text: root.overline.toUpperCase(); font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+        LineText { visible: root.overline !== ""; text: root.overline.toUpperCase(); font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Style.primary; anchors.verticalCenter: parent.verticalCenter }
         LineText { text: root.title; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
     }
     NumberAnimation { id: up; target: root.flick; property: "contentY"; to: 0; duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.OutCubic }

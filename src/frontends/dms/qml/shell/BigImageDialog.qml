@@ -18,7 +18,7 @@ Popup {
     width: side
     height: side
     background: Item {}
-    Overlay.modal: Rectangle { color: Theme.withAlpha("#000000", 0.6) }
+    Overlay.modal: Rectangle { color: Style.withAlpha("#000000", 0.6) }
     contentItem: Item {
         CoverArt { anchors.fill: parent; radius: Style.cornerRadiusL; imageKey: root.imageKey; requestSize: 1200 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.close() }

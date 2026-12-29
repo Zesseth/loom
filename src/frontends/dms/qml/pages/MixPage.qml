@@ -8,7 +8,7 @@ import qs.DCommon.Common
 // the touchstones, "N tracks" and the length; the play buttons over the whole mix; "Save" (popup_save_mix:
 // "Rename playlist", Name, the folder, Save / Cancel); the tracks with Title / Artist / Album / Length.
 // Data: openMix {oid} -> prop `mix`, list:mixItems.
-Flickable {
+DFlickable {
     id: root
     property string oid: ""
     readonly property var mix: Roon.mix || ({})
@@ -16,9 +16,6 @@ Flickable {
     readonly property real margin: Style.spacingXL
     contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
-    SmoothWheel {}
     Component.onCompleted: if (oid && String(mix.oid || "") !== oid) Roon.muse("openMix", { oid: oid })
     function lengthText(s) {
         s = Math.round(s || 0);
@@ -44,7 +41,7 @@ Flickable {
             width: parent.width
             height: Ui.compact ? hc.height + head.height + Style.spacingL * 3 : Math.max(hc.height, head.height) + Style.spacingL * 2
             radius: Style.cornerRadiusXL
-            color: Theme.surfaceContainerLow
+            color: Style.cardSurface
             CoverArt {
                 id: hc
                 x: Style.spacingL; y: Style.spacingL
@@ -61,7 +58,7 @@ Flickable {
                 y: Ui.compact ? hc.y + hc.height + Style.spacingL : Style.spacingL + Math.max(0, hc.height - height)
                 width: parent.width - x - Style.spacingL
                 spacing: Style.spacingS
-                LineText { text: (root.mix.label || "Daily Mix").toUpperCase(); font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; font.letterSpacing: 1; color: Theme.primary }
+                LineText { text: (root.mix.label || "Daily Mix").toUpperCase(); font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; font.letterSpacing: 1; color: Style.primary }
                 LineText {
                     width: parent.width
                     text: root.mix.title || ""
@@ -74,12 +71,12 @@ Flickable {
                     width: parent.width
                     visible: text !== ""
                     text: typeof root.mix.touchstones === "string" ? root.mix.touchstones : Array.prototype.map.call(root.mix.touchstones || [], t => typeof t === "string" ? t : (t.name || "")).join(", ")
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     wrapMode: Text.WordWrap
                 }
                 LineText {
                     text: [root.mix.counts || (root.mix.trackCount === 1 ? "1 track" : (root.mix.trackCount || 0) + " tracks"), root.mix.lengthSeconds ? root.lengthText(root.mix.lengthSeconds) : ""].filter(x => !!x).join(" / ")
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                 }
                 Flow {
                     width: parent.width
@@ -104,7 +101,7 @@ Flickable {
             visible: !!root.mix.itemsError
             width: parent.width
             text: root.mix.itemsError || ""
-            color: Theme.error
+            color: Style.error
             wrapMode: Text.WordWrap
         }
         // Column labels and the tracks.
@@ -112,10 +109,10 @@ Flickable {
             visible: root.items.count > 0 && !Ui.compact
             width: parent.width
             leftPadding: Style.spacingL + 44 + Style.spacingM
-            LineText { width: (parent.width - 200) * 0.4; text: "Title"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-            LineText { width: (parent.width - 200) * 0.3; text: "Artist"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-            LineText { width: (parent.width - 200) * 0.3; text: "Album"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-            LineText { text: "Length"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { width: (parent.width - 200) * 0.4; text: "Title"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { width: (parent.width - 200) * 0.3; text: "Artist"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { width: (parent.width - 200) * 0.3; text: "Album"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { text: "Length"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         }
         Repeater {
             model: root.items
@@ -153,7 +150,7 @@ Flickable {
                         linkEnabled: !!mr.r.albumKey
                         onActivated: Window.window.openAlbum(mr.r.albumKey)
                     }
-                    LineText { width: 60; horizontalAlignment: Text.AlignRight; text: mr.r.trailing || (mr.r.length ? Ui.formatTime(mr.r.length) : ""); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { width: 60; horizontalAlignment: Text.AlignRight; text: mr.r.trailing || (mr.r.length ? Ui.formatTime(mr.r.length) : ""); color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
                 // Roon's "play from here": PlayMix from_index (a mixItems row's `index`).
                 LoomIconButton {
@@ -185,11 +182,11 @@ Flickable {
         property bool asked: false
         function begin() { nameField.text = root.mix.saveName || ("Daily Mix: " + (root.mix.subject || "")); folder = ""; folderName = "All playlists"; asked = false; open(); }
         LoomTextField { id: nameField; width: parent.width; labelText: "Name"; isError: saveDlg.asked && text.trim() === "" }
-        LineText { visible: saveDlg.asked && nameField.text.trim() === ""; text: "Enter a valid name"; color: Theme.error }
-        LineText { visible: !!root.mix.saveError; width: parent.width; text: root.mix.saveError || ""; color: Theme.error; wrapMode: Text.WordWrap }
+        LineText { visible: saveDlg.asked && nameField.text.trim() === ""; text: "Enter a valid name"; color: Style.error }
+        LineText { visible: !!root.mix.saveError; width: parent.width; text: root.mix.saveError || ""; color: Style.error; wrapMode: Text.WordWrap }
         Row {
             spacing: Style.spacingM
-            DIcon { size: Style.iconSize; name: "folder"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+            DIcon { size: Style.iconSize; name: "folder"; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             LineText { text: saveDlg.folderName; anchors.verticalCenter: parent.verticalCenter }
             LoomButton {
                 id: folderBtn

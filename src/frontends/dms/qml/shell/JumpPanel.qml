@@ -61,7 +61,7 @@ Rectangle {
     width: Math.min(360, (parent ? parent.width : 400) - Style.spacingXL * 2)
     height: col.height + Style.spacingL * 2
     radius: Style.cornerRadiusL
-    color: Theme.inverseSurface
+    color: Style.inverseSurface
     Column {
         id: col
         x: Style.spacingL; y: Style.spacingL
@@ -69,7 +69,7 @@ Rectangle {
         spacing: Style.spacingS
         Row {
             spacing: 2
-            LineText { text: root.text; font.pixelSize: Style.fontSizeXXLarge; font.weight: Style.fontWeightMedium; color: Theme.inverseOnSurface }
+            LineText { text: root.text; font.pixelSize: Style.fontSizeXXLarge; font.weight: Style.fontWeightMedium; color: Style.inverseOnSurface }
             Rectangle {
                 width: 2; height: Style.fontSizeXXLarge * 1.2
                 color: Theme.inversePrimary
@@ -94,12 +94,12 @@ Rectangle {
                     required property var modelData
                     width: Math.max(28, ch.implicitWidth + Style.spacingS * 2); height: 28
                     radius: Style.cornerRadiusXS
-                    color: Theme.withAlpha(Theme.inverseOnSurface, chArea.containsMouse ? 0.24 : 0.12)
-                    LineText { id: ch; anchors.centerIn: parent; text: String(modelData.char || "").toUpperCase(); color: Theme.inverseOnSurface }
+                    color: Style.withAlpha(Style.inverseOnSurface, chArea.containsMouse ? 0.24 : 0.12)
+                    LineText { id: ch; anchors.centerIn: parent; text: String(modelData.char || "").toUpperCase(); color: Style.inverseOnSurface }
                     MouseArea { id: chArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.type(String(modelData.char || "")) }
                 }
             }
-            LineText { visible: !!root.nav.empty; text: root.nav.empty || ""; color: Theme.inverseOnSurface; font.pixelSize: Style.fontSizeSmall }
+            LineText { visible: !!root.nav.empty; text: root.nav.empty || ""; color: Style.inverseOnSurface; font.pixelSize: Style.fontSizeSmall }
         }
     }
 }

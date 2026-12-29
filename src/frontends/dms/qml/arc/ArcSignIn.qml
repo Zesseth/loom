@@ -48,17 +48,17 @@ Popup {
     dim: false
     padding: 0
     closePolicy: Popup.NoAutoClose
-    background: Rectangle { color: Theme.surface }
+    background: Rectangle { color: Style.hostSurface }
 
     component Para: LineText {
         width: parent ? parent.width : 0
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
     component Title: Para {
-        color: Theme.onSurface
+        color: Style.onSurface
         font.family: Ui.displayFamily(text)
         font.weight: Ui.displayWeight(text)
         font.pixelSize: Style.fontSizeDisplay
@@ -70,16 +70,14 @@ Popup {
         width: parent ? parent.width : 0
         height: errorText.implicitHeight + Style.spacingM * 2
         radius: Style.cornerRadiusL
-        color: error ? Theme.errorContainer : Theme.secondaryContainer
-        LineText { id: errorText; x: Style.spacingL; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter; color: parent.error ? Theme.onErrorContainer : Theme.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        color: error ? Style.errorContainer : Style.secondaryContainer
+        LineText { id: errorText; x: Style.spacingL; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter; color: parent.error ? Style.onErrorContainer : Style.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     }
 
-    contentItem: Flickable {
+    contentItem: DFlickable {
         id: flick
         contentHeight: Math.max(height, body.height + (Style.spacingXL + Style.spacingS) * 2)
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Column {
@@ -103,8 +101,8 @@ Popup {
                 visible: scr.step === "login"
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 96; height: 96; radius: 48
-                color: Theme.primaryContainer
-                DIcon { anchors.centerIn: parent; name: "headphones"; size: 48; color: Theme.onPrimaryContainer }
+                color: Style.primaryContainer
+                DIcon { anchors.centerIn: parent; name: "headphones"; size: 48; color: Style.onPrimaryContainer }
             }
             Title { visible: scr.step === "login"; text: "Sign in to your Roon account" }
             Para {
@@ -116,11 +114,11 @@ Popup {
                 visible: scr.step === "login" && scr.keysPending && !scr.keysFromConfig && !scr.keysStopped
                 width: parent.width
                 spacing: Style.spacingM
-                Para { text: "Getting Loom ARC ready…"; color: Theme.onSurface; font.weight: Style.fontWeightMedium }
+                Para { text: "Getting Loom ARC ready…"; color: Style.onSurface; font.weight: Style.fontWeightMedium }
                 Rectangle {
                     width: parent.width; height: 4; radius: 2
-                    color: Theme.surfaceContainerHighest
-                    Rectangle { height: parent.height; radius: 2; color: Theme.primary; width: parent.width * Math.min(1, (scr.keys.received || 0) / Math.max(1, scr.keys.total || 0)) }
+                    color: Style.chipSurface
+                    Rectangle { height: parent.height; radius: 2; color: Style.primary; width: parent.width * Math.min(1, (scr.keys.received || 0) / Math.max(1, scr.keys.total || 0)) }
                 }
                 Para {
                     function mb(n) { return (Number(n || 0) / 1e6).toFixed(1); }
@@ -160,7 +158,7 @@ Popup {
                 spacing: Style.spacingM
                 DLoadingIndicator { visible: scr.state_ === "loggingIn"; running: visible && scr.opened; anchors.horizontalCenter: parent.horizontalCenter }
                 Para {
-                    color: Theme.onSurface
+                    color: Style.onSurface
                     text: scr.state_ !== "loggingIn" ? "Finish signing in in your browser. Loom ARC continues by itself."
                         : scr.keys.state === "resolving" ? "Signing in and checking the app's keys with Roon…" : "Signing in…"
                 }
@@ -171,7 +169,7 @@ Popup {
                     width: parent.width
                     height: Math.min(120, addressText.implicitHeight + Style.spacingM * 2)
                     radius: Style.cornerRadiusS
-                    color: Theme.surfaceContainerHighest
+                    color: Style.chipSurface
                     clip: true
                     TextEdit {
                         id: addressText
@@ -181,10 +179,10 @@ Popup {
                         selectByMouse: true
                         wrapMode: TextEdit.WrapAnywhere
                         text: ArcApi.loginUrl
-                        color: Theme.onSurface
-                        selectionColor: Theme.primary
-                        selectedTextColor: Theme.onPrimary
-                        font.family: Theme.fontFamily
+                        color: Style.onSurface
+                        selectionColor: Style.primary
+                        selectedTextColor: Style.onPrimary
+                        font.family: Style.fontFamily
                         font.pixelSize: Style.fontSizeSmall
                     }
                 }
@@ -220,7 +218,7 @@ Popup {
                         title: modelData.name || ""
                         detail: [modelData.displayVersion || "", ok ? "Online and ready" : [modelData.accessStatus, modelData.loadStatus].filter(t => !!t).join(", ")].filter(t => t !== "").join(" · ")
                         onClicked: { scr.profileAsked = true; Roon.chooseCore(modelData.coreId); }
-                        trailing: DIcon { size: Style.iconSize; name: "chevron_right"; color: Theme.onSurfaceVariant }
+                        trailing: DIcon { size: Style.iconSize; name: "chevron_right"; color: Style.onSurfaceVariant }
                     }
                 }
             }
@@ -238,7 +236,7 @@ Popup {
                 visible: scr.step === "core"
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Style.spacingS
-                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Signed in as " + (scr.session.email || ""); color: Theme.onSurfaceVariant }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Signed in as " + (scr.session.email || ""); color: Style.onSurfaceVariant }
                 LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Sign out"; onClicked: ArcApi.call("logout") }
             }
 

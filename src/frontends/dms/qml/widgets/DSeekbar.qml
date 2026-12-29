@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Playback position like DMS's media seekbar (Widgets/DSeekbar.qml): a thin line,
 // wavy while playing (M3 wavy progress via DMS's wave_progress shader), flat when
@@ -54,15 +55,15 @@ Item {
             }
         }
     }
-    WaveCanvas { visible: root.hasWave; barColor: Theme.withAlpha(Theme.onSurfaceVariant, 0.40) }
+    WaveCanvas { visible: root.hasWave; barColor: Style.withAlpha(Style.onSurfaceVariant, 0.40) }
     Item {
         visible: root.hasWave
         width: root.ratio * root.width
         height: root.height
         clip: true
-        WaveCanvas { barColor: Theme.primary }
+        WaveCanvas { barColor: Style.primary }
     }
-    Rectangle { visible: root.hasWave; x: Math.max(0, root.ratio * root.width - 1); width: 2; height: root.height; radius: 1; color: Theme.primary }
+    Rectangle { visible: root.hasWave; x: Math.max(0, root.ratio * root.width - 1); width: 2; height: root.height; radius: 1; color: Style.primary }
 
     ShaderEffect {
         visible: !root.hasWave
@@ -77,10 +78,10 @@ Item {
         readonly property real wavelengthPx: 20
         readonly property real lineWidthPx: 2
         readonly property real showActual: 0
-        readonly property color fillColor: Theme.primary
-        readonly property color trackColor: Theme.withAlpha(Theme.surfaceVariant, 0.40)
-        readonly property color playheadColor: Theme.primary
-        readonly property color actualColor: Theme.withAlpha(Theme.onSurface, 0.38)
+        readonly property color fillColor: Style.primary
+        readonly property color trackColor: Style.withAlpha(Style.surfaceVariant, 0.40)
+        readonly property color playheadColor: Style.primary
+        readonly property color actualColor: Style.withAlpha(Style.onSurface, 0.38)
         fragmentShader: "qrc:/loom/shaders/wave_progress.frag.qsb"
     }
     FrameAnimation {

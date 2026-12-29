@@ -103,7 +103,7 @@ Item {
         return !((f.column === "inspector") && (f.id === "duplicates" || f.id === "hidden"));
     }
 
-    GridView {
+    DGridView {
         id: grid
         currentIndex: -1   // no current row: new rows would take the focus from the header's search field (see TablePage)
         HeaderFocus { view: grid }
@@ -118,9 +118,6 @@ Item {
         cellHeight: cellWidth - gap + 72
         clip: true
         model: Roon.albums
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        SmoothWheel {}
         // The header (toolbar, chips, Focus panel) changes height; GridView would hold the first
         // cover still and push the header up. Keep the top in view unless the user scrolled away.
         // "At the top" is read when the header changes, from where the view sits against the old header (the view

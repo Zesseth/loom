@@ -83,14 +83,11 @@ Item {
         ].filter(s => s.rows.length > 0);
     }
 
-    Flickable {
+    DFlickable {
         id: flick
         anchors.fill: parent
         contentHeight: body.height + (Style.spacingXL + Style.spacingS)
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        SmoothWheel {}
 
         Column {
             id: body
@@ -107,10 +104,10 @@ Item {
                     id: badge
                     width: Ui.compact ? 96 : 160; height: width
                     radius: Style.cornerRadiusXL
-                    color: Theme.secondaryContainer
+                    color: Style.secondaryContainer
                     clip: true
                     readonly property var samples: root.info.sampleImages || []
-                    DIcon { visible: badge.samples.length === 0; anchors.centerIn: parent; name: root.info.smart ? "auto_awesome" : "sell"; size: 72; color: Theme.onSecondaryContainer }
+                    DIcon { visible: badge.samples.length === 0; anchors.centerIn: parent; name: root.info.smart ? "auto_awesome" : "sell"; size: 72; color: Style.onSecondaryContainer }
                     // Roon's header mosaic: up to four covers of what the tag holds.
                     Grid {
                         visible: badge.samples.length > 0
@@ -268,7 +265,7 @@ Item {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             text: section.modelData.rows.length
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                             font.features: { "tnum": 1 }
                         }
                     }
@@ -351,13 +348,13 @@ Item {
                                         visible: !(row.kind === "track" || row.kind === "playlist")
                                         width: 44; height: 44
                                         radius: Style.cornerRadiusS
-                                        color: Theme.secondaryContainer
+                                        color: Style.secondaryContainer
                                         anchors.verticalCenter: parent.verticalCenter
                                         DIcon {
                                             size: Style.iconSize
                                             anchors.centerIn: parent
                                             name: row.kind === "genre" ? "category" : row.kind === "work" ? "library_music" : "sell"
-                                            color: Theme.onSecondaryContainer
+                                            color: Style.onSecondaryContainer
                                         }
                                     }
                                     Column {
@@ -368,7 +365,7 @@ Item {
                                             width: parent.width
                                             visible: text !== ""
                                             text: [row.modelData.subtitle || "", row.modelData.detail || ""].filter(s => s !== "").join(" · ")
-                                            color: Theme.onSurfaceVariant
+                                            color: Style.onSurfaceVariant
                                         }
                                     }
                                 }
@@ -380,7 +377,7 @@ Item {
                                     LineText {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: row.modelData.trailing || ""
-                                        color: Theme.onSurfaceVariant
+                                        color: Style.onSurfaceVariant
                                         font.features: { "tnum": 1 }
                                     }
                                     LoomIconButton {

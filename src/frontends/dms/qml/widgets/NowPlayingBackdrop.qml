@@ -113,16 +113,16 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.clean && !Theme.isLight ? Theme.withAlpha("#000000", 0.9)
-             : Theme.withAlpha(Theme.surface, (root.photoKey !== "" ? (Theme.isLight ? 0.4 : 0.55) : (Theme.isLight ? 0.55 : 0.6))
+        color: root.clean && !Style.isLightMode ? Style.withAlpha("#000000", 0.9)
+             : Style.withAlpha(Style.surface, (root.photoKey !== "" ? (Style.isLightMode ? 0.4 : 0.55) : (Style.isLightMode ? 0.55 : 0.6))
                                               + (root.textPage ? 0.18 : 0) + (root.channel ? 0.1 : 0))
     }
     Rectangle {
         anchors.fill: parent
         radius: root.radius
         gradient: Gradient {
-            GradientStop { position: 0.45; color: Theme.withAlpha(Theme.surface, 0) }
-            GradientStop { position: 1.0; color: Theme.withAlpha(Theme.surface, 0.85) }
+            GradientStop { position: 0.45; color: Style.withAlpha(Style.surface, 0) }
+            GradientStop { position: 1.0; color: Style.withAlpha(Style.surface, 0.85) }
         }
     }
 

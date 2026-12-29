@@ -32,7 +32,7 @@ Rectangle {
     }
     function formatMarkdown(t) {
         // Headings stay (formatEditorialHtml keeps # lines as headings); Roon's [[id|name]] links become links.
-        return Ui.formatEditorialHtml(String(t).replace(/\[\[(\d+)\|([^\]]+)\]\]/g, "[$2]($1)"), Theme.primary);
+        return Ui.formatEditorialHtml(String(t).replace(/\[\[(\d+)\|([^\]]+)\]\]/g, "[$2]($1)"), Style.primary);
     }
     readonly property var shown: texts.length ? texts[Math.min(current, texts.length - 1)] : null
     // Collapsed, Roon shows the article's first paragraph (never a heading or the start of a
@@ -53,7 +53,7 @@ Rectangle {
     visible: filled
     height: row.height + Style.spacingL * 2
     radius: Style.cornerRadiusXL
-    color: Theme.surfaceContainerLow
+    color: Style.cardSurface
     Behavior on height { NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
 
     Row {
@@ -71,7 +71,7 @@ Rectangle {
             readonly property real gap: factCol.visible ? factCol.height - clipBox.height - srcRow.height - spacing
                                                          + (srcRow.height - Math.ceil(factLine.height)) / 2
                                                          - (sources.visible ? sources.height + spacing : 0) : 0
-            FontMetrics { id: factLine; font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeSmall }
+            FontMetrics { id: factLine; font.family: Style.fontFamily; font.pixelSize: Style.fontSizeSmall }
             // Markdown ignores maximumLineCount: clip the first paragraph to three lines with a fade.
             Item {
                 id: clipBox
@@ -104,8 +104,8 @@ Rectangle {
                     width: parent.width
                     height: 28
                     gradient: Gradient {
-                        GradientStop { position: 0; color: Theme.withAlpha(Theme.surfaceContainerLow, 0) }
-                        GradientStop { position: 1; color: Theme.surfaceContainerLow }
+                        GradientStop { position: 0; color: Style.withAlpha(Style.cardSurface, 0) }
+                        GradientStop { position: 1; color: Style.cardSurface }
                     }
                 }
             }
@@ -123,7 +123,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.shown ? "From " + root.shown.source + (root.shown.author ? " · " + root.shown.author : "") : ""
                     textFormat: Text.PlainText
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     font.pixelSize: Style.fontSizeSmall
                 }
                 LoomButton {
@@ -145,7 +145,7 @@ Rectangle {
                 spacing: Style.spacingXS
                 Repeater {
                     model: root.texts
-                    delegate: DChip {
+                    delegate: LoomChip {
                         required property var modelData
                         required property int index
                         text: modelData.source + (modelData.language ? " · " + modelData.language : "")
@@ -166,7 +166,7 @@ Rectangle {
                     required property var modelData
                     visible: !!modelData.value
                     spacing: Style.spacingM
-                    LineText { width: 104; text: modelData.label; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant }
+                    LineText { width: 104; text: modelData.label; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Style.onSurfaceVariant }
                     LineText { width: factCol.width - 104 - Style.spacingM; text: modelData.value; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap }
                 }
             }

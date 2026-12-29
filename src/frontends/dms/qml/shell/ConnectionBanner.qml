@@ -24,7 +24,7 @@ Rectangle {
     visible: show && Roon.internalLink !== "connected" && !Roon.coreVersionMismatch.active
     height: visible ? content.height + Style.spacingM * 2 : 0
     radius: Style.cornerRadiusL
-    color: Theme.surfaceContainerHigh
+    color: Style.chipSurface
 
     DIcon {
         id: icon
@@ -32,7 +32,7 @@ Rectangle {
         x: Style.spacingL
         y: Style.spacingM + 2
         name: root.timedOut ? "sentiment_dissatisfied" : "wifi_find"
-        color: root.timedOut ? Theme.error : Theme.primary
+        color: root.timedOut ? Style.error : Style.primary
     }
     Flow {
         id: content
@@ -53,7 +53,7 @@ Rectangle {
             LineText {
                 width: parent.width
                 font.pixelSize: Style.fontSizeSmall
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
                 text: !root.wasConnected ? "Roon Server is required to proceed. Make sure your Roon Server is powered on and connected to your network."

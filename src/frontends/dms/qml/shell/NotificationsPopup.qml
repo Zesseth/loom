@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // Roon's notifications popup (popup_notifications, topbar.broo:2001-2080): the Core's messages with a
 // `notification` template, newest first. "New" while a message is still Delivered; closing the popup
@@ -37,12 +38,11 @@ LoomPopup {
         spacing: Style.spacingM
         LineText { text: "Notifications"; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium }
         EmptyState { compact: true; visible: root.items.length === 0; width: root.width - Style.spacingL * 2; icon: "notifications"; text: "You have no notifications." }
-        Flickable {
+        DFlickable {
             width: root.width - Style.spacingL * 2
             height: Math.min(list.height, root.winH * 0.6)
             contentHeight: list.height
             clip: true
-            boundsBehavior: Flickable.StopAtBounds
             interactive: contentHeight > height
             Column {
                 id: list
@@ -57,7 +57,7 @@ LoomPopup {
                         width: list.width
                         height: cardCol.height + Style.spacingL * 2
                         radius: Style.cornerRadiusM
-                        color: Theme.surfaceContainerHigh
+                        color: Style.chipSurface
                         Column {
                             id: cardCol
                             x: Style.spacingL; y: Style.spacingL
@@ -66,8 +66,8 @@ LoomPopup {
                             Row {
                                 visible: card.modelData.status === "Delivered"
                                 spacing: Style.spacingXS
-                                Rectangle { width: 8; height: 8; radius: 4; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-                                LineText { text: "New"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.primary }
+                                Rectangle { width: 8; height: 8; radius: 4; color: Style.primary; anchors.verticalCenter: parent.verticalCenter }
+                                LineText { text: "New"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Style.primary }
                             }
                             LineText {
                                 width: parent.width
@@ -79,7 +79,7 @@ LoomPopup {
                                 wrapMode: Text.WordWrap
                                 elide: Text.ElideNone
                             }
-                            LineText { width: parent.width; text: card.n.body || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                            LineText { width: parent.width; text: card.n.body || ""; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                             Item { width: 1; height: Style.spacingXS; visible: actionBtn.visible }
                             LoomButton {
                                 id: actionBtn

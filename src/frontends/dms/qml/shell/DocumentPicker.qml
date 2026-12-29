@@ -14,7 +14,7 @@ Item {
     visible: documents.length > 0
     width: chip.width
     height: chip.height
-    DChip { id: chip; iconName: "picture_as_pdf"; text: root.label; onClicked: picker.open() }
+    LoomChip { id: chip; iconName: "picture_as_pdf"; text: root.label; onClicked: picker.open() }
     LoomDialog {
         id: picker
         heading: root.label
@@ -28,13 +28,13 @@ Item {
                 first: index === 0
                 last: index === root.documents.length - 1
                 interactive: false
-                DIcon { id: di; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "description"; color: Theme.primary }
+                DIcon { id: di; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "description"; color: Style.primary }
                 Column {
                     anchors.left: di.right; anchors.leftMargin: Style.spacingM
                     anchors.right: openBtn.left; anchors.rightMargin: Style.spacingS
                     anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: modelData.fileName || modelData.title || ""; font.weight: Style.fontWeightMedium }
-                    LineText { width: parent.width; text: modelData.relativePath || modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { width: parent.width; text: modelData.relativePath || modelData.subtitle || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
                 LoomButton { id: openBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "Open file"; onClicked: Ui.openExternal(modelData.url) }
             }

@@ -86,7 +86,7 @@ LoomDialog {
         text: root.message
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
     LoomTextField {
         id: field

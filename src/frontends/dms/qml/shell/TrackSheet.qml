@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // Lyrics, credits or file info ("View file info…" / "View TIDAL info…") of one track, in an M3
 // modal side sheet (max 400 wide).
@@ -43,14 +44,11 @@ LoomPopup {
     enter: Transition { NumberAnimation { property: "x"; from: root.parent.width; to: root.parent.width - root.width; duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
     exit: Transition { NumberAnimation { property: "x"; to: root.parent.width; duration: Style.expressiveDurations.expressiveFastEffects } }
 
-    contentItem: Flickable {
+    contentItem: DFlickable {
         id: flick
         clip: true
         contentHeight: body.height
-        boundsBehavior: Flickable.StopAtBounds
         // The bar sits in the sheet's right padding, never over the text.
-        ScrollBar.vertical: ScrollBar { parent: root.contentItem.parent; x: root.width - width - Style.spacingXS; y: root.topPadding; height: root.availableHeight }
-        SmoothWheel {}
         Column {
             id: body
             width: parent.width
@@ -93,10 +91,10 @@ LoomPopup {
                 width: parent.width
                 visible: root.s.kind === "lyrics" && !!(root.s.byline || root.s.footer)
                 text: root.s.byline || ("Lyrics by " + (root.s.footer || ""))
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
             }
-            LineText { visible: root.s.kind === "lyrics" && !!root.s.licensedBy; text: root.s.licensedBy || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-            LinkText { visible: root.s.kind === "lyrics" && !!root.s.licensedBy; text: root.s.licenseUrl || "http://www.lyricfind.com"; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; onActivated: Ui.openWeb(root.s.licenseUrl || "http://www.lyricfind.com") }
+            LineText { visible: root.s.kind === "lyrics" && !!root.s.licensedBy; text: root.s.licensedBy || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LinkText { visible: root.s.kind === "lyrics" && !!root.s.licensedBy; text: root.s.licenseUrl || "http://www.lyricfind.com"; color: Style.primary; font.pixelSize: Style.fontSizeSmall; onActivated: Ui.openWeb(root.s.licenseUrl || "http://www.lyricfind.com") }
             // File info: Roon's label / value pairs, each value selectable (paths get copied).
             Column {
                 width: parent.width
@@ -117,16 +115,16 @@ LoomPopup {
                                 required property var modelData
                                 width: parent.width
                                 spacing: 2
-                                LineText { text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                                LineText { text: modelData.label; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                                 TextEdit {
                                     width: parent.width
                                     text: modelData.value
                                     readOnly: true
                                     selectByMouse: true
                                     wrapMode: TextEdit.WrapAnywhere
-                                    color: Theme.onSurface
-                                    selectionColor: Theme.withAlpha(Theme.primary, 0.3)
-                                    font.family: Theme.fontFamily
+                                    color: Style.onSurface
+                                    selectionColor: Style.withAlpha(Style.primary, 0.3)
+                                    font.family: Style.fontFamily
                                     font.pixelSize: Style.fontSizeMedium
                                 }
                             }
@@ -139,16 +137,16 @@ LoomPopup {
                         required property var modelData
                         width: parent.width
                         spacing: 2
-                        LineText { text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                        LineText { text: modelData.label; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         TextEdit {
                             width: parent.width
                             text: modelData.value
                             readOnly: true
                             selectByMouse: true
                             wrapMode: TextEdit.WrapAnywhere
-                            color: Theme.onSurface
-                            selectionColor: Theme.withAlpha(Theme.primary, 0.3)
-                            font.family: Theme.fontFamily
+                            color: Style.onSurface
+                            selectionColor: Style.withAlpha(Style.primary, 0.3)
+                            font.family: Style.fontFamily
                             font.pixelSize: Style.fontSizeLarge
                         }
                     }
@@ -179,13 +177,13 @@ LoomPopup {
                 spacing: 2
                 visible: root.s.kind === "credits"
                 // "on <album>" and "by <main performers>", then Sort by.
-                LinkText { visible: !!root.s.albumTitle; text: "on " + (root.s.albumTitle || ""); color: Theme.primary; linkEnabled: !!root.s.albumKey; onActivated: { root.close(); Window.window.openAlbum(root.s.albumKey); } }
+                LinkText { visible: !!root.s.albumTitle; text: "on " + (root.s.albumTitle || ""); color: Style.primary; linkEnabled: !!root.s.albumKey; onActivated: { root.close(); Window.window.openAlbum(root.s.albumKey); } }
                 CreditLine { width: parent.width; visible: (root.s.mainPerformers || []).length > 0; label: "by"; people: root.s.mainPerformers || []; onOpenArtist: key => { root.close(); root.openArtist(key); } }
                 Row {
                     spacing: Style.spacingS
                     topPadding: Style.spacingS
                     bottomPadding: Style.spacingS
-                    LineText { text: "Sort by"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { text: "Sort by"; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     ChoiceField { fieldWidth: 140; value: root.creditSort; options: [{ value: "name", label: "Name" }, { value: "role", label: "Role" }]; onChoose: v => root.creditSort = v }
                 }
                 Repeater {
@@ -194,14 +192,13 @@ LoomPopup {
                         required property var modelData
                         width: parent.width
                         spacing: 2
-                        LineText { text: modelData.title; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
+                        LineText { text: modelData.title; color: Style.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
                         Repeater {
                             model: modelData.rows
                             delegate: ListRow {
                                 required property var modelData
                                 width: parent.width
                                 height: 56
-                                restColor: Theme.surfaceContainerHigh
                                 menuKind: modelData.oid ? "artist" : ""
                                 menuOid: modelData.oid ? String(modelData.oid) : ""
                                 onClicked: { root.close(); root.openArtist(modelData.key); }
@@ -209,25 +206,25 @@ LoomPopup {
                                     width: parent.width
                                     anchors.verticalCenter: parent.verticalCenter
                                     LineText { width: parent.width; text: modelData.name; font.pixelSize: Style.fontSizeLarge }
-                                    LineText { width: parent.width; text: modelData.role; color: Theme.onSurfaceVariant; visible: text !== "" }
+                                    LineText { width: parent.width; text: modelData.role; color: Style.onSurfaceVariant; visible: text !== "" }
                                 }
                             }
                         }
                     }
                 }
                 // "Release information": a Label row opens the album browser on that label.
-                LineText { visible: (root.s.releaseInformation || []).length > 0; text: "Release information"; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
+                LineText { visible: (root.s.releaseInformation || []).length > 0; text: "Release information"; color: Style.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
                 Repeater {
                     model: root.s.kind === "credits" ? root.s.releaseInformation || [] : []
                     delegate: Row {
                         required property var modelData
                         width: parent.width
                         spacing: Style.spacingM
-                        LineText { width: 110; text: modelData.role || ""; color: Theme.onSurfaceVariant }
+                        LineText { width: 110; text: modelData.role || ""; color: Style.onSurfaceVariant }
                         LinkText {
                             text: modelData.name || ""
                             linkEnabled: !!modelData.label
-                            color: modelData.label ? Theme.primary : Theme.onSurface
+                            color: modelData.label ? Style.primary : Style.onSurface
                             onActivated: { root.close(); Window.window.openLabel(modelData.label === true ? modelData.name : (modelData.label || modelData.name)); }
                         }
                     }
@@ -243,7 +240,6 @@ LoomPopup {
                         height: 60
                         first: index === 0
                         last: index === people.count - 1
-                        restColor: Theme.surfaceContainerHigh
                         menuKind: modelData.oid ? "artist" : ""
                         menuOid: modelData.oid ? String(modelData.oid) : ""
                         menuHint: ({ title: modelData.name || "", round: true })
@@ -252,7 +248,7 @@ LoomPopup {
                             width: parent.width
                             anchors.verticalCenter: parent.verticalCenter
                             LineText { width: parent.width; text: modelData.name; font.pixelSize: Style.fontSizeLarge }
-                            LineText { width: parent.width; text: modelData.role; color: Theme.onSurfaceVariant; visible: text !== "" }
+                            LineText { width: parent.width; text: modelData.role; color: Style.onSurfaceVariant; visible: text !== "" }
                         }
                     }
                 }
@@ -270,7 +266,7 @@ LoomPopup {
                 required property var modelData
                 width: parent.width
                 spacing: Style.spacingM
-                LineText { width: 140; text: modelData.key || ""; color: Theme.onSurfaceVariant }
+                LineText { width: 140; text: modelData.key || ""; color: Style.onSurfaceVariant }
                 LineText { width: parent.width - 140 - Style.spacingM; text: modelData.value || ""; wrapMode: Text.WrapAnywhere }
             }
         }

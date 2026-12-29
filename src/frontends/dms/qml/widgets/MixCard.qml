@@ -19,7 +19,7 @@ Item {
     // Keyboard: Tab reaches it, Enter or Space opens it.
     activeFocusOnTab: true
     Keys.onPressed: ev => { if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_Space) { root.clicked(); ev.accepted = true; } }
-    Rectangle { visible: root.activeFocus; z: 5; anchors.fill: parent; anchors.margins: -3; radius: 12; color: "transparent"; border.width: 2; border.color: Theme.primary }
+    Rectangle { visible: root.activeFocus; z: 5; anchors.fill: parent; anchors.margins: -3; radius: 12; color: "transparent"; border.width: 2; border.color: Style.primary }
     signal playClicked
 
     implicitWidth: Ui.coverCell
@@ -46,7 +46,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: cover.radius
-            color: Theme.onSurface
+            color: Style.onSurface
             opacity: hover.hovered ? Style.stateLayerHover : 0
             Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
         }
@@ -69,7 +69,7 @@ Item {
             width: parent.width
             visible: text !== ""
             text: root.subtitle
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             font.pixelSize: Style.fontSizeSmall
             wrapMode: Text.WordWrap
             maximumLineCount: 2

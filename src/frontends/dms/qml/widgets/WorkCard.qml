@@ -19,11 +19,11 @@ Rectangle {
     // Keyboard: Tab reaches it, Enter or Space opens it.
     activeFocusOnTab: true
     Keys.onPressed: ev => { if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_Space) { root.clicked(); ev.accepted = true; } }
-    Rectangle { visible: root.activeFocus; z: 5; anchors.fill: parent; anchors.margins: -3; radius: 12; color: "transparent"; border.width: 2; border.color: Theme.primary }
+    Rectangle { visible: root.activeFocus; z: 5; anchors.fill: parent; anchors.margins: -3; radius: 12; color: "transparent"; border.width: 2; border.color: Style.primary }
 
     implicitHeight: col.implicitHeight + Style.spacingL * 2
     radius: Style.cornerRadiusL
-    color: Theme.surfaceContainerLow
+    color: Style.cardSurface
     Column {
         id: col
         x: Style.spacingL
@@ -43,13 +43,13 @@ Rectangle {
             width: parent.width
             visible: root.detailed && text !== ""
             text: root.work.form || ""
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
         LineText {
             width: parent.width
             visible: text !== ""
             text: root.work.composed || ""
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             font.pixelSize: Style.fontSizeSmall
         }
         LineText {
@@ -60,7 +60,7 @@ Rectangle {
             wrapMode: Text.WordWrap
             maximumLineCount: 2
             elide: Text.ElideRight
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
     }
     StateLayer { id: area; cornerRadius: root.radius; anchors.fill: parent; onClicked: { if (!ctx.consumeClick()) root.clicked(); } }

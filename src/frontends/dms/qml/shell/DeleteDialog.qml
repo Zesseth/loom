@@ -49,7 +49,7 @@ LoomDialog {
     function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
     // "deleted" in red, as Roon prints it.
     function redDeleted(t) {
-        return esc(t).replace(/\bdeleted\b/g, '<font color="' + Theme.error + '">deleted</font>');
+        return esc(t).replace(/\bdeleted\b/g, '<font color="' + Style.error + '">deleted</font>');
     }
     function setSelection(indexes) { Roon.muse("setDeleteSelection", { indexes: indexes }); }
     function toggle(index) {
@@ -99,7 +99,7 @@ LoomDialog {
         visible: root.step === "summary" && !!root.p.title
         width: parent.width
         text: root.p.title || ""
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         font.pixelSize: Style.fontSizeLarge
         elide: Text.ElideRight
     }
@@ -123,7 +123,7 @@ LoomDialog {
             visible: root.lines.length === 0
             width: parent.width
             text: "No items selected. View items to view unselected items."
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
         }
@@ -154,9 +154,9 @@ LoomDialog {
         width: parent.width
         height: hdrTitle.implicitHeight
         readonly property real cw: width - Style.spacingL * 2 - 40 - 40 - Style.spacingS - 70
-        LineText { id: hdrTitle; x: Style.spacingL + 40; width: (parent.cw - Style.spacingS) * 0.55; text: "Title"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
-        LineText { x: Style.spacingL + 40 + (parent.cw - Style.spacingS) * 0.55 + Style.spacingS; width: (parent.cw - Style.spacingS) * 0.45; text: "Artist"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
-        LineText { x: parent.width - Style.spacingL - Style.spacingS - 70; width: 70; text: "Source"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+        LineText { id: hdrTitle; x: Style.spacingL + 40; width: (parent.cw - Style.spacingS) * 0.55; text: "Title"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
+        LineText { x: Style.spacingL + 40 + (parent.cw - Style.spacingS) * 0.55 + Style.spacingS; width: (parent.cw - Style.spacingS) * 0.45; text: "Artist"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
+        LineText { x: parent.width - Style.spacingL - Style.spacingS - 70; width: 70; text: "Source"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
     }
     Column {
         visible: root.step === "items"
@@ -173,7 +173,6 @@ LoomDialog {
                 first: index === 0
                 last: index === root.items.length - 1
                 interactive: !!modelData.selectable
-                restColor: Theme.surfaceContainerLow
                 onClicked: root.toggle(modelData.index)
                 DCheck {
                     id: ck
@@ -200,7 +199,7 @@ LoomDialog {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 70
                     text: ir.modelData.source || ""
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     opacity: ir.modelData.selectable ? 1 : 0.5
                 }
                 Column {
@@ -212,13 +211,13 @@ LoomDialog {
                         width: parent.width
                         spacing: Style.spacingS
                         LineText { width: (parent.width - Style.spacingS) * 0.55; text: ir.modelData.title || "" }
-                        LineText { width: (parent.width - Style.spacingS) * 0.45; text: ir.modelData.artist || ""; color: Theme.onSurfaceVariant }
+                        LineText { width: (parent.width - Style.spacingS) * 0.45; text: ir.modelData.artist || ""; color: Style.onSurfaceVariant }
                     }
-                    LineText { width: parent.width; visible: !!ir.modelData.kindLabel; text: ir.modelData.kindLabel || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.width; visible: !!ir.modelData.kindLabel; text: ir.modelData.kindLabel || ""; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                     LineText {
                         width: parent.width
                         text: ir.modelData.selectable ? (ir.modelData.album || "") : [ir.modelData.reason, ir.modelData.album].filter(x => !!x).join(" · ")
-                        color: ir.modelData.selectable ? Theme.onSurfaceVariant : Theme.error
+                        color: ir.modelData.selectable ? Style.onSurfaceVariant : Style.error
                         font.pixelSize: Style.fontSizeSmall
                     }
                 }
@@ -250,7 +249,7 @@ LoomDialog {
                     enabled: !root.waiting
                     onToggled: on => { const o = Object.assign({}, root.kindsOk); o[modelData.k] = on; root.kindsOk = o; }
                 }
-                LineText { width: parent.width; leftPadding: 40; text: modelData.tail; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                LineText { width: parent.width; leftPadding: 40; text: modelData.tail; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             }
         }
         DCheck {
@@ -264,7 +263,7 @@ LoomDialog {
             visible: root.showError && !root.allUnderstood
             width: parent.width
             text: "Please confirm that you understand this action."
-            color: Theme.error
+            color: Style.error
         }
     }
 
@@ -275,8 +274,8 @@ LoomDialog {
         spacing: 2
         // Roon's win_delete_results: iTunes-only tracks first, then the sentence and the table.
         LineText { visible: !!root.result.itunes; width: parent.width; text: root.result.itunes ? root.result.itunes.text || "" : ""; font.weight: Style.fontWeightMedium; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        LineText { visible: !!root.result.itunes; width: parent.width; text: root.result.itunes ? root.result.itunes.hint || "" : ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Style.spacingS }
-        LineText { visible: root.failed.length > 0 && !!root.result.text; width: parent.width; text: root.result.text || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Style.spacingS }
+        LineText { visible: !!root.result.itunes; width: parent.width; text: root.result.itunes ? root.result.itunes.hint || "" : ""; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Style.spacingS }
+        LineText { visible: root.failed.length > 0 && !!root.result.text; width: parent.width; text: root.result.text || ""; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Style.spacingS }
         Row {
             visible: root.failed.length > 0
             width: parent.width
@@ -295,14 +294,13 @@ LoomDialog {
                 interactive: false
                 first: index === 0
                 last: index === root.failed.length - 1
-                restColor: Theme.surfaceContainerLow
                 Row {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width / 3; text: modelData.title || "" }
-                    LineText { width: parent.width / 3; text: modelData.artist || ""; color: Theme.onSurfaceVariant }
-                    LineText { width: parent.width / 3; text: root.reasonText(modelData); color: Theme.error }
+                    LineText { width: parent.width / 3; text: modelData.artist || ""; color: Style.onSurfaceVariant }
+                    LineText { width: parent.width / 3; text: root.reasonText(modelData); color: Style.error }
                 }
             }
         }

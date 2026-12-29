@@ -75,6 +75,55 @@ private slots:
         QCOMPARE(field->property("text").toString(), QStringLiteral("a"));
         QVERIFY(edited.count() > 0);
     }
+    // The value is the Core's: a drag or a key asks for a new one in the caller's range, and without an answer the handle goes
+    // back. A value the Core sends asks for nothing.
+    void sliderAsks()
+    {
+        loom::DuxFontUrls fonts;
+        QQmlEngine engine;
+        engine.addUrlInterceptor(&fonts);
+        loom::DmsTheme theme;
+        engine.rootContext()->setContextProperty(QStringLiteral("loomTheme"), &theme);
+        QQuickView view(&engine, nullptr);
+        view.setSource(QUrl(QStringLiteral("qrc:/tst/LoomSlider.qml")));
+        QVERIFY2(view.status() == QQuickView::Ready, qPrintable(view.errors().value(0).toString()));
+        QQuickItem *slider = view.rootObject();
+        slider->setProperty("from", -12.0);
+        slider->setProperty("to", 12.0);
+        QSignalSpy moved(slider, SIGNAL(moved(double)));
+        QSignalSpy released(slider, SIGNAL(released(double)));
+        view.show();
+        view.requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(&view));
+        slider->setProperty("value", -6.0);
+        QCOMPARE(moved.count(), 0);
+        QCOMPARE(released.count(), 0);
+
+        const int y = int(slider->height() / 2);
+        const int w = int(slider->width());
+        QTest::mousePress(&view, Qt::LeftButton, {}, QPoint(w / 2, y));
+        QTest::mouseMove(&view, QPoint(w * 3 / 4, y));
+        QVERIFY(slider->property("dragging").toBool());
+        QVERIFY(moved.count() > 0);
+        QVERIFY(std::abs(moved.last().at(0).toDouble() - 6.0) < 1.0);
+        slider->setProperty("value", -7.0);  // the Core's own news doesn't pull the handle away
+        QVERIFY(std::abs(slider->property("shownValue").toDouble() - 6.0) < 1.0);
+        QTest::mouseRelease(&view, Qt::LeftButton, {}, QPoint(w * 3 / 4, y));
+        QCOMPARE(released.count(), 1);
+        QVERIFY(std::abs(released.last().at(0).toDouble() - 6.0) < 1.0);
+        QVERIFY(!slider->property("dragging").toBool());
+        QCOMPARE(slider->property("shownValue").toDouble(), -7.0);
+
+        slider->setProperty("step", 0.5);
+        moved.clear();
+        QTest::keyClick(&view, Qt::Key_Right);
+        QCOMPARE(moved.count(), 1);
+        QCOMPARE(moved.last().at(0).toDouble(), -6.5);
+        slider->setProperty("value", 3.0);
+        moved.clear();
+        QTest::keyClick(&view, Qt::Key_Right);
+        QCOMPARE(moved.last().at(0).toDouble(), 3.5);
+    }
     void gallery()
     {
         s_warnings.clear();

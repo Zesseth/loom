@@ -24,13 +24,12 @@ LoomDialog {
         first: true
         last: true
         interactive: false
-        restColor: Theme.surfaceContainerLow
         Column {
             anchors.left: parent.left
             anchors.right: openBtn.left
             anchors.rightMargin: Style.spacingM
             anchors.verticalCenter: parent.verticalCenter
-            LineText { text: "Web display URL"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { text: "Web display URL"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
             LineText { width: parent.width; text: Roon.webDisplayUrl; font.weight: Style.fontWeightMedium }
         }
         LoomButton {

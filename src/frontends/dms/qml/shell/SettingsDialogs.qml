@@ -74,7 +74,7 @@ Item {
                     width: 208
                     height: previewCell.implicitHeight + Style.spacingL * 2
                     radius: Style.cornerRadiusXL   // M3E optical nested roundness: 28 - 16 padding = 12 (CoverArt m)
-                    color: Theme.surfaceContainerLow
+                    color: Style.cardSurface
                     // top-aligned with the switches (centred, it sat half a dialog down beside a scrolling list)
                     AlbumCell {
                         id: previewCell
@@ -126,7 +126,6 @@ Item {
                             height: 56
                             first: index === 0
                             last: index === displayOpts.count - 1
-                            restColor: Theme.surfaceContainerLow
                             onClicked: Roon.setPref(optRow.modelData.key, !optRow.modelData.on)
                             LineText {
                                 anchors.left: parent.left
@@ -187,18 +186,15 @@ Item {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 text: "Loom will display artist and album names in the languages you can read. Order the list below to reflect which languages you're most comfortable with."
             }
-            ListView {
+            DListView {
                 id: langList
                 width: parent.width
                 height: Math.min(440, contentHeight)
                 clip: true
                 spacing: 2
-                boundsBehavior: Flickable.StopAtBounds
-                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-                SmoothWheel {}
                 model: languagesDialog.normalize(Roon.nameLanguages || [])
                 delegate: ListRow {
                     id: lr
@@ -210,7 +206,6 @@ Item {
                     height: 56
                     first: index === 0
                     last: index === langList.count - 1
-                    restColor: Theme.surfaceContainerLow
                     interactive: !locked
                     onClicked: if (!locked) flip(!modelData.enabled)
                     function move(delta) {
@@ -293,18 +288,15 @@ Item {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 text: "Loom can display long form text like album descriptions and artist biographies from multiple sources."
             }
-            ListView {
+            DListView {
                 id: edList
                 width: parent.width
                 height: Math.min(440, contentHeight)
                 clip: true
                 spacing: 2
-                boundsBehavior: Flickable.StopAtBounds
-                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-                SmoothWheel {}
                 model: editorialDialog.normalize(Roon.editorialList || [])
                 delegate: ListRow {
                     id: er
@@ -315,7 +307,6 @@ Item {
                     height: 72
                     first: index === 0
                     last: index === edList.count - 1
-                    restColor: Theme.surfaceContainerLow
                     onClicked: flip(!modelData.enabled)
                     function move(delta) {
                         const l = editorialDialog.normalize(Roon.editorialList || []).slice();
@@ -346,7 +337,7 @@ Item {
                             visible: er.langCode !== ""
                             text: er.langCode.toUpperCase()
                             font.pixelSize: Style.fontSizeSmall
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                         }
                         LineText {
                             width: parent.width
@@ -406,7 +397,7 @@ Item {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 text: Roon.listenLaterPrefs.loaded
                     ? "Move content to the Played section after either:"
                     : "Move content to the Played section after either: (connect to your Core to change these)"
@@ -417,7 +408,7 @@ Item {
                 enabled: !!Roon.listenLaterPrefs.loaded
                 opacity: enabled ? 1 : 0.45
                 LineText { text: "Duration played"; font.weight: Style.fontWeightMedium }
-                DSlider {
+                LoomSlider {
                     width: parent.width
                     from: 0; to: 4
                     value: listenLaterDialog.durIndex
@@ -445,8 +436,8 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: parent.modelData.label
                                 font.pixelSize: Style.fontSizeSmall
-                                font.weight: parent.index === listenLaterDialog.durIndex ? Style.fontWeightMedium : Theme.fontWeight
-                                color: parent.index === listenLaterDialog.durIndex ? Theme.primary : Theme.onSurfaceVariant
+                                font.weight: parent.index === listenLaterDialog.durIndex ? Style.fontWeightMedium : Style.fontWeight
+                                color: parent.index === listenLaterDialog.durIndex ? Style.primary : Style.onSurfaceVariant
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -463,7 +454,7 @@ Item {
                 enabled: !!Roon.listenLaterPrefs.loaded
                 opacity: enabled ? 1 : 0.45
                 LineText { text: "Percentage played (albums and tracks only)"; font.weight: Style.fontWeightMedium }
-                DSlider {
+                LoomSlider {
                     width: parent.width
                     from: 0; to: 4
                     value: listenLaterDialog.pctIndex
@@ -491,8 +482,8 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: parent.modelData.label
                                 font.pixelSize: Style.fontSizeSmall
-                                font.weight: parent.index === listenLaterDialog.pctIndex ? Style.fontWeightMedium : Theme.fontWeight
-                                color: parent.index === listenLaterDialog.pctIndex ? Theme.primary : Theme.onSurfaceVariant
+                                font.weight: parent.index === listenLaterDialog.pctIndex ? Style.fontWeightMedium : Style.fontWeight
+                                color: parent.index === listenLaterDialog.pctIndex ? Style.primary : Style.onSurfaceVariant
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -542,7 +533,6 @@ Item {
                             first: index === 0
                             last: index === authRep.count - 1
                             interactive: false
-                            restColor: Theme.surfaceContainerLow
                             // Roon's row: the publisher (large, in the accent), the name and "Version <v>", where it was last seen.
                             Column {
                                 id: authText
@@ -550,23 +540,23 @@ Item {
                                 anchors.right: revokeBtn.left
                                 anchors.rightMargin: Style.spacingM
                                 anchors.verticalCenter: parent.verticalCenter
-                                LineText { width: parent.width; text: arow.modelData.publisher || arow.modelData.extensionId || ""; font.pixelSize: Style.fontSizeLarge; color: Theme.primary }
+                                LineText { width: parent.width; text: arow.modelData.publisher || arow.modelData.extensionId || ""; font.pixelSize: Style.fontSizeLarge; color: Style.primary }
                                 LineText { width: parent.width; text: arow.modelData.name || "" }
-                                LineText { width: parent.width; visible: !!arow.modelData.version; text: "Version " + (arow.modelData.version || ""); font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
-                                LineText { width: parent.width; text: arow.modelData.connected ? "Connected" : (arow.modelData.lastSeenText || (arow.modelData.lastIp ? "Last seen at " + arow.modelData.lastIp : "")); visible: text !== ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
-                                LineText { width: parent.width; visible: !!arow.modelData.servicesText; text: arow.modelData.servicesText || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                                LineText { width: parent.width; visible: !!arow.modelData.version; text: "Version " + (arow.modelData.version || ""); font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
+                                LineText { width: parent.width; text: arow.modelData.connected ? "Connected" : (arow.modelData.lastSeenText || (arow.modelData.lastIp ? "Last seen at " + arow.modelData.lastIp : "")); visible: text !== ""; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
+                                LineText { width: parent.width; visible: !!arow.modelData.servicesText; text: arow.modelData.servicesText || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                                 Row {
                                     spacing: Style.spacingM
                                     visible: !!arow.modelData.email || !!arow.modelData.website
                                     LinkText {
                                         visible: !!arow.modelData.email
                                         text: arow.modelData.email || ""
-                                        color: Theme.primary
+                                        color: Style.primary
                                         font.pixelSize: Style.fontSizeSmall
                                         // Roon's email link copies the address: "Copied to clipboard" / "Failed to copy to clipboard".
                                         onActivated: { authClip.copy(arow.modelData.email); Roon.message("Copied to clipboard"); }
                                     }
-                                    LinkText { visible: !!arow.modelData.website; text: "Website"; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; onActivated: Ui.openWebLink(arow.modelData.website) }
+                                    LinkText { visible: !!arow.modelData.website; text: "Website"; color: Style.primary; font.pixelSize: Style.fontSizeSmall; onActivated: Ui.openWebLink(arow.modelData.website) }
                                 }
                                 ClipboardHelper { id: authClip }
                             }
@@ -586,7 +576,7 @@ Item {
                         width: authCol.width
                         topPadding: Style.spacingM
                         bottomPadding: Style.spacingM
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                         text: "No authorized extensions."
                     }
                 }
@@ -615,8 +605,8 @@ Item {
             heading: "Need help finding your Roon Server?"
             bodySpacing: Style.spacingL
             Text {
-                width: parent.width; wrapMode: Text.WordWrap; color: Theme.onSurfaceVariant; textFormat: Text.RichText
-                font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium
+                width: parent.width; wrapMode: Text.WordWrap; color: Style.onSurfaceVariant; textFormat: Text.RichText
+                font.family: Style.fontFamily; font.pixelSize: Style.fontSizeMedium
                 text: "To connect to a Roon Server on another device, please check that:<br><br>&bull; This Loom is connected to your network.<br>&bull; The other device is powered on and connected to your network.<br>&bull; Roon Server is running on the other device.<br>&bull; Roon Server on the other device is configured to accept "
                       + "Remote connections."
                       + "<br><br>If you're sure everything else is working properly, you can also suggest an IP address or hostname for us to scan."
@@ -630,7 +620,7 @@ Item {
                     placeholderText: "IP address or hostname   (ex. 1.2.3.4)"
                     onAccepted: manualCoreDialog.submit()
                 }
-                LineText { visible: manualCoreDialog.invalid; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Please enter a valid IP address or hostname to scan"; color: Theme.error }
+                LineText { visible: manualCoreDialog.invalid; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Please enter a valid IP address or hostname to scan"; color: Style.error }
             }
             buttons: [
                 LoomButton {
@@ -661,7 +651,7 @@ Item {
             heading: "RAAT endpoint name"
             bodySpacing: Style.spacingL
             LineText {
-                width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant
+                width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant
                 text: "How this device appears under Roon's Settings › Audio. Leave blank to use the default hostname."
             }
             LoomTextField {
@@ -696,12 +686,12 @@ Item {
             heading: "RAATflector (Tailscale / VPN)"
             bodySpacing: Style.spacingL
             LineText {
-                width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant
+                width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant
                 text: "Reflects Roon SOOD discovery across Tailscale or L3 VPNs. Audio and clock traffic still go directly peer-to-peer."
             }
             Column {
                 width: parent.width; spacing: Style.spacingXS
-                LineText { text: "Server address (host:port, default port 9004)"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { text: "Server address (host:port, default port 9004)"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 LoomTextField {
                     id: raatflectorServerInput
                     width: parent.width
@@ -710,7 +700,7 @@ Item {
             }
             Column {
                 width: parent.width; spacing: Style.spacingXS
-                LineText { text: "Shared token (optional)"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { text: "Shared token (optional)"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 LoomTextField {
                     id: raatflectorTokenInput
                     width: parent.width

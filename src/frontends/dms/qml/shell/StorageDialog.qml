@@ -117,7 +117,7 @@ LoomDialog {
     LineText {
         width: parent.width
         text: "Roon will scan this folder, and any supported files it finds will be added to your library. It will also monitor this folder for future imports."
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
@@ -126,7 +126,7 @@ LoomDialog {
         width: parent.width
         height: 56
         radius: Style.cornerRadiusXS
-        color: Theme.surfaceContainerHighest
+        color: Style.chipSurface
         LineText {
             anchors.left: parent.left
             anchors.leftMargin: Style.spacingL
@@ -134,7 +134,7 @@ LoomDialog {
             anchors.rightMargin: Style.spacingS
             anchors.verticalCenter: parent.verticalCenter
             text: root.folderPath !== "" ? root.folderPath : "Choose music storage folder"
-            color: root.folderPath !== "" ? Theme.onSurface : Theme.onSurfaceVariant
+            color: root.folderPath !== "" ? Style.onSurface : Style.onSurfaceVariant
         }
         LoomButton {
             id: browseBtn
@@ -149,7 +149,7 @@ LoomDialog {
             onClicked: root.openPicker()
         }
     }
-    LineText { text: "Options"; font.weight: Style.fontWeightMedium; color: Theme.primary; visible: root.canOptions }
+    LineText { text: "Options"; font.weight: Style.fontWeightMedium; color: Style.primary; visible: root.canOptions }
     DCheck {
         visible: root.canOptions
         width: parent.width
@@ -171,13 +171,13 @@ LoomDialog {
         width: parent.width
         spacing: Style.spacingS
         LineText { text: "Ignored paths"; font.weight: Style.fontWeightMedium }
-        LineText { width: parent.width; text: "Folders matching any of these patterns will be skipped when Roon scans."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Folders matching any of these patterns will be skipped when Roon scans."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         Flow {
             width: parent.width
             spacing: Style.spacingXS
             Repeater {
                 model: root.patterns
-                delegate: DChip {
+                delegate: LoomChip {
                     required property string modelData
                     text: modelData
                     selected: true
@@ -197,7 +197,7 @@ LoomDialog {
             readonly property int pending: patternField.text.split(";").map(t => t.trim()).filter(t => t !== "").length
             width: parent.width
             text: pending > 1 ? "Enter adds " + pending + " patterns." : "Press Enter to add. Separate several with a semi-colon ( ; )"
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             font.pixelSize: Style.fontSizeSmall
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
@@ -212,7 +212,7 @@ LoomDialog {
         LineText {
             width: parent.width
             text: "Any changes reported by this folder will automatically be reflected in Loom. This setting will determine how often the folder will also be rescanned for changes."
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             font.pixelSize: Style.fontSizeSmall
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
@@ -226,12 +226,12 @@ LoomDialog {
             onToggled: on => root.interval = on ? "schedule" : root.lastInterval
         }
     }
-    LineText { visible: root.backupRunning(); width: parent.width; text: "Backup in progress. Please save after backup is complete."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: root.backupRunning(); width: parent.width; text: "Backup in progress. Please save after backup is complete."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     Row {
         visible: root.problem !== ""
         width: parent.width
         spacing: Style.spacingS
-        LineText { width: parent.width - closeBanner.width - Style.spacingS; text: root.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width - closeBanner.width - Style.spacingS; text: root.problem; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LoomIconButton { id: closeBanner; iconName: "close"; tooltipText: "Close"; onClicked: root.problem = "" }
     }
     buttons: [
@@ -333,14 +333,14 @@ LoomDialog {
         Column {
             width: parent.width
             spacing: 2
-            LineText { text: "Selected folder"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { text: "Selected folder"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             LineText { width: parent.width; text: picker.path !== "" ? picker.path : "/"; font.pixelSize: Style.fontSizeLarge }
         }
         LineText {
             visible: picker.drive !== "" && picker.entries.length === 0 && picker.files.length === 0
             width: parent.width
             text: "Empty folder"
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
         Column {
             width: parent.width
@@ -356,9 +356,9 @@ LoomDialog {
                     first: index === 0
                     last: index === picker.entries.length - 1
                     onClicked: picker.openFolder(er.modelData)
-                    DIcon { id: fi; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "folder"; filled: true; color: Theme.primary }
+                    DIcon { id: fi; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "folder"; filled: true; color: Style.primary }
                     LineText { anchors.left: fi.right; anchors.leftMargin: Style.spacingM; anchors.right: warn.left; anchors.verticalCenter: parent.verticalCenter; text: er.modelData.name }
-                    DIcon { id: warn; size: Style.iconSize; visible: !!er.modelData.restricted; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "warning"; color: Theme.error }
+                    DIcon { id: warn; size: Style.iconSize; visible: !!er.modelData.restricted; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "warning"; color: Style.error }
                 }
             }
         }
@@ -376,9 +376,9 @@ LoomDialog {
                     height: 40
                     first: index === 0
                     last: index === picker.files.length - 1
-                    DIcon { id: fli; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "description"; color: Theme.onSurfaceVariant }
-                    LineText { anchors.left: fli.right; anchors.leftMargin: Style.spacingM; anchors.right: fsz.left; anchors.rightMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.name; color: Theme.onSurfaceVariant }
-                    LineText { id: fsz; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.sizeText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    DIcon { id: fli; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "description"; color: Style.onSurfaceVariant }
+                    LineText { anchors.left: fli.right; anchors.leftMargin: Style.spacingM; anchors.right: fsz.left; anchors.rightMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.name; color: Style.onSurfaceVariant }
+                    LineText { id: fsz; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.sizeText || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
             }
         }
@@ -428,13 +428,13 @@ LoomDialog {
             property string problem: ""
             function begin() { problem = ""; shareWatch.disarm(); netPath.text = ""; netUser.text = ""; netPass.text = ""; netGroup.text = ""; open(); netPath.focusAndSelect(); }
             heading: "Add network share"
-            LineText { width: parent.width; text: "Please enter the location of network share."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            LineText { width: parent.width; text: "You can specify a directory in the share location as well, but it will be ignored."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "Please enter the location of network share."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "You can specify a directory in the share location as well, but it will be ignored."; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             Row {
                 visible: share.problem !== ""
                 width: parent.width
                 spacing: Style.spacingS
-                LineText { width: parent.width - shareClose.width - Style.spacingS; text: share.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                LineText { width: parent.width - shareClose.width - Style.spacingS; text: share.problem; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 LoomIconButton { id: shareClose; iconName: "close"; tooltipText: "Close"; onClicked: share.problem = "" }
             }
             CallResultWatcher {

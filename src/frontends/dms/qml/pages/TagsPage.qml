@@ -52,7 +52,7 @@ Item {
 
     Component.onCompleted: Roon.loadList("tags", Roon.tagsView)
 
-    ListView {
+    DListView {
         id: list
         currentIndex: -1   // no current row: new rows would take the focus from the header's search field (see TablePage)
         HeaderFocus { view: list }
@@ -62,9 +62,6 @@ Item {
         clip: true
         spacing: 2
         model: root.rows
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        SmoothWheel {}
         header: Column {
             width: list.width
             bottomPadding: Style.spacingL
@@ -194,15 +191,15 @@ Item {
                 Rectangle {
                     width: 44; height: 44
                     radius: Style.cornerRadiusS
-                    color: Theme.secondaryContainer
+                    color: Style.secondaryContainer
                     anchors.verticalCenter: parent.verticalCenter
-                    DIcon { size: Style.iconSize; anchors.centerIn: parent; name: (row.model.subtitle || "").indexOf("Smart") === 0 ? "auto_awesome" : "sell"; color: Theme.onSecondaryContainer }
+                    DIcon { size: Style.iconSize; anchors.centerIn: parent; name: (row.model.subtitle || "").indexOf("Smart") === 0 ? "auto_awesome" : "sell"; color: Style.onSecondaryContainer }
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 44 - Style.spacingL
                     LineText { width: parent.width; text: row.model.title || ""; font.pixelSize: Style.fontSizeLarge }
-                    LineText { width: parent.width; visible: text !== ""; text: row.model.subtitle || ""; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.width; visible: text !== ""; text: row.model.subtitle || ""; color: Style.onSurfaceVariant }
                 }
             }
             LineText {
@@ -210,7 +207,7 @@ Item {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 text: row.model.trailing || ""
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 font.features: { "tnum": 1 }
             }
         }

@@ -25,7 +25,7 @@ DMenu {
         value: root.sheet ? root.Overlay.overlay.width : 0
     }
     Overlay.modal: Scrim {
-        color: root.sheet ? Theme.withAlpha(Style.backdropColor, Style.scrimAlpha) : "transparent"
+        color: root.sheet ? Style.withAlpha(Style.backdropColor, Style.scrimAlpha) : "transparent"
         HoverHandler { blocking: true }
     }
 

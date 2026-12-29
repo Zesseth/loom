@@ -81,12 +81,12 @@ LoomDialog {
             anchors.rightMargin: Style.spacingM
             anchors.verticalCenter: parent.verticalCenter
             LineText { width: parent.width; text: dr.title }
-            LineText { width: parent.width; visible: text !== ""; text: dr.detail; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            LineText { width: parent.width; visible: text !== ""; text: dr.value; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; visible: text !== ""; text: dr.detail; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; visible: text !== ""; text: dr.value; color: Style.primary; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
         LoomButton { id: drBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: dr.button; onClicked: dr.activated() }
     }
-    component Label: LineText { color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+    component Label: LineText { color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
     dialogWidth: 520
     // Only a name that was edited is sent (a zone update while open changes nothing).
     property bool nameEdited: false
@@ -133,25 +133,25 @@ LoomDialog {
             spacing: Style.spacingM
             Rectangle {
                 width: 48; height: 48; radius: 24
-                color: Theme.secondaryContainer
+                color: Style.secondaryContainer
                 anchors.verticalCenter: parent.verticalCenter
-                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: icons.symbol(zoneIconKey); color: Theme.onSecondaryContainer }
+                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: icons.symbol(zoneIconKey); color: Style.onSecondaryContainer }
             }
             Column {
                 width: parent.width - 48 - Style.spacingM - iconBtn.width - Style.spacingM
                 anchors.verticalCenter: parent.verticalCenter
                 LineText { width: parent.width; text: "Zone icon" }
-                LineText { width: parent.width; text: zoneIconKey === "default" || zoneIconKey === "" ? "Default icon" : zoneIconKey; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { width: parent.width; text: zoneIconKey === "default" || zoneIconKey === "" ? "Default icon" : zoneIconKey; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             }
             LoomButton { id: iconBtn; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "Edit zone icon"; onClicked: iconDialog.open() }
         }
-        LineText { text: "Zone options"; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
+        LineText { text: "Zone options"; color: Style.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
         // Roon's rows: Crossfade time (when the Core can analyse), Volume leveling, then the leveling target and default.
         Row {
             visible: !!root.zs.analysisSupported
             width: parent.width
             spacing: Style.spacingM
-            Label { width: parent.width - xfade.width - Style.spacingM; text: "Crossfade time"; font.pixelSize: Style.fontSizeMedium; color: Theme.onSurface; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
+            Label { width: parent.width - xfade.width - Style.spacingM; text: "Crossfade time"; font.pixelSize: Style.fontSizeMedium; color: Style.onSurface; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
             ChoiceField {
                 id: xfade
                 fieldWidth: 160
@@ -171,7 +171,7 @@ LoomDialog {
             visible: !!root.zs.supportsLevelingTarget || !!root.zone.supportsLevelingTarget
             width: parent.width
             spacing: Style.spacingM
-            Label { width: parent.width - target.width - Style.spacingM; text: "Target volume level"; font.pixelSize: Style.fontSizeMedium; color: Theme.onSurface; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
+            Label { width: parent.width - target.width - Style.spacingM; text: "Target volume level"; font.pixelSize: Style.fontSizeMedium; color: Style.onSurface; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
             ChoiceField {
                 id: target
                 fieldWidth: 180
@@ -184,7 +184,7 @@ LoomDialog {
             visible: !!root.zs.supportsLevelingDefault || !!root.zone.supportsLevelingDefault
             width: parent.width
             spacing: Style.spacingM
-            Label { width: parent.width - fallback.width - Style.spacingM; text: "Volume adjustment when loudness is unknown"; font.pixelSize: Style.fontSizeMedium; color: Theme.onSurface; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
+            Label { width: parent.width - fallback.width - Style.spacingM; text: "Volume adjustment when loudness is unknown"; font.pixelSize: Style.fontSizeMedium; color: Style.onSurface; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
             ChoiceField {
                 id: fallback
                 fieldWidth: 160
@@ -199,7 +199,7 @@ LoomDialog {
             id: devHeader
             visible: root.endpoints.length > 0
             text: root.endpoints.length > 1 ? "Audio devices in group" : "Audio device"
-            color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS
+            color: Style.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS
         }
         Repeater {
             id: devRep
@@ -214,7 +214,7 @@ LoomDialog {
                 width: settingsSection.width
                 height: devCol.implicitHeight + Style.spacingL * 2
                 radius: Style.cornerRadiusL
-                color: Theme.surfaceContainerHighest
+                color: Style.chipSurface
                 Column {
                     id: devCol
                     anchors.fill: parent
@@ -225,23 +225,23 @@ LoomDialog {
                         spacing: Style.spacingM
                         Rectangle {
                             width: 40; height: 40; radius: Style.cornerRadiusM
-                            color: Theme.secondaryContainer
-                            DIcon { size: Style.iconSize; anchors.centerIn: parent; name: "speaker"; color: Theme.onSecondaryContainer }
+                            color: Style.secondaryContainer
+                            DIcon { size: Style.iconSize; anchors.centerIn: parent; name: "speaker"; color: Style.onSecondaryContainer }
                         }
                         Column {
                             width: parent.width - 40 - Style.spacingM
                             anchors.verticalCenter: parent.verticalCenter
-                            LineText { width: parent.width; visible: text !== ""; text: devCard.out.typeText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                            LineText { width: parent.width; visible: text !== ""; text: devCard.out.typeText || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                             LineText { width: parent.width; text: devCard.modelData.name || "Unnamed"; font.weight: Style.fontWeightMedium }
-                            LineText { width: parent.width; visible: text !== ""; text: devCard.modelData.product && devCard.modelData.product.name ? devCard.modelData.product.name : (devCard.out.device || ""); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                            LineText { width: parent.width; visible: text !== ""; text: devCard.out.deviceInfo || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                            LineText { width: parent.width; visible: text !== ""; text: devCard.modelData.product && devCard.modelData.product.name ? devCard.modelData.product.name : (devCard.out.device || ""); color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                            LineText { width: parent.width; visible: text !== ""; text: devCard.out.deviceInfo || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         }
                     }
                     // "DEVICE INFO": RAAT devices that report a version (menu_audiodevice_info).
                     LinkText {
                         visible: !!devCard.dev.hasDeviceInfo
                         text: "DEVICE INFO"
-                        color: Theme.primary
+                        color: Style.primary
                         font.pixelSize: Style.fontSizeSmall
                         font.weight: Style.fontWeightMedium
                         onActivated: deviceInfo.openFor(devCard.dev)
@@ -270,12 +270,12 @@ LoomDialog {
                             width: tipText.implicitWidth + Style.spacingL * 2
                             height: 32
                             radius: Style.cornerRadiusS
-                            color: Theme.primary
+                            color: Style.primary
                             anchors.right: parent.right
                             anchors.bottom: parent.top
                             anchors.bottomMargin: Style.spacingXS
-                            LineText { id: tipText; anchors.centerIn: parent; text: "Set volume limits here"; color: Theme.onPrimary; font.weight: Style.fontWeightBold }
-                            Rectangle { width: 10; height: 10; rotation: 45; color: Theme.primary; anchors.horizontalCenter: parent.right; anchors.horizontalCenterOffset: -40; y: parent.height - 5 }
+                            LineText { id: tipText; anchors.centerIn: parent; text: "Set volume limits here"; color: Style.onPrimary; font.weight: Style.fontWeightBold }
+                            Rectangle { width: 10; height: 10; rotation: 45; color: Style.primary; anchors.horizontalCenter: parent.right; anchors.horizontalCenterOffset: -40; y: parent.height - 5 }
                         }
                     }
                     DeviceRow {
@@ -301,13 +301,13 @@ LoomDialog {
             model: (root.zone.outputs || []).length > 1 ? root.zone.outputs : []
             delegate: EndpointLines { required property var modelData; width: sleepSection.width; output: modelData; renamable: true }
         }
-        DSlider {
+        LoomSlider {
             id: sleepSlider
             width: parent.width
             from: 0
             to: 4
             value: root.sleepStop
-            showStop: true
+            showStops: true
             enabled: !root.sleepRunning
             opacity: enabled ? 1 : 0.5
             onMoved: v => root.sleepStop = Math.round(v)
@@ -324,8 +324,8 @@ LoomDialog {
                     required property int index
                     x: Math.max(0, Math.min(parent.width - width, index / 4 * parent.width - width / 2))
                     text: modelData
-                    color: root.sleepStop === index ? Theme.primary : Theme.onSurfaceVariant
-                    font.weight: root.sleepStop === index ? Style.fontWeightMedium : Theme.fontWeight
+                    color: root.sleepStop === index ? Style.primary : Style.onSurfaceVariant
+                    font.weight: root.sleepStop === index ? Style.fontWeightMedium : Style.fontWeight
                     MouseArea { anchors.fill: parent; anchors.margins: -6; enabled: sleepSlider.enabled; cursorShape: Qt.PointingHandCursor; onClicked: root.sleepStop = index }
                 }
             }
@@ -334,7 +334,7 @@ LoomDialog {
             visible: root.sleepRunning
             width: parent.width
             text: root.sleepStatus()
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             font.pixelSize: Style.fontSizeSmall
             font.weight: Style.fontWeightMedium
         }
@@ -361,11 +361,11 @@ LoomDialog {
                 Row {
                     anchors.fill: parent
                     spacing: Style.spacingM
-                    DIcon { size: Style.iconSize; name: "speaker"; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
+                    DIcon { size: Style.iconSize; name: "speaker"; anchors.verticalCenter: parent.verticalCenter; color: Style.onSurfaceVariant }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         LineText { text: modelData.name || "Unnamed" }
-                        LineText { text: root.audioDevice(modelData.oid).name || root.outputOf(modelData).device || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                        LineText { text: root.audioDevice(modelData.oid).name || root.outputOf(modelData).device || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     }
                 }
             }
@@ -391,13 +391,13 @@ LoomDialog {
                     readonly property bool current: modelData[0] === root.zoneIconKey || (modelData[0] === "default" && root.zoneIconKey === "")
                     width: (iconGrid.width - (iconGrid.cols - 1) * Style.spacingS) / iconGrid.cols
                     height: 64; radius: Style.cornerRadiusL
-                    color: current ? Theme.secondaryContainer : Theme.surfaceContainerHighest
+                    color: current ? Style.secondaryContainer : Style.chipSurface
                     Column {
                         anchors.centerIn: parent
                         width: parent.width - Style.spacingXS * 2
                         spacing: 2
-                        DIcon { size: Style.iconSize; anchors.horizontalCenter: parent.horizontalCenter; name: modelData[1]; color: current ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
-                        LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData[0] === "default" ? "Default icon" : modelData[0]; font.pixelSize: 10; color: current ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
+                        DIcon { size: Style.iconSize; anchors.horizontalCenter: parent.horizontalCenter; name: modelData[1]; color: current ? Style.onSecondaryContainer : Style.onSurfaceVariant }
+                        LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData[0] === "default" ? "Default icon" : modelData[0]; font.pixelSize: 10; color: current ? Style.onSecondaryContainer : Style.onSurfaceVariant }
                     }
                     StateLayer { id: im; anchors.fill: parent; onClicked: { Roon.muse("zoneIcon", { key: modelData[0] }); iconDialog.close(); } }
                 }

@@ -19,7 +19,7 @@ Column {
         width: parent.width
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         text: "No available displays."
     }
     Repeater {
@@ -36,7 +36,6 @@ Column {
             first: index === 0
             last: index === rep.count - 1
             interactive: false
-            restColor: Theme.surfaceContainerLow
             selected: !!d.active
             Column {
                 id: body
@@ -52,7 +51,7 @@ Column {
                         size: Style.iconSize
                         anchors.verticalCenter: parent.verticalCenter
                         name: dr.d.type === "Chromecast" ? "cast" : "tv"
-                        color: dr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
+                        color: dr.selected ? Style.onSecondaryContainer : Style.onSurfaceVariant
                     }
                     Column {
                         anchors.left: di.right
@@ -65,7 +64,7 @@ Column {
                             text: dr.d.name
                             font.pixelSize: Style.fontSizeLarge
                             font.weight: Style.fontWeightMedium
-                            color: dr.selected ? Theme.onSecondaryContainer : Theme.onSurface
+                            color: dr.selected ? Style.onSecondaryContainer : Style.onSurface
                         }
                         LineText {
                             width: parent.width
@@ -73,11 +72,11 @@ Column {
                                 : dr.d.activeZoneName ? "Showing " + dr.d.activeZoneName + " · " + dr.d.type
                                 : dr.d.type
                             font.pixelSize: Style.fontSizeSmall
-                            color: dr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
+                            color: dr.selected ? Style.onSecondaryContainer : Style.onSurfaceVariant
                         }
                     }
                     // Display now / Stop display, for the selected zone.
-                    LineText { id: onLabel; anchors.right: onSwitch.left; anchors.rightMargin: Style.spacingXS; anchors.verticalCenter: parent.verticalCenter; text: "Display on"; font.pixelSize: Style.fontSizeSmall; color: dr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
+                    LineText { id: onLabel; anchors.right: onSwitch.left; anchors.rightMargin: Style.spacingXS; anchors.verticalCenter: parent.verticalCenter; text: "Display on"; font.pixelSize: Style.fontSizeSmall; color: dr.selected ? Style.onSecondaryContainer : Style.onSurfaceVariant }
                     DToggle {
                         id: onSwitch
                         anchors.right: parent.right

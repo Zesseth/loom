@@ -94,7 +94,7 @@ LibraryListPage {
         LineText {
             width: parent.width
             text: root.editCount === 1 ? "Editing 1 play" : "Editing " + root.editCount + " plays"
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
         Column {
             width: parent.width
@@ -109,7 +109,7 @@ LibraryListPage {
                 width: parent.width
                 visible: root.otherProfiles.length === 0
                 text: "There is no other profile."
-                color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
+                color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
             }
         }
         Column {
@@ -123,7 +123,7 @@ LibraryListPage {
             LineText {
                 width: parent.width
                 text: "Remove plays from your history."
-                color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
+                color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
             }
         }
         buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: editDlg.close() } ]

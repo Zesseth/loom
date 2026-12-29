@@ -282,7 +282,7 @@ DialogFrame {
                 }
             }
         }
-        ListView {
+        DListView {
             id: list
             visible: root.mode === "list"
             anchors.top: root.isTags ? tagsBar.bottom : search.bottom
@@ -293,9 +293,6 @@ DialogFrame {
             clip: true
             spacing: 2
             model: !visible ? [] : root.isGenres ? root.flat : root.rows.map(r => ({ row: r, depth: 0, open: false }))
-            boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
-            SmoothWheel {}
             delegate: ListRow {
                 id: row
                 required property var modelData
@@ -328,8 +325,8 @@ DialogFrame {
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: row.r.text
-                    color: row.applied ? Theme.primary : Theme.onSurface
-                    font.weight: row.applied ? Style.fontWeightBold : Theme.fontWeight
+                    color: row.applied ? Style.primary : Style.onSurface
+                    font.weight: row.applied ? Style.fontWeightBold : Style.fontWeight
                 }
                 LineText {
                     id: countText
@@ -337,7 +334,7 @@ DialogFrame {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: row.r.count >= 0
                     text: row.r.count
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     font.features: { "tnum": 1 }
                 }
             }
@@ -360,15 +357,13 @@ DialogFrame {
                 width: parent.width
                 spacing: Style.spacingS
                 property string hoverText: " "
-                LineText { text: heat.hoverText; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
-                Flickable {
+                LineText { text: heat.hoverText; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
+                DFlickable {
                     width: parent.width
                     height: Math.min(220, heatCanvas.height)
                     contentWidth: heatCanvas.width
                     contentHeight: heatCanvas.height
                     clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
                     Canvas {
                         id: heatCanvas
                         readonly property int cell: 6
@@ -384,20 +379,20 @@ DialogFrame {
                             const ctx = getContext("2d");
                             ctx.reset();
                             ctx.font = "9px sans-serif";
-                            ctx.fillStyle = Theme.withAlpha(Theme.onSurface, 0.7);
+                            ctx.fillStyle = Style.withAlpha(Style.onSurface, 0.7);
                             const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
                             for (let m = 0; m < 12; m++) ctx.fillText(months[m], labelW + (m * 53 / 12) * (cell + gap), 9);
                             const hy = root.heatYears;
                             for (let r = 0; r < hy.length; r++) {
                                 const top = headH + r * yearH;
-                                ctx.fillStyle = Theme.withAlpha(Theme.onSurface, 0.7);
+                                ctx.fillStyle = Style.withAlpha(Style.onSurface, 0.7);
                                 ctx.fillText(String(hy[r]), 0, top + 28);
                                 const first = new Date(hy[r], 0, 1).getDay();
                                 for (let wk = 0; wk < 54; wk++) for (let wd = 0; wd < 7; wd++) {
                                     const d = root.heatDate(hy[r], wk, wd, first);
                                     if (!d) continue;
                                     const n = root.heatCounts[d] || 0;
-                                    if (n === 0) ctx.fillStyle = Theme.withAlpha(Theme.onSurface, 0.08);
+                                    if (n === 0) ctx.fillStyle = Style.withAlpha(Style.onSurface, 0.08);
                                     else {
                                         const t = Math.log(1 + n) / Math.log(1 + root.heatMax);
                                         ctx.fillStyle = "rgb(" + Math.round(0xAA + (0x54 - 0xAA) * t) + "," + Math.round(0xC0 + (0x56 - 0xC0) * t) + "," + Math.round(0xFE + (0xD2 - 0xFE) * t) + ")";
@@ -427,7 +422,7 @@ DialogFrame {
                     spacing: Style.spacingS
                     Repeater {
                         model: root.heatYears
-                        delegate: DChip {
+                        delegate: LoomChip {
                             required property int modelData
                             text: String(modelData)
                             onClicked: { fromInput.text = modelData + "-01-01"; toInput.text = modelData + "-12-31"; }
@@ -438,7 +433,7 @@ DialogFrame {
             LineText {
                 width: parent.width
                 text: "Filter albums imported between two dates (YYYY-MM-DD)."
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
             }
@@ -448,7 +443,7 @@ DialogFrame {
                 Column {
                     width: (parent.width - parent.spacing) / 2
                     spacing: Style.spacingXS
-                    LineText { text: "From"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { text: "From"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                     LoomTextField {
                         id: fromInput
                         width: parent.width
@@ -458,7 +453,7 @@ DialogFrame {
                 Column {
                     width: (parent.width - parent.spacing) / 2
                     spacing: Style.spacingXS
-                    LineText { text: "To"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { text: "To"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                     LoomTextField {
                         id: toInput
                         width: parent.width
@@ -476,7 +471,7 @@ DialogFrame {
                         { label: "This year", days: -1 },
                         { label: "All time", days: 0 }
                     ]
-                    delegate: DChip {
+                    delegate: LoomChip {
                         required property var modelData
                         text: modelData.label
                         onClicked: {
@@ -510,7 +505,7 @@ DialogFrame {
                 text: root.yearLo === root.yearHi ? String(root.yearLo) : root.yearLo + " – " + root.yearHi
                 font.pixelSize: Style.fontSizeXLarge
                 font.weight: Style.fontWeightMedium
-                color: Theme.primary
+                color: Style.primary
             }
             Canvas {
                 id: histogram
@@ -528,7 +523,7 @@ DialogFrame {
                     for (let i = 0; i < bars.length; i++) {
                         const y = bars[i].year;
                         const bh = Math.max(2, (height - 4) * bars[i].count / topCount);
-                        ctx.fillStyle = y >= root.yearLo && y <= root.yearHi ? Theme.primary : Theme.withAlpha(Theme.onSurface, 0.22);
+                        ctx.fillStyle = y >= root.yearLo && y <= root.yearHi ? Style.primary : Style.withAlpha(Style.onSurface, 0.22);
                         ctx.fillRect(i * bw + Math.min(1, bw / 4), height - bh, Math.max(1, bw - 2 * Math.min(1, bw / 4)), bh);
                     }
                 }
@@ -553,7 +548,7 @@ DialogFrame {
                 spacing: Style.spacingL
                 Column {
                     spacing: Style.spacingXS
-                    LineText { text: "From"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { text: "From"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                     NumberField {
                         from: root.yearMin
                         to: root.yearHi
@@ -563,7 +558,7 @@ DialogFrame {
                 }
                 Column {
                     spacing: Style.spacingXS
-                    LineText { text: "To"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { text: "To"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                     NumberField {
                         from: root.yearLo
                         to: root.yearMax
@@ -588,7 +583,7 @@ DialogFrame {
                 text: root.rangeLo + " – " + root.rangeHi + " " + parent.unit
                 font.pixelSize: Style.fontSizeLarge
                 font.weight: Style.fontWeightMedium
-                color: Theme.primary
+                color: Style.primary
             }
             // Roon's number popup (menu_focus_inspector_number): a min input, "-" and a max input; the values clamp to the stat range.
             Row {

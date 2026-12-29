@@ -151,7 +151,7 @@ Item {
         }
     }
 
-    ListView {
+    DListView {
         id: list
         currentIndex: -1   // no current row: new rows would take the focus from the header's search field (see TablePage)
         HeaderFocus { view: list }
@@ -161,9 +161,6 @@ Item {
         clip: true
         spacing: 2
         model: root.items
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        SmoothWheel {}
 
         header: Column {
             id: head
@@ -182,7 +179,7 @@ Item {
                 LinkText {
                     height: crumbs.crumbHeight
                     text: "All folders"
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     onActivated: root.openFolders()
                 }
                 Repeater {
@@ -194,12 +191,12 @@ Item {
                         readonly property bool current: index === (root.info.crumbs || []).length - 1
                         height: crumbs.crumbHeight
                         spacing: Style.spacingXS
-                        DIcon { color: Theme.onSurfaceVariant; name: "chevron_right"; size: 18; anchors.verticalCenter: parent.verticalCenter }
+                        DIcon { color: Style.onSurfaceVariant; name: "chevron_right"; size: 18; anchors.verticalCenter: parent.verticalCenter }
                         LinkText {
                             height: crumbs.crumbHeight
                             text: crumb.modelData.name
                             linkEnabled: !crumb.current
-                            color: crumb.current ? Theme.onSurface : Theme.onSurfaceVariant
+                            color: crumb.current ? Style.onSurface : Style.onSurfaceVariant
                             onActivated: root.openFolder(root.info.location, crumb.modelData.path)
                         }
                     }
@@ -285,7 +282,7 @@ Item {
                 visible: !root.info.error
                 LineText {
                     anchors.verticalCenter: parent.verticalCenter
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     text: root.items.loading && root.items.count === 0 ? ""
                         : root.items.count === 1 ? "1 item" : root.items.count + " items"
                 }
@@ -358,14 +355,14 @@ Item {
                                     text: hcell.modelData.label
                                     font.pixelSize: Style.fontSizeSmall
                                     font.weight: Style.fontWeightMedium
-                                    color: hcell.sorted ? Theme.primary : headMouse.containsMouse ? Theme.onSurface : Theme.onSurfaceVariant
+                                    color: hcell.sorted ? Style.primary : headMouse.containsMouse ? Style.onSurface : Style.onSurfaceVariant
                                 }
                                 DIcon {
                                     visible: hcell.sorted
                                     anchors.verticalCenter: parent.verticalCenter
                                     name: root.ascending ? "arrow_upward" : "arrow_downward"
                                     size: 16
-                                    color: Theme.primary
+                                    color: Style.primary
                                 }
                             }
                             MouseArea {
@@ -439,8 +436,8 @@ Item {
                                     imageKey: row.isFolder && root.showArt ? row.model.image || "" : ""
                                     placeholderIcon: row.isFolder ? "folder" : row.isTrack ? "music_note" : row.kind === "skipped" ? "block" : "draft"
                                 }
-                                Rectangle { anchors.fill: parent; visible: row.nowPlaying; radius: Style.cornerRadiusS; color: Theme.withAlpha(Theme.secondaryContainer, 0.85) }
-                                NowPlayingBars { anchors.centerIn: parent; visible: row.nowPlaying; color: Theme.onSecondaryContainer }
+                                Rectangle { anchors.fill: parent; visible: row.nowPlaying; radius: Style.cornerRadiusS; color: Style.withAlpha(Style.secondaryContainer, 0.85) }
+                                NowPlayingBars { anchors.centerIn: parent; visible: row.nowPlaying; color: Style.onSecondaryContainer }
                             }
                             // Roon's favorite / ban heart on a track row (set_favorite:common-track-browser).
                             LoomIconButton {
@@ -451,7 +448,7 @@ Item {
                                 buttonSize: 36; iconSize: Style.iconSizeMedium
                                 iconName: row.full.banned ? "block" : "favorite"
                                 iconFilled: !!row.full.favorite
-                                iconColor: row.full.favorite ? Theme.error : Theme.onSurfaceVariant
+                                iconColor: row.full.favorite ? Style.error : Style.onSurfaceVariant
                                 tooltipText: row.full.banned ? "Banned" : row.full.favorite ? "Remove from favorites" : "Add to favorites"
                                 onClicked: Roon.trackAction(row.full.oid, row.full.favorite ? "unfavorite" : "favorite")
                             }
@@ -464,13 +461,13 @@ Item {
                                     width: parent.width
                                     text: row.model.name || ""
                                     font.pixelSize: Style.fontSizeLarge
-                                    color: row.enabled ? Theme.onSurface : Theme.onSurfaceVariant
+                                    color: row.enabled ? Style.onSurface : Style.onSurfaceVariant
                                 }
                                 LineText {
                                     width: parent.width
                                     visible: text !== ""
                                     text: row.isTrack ? "" : row.kind === "skipped" && row.full.reasonText ? row.full.reasonText : row.model.subtitle || ""
-                                    color: row.kind === "skipped" && row.full.reasonText ? Theme.error : Theme.onSurfaceVariant
+                                    color: row.kind === "skipped" && row.full.reasonText ? Style.error : Style.onSurfaceVariant
                                 }
                                 // A track's marks: red "Unavailable" / "Corrupt" / "Live", the lyrics marks and its source.
                                 LineText {
@@ -479,9 +476,9 @@ Item {
                                     visible: row.isTrack && marks.length + info.length > 0
                                     width: parent.width
                                     textFormat: Text.StyledText
-                                    text: marks.map(m => "<font color=\"" + Theme.error + "\">" + m + "</font>").concat(info).join("  ")
+                                    text: marks.map(m => "<font color=\"" + Style.error + "\">" + m + "</font>").concat(info).join("  ")
                                     font.pixelSize: Style.fontSizeSmall
-                                    color: Theme.onSurfaceVariant
+                                    color: Style.onSurfaceVariant
                                 }
                                 // Artist and album as links (track_browser_track_artists, the album link).
                                 LinkLine {
@@ -515,7 +512,7 @@ Item {
                             links: cell.linkList
                             separator: " / "
                             fontSize: Style.fontSizeMedium
-                            nameColor: Theme.onSurfaceVariant
+                            nameColor: Style.onSurfaceVariant
                             elide: Text.ElideRight
                             onActivated: key => Window.window.openArtist(key, "")
                         }
@@ -524,7 +521,7 @@ Item {
                             width: parent.width
                             anchors.verticalCenter: parent.verticalCenter
                             text: row.model[cell.modelData.role] || ""
-                            color: font.underline ? Theme.primary : Theme.onSurfaceVariant
+                            color: font.underline ? Style.primary : Style.onSurfaceVariant
                             elide: Text.ElideRight
                             onActivated: Window.window.openAlbum(String(row.full[cell.modelData.linkKey]))
                         }
@@ -533,7 +530,7 @@ Item {
                             anchors.fill: parent
                             horizontalAlignment: cell.modelData.right ? Text.AlignRight : Text.AlignLeft
                             text: cell.modelData.id === "Name" ? "" : row.model[cell.modelData.role] || ""
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                             font.features: { "tnum": 1 }
                         }
                     }
@@ -585,7 +582,7 @@ Item {
         height: parent ? parent.height : 600
         modal: true
         padding: 0
-        background: Rectangle { color: Theme.withAlpha("#000000", 0.85) }
+        background: Rectangle { color: Style.withAlpha("#000000", 0.85) }
         Image {
             anchors.fill: parent
             anchors.margins: (Style.spacingXL + Style.spacingS) * 2

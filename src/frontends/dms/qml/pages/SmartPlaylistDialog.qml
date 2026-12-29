@@ -43,23 +43,23 @@ LoomDialog {
         width: parent.width
         height: summary.height + Style.spacingL * 2
         radius: Style.cornerRadiusM
-        color: Theme.surfaceContainerLow
+        color: Style.cardSurface
         Column {
             id: summary
             x: Style.spacingL; y: Style.spacingL
             width: parent.width - Style.spacingL * 2
             spacing: Style.spacingS
-            LineText { text: root.page === "tracks" ? "TRACK FOCUS" : "ALBUM FOCUS"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightBold; font.letterSpacing: 0.8; color: Theme.onSurfaceVariant }
+            LineText { text: root.page === "tracks" ? "TRACK FOCUS" : "ALBUM FOCUS"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightBold; font.letterSpacing: 0.8; color: Style.onSurfaceVariant }
             Flow {
                 width: parent.width
                 spacing: Style.spacingS
                 Repeater {
                     model: root.applied
-                    delegate: DChip { required property var modelData; selected: true; text: (modelData.exclude ? "Not " : "") + modelData.text }
+                    delegate: LoomChip { required property var modelData; selected: true; text: (modelData.exclude ? "Not " : "") + modelData.text }
                 }
             }
-            LineText { visible: root.sortedBy !== ""; text: root.sortedBy; color: Theme.onSurfaceVariant }
-            LinkText { text: "Edit Focus"; color: Theme.primary; onActivated: { root.close(); root.editFocus(); } }
+            LineText { visible: root.sortedBy !== ""; text: root.sortedBy; color: Style.onSurfaceVariant }
+            LinkText { text: "Edit Focus"; color: Style.primary; onActivated: { root.close(); root.editFocus(); } }
         }
     }
     LoomTextField {
@@ -68,7 +68,7 @@ LoomDialog {
         placeholderText: "Playlist name"
         onAccepted: root.create()
     }
-    LineText { visible: root.problem !== ""; width: parent.width; text: root.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: root.problem !== ""; width: parent.width; text: root.problem; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     buttons: [
         LoomButton { variant: "tonal"; text: "Cancel"; onClicked: root.close() },
         LoomButton { text: "Create"; enabled: nameField.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: root.create() }

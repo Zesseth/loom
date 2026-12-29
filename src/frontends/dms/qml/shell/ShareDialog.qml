@@ -37,11 +37,11 @@ LoomDialog {
             width: parent.width - 64 - Style.spacingM
             anchors.verticalCenter: parent.verticalCenter
             LineText { width: parent.width; text: root.itemTitle; font.weight: Style.fontWeightMedium; font.pixelSize: Style.fontSizeLarge }   // the dialogs' sans, as every other item line in a dialog
-            LineText { visible: root.itemSubtitle !== ""; width: parent.width; text: root.itemSubtitle; color: Theme.onSurfaceVariant }
+            LineText { visible: root.itemSubtitle !== ""; width: parent.width; text: root.itemSubtitle; color: Style.onSurfaceVariant }
         }
     }
-    LineText { visible: root.mine && !!root.link.loading; width: parent.width; text: "Getting the link…"; color: Theme.onSurfaceVariant }
-    LineText { visible: root.mine && !!root.link.failed; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Loom couldn't make a link for this."; color: Theme.error }
+    LineText { visible: root.mine && !!root.link.loading; width: parent.width; text: "Getting the link…"; color: Style.onSurfaceVariant }
+    LineText { visible: root.mine && !!root.link.failed; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Loom couldn't make a link for this."; color: Style.error }
     ClipboardHelper { id: clip }
     // Where to: two by two, so all four keep their names on a phone too.
     Grid {

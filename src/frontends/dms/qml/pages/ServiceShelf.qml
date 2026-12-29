@@ -75,13 +75,13 @@ Column {
             visible: root.bare && shelfRow.visible
             y: 40 + Style.spacingM + 8
             text: root.failureText !== "" ? root.failureText : root.emptyText
-            color: root.failureText !== "" ? Theme.error : Theme.onSurfaceVariant
+            color: root.failureText !== "" ? Style.error : Style.onSurfaceVariant
         }
         LineText {
             visible: !!root.model && root.model.count === 0 && root.model.loading && shelfRow.visible && root.loadingText !== ""
             y: 40 + Style.spacingM + 8
             text: root.loadingText
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
     }
     Component {
@@ -172,7 +172,7 @@ Column {
             readonly property var row: root.model.get(index) || ({})
             width: root.width
             spacing: Style.spacingS
-            LineText { text: dec.row.title || ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant }
+            LineText { text: dec.row.title || ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; color: Style.onSurfaceVariant }
             Flow {
                 width: parent.width
                 spacing: Style.spacingS
@@ -297,6 +297,6 @@ Column {
         horizontalAlignment: Text.AlignHCenter
         text: root.failureText !== "" ? root.failureText : root.emptyText
         font.weight: Style.fontWeightMedium
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
 }

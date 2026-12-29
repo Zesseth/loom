@@ -1,7 +1,6 @@
 import QtQuick
-import qs.DCommon.Widgets
-import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // A switch row: the whole row flips it, the same as pressing the switch.
 SettingRow {
@@ -9,10 +8,12 @@ SettingRow {
     property bool checked: false
     signal toggled(bool on)
     interactive: true
+    Accessible.role: Accessible.CheckBox
+    Accessible.checked: checked
     onClicked: tr.toggled(!tr.checked)
     property alias before: beforeRow.data
     trailing: [
-        Row { id: beforeRow; spacing: Style.spacingXS; anchors.verticalCenter: parent.verticalCenter },
-        DToggle { id: sw; anchors.verticalCenter: parent.verticalCenter; checked: tr.checked; onToggled: on => tr.toggled(on) }
+        Row { id: beforeRow; spacing: Style.spacingXS },
+        DToggle { checked: tr.checked; enabled: tr.enabled; activeFocusOnTab: false; Accessible.ignored: true; onToggled: on => tr.toggled(on) }
     ]
 }

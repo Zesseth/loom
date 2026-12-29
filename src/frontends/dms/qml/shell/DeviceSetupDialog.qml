@@ -62,7 +62,7 @@ LoomDialog {
     function setField(key, value) { Roon.muse("zoneSetupSet", { field: key, value: value }); }
     function setLimits(min, max, soft) { Roon.muse("zoneSetupVolumeLimits", { hardMin: min, hardMax: max, soft: soft }); }
     component Head: LineText { font.weight: Style.fontWeightMedium }
-    component Help: LineText { width: parent ? parent.width : 0; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    component Help: LineText { width: parent ? parent.width : 0; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
 
     DevicePickerDialog { id: picker }
 
@@ -79,7 +79,7 @@ LoomDialog {
         width: parent.width
         visible: !!setup.error
         text: "Loom couldn't open the device settings."
-        color: Theme.error
+        color: Style.error
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
@@ -96,7 +96,7 @@ LoomDialog {
             spacing: Style.spacingS
             Repeater {
                 model: [-1].concat((root.setup.autoStandby || {}).values || [])
-                delegate: DChip {
+                delegate: LoomChip {
                     required property var modelData
                     readonly property var cur: (root.setup.autoStandby || {}).seconds
                     text: root.standbyLabel(modelData)
@@ -119,8 +119,8 @@ LoomDialog {
                 width: parent.width - resetLink.width - Style.spacingS
                 textFormat: Text.StyledText
                 text: "Set volume limits for safe and comfortable listening."
-                linkColor: Theme.primary
-                color: Theme.onSurfaceVariant
+                linkColor: Style.primary
+                color: Style.onSurfaceVariant
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
                 onLinkActivated: link => Ui.openWeb(link)
@@ -131,7 +131,7 @@ LoomDialog {
         }
         Row {
             spacing: Style.spacingM
-            DIcon { size: Style.iconSize; name: "speaker"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+            DIcon { size: Style.iconSize; name: "speaker"; color: Style.primary; anchors.verticalCenter: parent.verticalCenter }
             LineText { text: root.ep.name || ""; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
         }
         Head { text: "Comfort limit" }
@@ -148,13 +148,13 @@ LoomDialog {
             readonly property real shown: drag.pressed ? dragSoft : soft
             readonly property real ratio: hi > lo ? Math.max(0, Math.min(1, (shown - lo) / (hi - lo))) : 1
             function valueAt(x) { return Math.round((lo + Math.max(0, Math.min(1, x / width)) * (hi - lo)) * 2) / 2; }
-            Rectangle { y: 16; width: parent.width; height: 8; radius: 4; color: Theme.withAlpha(Theme.error, 0.35) }
-            Rectangle { y: 16; width: parent.width * limitSlider.ratio; height: 8; radius: 4; color: Theme.primary }
+            Rectangle { y: 16; width: parent.width; height: 8; radius: 4; color: Style.withAlpha(Style.error, 0.35) }
+            Rectangle { y: 16; width: parent.width * limitSlider.ratio; height: 8; radius: 4; color: Style.primary }
             Rectangle {
                 x: Math.max(0, Math.min(parent.width - width, parent.width * limitSlider.ratio - width / 2))
                 y: 6
                 width: 6; height: 28; radius: 3
-                color: Theme.primary
+                color: Style.primary
             }
             MouseArea {
                 id: drag
@@ -167,9 +167,9 @@ LoomDialog {
         }
         Row {
             width: parent.width
-            LineText { width: parent.width / 3; text: root.limitText(limitSlider.lo); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { width: parent.width / 3; text: root.limitText(limitSlider.lo); color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             LineText { width: parent.width / 3; horizontalAlignment: Text.AlignHCenter; text: root.limitText(limitSlider.shown); font.weight: Style.fontWeightMedium }
-            LineText { width: parent.width / 3; horizontalAlignment: Text.AlignRight; text: root.limitText(limitSlider.hi); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { width: parent.width / 3; horizontalAlignment: Text.AlignRight; text: root.limitText(limitSlider.hi); color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         }
         Head { text: "Safety limits"; topPadding: Style.spacingS }
         Help { text: "Set limits for minimum and maximum volume that reflect the usable volume range for this device." }
@@ -177,7 +177,7 @@ LoomDialog {
             spacing: Style.spacingM
             Column {
                 spacing: Style.spacingXS
-                LineText { text: "Min"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { text: "Min"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 NumberField {
                     from: root.ep.minVolume !== undefined ? root.ep.minVolume : 0
                     to: root.limits.hardMax !== undefined ? root.limits.hardMax : 100
@@ -188,7 +188,7 @@ LoomDialog {
             }
             Column {
                 spacing: Style.spacingXS
-                LineText { text: "Max"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { text: "Max"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 NumberField {
                     from: root.limits.hardMin !== undefined ? root.limits.hardMin : 0
                     to: root.ep.maxVolume !== undefined ? root.ep.maxVolume : 100
@@ -203,11 +203,11 @@ LoomDialog {
         Row {
             spacing: (Style.spacingXL + Style.spacingS)
             Column {
-                LineText { text: "Min"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { text: "Min"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 LineText { text: root.limitText(root.ep.minVolume || 0); font.pixelSize: Style.fontSizeXLarge }
             }
             Column {
-                LineText { text: "Max"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { text: "Max"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 LineText { text: root.limitText(root.ep.maxVolume || 0); font.pixelSize: Style.fontSizeXLarge }
             }
         }
@@ -230,7 +230,7 @@ LoomDialog {
                 width: parent.width
                 height: prodRow.implicitHeight + Style.spacingL * 2
                 radius: Style.cornerRadiusL
-                color: Theme.surfaceContainerHighest
+                color: Style.chipSurface
                 Row {
                     id: prodRow
                     anchors.fill: parent
@@ -240,13 +240,13 @@ LoomDialog {
                     Column {
                         width: parent.width - 56 - Style.spacingM
                         anchors.verticalCenter: parent.verticalCenter
-                        LineText { text: prod.isBridged || (!prod.isBridged && root.device.supportsBridgedProduct) ? (prod.isBridged ? "Audio device" : "Bridge device") : "Audio device"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                        LineText { text: prod.isBridged || (!prod.isBridged && root.device.supportsBridgedProduct) ? (prod.isBridged ? "Audio device" : "Bridge device") : "Audio device"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         LineText { width: parent.width; text: prod.product.name || "Unidentified device"; font.weight: Style.fontWeightMedium }
-                        LineText { width: parent.width; visible: text !== ""; text: (prod.isBridged ? root.device.bridgedDeviceName : root.device.deviceName) || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                        LineText { width: parent.width; visible: text !== ""; text: (prod.isBridged ? root.device.bridgedDeviceName : root.device.deviceName) || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         LinkText {
                             visible: prod.canIdentify
                             text: prod.product.name ? "Not your device?" : "Identify this device"
-                            color: Theme.primary
+                            color: Style.primary
                             font.pixelSize: Style.fontSizeSmall
                             onActivated: root.openPicker(prod.isBridged)
                         }

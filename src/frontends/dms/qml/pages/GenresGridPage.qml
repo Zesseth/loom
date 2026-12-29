@@ -31,7 +31,7 @@ Item {
     readonly property string filterText: Roon.browserViews.genres ? Roon.browserViews.genres.filter || "" : ""
     Component.onCompleted: Roon.loadList("genres")
 
-    GridView {
+    DGridView {
         id: grid
         currentIndex: -1   // no current row: new rows would take the focus from the header's search field (see TablePage)
         HeaderFocus { view: grid }
@@ -47,9 +47,6 @@ Item {
         cellHeight: wide ? (cellWidth - gap) * 7 / 16 + gap : cellWidth
         clip: true
         model: root.rows
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        SmoothWheel {}
         header: Column {
             width: grid.width
             leftPadding: grid.gap / 2
@@ -96,14 +93,14 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: Style.cornerRadiusL
-                    color: cell.model.image ? "transparent" : Theme.primaryContainer
+                    color: cell.model.image ? "transparent" : Style.primaryContainer
                     gradient: cell.model.image ? scrim : null
-                    Gradient { id: scrim; GradientStop { position: 0.35; color: "transparent" } GradientStop { position: 1.0; color: Theme.withAlpha("#000000", 0.6) } }
+                    Gradient { id: scrim; GradientStop { position: 0.35; color: "transparent" } GradientStop { position: 1.0; color: Style.withAlpha("#000000", 0.6) } }
                 }
                 LineText {
                     anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: Style.spacingL
                     text: cell.model.title || ""
-                    color: cell.model.image ? "#ffffff" : Theme.onPrimaryContainer
+                    color: cell.model.image ? "#ffffff" : Style.onPrimaryContainer
                     font.family: Ui.displayFamily(text); font.weight: Ui.displayWeight(text)
                     font.pixelSize: grid.wide ? Style.fontSizeXXLarge : Style.fontSizeXLarge
                     renderType: Text.QtRendering
@@ -112,7 +109,7 @@ Item {
                 }
                 // A picked tile: a wash of the primary colour and a tick.
                 readonly property bool ticked: genSel.active && genSel.ticked(String(cell.model.oid || ""))
-                Rectangle { anchors.fill: parent; radius: Style.cornerRadiusL; visible: parent.ticked; color: Theme.withAlpha(Theme.primary, 0.45); border.width: 3; border.color: Theme.primary }
+                Rectangle { anchors.fill: parent; radius: Style.cornerRadiusL; visible: parent.ticked; color: Style.withAlpha(Style.primary, 0.45); border.width: 3; border.color: Style.primary }
                 DIcon { size: Style.iconSize; visible: parent.ticked; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM; name: "check_circle"; filled: true; color: "#ffffff" }
                 StateLayer {
                     id: area

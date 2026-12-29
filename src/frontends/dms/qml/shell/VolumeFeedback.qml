@@ -19,8 +19,8 @@ Rectangle {
     }
     width: row.width + Style.spacingXL * 2
     height: 56
-    radius: Theme.fullRadius(width, height)
-    color: Theme.inverseSurface
+    radius: Style.fullRadius(width, height)
+    color: Style.inverseSurface
     opacity: 0
     visible: opacity > 0
     Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
@@ -28,8 +28,8 @@ Rectangle {
         id: row
         anchors.centerIn: parent
         spacing: Style.spacingM
-        DIcon { size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: root.muted ? "volume_off" : "volume_up"; color: Theme.inverseOnSurface }
-        LineText { anchors.verticalCenter: parent.verticalCenter; text: root.text; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium; color: Theme.inverseOnSurface }
+        DIcon { size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: root.muted ? "volume_off" : "volume_up"; color: Style.inverseOnSurface }
+        LineText { anchors.verticalCenter: parent.verticalCenter; text: root.text; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium; color: Style.inverseOnSurface }
     }
     Timer { id: hideTimer; interval: 1500; onTriggered: root.opacity = 0 }
 }

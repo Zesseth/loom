@@ -20,7 +20,7 @@ Rectangle {
 
     implicitHeight: 296
     radius: Style.cornerRadiusL
-    color: Theme.surfaceContainer
+    color: Style.cardSurface
 
     // Pinned columns stay at the left, in the order they were pinned (remembered).
     Settings { id: pins; category: "focus"; property string pinned: "[]" }
@@ -76,7 +76,7 @@ Rectangle {
                         name: "push_pin"
                         size: Style.iconSizeSmall
                         filled: true
-                        color: Theme.primary
+                        color: Style.primary
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     LineText {
@@ -84,7 +84,7 @@ Rectangle {
                         font.pixelSize: Style.fontSizeSmall
                         font.weight: Style.fontWeightBold
                         font.letterSpacing: 0.8
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     // Match all / Match any, as Roon's overlap icon.
@@ -92,13 +92,13 @@ Rectangle {
                         visible: !!col.modelData.multi
                         name: root.modeOf(col.modelData.id) === "any" ? "join_full" : "join_inner"
                         size: Style.iconSizeSmall
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     DIcon {
                         name: "arrow_drop_down"
                         size: Style.iconSizeMedium
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
@@ -118,8 +118,8 @@ Rectangle {
                     width: col.width
                     height: 30
                     radius: Style.cornerRadiusS
-                    color: valueMouse.pressed ? Theme.withAlpha(Theme.onSurface, Style.stateLayerPressed)
-                         : valueMouse.containsMouse ? Theme.withAlpha(Theme.onSurface, Style.stateLayerHover) : "transparent"
+                    color: valueMouse.pressed ? Style.withAlpha(Style.onSurface, Style.stateLayerPressed)
+                         : valueMouse.containsMouse ? Style.withAlpha(Style.onSurface, Style.stateLayerHover) : "transparent"
                     LineText {
                         anchors.left: parent.left
                         anchors.right: parent.right
@@ -128,8 +128,8 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: valueRow.modelData.text + (valueRow.modelData.count >= 0 ? "  (" + valueRow.modelData.count + ")" : "")
-                        color: valueRow.applied ? Theme.primary : valueRow.modelData.disabled ? Theme.onSurfaceVariant : Theme.onSurface
-                        font.weight: valueRow.applied ? Style.fontWeightBold : Theme.fontWeight
+                        color: valueRow.applied ? Style.primary : valueRow.modelData.disabled ? Style.onSurfaceVariant : Style.onSurface
+                        font.weight: valueRow.applied ? Style.fontWeightBold : Style.fontWeight
                     }
                     MouseArea {
                         id: valueMouse
@@ -148,7 +148,7 @@ Rectangle {
                 height: 30
                 verticalAlignment: Text.AlignVCenter
                 text: col.modelData.empty || ""
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
             }
             Item {
                 // Roon's View more: a list, the year histogram on Release date, the bitrate limits on Sample rate.
@@ -161,7 +161,7 @@ Rectangle {
                     x: Style.spacingXS
                     anchors.verticalCenter: parent.verticalCenter
                     text: "View more"
-                    color: Theme.primary
+                    color: Style.primary
                     font.weight: Style.fontWeightMedium
                 }
                 MouseArea {

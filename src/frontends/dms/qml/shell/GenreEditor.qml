@@ -29,7 +29,7 @@ LoomDialog {
         descField.text = ed.descriptionCustom ? (ed.descriptionEdit || "") : (ed.descriptionMeta || "");
     }
 
-    component Label: LineText { color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+    component Label: LineText { color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
 
     // dialog_edit_parent_genre: "Filter Roon genres", the genre tree, a tap picks the parent; "Make top-level genre".
     LoomDialog {
@@ -81,12 +81,12 @@ LoomDialog {
         width: parent.width
         spacing: 2
         LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Genres editor"; font.pixelSize: Style.fontSizeXXLarge }
-        LineText { text: root.genre; color: Theme.onSurfaceVariant }
+        LineText { text: root.genre; color: Style.onSurfaceVariant }
     }
     LineText {
         visible: !root.ready
         text: root.ed.failed ? "Your Roon Server didn't send this genre's details." : "Loading…"
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
 
     // --- Parent genre ------------------------------------------------------------------------
@@ -105,7 +105,7 @@ LoomDialog {
         LineText {
             visible: !root.parentCustom
             text: root.ed.parentMeta || "Top-level genre"
-            color: root.ed.parentMeta ? Theme.onSurface : Theme.onSurfaceVariant
+            color: root.ed.parentMeta ? Style.onSurface : Style.onSurfaceVariant
         }
         LoomButton {
             id: parentPick
@@ -118,7 +118,7 @@ LoomDialog {
             iconTrailing: true
             onClicked: parentPicker.begin()
         }
-        LinkText { visible: root.parentCustom; text: "Choose genre"; color: Theme.primary; onActivated: parentPicker.begin() }
+        LinkText { visible: root.parentCustom; text: "Choose genre"; color: Style.primary; onActivated: parentPicker.begin() }
         ActionMenu {
             id: parentMenu
             items: [{ text: "No parent", action: "" }].concat((root.ed.choices || []).map(c => ({ text: c.name, action: c.oid })))
@@ -147,7 +147,7 @@ LoomDialog {
             visible: !root.descriptionCustom
             width: parent.width
             text: root.ed.descriptionMeta || "No value"
-            color: root.ed.descriptionMeta ? Theme.onSurface : Theme.onSurfaceVariant
+            color: root.ed.descriptionMeta ? Style.onSurface : Style.onSurfaceVariant
             wrapMode: Text.WordWrap
             maximumLineCount: 6
             elide: Text.ElideRight
@@ -157,7 +157,7 @@ LoomDialog {
             visible: root.descriptionCustom
             width: parent.width
             text: descField.text === "" ? "No value" : descField.text.length > 240 ? descField.text.slice(0, 240) + " (...)" : descField.text
-            color: descField.text === "" ? Theme.onSurfaceVariant : Theme.onSurface
+            color: descField.text === "" ? Style.onSurfaceVariant : Style.onSurface
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
         }
@@ -173,23 +173,22 @@ LoomDialog {
             width: parent.width
             height: 180
             radius: Style.cornerRadiusXS
-            color: Theme.surfaceContainerHighest
+            color: Style.chipSurface
             border.width: descField.activeFocus ? 2 : 0
-            border.color: Theme.primary
-            Flickable {
+            border.color: Style.primary
+            DFlickable {
                 id: descFlick
                 anchors.fill: parent
                 anchors.margins: Style.spacingM
                 contentHeight: descField.implicitHeight
                 clip: true
-                boundsBehavior: Flickable.StopAtBounds
                 TextEdit {
                     id: descField
                     width: descFlick.width
                     wrapMode: TextEdit.Wrap
-                    font.family: Theme.fontFamily
+                    font.family: Style.fontFamily
                     font.pixelSize: Style.fontSizeMedium
-                    color: Theme.onSurface
+                    color: Style.onSurface
                     selectByMouse: true
                 }
             }

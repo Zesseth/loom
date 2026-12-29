@@ -8,7 +8,7 @@ Item {
     id: root
     property alias source: img.source
     property real size: Style.iconSize
-    property color color: Theme.onSurfaceVariant
+    property color color: Style.onSurfaceVariant
     width: size
     height: size
     Image {

@@ -22,13 +22,13 @@ LoomDialog {
         return sev === "error" ? "error" : sev === "warning" ? "warning" : sev === "progress" ? "sync" : complete ? "check_circle" : "info";
     }
     function severityColor(sev) {
-        return sev === "error" ? Theme.error : sev === "warning" ? Theme.tertiary : sev === "progress" ? Theme.primary : Theme.onSurfaceVariant;
+        return sev === "error" ? Style.error : sev === "warning" ? Style.tertiary : sev === "progress" ? Style.primary : Style.onSurfaceVariant;
     }
     LineText {
         visible: root.items.length === 0
         width: parent.width
         text: "Nothing needs your attention."
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
     // dialog_bgwork's "Next scheduled: Starting at 2 AM (in 5 hours)." (alerts.nextScheduled).
     readonly property var nextSched: a.nextScheduled || null
@@ -36,7 +36,7 @@ LoomDialog {
         visible: !!root.nextSched && !!root.nextSched.text
         width: parent.width
         text: root.nextSched ? (root.nextSched.text || "") : ""
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
@@ -53,7 +53,6 @@ LoomDialog {
             height: content.height + Style.spacingL * 2
             first: index === 0
             last: index === root.items.length - 1
-            restColor: Theme.surfaceContainerLow
             interactive: hasMore
             onClicked: { const o = Object.assign({}, root.openRow); o[it.id] = !o[it.id]; root.openRow = o; }
             DIcon {
@@ -115,21 +114,21 @@ LoomDialog {
                         }
                     }
                 }
-                LineText { width: parent.width; text: row.it.text; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; text: row.it.text; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant }
                 // dialog_background_work_stale: "Next Scheduled: starting at 2 AM (in 5 hours)".
                 LineText {
                     visible: row.it.kind === "bgworkStale" && !!root.nextSched && !!root.nextSched.staleText
                     width: parent.width
                     text: root.nextSched ? (root.nextSched.staleText || "") : ""
-                    wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant
+                    wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Style.onSurfaceVariant
                 }
                 Rectangle {
                     visible: !!row.it.progress && row.it.progress.total > 0
                     width: parent.width; height: 6; radius: 3
-                    color: Theme.secondaryContainer
+                    color: Style.secondaryContainer
                     Rectangle {
                         width: parent.width * Math.min(1, ((row.it.progress || {}).done || 0) / Math.max(1, (row.it.progress || {}).total || 1))
-                        height: parent.height; radius: 3; color: Theme.primary
+                        height: parent.height; radius: 3; color: Style.primary
                     }
                 }
                 LineText {
@@ -139,7 +138,7 @@ LoomDialog {
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
                     font.pixelSize: Style.fontSizeSmall
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                 }
                 Row {
                     spacing: Style.spacingS
@@ -173,15 +172,15 @@ LoomDialog {
     readonly property var ex: Roon.exportRun || ({})
     readonly property bool hasExport: !!ex.status
     LineText { width: parent.width; topPadding: Style.spacingL; text: "Exports"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
-    LineText { visible: !root.hasExport; text: "No current exports."; color: Theme.onSurfaceVariant }
+    LineText { visible: !root.hasExport; text: "No current exports."; color: Style.onSurfaceVariant }
     Column {
         visible: root.hasExport
         width: parent.width
         spacing: Style.spacingXS
         LineText { width: parent.width; text: root.ex.title || ""; font.weight: Style.fontWeightMedium }
-        LineText { width: parent.width; text: (root.ex.completedTrackCount || 0) + " of " + (root.ex.trackCount || 0) + " tracks"; color: Theme.onSurfaceVariant }
-        LineText { visible: (root.ex.failedTrackCount || 0) > 0; text: root.ex.failedTrackCount === 1 ? "1 track failed" : root.ex.failedTrackCount + " tracks failed"; color: Theme.error }
-        LineText { width: parent.width; text: "To get a detailed view of your completed, failed, or in-progress exports, check the exports list."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; font.pixelSize: Style.fontSizeSmall }
+        LineText { width: parent.width; text: (root.ex.completedTrackCount || 0) + " of " + (root.ex.trackCount || 0) + " tracks"; color: Style.onSurfaceVariant }
+        LineText { visible: (root.ex.failedTrackCount || 0) > 0; text: root.ex.failedTrackCount === 1 ? "1 track failed" : root.ex.failedTrackCount + " tracks failed"; color: Style.error }
+        LineText { width: parent.width; text: "To get a detailed view of your completed, failed, or in-progress exports, check the exports list."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; font.pixelSize: Style.fontSizeSmall }
         Row {
             spacing: Style.spacingS
             LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Clean up"; enabled: !!root.ex.dest && !root.ex.running; onClicked: Roon.muse("exportCleanUp") }

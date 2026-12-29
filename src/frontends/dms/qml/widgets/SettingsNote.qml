@@ -7,7 +7,7 @@ LineText {
     width: parent ? parent.width : 0
     rightPadding: Style.spacingS
     bottomPadding: Style.spacingS
-    color: Theme.onSurfaceVariant
+    color: Style.onSurfaceVariant
     wrapMode: Text.WordWrap
     elide: Text.ElideNone
 }

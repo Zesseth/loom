@@ -17,12 +17,12 @@ Rectangle {
     visible: Roon.arcMode && ArcApi.continueListening !== null
     height: 104
     radius: Style.cornerRadiusL
-    color: Theme.surfaceContainerLow
+    color: Style.cardSurface
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: "Continue listening to " + (cl.title || "")
     Keys.onPressed: ev => { if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_Space) { ArcApi.call("continueFrom"); ev.accepted = true; } }
-    Rectangle { visible: card.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: card.radius + 3; color: "transparent"; border.width: 2; border.color: Theme.primary }
+    Rectangle { visible: card.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: card.radius + 3; color: "transparent"; border.width: 2; border.color: Style.primary }
     StateLayer { id: mouse; cornerRadius: card.radius; anchors.fill: parent; onClicked: ArcApi.call("continueFrom") }
     CoverArt { id: cover; x: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; width: 80; height: 80; imageKey: card.cl.image || ""; requestSize: 200 }
     Column {
@@ -32,14 +32,14 @@ Rectangle {
         anchors.rightMargin: Style.spacingM
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
-        LineText { width: parent.width; text: "Continue listening"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.primary }
+        LineText { width: parent.width; text: "Continue listening"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Style.primary }
         LineText { width: parent.width; text: card.cl.title || ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
-        LineText { width: parent.width; visible: text !== ""; text: card.cl.subtitle || ""; color: Theme.onSurfaceVariant }
+        LineText { width: parent.width; visible: text !== ""; text: card.cl.subtitle || ""; color: Style.onSurfaceVariant }
         LineText {
             width: parent.width
             text: card.tracksLeft + (card.tracksLeft === 1 ? " track" : " tracks") + " left" + (card.cl.zoneName ? " · from " + card.cl.zoneName : "")
             font.pixelSize: Style.fontSizeSmall
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
     }
     Row {

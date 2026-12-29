@@ -22,7 +22,7 @@ Rectangle {
     readonly property bool failed: ["failed", "incompatible", "cannotOpen", "corrupt", "storageUnavailable"].indexOf(ls.state) >= 0
     readonly property bool shown: mismatch || (Roon.internalLink === "connected" && (busy || failed))
     visible: shown
-    color: Theme.surface
+    color: Style.hostSurface
     // Roon asks the refused Core for its update state when the window shows (and on "Retry now").
     onMismatchChanged: if (mismatch) Roon.muse("coreVersionCheck", {})
     Component.onCompleted: if (mismatch) Roon.muse("coreVersionCheck", {})
@@ -32,18 +32,17 @@ Rectangle {
         const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
         const w = "restore a backup now";
         const i = line.indexOf(w);
-        if (i >= 0) return esc(line.substring(0, i)) + '<a href="loom:backups" style="color:' + Theme.primary + '; text-decoration:none;">' + esc(w) + "</a>" + esc(line.substring(i + w.length));
+        if (i >= 0) return esc(line.substring(0, i)) + '<a href="loom:backups" style="color:' + Style.primary + '; text-decoration:none;">' + esc(w) + "</a>" + esc(line.substring(i + w.length));
         return esc(line);
     }
     function follow(link) {
         if (link === "loom:backups") root.openBackups();
     }
 
-    Flickable {
+    DFlickable {
         anchors.fill: parent
         contentHeight: Math.max(height, col.height + (Style.spacingXL + Style.spacingS) * 2)
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
         Column {
             id: col
             width: Math.min(parent.width - Style.spacingXL * 2, 640)
@@ -61,8 +60,8 @@ Rectangle {
                 visible: !root.mismatch && root.failed
                 width: 96; height: 96; radius: 48
                 anchors.horizontalCenter: parent.horizontalCenter
-                color: Theme.errorContainer
-                DIcon { anchors.centerIn: parent; name: "sentiment_dissatisfied"; size: 48; color: Theme.onErrorContainer }
+                color: Style.errorContainer
+                DIcon { anchors.centerIn: parent; name: "sentiment_dissatisfied"; size: 48; color: Style.onErrorContainer }
             }
             LineText {
                 visible: !root.mismatch && text !== ""
@@ -85,9 +84,9 @@ Rectangle {
                     horizontalAlignment: Text.AlignHCenter
                     textFormat: Text.RichText
                     text: root.linked(modelData)
-                    font.family: Theme.fontFamily
+                    font.family: Style.fontFamily
                     font.pixelSize: index === 0 && !root.ls.title ? Style.fontSizeXLarge : Style.fontSizeLarge
-                    color: index === 0 && !root.ls.title ? Theme.onSurface : Theme.onSurfaceVariant
+                    color: index === 0 && !root.ls.title ? Style.onSurface : Style.onSurfaceVariant
                     wrapMode: Text.WordWrap
                     onLinkActivated: link => root.follow(link)
                     HoverHandler { cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
@@ -119,7 +118,7 @@ Rectangle {
                 visible: root.mismatch && text !== ""
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 font.pixelSize: Style.fontSizeLarge
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
@@ -144,17 +143,17 @@ Rectangle {
                         width: Ui.compact ? col.width : (col.width - Style.spacingM) / 2
                         height: devCol.height + Style.spacingL * 2
                         radius: Style.cornerRadiusL
-                        color: Theme.surfaceContainerLow
+                        color: Style.cardSurface
                         Column {
                             id: devCol
                             x: Style.spacingL; y: Style.spacingL
                             width: parent.width - Style.spacingL * 2
                             spacing: Style.spacingXS
-                            DIcon { size: Style.iconSize; name: dev.modelData.icon; color: Theme.primary }
+                            DIcon { size: Style.iconSize; name: dev.modelData.icon; color: Style.primary }
                             LineText { width: parent.width; text: dev.modelData.name; font.weight: Style.fontWeightMedium }
-                            LineText { width: parent.width; visible: text !== ""; text: dev.modelData.version; color: Theme.onSurfaceVariant }
-                            LineText { width: parent.width; visible: text !== ""; text: dev.modelData.branch; color: Theme.onSurfaceVariant }
-                            LineText { width: parent.width; visible: text !== ""; text: dev.modelData.status; color: Theme.primary; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                            LineText { width: parent.width; visible: text !== ""; text: dev.modelData.version; color: Style.onSurfaceVariant }
+                            LineText { width: parent.width; visible: text !== ""; text: dev.modelData.branch; color: Style.onSurfaceVariant }
+                            LineText { width: parent.width; visible: text !== ""; text: dev.modelData.status; color: Style.primary; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                             Row {
                                 visible: dev.modelData.server
                                 spacing: Style.spacingS
@@ -182,9 +181,9 @@ Rectangle {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 textFormat: Text.RichText
-                font.family: Theme.fontFamily
+                font.family: Style.fontFamily
                 font.pixelSize: Style.fontSizeMedium
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 wrapMode: Text.WordWrap
                 text: "In order to connect, first click \"Update now\" above."
             }

@@ -7,12 +7,12 @@ Rectangle {
     implicitWidth: 16
     implicitHeight: 16
     radius: Style.cornerRadiusXS
-    color: Theme.surfaceContainerHighest
+    color: Style.chipSurface
     LineText {
         anchors.centerIn: parent
         text: "E"
         font.pixelSize: 10
         font.weight: Style.fontWeightBold
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
 }

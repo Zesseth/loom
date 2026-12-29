@@ -141,7 +141,7 @@ Item {
         });
     }
 
-    ListView {
+    DListView {
         id: list
         // No current row. Otherwise rows coming into an empty view (every filter or Focus change) make row 0 current, and
         // ListView gives the current row the view's focus: the search field in the header lost it after one letter.
@@ -153,9 +153,6 @@ Item {
         clip: true
         spacing: 2
         model: root.rows
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        SmoothWheel {}
         // The header (toolbar, chips, Focus panel) changes height: keep the top in view unless the user scrolled away.
         // "At the top" is read when the header changes, from where the view sits against the old header (the view
         // holds the first row still, or has already moved to the new top), so a wheel, the scroll bar or the keys
@@ -173,6 +170,7 @@ Item {
         }
         readonly property real rowWidth: Math.max(width, root.neededWidth)
         contentWidth: rowWidth
+        sidewaysTarget: list
         flickableDirection: Flickable.AutoFlickDirection
         ScrollBar.horizontal: ScrollBar { policy: list.contentWidth > list.width ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
         readonly property var colWidths: root.widths(rowWidth)
@@ -268,8 +266,8 @@ Item {
                                 anchors.margins: -Style.spacingXS
                                 radius: Style.cornerRadiusS
                                 visible: head.modelData.sort !== ""
-                                color: headMouse.pressed ? Theme.withAlpha(Theme.onSurface, Style.stateLayerPressed)
-                                     : headMouse.containsMouse ? Theme.withAlpha(Theme.onSurface, Style.stateLayerHover) : "transparent"
+                                color: headMouse.pressed ? Style.withAlpha(Style.onSurface, Style.stateLayerPressed)
+                                     : headMouse.containsMouse ? Style.withAlpha(Style.onSurface, Style.stateLayerHover) : "transparent"
                             }
                             readonly property string fkey: modelData.filterKey || ""
                             readonly property bool searching: fkey !== "" && (root.searchOpen === fkey || !!root.colFilters[fkey])
@@ -279,17 +277,17 @@ Item {
                                 anchors.topMargin: 2
                                 anchors.bottomMargin: 2
                                 radius: height / 2
-                                color: Theme.surfaceContainerHighest
-                                DIcon { id: fIcon; x: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: Style.iconSizeSmall; color: Theme.primary }
+                                color: Style.chipSurface
+                                DIcon { id: fIcon; x: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: Style.iconSizeSmall; color: Style.primary }
                                 TextInput {
                                     id: fInput
                                     anchors.left: fIcon.right
                                     anchors.leftMargin: Style.spacingXS
                                     anchors.right: fClose.left
                                     anchors.verticalCenter: parent.verticalCenter
-                                    font.family: Theme.fontFamily
+                                    font.family: Style.fontFamily
                                     font.pixelSize: Style.fontSizeMedium
-                                    color: Theme.onSurface
+                                    color: Style.onSurface
                                     clip: true
                                     text: root.colFilters[head.fkey] || ""
                                     onVisibleChanged: if (visible && root.searchOpen === head.fkey) forceActiveFocus()
@@ -329,13 +327,13 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     font.pixelSize: Style.fontSizeSmall
                                     font.weight: Style.fontWeightBold
-                                    color: head.active ? Theme.primary : Theme.onSurfaceVariant
+                                    color: head.active ? Style.primary : Style.onSurfaceVariant
                                 }
                                 DIcon {
                                     visible: head.active
                                     name: root.sort.asc ? "arrow_drop_up" : "arrow_drop_down"
                                     size: Style.iconSizeMedium
-                                    color: Theme.primary
+                                    color: Style.primary
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
                             }
@@ -353,7 +351,7 @@ Item {
                                 x: head.width + Style.spacingL / 2 - width / 2
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 2; height: 18; radius: 1
-                                color: gripMouse.containsMouse || gripMouse.pressed ? Theme.primary : Theme.outlineVariant
+                                color: gripMouse.containsMouse || gripMouse.pressed ? Style.primary : Style.outlineVariant
                                 MouseArea {
                                     id: gripMouse
                                     property real startX: 0
@@ -439,7 +437,7 @@ Item {
                                 buttonSize: 36; iconSize: Style.iconSizeMedium
                                 iconName: r.banned ? "block" : "favorite"
                                 iconFilled: !!r.favorite
-                                iconColor: r.favorite ? Theme.error : Theme.onSurfaceVariant
+                                iconColor: r.favorite ? Style.error : Style.onSurfaceVariant
                                 tooltipText: r.banned ? "Banned" : r.favorite ? "Remove from favorites" : "Add to favorites"
                                 onClicked: root.heartClicked(r)
                             }
@@ -463,8 +461,8 @@ Item {
                                         active: row.nowPlaying
                                         sourceComponent: Rectangle {
                                             radius: Style.cornerRadiusS
-                                            color: Theme.withAlpha(Theme.secondaryContainer, 0.85)
-                                            NowPlayingBars { anchors.centerIn: parent; color: Theme.onSecondaryContainer }
+                                            color: Style.withAlpha(Style.secondaryContainer, 0.85)
+                                            NowPlayingBars { anchors.centerIn: parent; color: Style.onSecondaryContainer }
                                         }
                                     }
                                 }
@@ -488,9 +486,9 @@ Item {
                                         visible: marks.length + info.length > 0
                                         width: parent.width
                                         textFormat: Text.StyledText
-                                        text: marks.map(m => "<font color=\"" + Theme.error + "\">" + m + "</font>").concat(info).join("  ")
+                                        text: marks.map(m => "<font color=\"" + Style.error + "\">" + m + "</font>").concat(info).join("  ")
                                         font.pixelSize: Style.fontSizeSmall
-                                        color: Theme.onSurfaceVariant
+                                        color: Style.onSurfaceVariant
                                     }
                                 }
                             }
@@ -505,7 +503,7 @@ Item {
                                     links: cell.linkList
                                     separator: " / "
                                     fontSize: Style.fontSizeMedium
-                                    nameColor: Theme.onSurfaceVariant
+                                    nameColor: Style.onSurfaceVariant
                                     elide: Text.ElideRight
                                     onActivated: key => root.linkActivated(cell.modelData.linkKind || "artist", key)
                                 }
@@ -518,7 +516,7 @@ Item {
                                     width: parent.width
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: root.cellText(row.model, cell.modelData)
-                                    color: containsHover ? Theme.primary : Theme.onSurfaceVariant
+                                    color: containsHover ? Style.primary : Style.onSurfaceVariant
                                     elide: Text.ElideRight
                                     readonly property bool containsHover: font.underline
                                     onActivated: root.linkActivated(cell.modelData.linkKind || "album", String(row.model[cell.modelData.linkKey]))
@@ -533,7 +531,7 @@ Item {
                                     width: parent.width
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: root.cellText(row.model, cell.modelData)
-                                    color: font.underline ? Theme.primary : Theme.onSurfaceVariant
+                                    color: font.underline ? Style.primary : Style.onSurfaceVariant
                                     elide: Text.ElideRight
                                     onActivated: { pathPopup.path = String(row.model[cell.modelData.role] || ""); pathPopup.location = String(row.model.location || ""); pathPopup.open(); }
                                 }
@@ -546,7 +544,7 @@ Item {
                                     width: parent.width
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: root.cellText(row.model, cell.modelData)
-                                    color: Theme.onSurfaceVariant
+                                    color: Style.onSurfaceVariant
                                     elide: Text.ElideRight
                                     font.features: cell.modelData.tnum ? { "tnum": 1 } : ({})
                                 }
@@ -573,7 +571,7 @@ Item {
         property string location: ""
         heading: "File location"
         dialogWidth: 520
-        LineText { visible: pathPopup.location !== ""; width: parent.width; text: "Storage location: " + pathPopup.location; color: Theme.onSurfaceVariant; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
+        LineText { visible: pathPopup.location !== ""; width: parent.width; text: "Storage location: " + pathPopup.location; color: Style.onSurfaceVariant; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
         LineText { width: parent.width; text: pathPopup.path; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
         buttons: [
             LoomButton { variant: "text"; text: "Copy path"; onClicked: { clip.copy(pathPopup.path); pathPopup.close(); } },

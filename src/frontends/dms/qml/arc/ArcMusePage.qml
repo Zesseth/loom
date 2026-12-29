@@ -3,6 +3,7 @@ import qs.DCommon.Widgets
 import Loom
 import "ArcFmt.js" as Fmt
 import qs.DCommon.Common
+import qs.DCommon.Settings
 
 // ARC's MUSE: the profile's presets, the output it plays to with its settings, then a row per block with its switch. Everything
 // runs in arcd on this device; presets sync with the account.
@@ -31,7 +32,7 @@ ArcPage {
         onClicked: Window.window.navigate("musedetail", { block: block })
         trailing: [
             DToggle { visible: row.switchable; checked: !!(page.s[Fmt.BLOCK_KEYS[row.block]] || {}).is_enabled; onToggled: on => ArcApi.setMuse(Fmt.BLOCK_KEYS[row.block], { is_enabled: on }) },
-            DIcon { size: Style.iconSize; visible: !row.switchable; name: "chevron_right"; color: Theme.onSurfaceVariant }
+            DIcon { size: Style.iconSize; visible: !row.switchable; name: "chevron_right"; color: Style.onSurfaceVariant }
         ]
     }
 
@@ -41,7 +42,7 @@ ArcPage {
         bottomPadding: Style.spacingM
         Repeater {
             model: page.muse.presets || []
-            delegate: DChip {
+            delegate: LoomChip {
                 required property var modelData
                 iconName: Fmt.presetSymbol(modelData.icon)
                 text: modelData.name || ""
@@ -59,16 +60,16 @@ ArcPage {
         title: page.out.name || "No output"
         detail: "Playing here. Device settings."
         onClicked: deviceDialog.show()
-        trailing: DIcon { size: Style.iconSize; name: "tune"; color: Theme.onSurfaceVariant }
+        trailing: DIcon { size: Style.iconSize; name: "tune"; color: Style.onSurfaceVariant }
     }
 
-    SettingsSection { text: "Sound" }
+    SettingsSectionLabel { text: "Sound" }
     Block { first: true; block: "eq"; iconName: "equalizer" }
     Block { block: "hpeq"; iconName: "headphones" }
     Block { block: "crossfeed"; iconName: "hearing" }
     Block { block: "leveling"; iconName: "volume_down" }
     Block { last: true; block: "balance"; iconName: "balance" }
-    SettingsSection { text: "Conversion" }
+    SettingsSectionLabel { text: "Conversion" }
     Block { first: true; block: "src"; iconName: "transform" }
     Block { block: "dsd"; iconName: "graphic_eq" }
     Block { last: true; block: "headroom"; iconName: "vertical_align_top" }
@@ -98,7 +99,6 @@ ArcPage {
                 spacing: 2
                 SettingRow {
                     first: true
-                    restColor: Theme.surfaceContainerLow
                     title: "Max PCM sample rate"
                     trailing: ChoiceField {
                         fieldWidth: 140
@@ -109,7 +109,6 @@ ArcPage {
                 }
                 SettingRow {
                     last: true
-                    restColor: Theme.surfaceContainerLow
                     title: "DSD playback strategy"
                     detail: page.used.kind === "alsa" ? "" : "DSD over PCM needs a sound card picked under Outputs."
                     trailing: ChoiceField {

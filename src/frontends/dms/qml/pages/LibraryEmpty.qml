@@ -21,7 +21,7 @@ Column {
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
         text: "It looks like one of your Storage locations could be offline. Go to Storage settings and make sure everything is connected."
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
     LoomButton { visible: root.offline && Roon.features.coreAdmin; variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "storage"; text: "Storage"; onClicked: root.go() }
     LineText {

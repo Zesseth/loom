@@ -2,13 +2,14 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // Roon's Live Radio station page (component_internetradio_details, internetradiodetails.broo): the picture,
 // the name (a long press copies it: "Copied to clipboard"), frequency and band, the location, "Explicit" and
 // "Ad-free"; Add to library (when it isn't) and the station's ⋯ menu; its categories (each opens the category),
 // "Website", "Keywords", "Description"; then "Streams": play, the format, the URL, "This stream is unavailable
 // in your country", "Default stream" or "Make default". radioStationOpen {key} fills `radioStation`.
-Flickable {
+DFlickable {
     id: root
     property string key: ""
     signal openCategory(var row)
@@ -17,9 +18,6 @@ Flickable {
     readonly property real margin: Style.spacingXL
     contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
-    SmoothWheel {}
     onKeyChanged: if (key) Roon.muse("radioStationOpen", { key: key })
     Component.onCompleted: if (key) Roon.muse("radioStationOpen", { key: key })
     Component.onDestruction: Roon.muse("radioStationClose", {})
@@ -60,11 +58,11 @@ Flickable {
                     // Roon: a long press on the name copies it.
                     TapHandler { onLongPressed: { clip.copy(root.s.name || ""); root.toast("Copied to clipboard"); } }
                 }
-                LineText { visible: text !== ""; width: parent.width; text: [root.s.frequencyBand || "", root.s.location || ""].filter(x => x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge }
+                LineText { visible: text !== ""; width: parent.width; text: [root.s.frequencyBand || "", root.s.location || ""].filter(x => x).join(" · "); color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge }
                 Row {
                     spacing: Style.spacingS
-                    Rectangle { visible: !!root.s.explicit; height: 24; width: ex.width + Style.spacingM * 2; radius: Style.cornerRadiusXS; color: Theme.surfaceContainerHighest; LineText { id: ex; anchors.centerIn: parent; text: "Explicit"; font.pixelSize: Style.fontSizeSmall } }
-                    Rectangle { visible: !!root.s.adFree; height: 24; width: af.width + Style.spacingM * 2; radius: Style.cornerRadiusXS; color: Theme.surfaceContainerHighest; LineText { id: af; anchors.centerIn: parent; text: "Ad-free"; font.pixelSize: Style.fontSizeSmall } }
+                    Rectangle { visible: !!root.s.explicit; height: 24; width: ex.width + Style.spacingM * 2; radius: Style.cornerRadiusXS; color: Style.chipSurface; LineText { id: ex; anchors.centerIn: parent; text: "Explicit"; font.pixelSize: Style.fontSizeSmall } }
+                    Rectangle { visible: !!root.s.adFree; height: 24; width: af.width + Style.spacingM * 2; radius: Style.cornerRadiusXS; color: Style.chipSurface; LineText { id: af; anchors.centerIn: parent; text: "Ad-free"; font.pixelSize: Style.fontSizeSmall } }
                 }
                 Row {
                     spacing: Style.spacingS
@@ -94,7 +92,7 @@ Flickable {
             spacing: Style.spacingS
             Repeater {
                 model: root.s.categories || []
-                delegate: DChip { required property var modelData; text: modelData.title || ""; onClicked: root.openCategory(modelData) }
+                delegate: LoomChip { required property var modelData; text: modelData.title || ""; onClicked: root.openCategory(modelData) }
             }
         }
         Column {
@@ -102,21 +100,21 @@ Flickable {
             width: parent.width
             spacing: Style.spacingXS
             LineText { text: "Website"; font.weight: Style.fontWeightMedium }
-            LinkText { text: root.s.website || ""; color: Theme.primary; onActivated: Ui.openExternal(root.s.website) }
+            LinkText { text: root.s.website || ""; color: Style.primary; onActivated: Ui.openExternal(root.s.website) }
         }
         Column {
             visible: !root.failed && (root.s.keywords || []).length > 0
             width: parent.width
             spacing: Style.spacingXS
             LineText { text: "Keywords"; font.weight: Style.fontWeightMedium }
-            LineText { width: parent.width; text: (root.s.keywords || []).join(", "); color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: (root.s.keywords || []).join(", "); color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
         Column {
             visible: !root.failed && !!root.s.description
             width: parent.width
             spacing: Style.spacingXS
             LineText { text: "Description"; font.weight: Style.fontWeightMedium }
-            LineText { width: parent.width; text: root.s.description || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: root.s.description || ""; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
         Column {
             visible: !root.failed && (root.s.streams || []).length > 0
@@ -148,9 +146,9 @@ Flickable {
                         anchors.left: stPlay.right; anchors.leftMargin: Style.spacingM
                         anchors.right: stDefault.left; anchors.rightMargin: Style.spacingM
                         anchors.verticalCenter: parent.verticalCenter
-                        LineText { width: parent.width; text: st.modelData.format || ""; font.weight: Style.fontWeightBold; color: Theme.primary }
-                        LineText { width: parent.width; text: st.modelData.url || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; elide: Text.ElideMiddle }
-                        LineText { visible: st.modelData.available === false; width: parent.width; text: st.modelData.unavailableText || "This stream is unavailable in your country"; color: Theme.error; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                        LineText { width: parent.width; text: st.modelData.format || ""; font.weight: Style.fontWeightBold; color: Style.primary }
+                        LineText { width: parent.width; text: st.modelData.url || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; elide: Text.ElideMiddle }
+                        LineText { visible: st.modelData.available === false; width: parent.width; text: st.modelData.unavailableText || "This stream is unavailable in your country"; color: Style.error; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     }
                     Item {
                         id: stDefault
@@ -158,7 +156,7 @@ Flickable {
                         anchors.verticalCenter: parent.verticalCenter
                         width: st.modelData.default ? defText.width : makeDef.width
                         height: Style.buttonHeightXS
-                        LineText { id: defText; visible: !!st.modelData.default; anchors.verticalCenter: parent.verticalCenter; text: "Default stream"; color: Theme.onSurfaceVariant }
+                        LineText { id: defText; visible: !!st.modelData.default; anchors.verticalCenter: parent.verticalCenter; text: "Default stream"; color: Style.onSurfaceVariant }
                         LoomButton { id: makeDef; visible: !st.modelData.default; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Make default"; enabled: st.modelData.available !== false; onClicked: Roon.muse("radioStreamDefault", { oid: String(st.modelData.oid) }) }
                     }
                 }

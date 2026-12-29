@@ -54,7 +54,7 @@ LoomDialog {
         width: parent.width
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         text: (root.il.empty || {}).text || "No import locations are available. Please add or enable one before importing."
     }
     Text {
@@ -62,10 +62,10 @@ LoomDialog {
         width: parent.width
         wrapMode: Text.WordWrap
         textFormat: Text.RichText
-        font.family: Theme.fontFamily
+        font.family: Style.fontFamily
         font.pixelSize: Style.fontSizeMedium
-        color: Theme.onSurfaceVariant
-        text: "If you would prefer to leave them where they are, you can <a href=\"add\" style=\"color:" + Theme.primary + "; text-decoration:none;\">Add A Folder</a>."
+        color: Style.onSurfaceVariant
+        text: "If you would prefer to leave them where they are, you can <a href=\"add\" style=\"color:" + Style.primary + "; text-decoration:none;\">Add A Folder</a>."
         onLinkActivated: { root.close(); root.addFolder(); }
         HoverHandler { cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
     }
@@ -74,7 +74,7 @@ LoomDialog {
         width: parent.width
         text: root.paths.length === 1 ? root.paths[0] : root.paths.length + " items"
         font.pixelSize: Style.fontSizeSmall
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
     LineText { visible: !root.none; text: "Copy these files to:"; font.weight: Style.fontWeightMedium }
     LineText {
@@ -82,7 +82,7 @@ LoomDialog {
         width: parent.width
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
-        color: Theme.error
+        color: Style.error
         text: root.il.notice || ""
     }
     Column {
@@ -102,7 +102,7 @@ LoomDialog {
                 selected: String(modelData.oid) === root.picked
                 interactive: !!modelData.online
                 onClicked: root.pick(modelData)
-                DIcon { id: locIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: loc.selected ? "radio_button_checked" : "radio_button_unchecked"; color: loc.selected ? Theme.primary : Theme.onSurfaceVariant }
+                DIcon { id: locIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: loc.selected ? "radio_button_checked" : "radio_button_unchecked"; color: loc.selected ? Style.primary : Style.onSurfaceVariant }
                 Column {
                     anchors.left: locIcon.right; anchors.leftMargin: Style.spacingM
                     anchors.right: parent.right
@@ -111,7 +111,7 @@ LoomDialog {
                     LineText {
                         width: parent.width
                         text: loc.modelData.online ? (loc.modelData.freeText || "") : (loc.modelData.offlineReason || "")
-                        color: loc.modelData.online ? Theme.onSurfaceVariant : Theme.error
+                        color: loc.modelData.online ? Style.onSurfaceVariant : Style.error
                         font.pixelSize: Style.fontSizeSmall
                     }
                 }

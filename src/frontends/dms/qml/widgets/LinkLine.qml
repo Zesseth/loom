@@ -15,8 +15,8 @@ LineText {
     property var links: []
     property string separator: ", "
     property real fontSize: Style.fontSizeSmall
-    property color nameColor: Theme.onSurface
-    property color labelColor: Theme.onSurfaceVariant
+    property color nameColor: Style.onSurface
+    property color labelColor: Style.onSurfaceVariant
     signal activated(string key)
     // "artist" (or another menu kind): right-click / long-press on a link whose part has an `oid` opens that item's menu.
     property string menuKind: ""
@@ -37,7 +37,7 @@ LineText {
         const verbatim = root.links.some(p => !p.key && !p.oid && !p.nameOnly);
         const names = root.links.slice(0, count).map((p, i) => {
             const lit = hot !== "" && hot === String(p.key);
-            const c = lit ? Theme.primary : root.nameColor;
+            const c = lit ? Style.primary : root.nameColor;
             const shown = cut && i === count - 1 ? Array.from(String(p.name)).slice(0, chars).join("") : p.name;
             const name = (lit ? "<u>" : "") + esc(shown) + (lit ? "</u>" : "");
             return p.key !== undefined && p.key !== "" ? "<a href=\"" + esc(p.key) + "\"><font color=\"" + c + "\">" + name + "</font></a>"

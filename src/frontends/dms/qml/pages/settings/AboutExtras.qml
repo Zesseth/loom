@@ -31,7 +31,7 @@ Column {
         first: true; last: true
         onClicked: root.showInfo(root.coreRows())
         LineText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Device info"; font.pixelSize: Style.fontSizeLarge }
-        DIcon { size: Style.iconSize; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "info"; color: Theme.onSurfaceVariant }
+        DIcon { size: Style.iconSize; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "info"; color: Style.onSurfaceVariant }
     }
     function coreRows() {
         const r = [["Roon Server version", Roon.updates.current || Roon.coreVersion || ""]];
@@ -62,11 +62,11 @@ Column {
                 id: brCol
                 anchors.left: parent.left; anchors.right: brInfo.left; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter
                 LineText { width: parent.width; text: "Roon Bridge"; font.pixelSize: Style.fontSizeLarge }
-                LineText { width: parent.width; text: (br.modelData.machineName || "") + (br.modelData.ipAddress ? " (" + br.modelData.ipAddress + ")" : ""); color: Theme.onSurfaceVariant }
-                LineText { width: parent.width; text: "Version " + ((br.up.currentVersion || ({})).displayValue || ""); color: Theme.onSurfaceVariant }
-                LineText { width: parent.width; visible: text !== ""; text: root.statusText(br.up); color: br.up.status === "error" ? Theme.error : Theme.onSurfaceVariant }
-                LinkText { visible: !!br.up.installVisible; text: "Click here to install"; color: Theme.primary; onActivated: Roon.muse("roonBridgeUpdate", { uniqueId: br.modelData.uniqueId, action: "install" }) }
-                LinkText { visible: !!br.up.relaunchVisible; text: "Click here to relaunch"; color: Theme.primary; onActivated: Roon.muse("roonBridgeUpdate", { uniqueId: br.modelData.uniqueId, action: "relaunch" }) }
+                LineText { width: parent.width; text: (br.modelData.machineName || "") + (br.modelData.ipAddress ? " (" + br.modelData.ipAddress + ")" : ""); color: Style.onSurfaceVariant }
+                LineText { width: parent.width; text: "Version " + ((br.up.currentVersion || ({})).displayValue || ""); color: Style.onSurfaceVariant }
+                LineText { width: parent.width; visible: text !== ""; text: root.statusText(br.up); color: br.up.status === "error" ? Style.error : Style.onSurfaceVariant }
+                LinkText { visible: !!br.up.installVisible; text: "Click here to install"; color: Style.primary; onActivated: Roon.muse("roonBridgeUpdate", { uniqueId: br.modelData.uniqueId, action: "install" }) }
+                LinkText { visible: !!br.up.relaunchVisible; text: "Click here to relaunch"; color: Style.primary; onActivated: Roon.muse("roonBridgeUpdate", { uniqueId: br.modelData.uniqueId, action: "relaunch" }) }
             }
             LoomIconButton {
                 id: brInfo

@@ -96,12 +96,12 @@ Rectangle {
     height: 56
     width: Math.min(parent ? parent.width - (compact ? Style.spacingM : Style.spacingXL) * 2 : 600, content.implicitWidth + (compact ? Style.spacingS : Style.spacingL) * 2)
     radius: height / 2
-    color: Theme.secondaryContainer
+    color: Style.secondaryContainer
     anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
     anchors.bottom: parent ? parent.bottom : undefined
     anchors.bottomMargin: compact ? Style.spacingL : Style.spacingXL
     z: 20
-    Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 1; border.color: Theme.withAlpha(Theme.outlineVariant, 0.5) }
+    Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 1; border.color: Style.withAlpha(Style.outlineVariant, 0.5) }
 
     function playIcon(how) {
         switch (how) {
@@ -137,13 +137,13 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.countText
                     font.weight: Style.fontWeightMedium
-                    color: Theme.onSecondaryContainer
+                    color: Style.onSecondaryContainer
                 }
-                DIcon { visible: root.hasSelectMenu; anchors.verticalCenter: parent.verticalCenter; name: "arrow_drop_down"; size: Style.iconSize; color: Theme.onSecondaryContainer }
+                DIcon { visible: root.hasSelectMenu; anchors.verticalCenter: parent.verticalCenter; name: "arrow_drop_down"; size: Style.iconSize; color: Style.onSecondaryContainer }
             }
             StateLayer {
                 id: countMouse
-                stateColor: Theme.onSecondaryContainer
+                stateColor: Style.onSecondaryContainer
                 focused: countButton.activeFocus
                 disabled: !root.hasSelectMenu
                 anchors.fill: parent
@@ -178,7 +178,7 @@ Rectangle {
             width: Math.min(260, implicitWidth)
             text: "No Play actions available - Please visit Settings to customize Play actions"
             font.pixelSize: Style.fontSizeSmall
-            color: Theme.onSecondaryContainer
+            color: Style.onSecondaryContainer
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
         }
@@ -187,7 +187,7 @@ Rectangle {
             visible: root.answered && !!root.bar.more
             anchors.verticalCenter: parent.verticalCenter
             iconName: "more_horiz"; tooltipText: "More"
-            iconColor: Theme.onSecondaryContainer
+            iconColor: Style.onSecondaryContainer
             onClicked: root.more()
         }
         LoomButton {
@@ -224,7 +224,7 @@ Rectangle {
         LoomIconButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: "close"; tooltipText: "Close"
-            iconColor: Theme.onSecondaryContainer
+            iconColor: Style.onSecondaryContainer
             onClicked: { if (root.sel) root.sel.close(); root.closed(); }
         }
     }

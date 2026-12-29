@@ -104,7 +104,7 @@ Item {
         Column {
             width: parent.width
             spacing: Style.spacingXS
-            LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { text: "Name"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             NameField { id: createName; onAccepted: createDialog.create() }
         }
         buttons: [
@@ -136,25 +136,25 @@ Item {
         Column {
             width: parent.width
             spacing: Style.spacingXS
-            LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { text: "Name"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             NameField { id: editName; onAccepted: editDialog.save() }
         }
         Column {
             visible: Roon.features.playlistTools
             width: parent.width
             spacing: Style.spacingXS
-            LineText { text: "Owner"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { text: "Owner"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             Flow {
                 width: parent.width
                 spacing: Style.spacingS
-                DChip {
+                LoomChip {
                     text: "Shared (all profiles)"
                     selected: root.editOwner === ""
                     onClicked: root.editOwner = ""
                 }
                 Repeater {
                     model: Roon.profiles || []
-                    delegate: DChip {
+                    delegate: LoomChip {
                         required property var modelData
                         text: modelData.name || ""
                         selected: root.editOwner === String(modelData.oid || modelData.id || "")
@@ -167,18 +167,18 @@ Item {
             visible: root.customFolders().length > 0
             width: parent.width
             spacing: Style.spacingXS
-            LineText { text: "Folder"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { text: "Folder"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             Flow {
                 width: parent.width
                 spacing: Style.spacingS
-                DChip {
+                LoomChip {
                     text: "My Playlists"
                     selected: root.editFolder === ""
                     onClicked: root.editFolder = ""
                 }
                 Repeater {
                     model: root.customFolders()
-                    delegate: DChip {
+                    delegate: LoomChip {
                         required property var modelData
                         text: modelData.name || ""
                         selected: root.editFolder === modelData.id
@@ -195,15 +195,15 @@ Item {
             visible: mine
             width: parent.width
             spacing: Style.spacingXS
-            LineText { visible: !!parent.ex.supportsCover; text: "Playlist image"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { visible: !!parent.ex.supportsCover; text: "Playlist image"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             Row {
                 visible: !!parent.ex.supportsCover && !parent.ex.readOnly
                 spacing: Style.spacingS
                 LoomButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: parent.parent.ex.hasCustomCover ? "Change image" : "Add image"; onClicked: if (!Ui.sandboxed) playlistCoverFile.open() }
                 LoomButton { visible: !!parent.parent.ex.hasCustomCover; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove image"; onClicked: Roon.muse("playlistCover", { oid: root.subject.oid, remove: true }) }
             }
-            LineText { visible: !!parent.ex.coverError; width: parent.width; text: parent.ex.coverError || ""; color: Theme.error; wrapMode: Text.WordWrap }
-            LineText { visible: !!parent.ex.readOnlyNote; width: parent.width; text: parent.ex.readOnlyNote || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap }
+            LineText { visible: !!parent.ex.coverError; width: parent.width; text: parent.ex.coverError || ""; color: Style.error; wrapMode: Text.WordWrap }
+            LineText { visible: !!parent.ex.readOnlyNote; width: parent.width; text: parent.ex.readOnlyNote || ""; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap }
             LoomButton { visible: !!parent.ex.readOnly; variant: "tonal"; text: "Save a local copy"; onClicked: { Roon.muse("clonePlaylistToLocal", { oid: root.subject.oid }); editDialog.close(); } }
             FileDialog {
                 id: playlistCoverFile
@@ -258,18 +258,18 @@ Item {
                     required property string modelData
                     required property int index
                     spacing: Style.spacingXS
-                    DIcon { visible: index > 0; name: "chevron_right"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                    LineText { text: modelData; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    DIcon { visible: index > 0; name: "chevron_right"; size: Style.iconSizeSmall; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { text: modelData; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
         }
         Column {
             width: parent.width
             spacing: Style.spacingXS
-            LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { text: "Name"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             NameField { id: folderName; onAccepted: folderDialog.save() }
         }
-        LineText { visible: folderDialog.problem !== ""; width: parent.width; text: folderDialog.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: folderDialog.problem !== ""; width: parent.width; text: folderDialog.problem; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
             LoomButton { variant: "text"; text: "Cancel"; onClicked: folderDialog.close() },
             LoomButton { variant: "text"; text: root.folderEditId !== "" ? "Save" : "Create"; enabled: folderName.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: folderDialog.save() }
@@ -284,7 +284,7 @@ Item {
         bodySpacing: Style.spacingL
         LineText {
             width: parent.width
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
             text: "Choose a folder for \"" + (root.subject.title || "") + "\"."
@@ -294,7 +294,7 @@ Item {
             visible: root.moveMode === "copy"
             width: parent.width
             spacing: Style.spacingXS
-            LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { text: "Name"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             NameField { id: copyName }
         }
         LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "create_new_folder"; text: "New folder"; onClicked: { moveDialog.close(); root.newFolder(root.moveTarget); } }
@@ -326,7 +326,7 @@ Item {
         bodySpacing: Style.spacingL
         LineText {
             width: parent.width
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
             text: root.smartMode === "pick"
@@ -338,27 +338,27 @@ Item {
             width: parent.width
             spacing: 2
             ListRow {
-                width: parent.width; height: Math.max(72, spAlbIcText.implicitHeight + Style.spacingM * 2); first: true; restColor: Theme.surfaceContainerLow
+                width: parent.width; height: Math.max(72, spAlbIcText.implicitHeight + Style.spacingM * 2); first: true; 
                 onClicked: { smartPickerDialog.close(); root.openAlbumsFocus(); }
-                DIcon { id: spAlbIc; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "album"; color: Theme.primary }
+                DIcon { id: spAlbIc; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "album"; color: Style.primary }
                 Column {
                     id: spAlbIcText
                     anchors.left: spAlbIc.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: "Albums"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
                     // wraps in a narrow dialog instead of running past the row's edge
-                    LineText { width: parent.width; text: "Open My Albums Focus to build criteria and save a Smart Playlist."; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; text: "Open My Albums Focus to build criteria and save a Smart Playlist."; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
             }
             ListRow {
-                width: parent.width; height: Math.max(72, spTrkIcText.implicitHeight + Style.spacingM * 2); last: true; restColor: Theme.surfaceContainerLow
+                width: parent.width; height: Math.max(72, spTrkIcText.implicitHeight + Style.spacingM * 2); last: true; 
                 onClicked: { root.smartMode = "tracks"; smartTrackName.forceActiveFocus(); }
-                DIcon { id: spTrkIc; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "music_note"; color: Theme.primary }
+                DIcon { id: spTrkIc; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "music_note"; color: Style.primary }
                 Column {
                     id: spTrkIcText
                     anchors.left: spTrkIc.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: "Tracks"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
                     // wraps in a narrow dialog instead of running past the row's edge
-                    LineText { width: parent.width; text: "Create a dynamic track playlist from favourites or a text filter."; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; text: "Create a dynamic track playlist from favourites or a text filter."; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
             }
         }
@@ -368,16 +368,16 @@ Item {
             spacing: Style.spacingM
             Column {
                 width: parent.width; spacing: Style.spacingXS
-                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { text: "Name"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 NameField { id: smartTrackName }
             }
             Column {
                 width: parent.width; spacing: Style.spacingXS
-                LineText { text: "Text filter (optional)"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { text: "Text filter (optional)"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 NameField { id: smartTrackFilter }
             }
             ListRow {
-                width: parent.width; height: 56; first: true; last: true; restColor: Theme.surfaceContainerLow
+                width: parent.width; height: 56; first: true; last: true; 
                 onClicked: root.smartTrackFavs = !root.smartTrackFavs
                 LineText { anchors.verticalCenter: parent.verticalCenter; text: "Favourites only" }
                 DToggle { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; checked: root.smartTrackFavs; onToggled: on => root.smartTrackFavs = on }
@@ -407,7 +407,7 @@ Item {
             width: parent.width
             wrapMode: Text.Wrap
             elide: Text.ElideNone
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             // Roon's text (its stray capital in "Permanently" left out).
             text: "Are you sure you want to delete the playlist \"" + (root.subject.title || "") + "\"? Playlists from your hard drive will be permanently deleted. Playlists from streaming services will be removed from that service."
         }

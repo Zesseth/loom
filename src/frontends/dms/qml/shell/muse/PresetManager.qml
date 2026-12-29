@@ -23,7 +23,7 @@ LoomDialog {
         visible: root.presets.length === 0
         width: parent.width
         text: root.emptyText
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
@@ -37,7 +37,6 @@ LoomDialog {
             height: 56
             first: index === 0
             last: index === root.presets.length - 1
-            restColor: Theme.surfaceContainerLow
             interactive: root.canLoad
             onClicked: { root.close(); root.loadPreset(row.modelData.oid); }
             LineText {

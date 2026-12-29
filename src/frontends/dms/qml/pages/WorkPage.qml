@@ -9,7 +9,7 @@ import qs.DCommon.Common
 // "Popular <form>s by <composer>"; then All recordings with Roon's controls (library and heart
 // filters, VIEW Recordings | Albums, SORT BY, Only complete recordings, Filter), loaded in windows
 // as the page scrolls.
-Flickable {
+DFlickable {
     id: root
     signal openAlbum(string key)
     signal openArtist(string key)
@@ -59,9 +59,6 @@ Flickable {
 
     contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
-    SmoothWheel {}
 
     Column {
         id: col
@@ -75,7 +72,7 @@ Flickable {
             width: parent.width
             height: heroCol.height + Style.spacingXL * 2
             radius: Style.cornerRadiusXL
-            color: Theme.surfaceContainerLow
+            color: Style.cardSurface
             Column {
                 id: heroCol
                 x: Style.spacingXL
@@ -85,7 +82,7 @@ Flickable {
                 LineText {
                     visible: text !== ""
                     text: root.work.compositionDates || root.work.year || ""
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     font.pixelSize: Style.fontSizeMedium
                     font.weight: Style.fontWeightMedium
                 }
@@ -108,7 +105,7 @@ Flickable {
                     visible: !!root.work.status && root.work.status !== "Loaded" && !!root.work.statusText
                     width: parent.width
                     text: root.work.statusText || ""
-                    color: root.work.status === "InProgress" ? Theme.onSurfaceVariant : Theme.error
+                    color: root.work.status === "InProgress" ? Style.onSurfaceVariant : Style.error
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
                 }
@@ -124,7 +121,7 @@ Flickable {
                     visible: (root.work.recordings || 0) > 0
                     text: root.work.recordings + (root.work.recordings === 1 ? " recording" : " recordings")
                     font.pixelSize: Style.fontSizeLarge
-                    color: Theme.primary
+                    color: Style.primary
                     onActivated: root.contentY = Math.max(0, Math.min(root.contentHeight - root.height, recordingsAnchor.y))
                 }
                 // Tags on the composition (work_detail.tag_link): the tag page.
@@ -134,7 +131,7 @@ Flickable {
                     spacing: Style.spacingS
                     Repeater {
                         model: root.work.tags || []
-                        delegate: DChip { required property var modelData; iconName: "sell"; text: modelData.name; onClicked: Window.window.openTag(modelData.oid || modelData.key) }
+                        delegate: LoomChip { required property var modelData; iconName: "sell"; text: modelData.name; onClicked: Window.window.openTag(modelData.oid || modelData.key) }
                     }
                 }
                 // Roon's grey facts line: period, instrumentation, form, length.
@@ -143,7 +140,7 @@ Flickable {
                     visible: text !== ""
                     text: [root.work.period || "", root.work.instrumentation || "", root.work.form || "",
                            root.work.minutes ? root.work.minutes + (root.work.minutes === 1 ? " minute" : " minutes") : ""].filter(s => s !== "").join(", ")
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     wrapMode: Text.WordWrap
                 }
                 Item { width: 1; height: Style.spacingS }
@@ -202,7 +199,7 @@ Flickable {
                 spacing: Style.spacingS
                 Repeater {
                     model: parent.parent.mentions
-                    delegate: DChip {
+                    delegate: LoomChip {
                         required property var modelData
                         iconName: modelData.kind === "album" ? "album" : "person"
                         text: modelData.name
@@ -230,12 +227,12 @@ Flickable {
                     LineText {
                         visible: !!modelData.section && (index === 0 || (partsCol.parts[index - 1] || {}).section !== modelData.section)
                         text: modelData.section || ""
-                        color: Theme.primary
+                        color: Style.primary
                         font.weight: Style.fontWeightMedium
                         topPadding: Style.spacingS
                     }
                     LineText { width: parent.width; text: modelData.title || ""; wrapMode: Text.WordWrap }
-                    LineText { width: parent.width; visible: text !== ""; text: [modelData.role || "", modelData.firstLine ? "“" + modelData.firstLine + "”" : ""].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap }
+                    LineText { width: parent.width; visible: text !== ""; text: [modelData.role || "", modelData.firstLine ? "“" + modelData.firstLine + "”" : ""].filter(x => !!x).join(" · "); color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap }
                 }
             }
             LoomButton { visible: partsCol.parts.length > 8; variant: "text"; text: partsCol.expanded ? "Show less" : "Show more"; onClicked: partsCol.expanded = !partsCol.expanded }
@@ -315,13 +312,13 @@ Flickable {
             Row {
                 y: (40 - height) / 2
                 spacing: Style.spacingS
-                DChip {
+                LoomChip {
                     iconName: "library_music"
                     text: "Library"
                     selected: !!root.view.library
                     onClicked: root.change({ library: !root.view.library })
                 }
-                DChip {
+                LoomChip {
                     iconName: "favorite"
                     selected: !!root.view.favorites
                     onClicked: root.change({ favorites: !root.view.favorites })
@@ -421,16 +418,16 @@ Flickable {
                         y: Style.spacingM
                         width: recs.lead
                         spacing: 2
-                        LineText { width: parent.width; visible: text !== ""; text: rr.modelData.released || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                        LineText { width: parent.width; visible: text !== ""; text: rr.modelData.released || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         LineText { width: parent.width; text: rr.modelData.title || ""; font.weight: Style.fontWeightMedium; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight }
                         LineText {
                             visible: !rr.modelData.complete
                             text: "Partial recording"
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                             font.pixelSize: Style.fontSizeSmall
                         }
                     }
-                    component Label: LineText { font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; font.letterSpacing: 0.5; color: Theme.onSurfaceVariant }
+                    component Label: LineText { font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; font.letterSpacing: 0.5; color: Style.onSurfaceVariant }
                     Column {
                         id: perfCol
                         x: titleCol.x + titleCol.width + Style.spacingL
@@ -487,7 +484,7 @@ Flickable {
                         anchors.right: parent.right
                         y: Style.spacingM + (56 - height) / 2
                         spacing: Style.spacingS
-                        LineText { anchors.verticalCenter: parent.verticalCenter; text: Ui.formatTime(rr.modelData.length); color: Theme.onSurfaceVariant; font.features: { "tnum": 1 } }
+                        LineText { anchors.verticalCenter: parent.verticalCenter; text: Ui.formatTime(rr.modelData.length); color: Style.onSurfaceVariant; font.features: { "tnum": 1 } }
                         LoomIconButton {
                             id: moreButton
                             anchors.verticalCenter: parent.verticalCenter

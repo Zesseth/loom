@@ -66,10 +66,10 @@ LoomDialog {
         property bool on: false
         name: on ? "check_box" : "check_box_outline_blank"
         filled: on
-        color: on ? Theme.primary : Theme.onSurfaceVariant
+        color: on ? Style.primary : Style.onSurfaceVariant
     }
 
-    LineText { visible: root.current.length > 0; text: "Currently in zone"; color: Theme.primary; font.weight: Style.fontWeightMedium }
+    LineText { visible: root.current.length > 0; text: "Currently in zone"; color: Style.primary; font.weight: Style.fontWeightMedium }
     Repeater {
         model: root.current
         delegate: Rectangle {
@@ -79,7 +79,7 @@ LoomDialog {
             width: parent.width
             height: Math.max(52, curLines.implicitHeight + Style.spacingM * 2)
             radius: Style.cornerRadiusM
-            color: on ? Theme.secondaryContainer : Theme.surfaceContainerHighest
+            color: on ? Style.secondaryContainer : Style.chipSurface
             StateLayer { id: cm; anchors.fill: parent; onClicked: root.toggle([cur.modelData.id]) }
             Row {
                 anchors.fill: parent
@@ -92,7 +92,7 @@ LoomDialog {
         }
     }
 
-    LineText { visible: root.candidateZones.length > 0; text: "Add to zone"; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
+    LineText { visible: root.candidateZones.length > 0; text: "Add to zone"; color: Style.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
     Repeater {
         model: root.candidateZones
         delegate: Rectangle {
@@ -104,7 +104,7 @@ LoomDialog {
             width: parent.width
             height: candCol.implicitHeight + Style.spacingM * 2
             radius: Style.cornerRadiusM
-            color: on ? Theme.secondaryContainer : Theme.surfaceContainerHighest
+            color: on ? Style.secondaryContainer : Style.chipSurface
             StateLayer { id: am; anchors.fill: parent; onClicked: root.toggle(cand.ids) }
             Row {
                 anchors.fill: parent
@@ -117,7 +117,7 @@ LoomDialog {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
                     LineText { width: parent.width; text: cand.np.title || "Nothing playing"; font.weight: Style.fontWeightMedium }
-                    LineText { width: parent.width; visible: text !== ""; text: cand.np.title ? cand.np.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { width: parent.width; visible: text !== ""; text: cand.np.title ? cand.np.artist || "" : ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     Repeater {
                         model: cand.modelData.outputs || []
                         delegate: EndpointLines { required property var modelData; width: candCol.width; output: modelData }
@@ -141,12 +141,12 @@ LoomDialog {
         topPadding: Style.spacingS
         LineText {
             text: root.incompatible.length === 1 ? "1 zone can't be grouped here." : root.incompatible.length + " zones can't be grouped here."
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             anchors.verticalCenter: parent.verticalCenter
         }
         LinkText {
             text: "Why?"
-            color: Theme.primary
+            color: Style.primary
             anchors.verticalCenter: parent.verticalCenter
             onActivated: whyDlg.open()
         }
@@ -155,7 +155,7 @@ LoomDialog {
         visible: !!root.op.error && root.op.op === "link" && root.op.state === "failed"
         width: parent.width
         text: root.op.error || ""
-        color: Theme.error
+        color: Style.error
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
@@ -175,13 +175,13 @@ LoomDialog {
                 LoomIconButton { iconName: "info"; tooltipText: "Zone info"; anchors.verticalCenter: parent.verticalCenter; onClicked: zoneInfo.begin(modelData.id) }
             }
         }
-        LineText { width: parent.width; text: "It is only possible to group zones with other zones of the same type (e.g., AirPlay with AirPlay)"; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "It is only possible to group zones with other zones of the same type (e.g., AirPlay with AirPlay)"; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText {
             width: parent.width
             textFormat: Text.StyledText
             text: "Zones that use RAAT (like Roon Bridge or Roon Ready devices) can be linked with each other, unless they're configured as Private zones."
-            linkColor: Theme.primary
-            color: Theme.onSurfaceVariant
+            linkColor: Style.primary
+            color: Style.onSurfaceVariant
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
             onLinkActivated: link => Ui.openWeb(link)
@@ -193,7 +193,7 @@ LoomDialog {
 
     buttons: [
         DLoadingIndicator { visible: root.linking; running: visible; size: 32; },
-        LineText { visible: root.linking; text: "Linking..."; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent ? parent.verticalCenter : undefined },
+        LineText { visible: root.linking; text: "Linking..."; color: Style.onSurfaceVariant; anchors.verticalCenter: parent ? parent.verticalCenter : undefined },
         LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
         LoomButton { variant: "filled"; text: "Save"; enabled: !root.linking && !!root.first.id; onClicked: root.save() }
     ]

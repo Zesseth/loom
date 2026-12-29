@@ -25,12 +25,12 @@ Column {
         font.family: Ui.displayFamily(text)
         font.weight: Ui.displayWeight(text)
         font.pixelSize: parent.titleSize
-        color: Theme.onSurface
+        color: Style.onSurface
         renderType: Text.QtRendering
     }
     LineText {
         id: subtitleText
         visible: text !== ""
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
 }

@@ -2,9 +2,10 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // A page of Loom ARC's own made of settings rows: a title with its actions, then the rows on the page's gutter.
-Flickable {
+DFlickable {
     id: root
     property alias title: head.title
     property alias actions: actionRow.data
@@ -12,9 +13,6 @@ Flickable {
     readonly property real margin: Style.spacingXL
     contentHeight: col.y + col.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
-    SmoothWheel {}
 
     // Compact windows: the actions go under a title they have no room beside.
     readonly property bool stacked: Ui.compact && actionRow.width > 0

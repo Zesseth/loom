@@ -43,10 +43,9 @@ DialogFrame {
         return "Last seen " + d + (d === 1 ? " day ago" : " days ago");
     }
 
-    contentItem: Flickable {
+    contentItem: DFlickable {
         contentHeight: contentCol.implicitHeight
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
         Column {
             id: contentCol
             width: parent.width
@@ -67,7 +66,7 @@ DialogFrame {
             }
             LineText {
                 width: parent.width
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
                 text: "The Roon Server is the brain of your Roon system. It manages your Audio devices, music library, and any Roon Remotes on your network."
@@ -83,22 +82,22 @@ DialogFrame {
                     first: true; last: true
                     selected: modelData.id === Roon.coreId
                     onClicked: { if (modelData.id !== Roon.coreId) Roon.chooseCore(modelData.id); root.close(); }
-                    DIcon { id: cardIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "dns"; color: Theme.primary }
+                    DIcon { id: cardIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "dns"; color: Style.primary }
                     Column {
                         id: cardCol
                         anchors.left: cardIcon.right; anchors.leftMargin: Style.spacingM
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         LineText { width: parent.width; text: card.modelData.name || ""; font.weight: Style.fontWeightMedium; font.pixelSize: Style.fontSizeLarge }
-                        LineText { width: parent.width; visible: !!card.modelData.version; text: "Version " + (card.modelData.version || ""); color: Theme.onSurfaceVariant }
-                        LineText { width: parent.width; visible: !!card.modelData.osVersion; text: card.modelData.osVersion || ""; color: Theme.onSurfaceVariant }
-                        LineText { width: parent.width; visible: !!(card.modelData.ipAddress || card.modelData.host); text: "/" + (card.modelData.ipAddress || card.modelData.host || ""); color: Theme.onSurfaceVariant }
+                        LineText { width: parent.width; visible: !!card.modelData.version; text: "Version " + (card.modelData.version || ""); color: Style.onSurfaceVariant }
+                        LineText { width: parent.width; visible: !!card.modelData.osVersion; text: card.modelData.osVersion || ""; color: Style.onSurfaceVariant }
+                        LineText { width: parent.width; visible: !!(card.modelData.ipAddress || card.modelData.host); text: "/" + (card.modelData.ipAddress || card.modelData.host || ""); color: Style.onSurfaceVariant }
                         LineText {
                             width: parent.width; visible: text !== ""
                             text: root.stateText(card.modelData)
-                            color: root.failed(card.modelData) || root.needsUpdate(card.modelData) ? Theme.error : Theme.primary
+                            color: root.failed(card.modelData) || root.needsUpdate(card.modelData) ? Style.error : Style.primary
                         }
-                        LineText { width: parent.width; visible: root.failed(card.modelData) && text !== ""; text: root.lastSeen(card.modelData); color: Theme.onSurfaceVariant }
+                        LineText { width: parent.width; visible: root.failed(card.modelData) && text !== ""; text: root.lastSeen(card.modelData); color: Style.onSurfaceVariant }
                     }
                 }
             }
@@ -110,7 +109,7 @@ DialogFrame {
                 DLoadingIndicator { visible: running; running: parent.visible; anchors.horizontalCenter: parent.horizontalCenter }
                 LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Looking for your Roon Server"; font.pixelSize: Style.fontSizeXLarge }
                 LineText {
-                    width: parent.width; horizontalAlignment: Text.AlignHCenter; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
+                    width: parent.width; horizontalAlignment: Text.AlignHCenter; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
                     text: "Roon Server is required to proceed. Make sure your Roon Server is powered on and connected to your network."
                 }
             }

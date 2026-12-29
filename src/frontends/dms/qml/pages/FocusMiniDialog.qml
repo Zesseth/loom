@@ -33,7 +33,7 @@ LoomDialog {
     Row {
         visible: root.sortable
         spacing: Style.spacingM
-        LineText { anchors.verticalCenter: parent.verticalCenter; text: "Sort by"; color: Theme.onSurfaceVariant }
+        LineText { anchors.verticalCenter: parent.verticalCenter; text: "Sort by"; color: Style.onSurfaceVariant }
         SortButton { page: root.page }
     }
     Repeater {
@@ -51,11 +51,11 @@ LoomDialog {
                     font.pixelSize: Style.fontSizeSmall
                     font.weight: Style.fontWeightBold
                     font.letterSpacing: 0.8
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 // And / Or of dialog_minifocus_list.
-                DChip {
+                LoomChip {
                     visible: !!col.modelData.multi
                     text: root.modeOf(col.modelData.id) === "any" ? "Match any" : "Match all"
                     iconName: root.modeOf(col.modelData.id) === "any" ? "join_full" : "join_inner"
@@ -76,7 +76,7 @@ LoomDialog {
                 spacing: Style.spacingS
                 Repeater {
                     model: col.isInspector ? [] : col.modelData.values
-                    delegate: DChip {
+                    delegate: LoomChip {
                         required property var modelData
                         selected: root.isApplied(col.modelData.id, modelData)
                         enabled: !modelData.disabled
@@ -87,13 +87,13 @@ LoomDialog {
                 LineText {
                     visible: (col.modelData.values || []).length === 0 && !!col.modelData.empty
                     text: col.modelData.empty || ""
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                 }
             }
             LinkText {
                 visible: !col.isInspector && root.hasMore(col.modelData)
                 text: "View more"
-                color: Theme.primary
+                color: Style.primary
                 onActivated: root.moreClicked(col.modelData)
             }
         }
@@ -116,7 +116,7 @@ LoomDialog {
             spacing: Style.spacingS
             Repeater {
                 model: root.inspector ? root.inspector.values : []
-                delegate: DChip {
+                delegate: LoomChip {
                     required property var modelData
                     selected: root.inspector && root.isApplied(root.inspector.id, modelData)
                     enabled: !modelData.disabled

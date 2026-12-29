@@ -44,7 +44,7 @@ LoomDialog {
         width: parent.width
         height: Math.min(parent.width * 0.62, 320)
         radius: Style.cornerRadiusM
-        color: Theme.surfaceContainerHighest
+        color: Style.chipSurface
         clip: true
         Image {
             anchors.fill: parent
@@ -61,11 +61,11 @@ LoomDialog {
     Row {
         visible: !!root.current
         spacing: Style.spacingL
-        LineText { text: root.images.length === 1 ? "1 of 1 image" : (root.picked + 1) + " of " + root.images.length + " images"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-        LinkText { text: "Image info"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter; onActivated: imageInfo.open() }
+        LineText { text: root.images.length === 1 ? "1 of 1 image" : (root.picked + 1) + " of " + root.images.length + " images"; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+        LinkText { text: "Image info"; color: Style.primary; anchors.verticalCenter: parent.verticalCenter; onActivated: imageInfo.open() }
     }
     // albumdetails.broo:1577: the front cover (or the only image) over 16 MB.
-    LineText { visible: !!root.current && root.current.tooLarge === true; width: parent.width; text: "This image is too large to use as a cover"; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: !!root.current && root.current.tooLarge === true; width: parent.width; text: "This image is too large to use as a cover"; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     Column {
         visible: !!root.current
         width: parent.width
@@ -78,7 +78,7 @@ LoomDialog {
             width: parent.width
             visible: text !== ""
             text: root.current ? [root.current.subtitle, root.current.width && root.current.height ? root.current.width + " × " + root.current.height : ""].filter(x => !!x).join(" · ") : ""
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             font.pixelSize: Style.fontSizeSmall
         }
     }
@@ -86,7 +86,7 @@ LoomDialog {
         visible: root.pages > 1
         spacing: Style.spacingS
         LoomIconButton { iconName: "chevron_left"; tooltipText: "Previous page"; enabled: root.page > 0; onClicked: root.page-- }
-        LineText { text: (root.page + 1) + " / " + root.pages; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
+        LineText { text: (root.page + 1) + " / " + root.pages; anchors.verticalCenter: parent.verticalCenter; color: Style.onSurfaceVariant }
         LoomIconButton { iconName: "chevron_right"; tooltipText: "Next page"; enabled: root.page < root.pages - 1; onClicked: root.page++ }
     }
     Flow {
@@ -103,9 +103,9 @@ LoomDialog {
                 width: 72
                 height: 72
                 radius: Style.cornerRadiusS
-                color: Theme.surfaceContainerHighest
+                color: Style.chipSurface
                 border.width: abs === root.picked ? 2 : 0
-                border.color: Theme.primary
+                border.color: Style.primary
                 clip: true
                 activeFocusOnTab: true
                 Keys.onPressed: ev => { if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_Space) { root.picked = th.abs; ev.accepted = true; } }
@@ -142,8 +142,8 @@ LoomDialog {
         heading: "Image info"
         dialogWidth: 400
         LineText { width: parent.width; text: root.current ? root.current.subtitle || root.current.title || "" : ""; wrapMode: Text.WrapAnywhere }
-        LineText { text: root.current && root.current.width ? [root.current.format || "", root.current.width + " x " + root.current.height, root.current.bpp ? root.current.bpp + "bpp" : "", root.current.fileSize >= 0 ? root.sizeText(root.current.fileSize) : ""].filter(x => !!x).join(" · ") : ""; color: Theme.onSurfaceVariant }
-        LineText { visible: !!root.current && root.current.tooLarge === true; width: parent.width; text: "This image is too large to use as a cover"; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { text: root.current && root.current.width ? [root.current.format || "", root.current.width + " x " + root.current.height, root.current.bpp ? root.current.bpp + "bpp" : "", root.current.fileSize >= 0 ? root.sizeText(root.current.fileSize) : ""].filter(x => !!x).join(" · ") : ""; color: Style.onSurfaceVariant }
+        LineText { visible: !!root.current && root.current.tooLarge === true; width: parent.width; text: "This image is too large to use as a cover"; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
             LoomButton { variant: "text"; text: "Close"; onClicked: imageInfo.close() },
             LoomButton { visible: !!root.g.supportsSetMain; enabled: !(root.current && root.current.tooLarge === true); variant: "tonal"; text: "Set as album cover"; onClicked: { imageInfo.close(); coverConfirm.open(); } }

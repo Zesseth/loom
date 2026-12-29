@@ -3,7 +3,8 @@ import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
-// A dropdown: an outlined button showing the current choice, an ActionMenu under it with the options.
+// A dropdown in the look of the library's DDropdown, whose own menu is a window of the shell and which writes its value
+// itself: here the menu is Loom's ActionMenu (the library's DMenu), and the value stays the caller's.
 // options: [{value, label}]; choose(value) when one is picked. `value` is the caller's state.
 Item {
     id: root
@@ -22,10 +23,20 @@ Item {
     }
     implicitWidth: fieldWidth
     implicitHeight: toolbarHeight > 0 ? toolbarHeight : Ui.compact ? 44 : 40
-    Rectangle {
+    StyledButton {
+        id: trigger
         anchors.fill: parent
-        radius: root.toolbarHeight > 0 ? height / 2 : Style.cornerRadiusXS
-        color: Theme.surfaceContainerHighest
+        enabled: root.enabled
+        radius: root.toolbarHeight > 0 ? Style.fullRadius(width, height) : Style.cornerRadiusXS
+        color: Style.chipSurface
+        border.width: visualFocus || menu.visible ? Style.outlineWidthFocused : Style.outlineWidth
+        border.color: visualFocus || menu.visible ? Style.primary : Style.outlineVariant
+        opacity: enabled ? 1 : 0.38
+        Accessible.role: Accessible.ComboBox
+        Accessible.name: root.shownLabel
+        onClicked: menu.open()
+        Keys.onDownPressed: menu.open()
+        StateLayer { control: trigger; disabled: !trigger.enabled }
         LineText {
             anchors.left: parent.left
             anchors.leftMargin: root.toolbarHeight > 0 ? Style.spacingL : Style.spacingM
@@ -33,14 +44,16 @@ Item {
             anchors.rightMargin: Style.spacingXS
             anchors.verticalCenter: parent.verticalCenter
             text: root.shownLabel
-            font.weight: root.toolbarHeight > 0 ? Style.fontWeightMedium : Theme.fontWeight
+            font.weight: root.toolbarHeight > 0 ? Style.fontWeightMedium : Style.fontWeight
         }
-        DIcon { id: arrow; size: Style.iconSize; color: Theme.onSurfaceVariant; anchors.right: parent.right; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "arrow_drop_down" }
-        StateLayer {
-            id: mouse
-            anchors.fill: parent
-            enabled: root.enabled
-            onClicked: menu.open()
+        DIcon {
+            id: arrow
+            anchors.right: parent.right
+            anchors.rightMargin: Style.spacingS
+            anchors.verticalCenter: parent.verticalCenter
+            name: "arrow_drop_down"
+            color: Style.onSurfaceVariant
+            rotation: menu.visible ? 180 : 0
         }
     }
     ActionMenu {
@@ -50,6 +63,4 @@ Item {
         items: root.options.map((o, i) => ({ text: o.label !== undefined ? String(o.label) : String(o.value), action: String(i), checked: o.value === root.value }))
         onTriggered: a => root.choose(root.options[parseInt(a)].value)
     }
-    Accessible.role: Accessible.ComboBox
-    Accessible.name: shownLabel
 }

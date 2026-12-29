@@ -36,7 +36,7 @@ Column {
         width: root.width
         height: selCol.implicitHeight + Style.spacingL * 2
         radius: Style.cornerRadiusL
-        color: Theme.secondaryContainer
+        color: Style.secondaryContainer
         Column {
             id: selCol
             anchors.left: parent.left
@@ -44,17 +44,17 @@ Column {
             anchors.top: parent.top
             anchors.margins: Style.spacingL
             spacing: 2
-            LineText { text: "Selected"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.onSecondaryContainer }
-            LineText { width: parent.width; text: root.sel ? root.sel.product || "" : ""; font.pixelSize: Style.fontSizeXLarge; color: Theme.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            LinkText { text: root.sel ? root.sel.vendor || "" : ""; color: Theme.onSecondaryContainer; onActivated: root.openVendor(root.sel.vendorOid || "", root.sel.vendor) ; linkEnabled: !!(root.sel && root.sel.vendorOid) }
-            LineText { width: parent.width; text: "Preset created by " + (root.sel ? root.sel.author || "" : ""); font.weight: Style.fontWeightBold; color: Theme.onSecondaryContainer }
-            LineText { visible: !!(root.sel && root.sel.details); width: parent.width; text: root.sel ? root.sel.details || "" : ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { text: "Selected"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Style.onSecondaryContainer }
+            LineText { width: parent.width; text: root.sel ? root.sel.product || "" : ""; font.pixelSize: Style.fontSizeXLarge; color: Style.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LinkText { text: root.sel ? root.sel.vendor || "" : ""; color: Style.onSecondaryContainer; onActivated: root.openVendor(root.sel.vendorOid || "", root.sel.vendor) ; linkEnabled: !!(root.sel && root.sel.vendorOid) }
+            LineText { width: parent.width; text: "Preset created by " + (root.sel ? root.sel.author || "" : ""); font.weight: Style.fontWeightBold; color: Style.onSecondaryContainer }
+            LineText { visible: !!(root.sel && root.sel.details); width: parent.width; text: root.sel ? root.sel.details || "" : ""; font.pixelSize: Style.fontSizeSmall; color: Style.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             Row {
                 visible: !!root.upd
                 spacing: Style.spacingS
                 topPadding: Style.spacingS
-                DIcon { name: "info"; size: Style.iconSizeMedium; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
-                LineText { text: "There's an updated version of this preset"; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
+                DIcon { name: "info"; size: Style.iconSizeMedium; color: Style.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
+                LineText { text: "There's an updated version of this preset"; color: Style.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
                 LoomButton { variant: "text"; text: "Update"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setPreset(root.upd.oid) }
             }
             Flow {
@@ -72,8 +72,8 @@ Column {
         visible: root.err !== ""
         width: parent.width
         spacing: Style.spacingS
-        DIcon { id: errIcon; name: "error"; color: Theme.error; size: Style.iconSizeMedium }
-        LineText { width: parent.width - errIcon.width - Style.spacingS; text: root.err; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        DIcon { id: errIcon; name: "error"; color: Style.error; size: Style.iconSizeMedium }
+        LineText { width: parent.width - errIcon.width - Style.spacingS; text: root.err; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     }
     LoadingState { compact: true; visible: !!root.item && root.item.loadStatus === "IsLoading"; width: parent.width }
 
@@ -81,10 +81,10 @@ Column {
     Flow {
         width: parent.width
         spacing: Style.spacingXS
-        LinkText { text: "All manufacturers"; color: root.picking || root.product ? Theme.primary : Theme.onSurface; linkEnabled: root.picking || !!root.product; onActivated: root.home() }
-        DIcon { visible: root.vendorOid !== ""; name: "chevron_right"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; height: 20 }
-        LinkText { visible: root.vendorOid !== ""; text: root.vendorName; color: root.product ? Theme.primary : Theme.onSurface; linkEnabled: !!root.product; onActivated: root.product = null }
-        DIcon { visible: !!root.product; name: "chevron_right"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; height: 20 }
+        LinkText { text: "All manufacturers"; color: root.picking || root.product ? Style.primary : Style.onSurface; linkEnabled: root.picking || !!root.product; onActivated: root.home() }
+        DIcon { visible: root.vendorOid !== ""; name: "chevron_right"; size: Style.iconSizeSmall; color: Style.onSurfaceVariant; height: 20 }
+        LinkText { visible: root.vendorOid !== ""; text: root.vendorName; color: root.product ? Style.primary : Style.onSurface; linkEnabled: !!root.product; onActivated: root.product = null }
+        DIcon { visible: !!root.product; name: "chevron_right"; size: Style.iconSizeSmall; color: Style.onSurfaceVariant; height: 20 }
         LineText { visible: !!root.product; text: root.product ? root.product.name : "" }
     }
     DSearchField {
@@ -104,7 +104,7 @@ Column {
     Row {
         visible: root.query !== "" && !root.product && (root.db.products || []).length === 0
         spacing: Style.spacingS
-        LineText { text: "No matches for \"" + root.query + "\"."; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+        LineText { text: "No matches for \"" + root.query + "\"."; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
         LoomButton { variant: "text"; text: "Reset"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: { search.text = ""; root.runSearch(); } }
     }
 
@@ -125,7 +125,7 @@ Column {
                 width: vendorFlow.cell
                 height: 112
                 radius: Style.cornerRadiusM
-                color: Theme.surfaceContainerLow
+                color: Style.cardSurface
                 StateLayer { id: vMouse; anchors.fill: parent; onClicked: root.openVendor(vc.modelData.oid, vc.modelData.name) }
                 Image {
                     id: logo
@@ -137,7 +137,7 @@ Column {
                     asynchronous: true
                     source: root.art(vc.modelData.image, 200)
                 }
-                DIcon { size: Style.iconSize; visible: logo.status !== Image.Ready; anchors.centerIn: logo; name: "headphones"; color: Theme.onSurfaceVariant }
+                DIcon { size: Style.iconSize; visible: logo.status !== Image.Ready; anchors.centerIn: logo; name: "headphones"; color: Style.onSurfaceVariant }
                 LineText { anchors.bottom: parent.bottom; anchors.bottomMargin: Style.spacingS; width: parent.width; horizontalAlignment: Text.AlignHCenter; leftPadding: Style.spacingS; rightPadding: Style.spacingS; text: vc.modelData.name }
             }
         }
@@ -158,7 +158,6 @@ Column {
                 height: 64
                 first: index === 0
                 last: index === (root.db.products || []).length - 1
-                restColor: Theme.surfaceContainerLow
                 onClicked: { root.product = pr.modelData; if (root.vendorOid === "") root.vendorName = pr.modelData.vendor || ""; }
                 Image {
                     id: lineArt
@@ -169,14 +168,14 @@ Column {
                     asynchronous: true
                     source: root.art(pr.modelData.image, 120)
                 }
-                DIcon { size: Style.iconSize; visible: lineArt.status !== Image.Ready; anchors.centerIn: lineArt; name: "headphones"; color: Theme.onSurfaceVariant }
+                DIcon { size: Style.iconSize; visible: lineArt.status !== Image.Ready; anchors.centerIn: lineArt; name: "headphones"; color: Style.onSurfaceVariant }
                 Column {
                     anchors.left: lineArt.right
                     anchors.leftMargin: Style.spacingM
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: (root.vendorOid === "" && pr.modelData.vendor ? pr.modelData.vendor + " " : "") + pr.modelData.name }
-                    LineText { width: parent.width; text: (pr.modelData.count || 0) + ((pr.modelData.count || 0) === 1 ? " preset" : " presets"); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { width: parent.width; text: (pr.modelData.count || 0) + ((pr.modelData.count || 0) === 1 ? " preset" : " presets"); color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
             }
         }
@@ -200,7 +199,6 @@ Column {
                 first: index === 0
                 last: index === (root.product.presets || []).length - 1
                 selected: chosen
-                restColor: Theme.surfaceContainerLow
                 onClicked: root.setPreset(ps.modelData.oid)
                 Column {
                     id: psCol
@@ -209,7 +207,7 @@ Column {
                     anchors.rightMargin: Style.spacingS
                     anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: ps.modelData.author || ""; font.weight: Style.fontWeightBold }
-                    LineText { visible: text !== ""; width: parent.width; text: [ps.modelData.type, ps.modelData.details].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { visible: text !== ""; width: parent.width; text: [ps.modelData.type, ps.modelData.details].filter(x => !!x).join(" · "); color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
                 LoomButton { id: selBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: ps.chosen ? "Selected" : "Select"; enabled: !ps.chosen; buttonHeight: Style.buttonHeightXS; onClicked: root.setPreset(ps.modelData.oid) }
             }
@@ -219,7 +217,7 @@ Column {
     // Roon's footer attribution.
     Row {
         spacing: Style.spacingL
-        LineText { text: "Distributed by OPRA from Roon"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+        LineText { text: "Distributed by OPRA from Roon"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
     }
     Row {
         spacing: Style.spacingS

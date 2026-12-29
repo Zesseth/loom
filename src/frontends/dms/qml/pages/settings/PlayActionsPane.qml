@@ -17,8 +17,8 @@ Column {
     function save(id, items) { Roon.muse("setSetting", { key: "playActions", value: { id: id, items: items } }); }
     function open(id) { custom.catId = id; custom.open(); }
 
-    LineText { width: parent.width; topPadding: Style.spacingL; bottomPadding: Style.spacingS; text: "Play actions"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; color: Theme.primary }
-    LineText { width: parent.width; bottomPadding: Style.spacingS; text: "Customize which options are displayed when playing different kinds of content."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { width: parent.width; topPadding: Style.spacingL; bottomPadding: Style.spacingS; text: "Play actions"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; color: Style.primary }
+    LineText { width: parent.width; bottomPadding: Style.spacingS; text: "Customize which options are displayed when playing different kinds of content."; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     Repeater {
         model: root.cats
         delegate: ListRow {
@@ -37,7 +37,7 @@ Column {
                 anchors.rightMargin: Style.spacingL
                 anchors.verticalCenter: parent.verticalCenter
                 LineText { width: parent.width; text: row.modelData.name; font.pixelSize: Style.fontSizeLarge }
-                LineText { width: parent.width; text: (row.modelData.items || []).map(h => root.label(h)).join(", "); color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                LineText { width: parent.width; text: (row.modelData.items || []).map(h => root.label(h)).join(", "); color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             }
             LoomButton { id: custBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; text: "Customize"; buttonHeight: Style.buttonHeightXS; onClicked: root.open(row.modelData.id) }
         }
@@ -75,7 +75,7 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     name: "drag_indicator"
                     size: Style.iconSizeMedium
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     opacity: ar.enabledAction ? 1 : 0.38
                     MouseArea {
                         id: grab
@@ -107,7 +107,7 @@ Column {
                     anchors.rightMargin: Style.spacingM
                     anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: root.label(ar.modelData); font.pixelSize: Style.fontSizeLarge }
-                    LineText { visible: ar.index === 0 && ar.enabledAction; text: "One click action"; color: Theme.primary; font.pixelSize: Style.fontSizeSmall }
+                    LineText { visible: ar.index === 0 && ar.enabledAction; text: "One click action"; color: Style.primary; font.pixelSize: Style.fontSizeSmall }
                 }
                 DToggle { id: sw; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; checked: ar.enabledAction; onToggled: v => ar.toggle(v) }
             }

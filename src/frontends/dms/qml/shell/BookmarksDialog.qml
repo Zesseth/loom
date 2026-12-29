@@ -54,7 +54,7 @@ LoomDialog {
     LineText {
         visible: root.mode === "add" && root.addError
         text: "Enter a name for your bookmark"
-        color: Theme.error
+        color: Style.error
     }
 
     EmptyState { compact: true; visible: root.mode === "manage" && root.bookmarks.length === 0; width: parent.width; icon: "bookmark"; text: "You don't have any bookmarks" }
@@ -63,9 +63,9 @@ LoomDialog {
         visible: root.mode === "manage" && root.pickedIds.length > 0
         width: parent.width
         height: 48
-        radius: Theme.fullRadius(width, height)
-        color: Theme.secondaryContainer
-        LineText { anchors.left: parent.left; anchors.leftMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; text: root.pickedIds.length + " selected"; color: Theme.onSecondaryContainer }
+        radius: Style.fullRadius(width, height)
+        color: Style.secondaryContainer
+        LineText { anchors.left: parent.left; anchors.leftMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; text: root.pickedIds.length + " selected"; color: Style.onSecondaryContainer }
         Row {
             anchors.right: parent.right; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter
             LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Delete"; iconName: "delete"; onClicked: { root.removed(root.pickedIds); root.picked = ({}); } }
@@ -89,7 +89,7 @@ LoomDialog {
                     selected: on || handle.drag.active
                     z: handle.drag.active ? 10 : 0
                     onClicked: { const p = Object.assign({}, root.picked); p[modelData.id] = !row.on; root.picked = p; }
-                    DIcon { id: tick; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: row.on ? "check_box" : "check_box_outline_blank"; filled: row.on; color: row.on ? Theme.primary : Theme.onSurfaceVariant }
+                    DIcon { id: tick; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: row.on ? "check_box" : "check_box_outline_blank"; filled: row.on; color: row.on ? Style.primary : Style.onSurfaceVariant }
                     LineText {
                         anchors.left: tick.right; anchors.leftMargin: Style.spacingM
                         anchors.right: renameBtn.left; anchors.rightMargin: Style.spacingS
@@ -104,7 +104,7 @@ LoomDialog {
                         size: Style.iconSize
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                         name: "drag_indicator"
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                         MouseArea {
                             id: handle
                             anchors.fill: parent; anchors.margins: -Style.spacingS
@@ -148,7 +148,7 @@ LoomDialog {
             close();
         }
         LoomTextField { id: renameField; width: parent.width; labelText: "Bookmark name"; isError: renameDlg.err; onEdited: renameDlg.err = false; onAccepted: renameDlg.save() }
-        LineText { visible: renameDlg.err; text: "Enter a name for your bookmark"; color: Theme.error }
+        LineText { visible: renameDlg.err; text: "Enter a name for your bookmark"; color: Style.error }
         buttons: [
             LoomButton { variant: "text"; text: "Cancel"; onClicked: renameDlg.close() },
             LoomButton { variant: "filled"; text: "Save"; onClicked: renameDlg.save() }

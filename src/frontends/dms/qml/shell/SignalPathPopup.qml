@@ -88,7 +88,7 @@ LoomPopup {
                 // one title line: the label in the quality's colour, the same size and baseline as "Signal path:"
                 font.pixelSize: Style.fontSizeLarge
                 font.weight: Style.fontWeightMedium
-                color: Theme.primary
+                color: Style.primary
                 anchors.baseline: titleStatic.baseline
             }
         }
@@ -96,21 +96,18 @@ LoomPopup {
             width: parent.width
             text: "Click on any stage of the path to Learn more"
             font.pixelSize: Style.fontSizeSmall
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
             bottomPadding: Style.spacingXS
         }
-        Flickable {
+        DFlickable {
             id: flick
             width: parent.width
             height: Math.min(body.implicitHeight, (root.parent ? root.parent.height * (root.sheet ? 0.85 : 0.7) : 600) - 110)
             contentHeight: body.implicitHeight
             clip: true
-            boundsBehavior: Flickable.StopAtBounds
             interactive: contentHeight > height
-            ScrollBar.vertical: ScrollBar { policy: flick.interactive ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
-            SmoothWheel {}
             Column {
                 id: body
                 width: flick.width
@@ -137,7 +134,7 @@ LoomPopup {
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: Style.spacingS
                                 DIcon {
-                                    color: Theme.onSurfaceVariant
+                                    color: Style.onSurfaceVariant
                                     visible: ep.multi
                                     name: ep.open ? "remove" : "add"
                                     size: Style.iconSizeMedium
@@ -156,7 +153,7 @@ LoomPopup {
                                             text: ep.modelData.name || "Unnamed"
                                             font.pixelSize: ep.multi ? Style.fontSizeLarge : Style.fontSizeMedium
                                             font.weight: Style.fontWeightMedium
-                                            color: ep.multi ? Theme.primary : Theme.onSurface
+                                            color: ep.multi ? Style.primary : Style.onSurface
                                         }
                                         LineText {
                                             id: epClip
@@ -164,7 +161,7 @@ LoomPopup {
                                             text: "Clipping"
                                             font.pixelSize: Style.fontSizeSmall
                                             font.weight: Style.fontWeightMedium
-                                            color: Theme.error
+                                            color: Style.error
                                             anchors.verticalCenter: parent.verticalCenter
                                         }
                                     }
@@ -173,7 +170,7 @@ LoomPopup {
                                         width: parent.width
                                         text: root.speedText(ep.modelData.processingSpeed || 0)
                                         font.pixelSize: Style.fontSizeSmall
-                                        color: Theme.onSurfaceVariant
+                                        color: Style.onSurfaceVariant
                                     }
                                 }
                                 SignalDot {
@@ -216,7 +213,7 @@ LoomPopup {
                                     width: 2
                                     y: st.index === 0 ? 20 : 0
                                     height: st.index === 0 ? parent.height - 20 : st.index === st.count - 1 ? 20 : parent.height
-                                    color: Theme.outlineVariant
+                                    color: Style.outlineVariant
                                 }
                                 Item {
                                     id: stageRow
@@ -233,9 +230,9 @@ LoomPopup {
                                         width: formatBubble ? Math.max(28, fmt.implicitWidth + Style.spacingS * 2) : 28
                                         height: 28; radius: 14
                                         anchors.verticalCenter: undefined
-                                        color: bubble !== "" ? Theme.primaryContainer : st.index === 0 ? Theme.secondaryContainer : Theme.surfaceContainerHigh
+                                        color: bubble !== "" ? Style.primaryContainer : st.index === 0 ? Style.secondaryContainer : Style.chipSurface
                                         border.width: 2
-                                        border.color: Theme.surfaceContainerHighest
+                                        border.color: Style.chipSurface
                                         LineText {
                                             id: fmt
                                             visible: parent.formatBubble
@@ -243,14 +240,14 @@ LoomPopup {
                                             text: parent.formatText
                                             font.pixelSize: 10
                                             font.weight: Style.fontWeightMedium
-                                            color: Theme.onSecondaryContainer
+                                            color: Style.onSecondaryContainer
                                         }
                                         DIcon {
                                             visible: !parent.formatBubble
                                             anchors.centerIn: parent
                                             name: root.bubbleGlyph(parent.bubble) || root.glyph(st.modelData.kind)
                                             size: 16
-                                            color: parent.bubble !== "" ? Theme.onPrimaryContainer : st.index === 0 ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
+                                            color: parent.bubble !== "" ? Style.onPrimaryContainer : st.index === 0 ? Style.onSecondaryContainer : Style.onSurfaceVariant
                                         }
                                     }
                                     Column {
@@ -266,7 +263,7 @@ LoomPopup {
                                             visible: text !== ""
                                             text: st.modelData.subtitle || ""
                                             font.pixelSize: Style.fontSizeSmall
-                                            color: Theme.onSurfaceVariant
+                                            color: Style.onSurfaceVariant
                                         }
                                     }
                                     SignalDot {
@@ -288,7 +285,7 @@ LoomPopup {
                                     }
                                     Loader {
                                         active: stageDotArea.containsMouse && !!st.modelData.label
-                                        sourceComponent: Item { DTooltip { target: stageDot; text: st.modelData.label } }
+                                        sourceComponent: Item { LoomTooltip { target: stageDot; text: st.modelData.label } }
                                     }
                                     MouseArea { id: stageDotArea; anchors.fill: stageDot; hoverEnabled: true; acceptedButtons: Qt.NoButton }
                                 }
@@ -300,7 +297,7 @@ LoomPopup {
                                     width: parent.width - 52 - Style.spacingS
                                     height: learnText.implicitHeight + Style.spacingM * 2
                                     radius: Style.cornerRadiusM
-                                    color: Theme.surfaceContainerHigh
+                                    color: Style.chipSurface
                                     LineText {
                                         id: learnText
                                         anchors.fill: parent

@@ -29,7 +29,7 @@ Item {
         radius: height / 2
         color: "transparent"
         border.width: root.dotOnly ? 0 : 1
-        border.color: root.live ? Theme.outlineVariant : Theme.withAlpha(Theme.outlineVariant, 0.5)
+        border.color: root.live ? Style.outlineVariant : Style.withAlpha(Style.outlineVariant, 0.5)
         SignalDot {
             id: dot
             x: root.dotOnly ? (parent.width - width) / 2 : Style.spacingS
@@ -46,7 +46,7 @@ Item {
             text: root.caption
             font.pixelSize: Style.fontSizeSmall
             font.weight: Style.fontWeightMedium
-            color: root.live ? Theme.onSurface : Theme.onSurfaceVariant
+            color: root.live ? Style.onSurface : Style.onSurfaceVariant
         }
     }
     StateLayer {
@@ -58,6 +58,6 @@ Item {
     }
     Loader {
         active: !!root.sp.tooltip && mouse.containsMouse && !mouse.pressed
-        sourceComponent: Item { DTooltip { target: root; text: root.sp.tooltip } }
+        sourceComponent: Item { LoomTooltip { target: root; text: root.sp.tooltip } }
     }
 }

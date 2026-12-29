@@ -23,5 +23,5 @@ LoomIconButton {
         else
             ArcApi.removeDownload(type, itemId);
     }
-    LineText { visible: root.working; anchors.centerIn: parent; text: root.percent + "%"; font.pixelSize: Style.fontSizeSmall - 1; font.weight: Style.fontWeightMedium; color: Theme.onSecondaryContainer }
+    LineText { visible: root.working; anchors.centerIn: parent; text: root.percent + "%"; font.pixelSize: Style.fontSizeSmall - 1; font.weight: Style.fontWeightMedium; color: Style.onSecondaryContainer }
 }

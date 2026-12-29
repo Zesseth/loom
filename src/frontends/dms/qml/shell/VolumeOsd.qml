@@ -30,7 +30,7 @@ Rectangle {
     width: row.implicitWidth + Style.spacingXL * 2
     height: 88
     radius: Style.cornerRadiusXL
-    color: Theme.withAlpha(Theme.inverseSurface, 0.88)
+    color: Style.withAlpha(Style.inverseSurface, 0.88)
     opacity: 0
     visible: opacity > 0
     Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
@@ -39,7 +39,7 @@ Rectangle {
         id: row
         anchors.centerIn: parent
         spacing: Style.spacingL
-        DIcon { name: root.muted ? "volume_off" : "volume_up"; size: 48; filled: true; color: Theme.inverseOnSurface; anchors.verticalCenter: parent.verticalCenter }
-        LineText { text: root.visible ? root.text() : ""; font.pixelSize: Style.fontSizeXXLarge; color: Theme.inverseOnSurface; anchors.verticalCenter: parent.verticalCenter }
+        DIcon { name: root.muted ? "volume_off" : "volume_up"; size: 48; filled: true; color: Style.inverseOnSurface; anchors.verticalCenter: parent.verticalCenter }
+        LineText { text: root.visible ? root.text() : ""; font.pixelSize: Style.fontSizeXXLarge; color: Style.inverseOnSurface; anchors.verticalCenter: parent.verticalCenter }
     }
 }

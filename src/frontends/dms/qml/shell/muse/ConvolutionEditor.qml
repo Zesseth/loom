@@ -26,13 +26,12 @@ Column {
         interactive: false
         first: true
         last: true
-        restColor: Theme.surfaceContainerLow
         Column {
             id: convText
             x: 0
             width: Ui.compact ? parent.width : parent.width - btns.width - Style.spacingL
             y: Ui.compact ? Style.spacingM : (parent.height - height) / 2
-            LineText { width: parent.width; text: "Currently selected filter"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; text: "Currently selected filter"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
             LineText { width: parent.width; text: root.item && root.item.filterName ? root.item.filterName : "(none)"; font.pixelSize: Style.fontSizeLarge }
         }
         Row {
@@ -71,7 +70,6 @@ Column {
                 interactive: false
                 first: index === 0
                 last: index === root.errors.length - 1
-                restColor: Theme.surfaceContainerLow
                 Column {
                     id: erCol
                     anchors.left: parent.left
@@ -81,7 +79,7 @@ Column {
                         visible: text !== ""
                         width: parent.width
                         text: (er.modelData.file || "") + (er.modelData.line !== undefined && er.modelData.line !== null && er.modelData.line > 0 ? ", line " + er.modelData.line : "")
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                         font.pixelSize: Style.fontSizeSmall
                         wrapMode: Text.WrapAnywhere
                         elide: Text.ElideNone
@@ -89,7 +87,7 @@ Column {
                     LineText {
                         width: parent.width
                         text: er.modelData.text || ((er.modelData.error ? "Unknown " + er.modelData.error : "Unexpected error"))
-                        color: Theme.error
+                        color: Style.error
                         wrapMode: Text.WordWrap
                         elide: Text.ElideNone
                     }

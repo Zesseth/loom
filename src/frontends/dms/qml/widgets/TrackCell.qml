@@ -25,7 +25,7 @@ Item {
     // Keyboard: Tab reaches it, Enter or Space opens it.
     activeFocusOnTab: true
     Keys.onPressed: ev => { if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_Space) { root.clicked(); ev.accepted = true; } }
-    Rectangle { visible: root.activeFocus; z: 5; anchors.fill: parent; anchors.margins: -3; radius: 12; color: "transparent"; border.width: 2; border.color: Theme.primary }
+    Rectangle { visible: root.activeFocus; z: 5; anchors.fill: parent; anchors.margins: -3; radius: 12; color: "transparent"; border.width: 2; border.color: Style.primary }
     signal openAlbum
     signal openArtist
     signal menuRequested(Item anchor)
@@ -46,7 +46,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Style.cornerRadiusM
-        color: Theme.onSurface
+        color: Style.onSurface
         opacity: hover.hovered ? Style.stateLayerHover : 0
         Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
     }
@@ -84,7 +84,7 @@ Item {
             width: Math.min(implicitWidth, parent.width)
             visible: root.album !== ""
             text: "on " + root.album
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             font.pixelSize: Style.fontSizeSmall
             onActivated: root.openAlbum()
         }
@@ -92,7 +92,7 @@ Item {
             width: Math.min(implicitWidth, parent.width)
             visible: root.artist !== ""
             text: "by " + root.artist
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             font.pixelSize: Style.fontSizeSmall
             onActivated: root.openArtist()
         }
@@ -107,15 +107,15 @@ Item {
             anchors.right: parent.right
             height: titleText.height
             text: root.length
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             font.pixelSize: Style.fontSizeSmall
             font.features: { "tnum": 1 }
         }
         Row {
             anchors.right: parent.right
             spacing: Style.spacingXS
-            TidalMark { visible: root.tidal; size: 13; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-            DIcon { visible: root.inLibrary; name: "library_music"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant }
+            TidalMark { visible: root.tidal; size: 13; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+            DIcon { visible: root.inLibrary; name: "library_music"; size: Style.iconSizeSmall; color: Style.onSurfaceVariant }
         }
     }
     LoomIconButton {

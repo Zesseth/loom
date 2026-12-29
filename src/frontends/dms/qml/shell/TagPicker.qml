@@ -51,14 +51,12 @@ LoomPopup {
                 onClicked: { Roon.createTagForAlbum(newTag.text); newTag.text = ""; }
             }
         }
-        ListView {
+        DListView {
             width: parent.width
             height: Math.min(contentHeight, 360)
             clip: true
             spacing: 2
             model: (Roon.tags || []).filter(t => root.inGroup(t) && (tagFilter.text.trim() === "" || String(t.name).toLowerCase().indexOf(tagFilter.text.trim().toLowerCase()) >= 0))
-            boundsBehavior: Flickable.StopAtBounds
-            SmoothWheel {}
             delegate: ListRow {
                 id: tagRow
                 required property var modelData
@@ -81,7 +79,7 @@ LoomPopup {
                     readonly property bool some: root.pending[tagRow.modelData.oid] === undefined && !!tagRow.modelData.partial
                     name: tagRow.on ? "check_box" : some ? "indeterminate_check_box" : "check_box_outline_blank"
                     filled: tagRow.on || some
-                    color: tagRow.on || some ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
+                    color: tagRow.on || some ? Style.onSecondaryContainer : Style.onSurfaceVariant
                 }
                 LineText {
                     anchors.left: check.right
@@ -95,7 +93,7 @@ LoomPopup {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     text: tagRow.on ? "All" : check.some ? "Some" : ""
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                 }
             }
         }

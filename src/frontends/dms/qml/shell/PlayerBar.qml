@@ -78,7 +78,7 @@ Rectangle {
     readonly property bool compact: Ui.compact
     height: compact ? 156 : 96
     radius: Style.cornerRadiusXL
-    color: Theme.surfaceContainerHigh
+    color: Style.chipSurface
 
     // --- left: art + title/artist (click opens Now Playing) ---------------------------
     Item {
@@ -116,7 +116,7 @@ Rectangle {
                 font.pixelSize: Style.fontSizeLarge
                 font.weight: Style.fontWeightMedium
                 linkEnabled: !!Roon.nowPlayingInfo.albumKey
-                color: !root.np.title ? Theme.onSurfaceVariant : hovered ? Theme.primary : Theme.onSurface
+                color: !root.np.title ? Style.onSurfaceVariant : hovered ? Style.primary : Style.onSurface
                 readonly property bool hovered: font.underline
                 onActivated: root.openAlbum(Roon.nowPlayingInfo.albumKey)
             }
@@ -128,7 +128,7 @@ Rectangle {
                 visible: !!root.np.title && (Roon.nowPlayingInfo.performedBy || []).length > 0
                 people: root.np.title ? Roon.nowPlayingInfo.performedBy || [] : []
                 fontSize: Style.fontSizeMedium
-                nameColor: Theme.onSurfaceVariant
+                nameColor: Style.onSurfaceVariant
                 wrapMode: Text.NoWrap
                 elide: Text.ElideRight
                 maximumLineCount: 1
@@ -138,7 +138,7 @@ Rectangle {
                 width: parent.width
                 visible: !people.visible && text !== ""
                 text: root.np.title ? root.np.artist || "" : ""
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
             }
             // Roon's signal path light with its quality label, beside what plays (grey and dead
             // with nothing playing; otherwise a click opens the stage chain).
@@ -184,13 +184,13 @@ Rectangle {
                 height: 48
                 anchors.centerIn: parent
                 radius: playMouse.pressed ? Style.cornerRadiusS : root.pauses ? Style.cornerRadiusL : height / 2
-                color: can ? Theme.primary : Theme.withAlpha(Theme.onSurface, 0.12)
+                color: can ? Style.primary : Style.withAlpha(Style.onSurface, 0.12)
                 Behavior on radius { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
-                DLoadingIndicator { anchors.centerIn: parent; size: 32; running: root.loading; visible: running; color: Theme.onPrimary }
-                DIcon { visible: !root.loading; anchors.centerIn: parent; name: root.pauses ? "pause" : "play_arrow"; filled: true; size: 28; color: play.can ? Theme.onPrimary : Theme.withAlpha(Theme.onSurface, 0.38) }
+                DLoadingIndicator { anchors.centerIn: parent; size: 32; running: root.loading; visible: running; color: Style.onPrimary }
+                DIcon { visible: !root.loading; anchors.centerIn: parent; name: root.pauses ? "pause" : "play_arrow"; filled: true; size: 28; color: play.can ? Style.onPrimary : Style.withAlpha(Style.onSurface, 0.38) }
                 StateLayer {
                     id: playMouse
-                    stateColor: Theme.onPrimary
+                    stateColor: Style.onPrimary
                     property bool held: false
                     anchors.fill: parent
                     enabled: play.can
@@ -199,7 +199,7 @@ Rectangle {
                     onPressAndHold: if (root.pauses) { held = true; Roon.stop(); }
                     onClicked: if (!held) Roon.playPause()
                 }
-                Loader { active: playMouse.containsMouse && !playMouse.pressed; sourceComponent: Item { DTooltip { target: play; text: (root.pauses ? "Pause" : "Play") + "	Spacebar" } } }
+                Loader { active: playMouse.containsMouse && !playMouse.pressed; sourceComponent: Item { LoomTooltip { target: play; text: (root.pauses ? "Pause" : "Play") + " (Space)" } } }
                 Accessible.role: Accessible.Button
                 Accessible.name: root.pauses ? "Pause" : "Play"
             }
@@ -235,7 +235,7 @@ Rectangle {
                 horizontalAlignment: Text.AlignRight
                 text: root.np.title ? Ui.formatTime(Roon.position) : ""
                 font.pixelSize: Style.fontSizeSmall
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 anchors.verticalCenter: parent.verticalCenter
                 DIcon {
                     visible: root.trackMode && !!root.zone.loop && root.zone.loop !== "disabled"
@@ -243,7 +243,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     name: root.zone.loop === "loop_one" ? "repeat_one" : "repeat"
                     size: 14
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                 }
             }
             DSeekbar {
@@ -260,7 +260,7 @@ Rectangle {
                 width: 40
                 text: root.np.length ? Ui.formatTime(root.np.length) : ""
                 font.pixelSize: Style.fontSizeSmall
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 anchors.verticalCenter: parent.verticalCenter
                 DIcon {
                     visible: root.trackMode && !!root.zone.shuffle
@@ -268,7 +268,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     name: "shuffle"
                     size: 14
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                 }
             }
         }
@@ -341,7 +341,7 @@ Rectangle {
                 Rectangle {
                     anchors.centerIn: parent
                     width: 12; height: 12; radius: 6
-                    color: Theme.tertiary
+                    color: Style.tertiary
                     DIcon { anchors.centerIn: parent; name: "bedtime"; size: 10; filled: true; color: Theme.onTertiary }
                 }
             }
@@ -379,7 +379,7 @@ Rectangle {
                     width: 12
                     height: 12
                     radius: 6
-                    color: Theme.tertiary
+                    color: Style.tertiary
                     DIcon { anchors.centerIn: parent; name: "schedule"; size: 10; filled: true; color: Theme.onTertiary }
                 }
             }
@@ -473,7 +473,7 @@ Rectangle {
         Row {
             anchors.centerIn: parent
             spacing: Style.spacingL
-            LineText { text: "No audio devices found"; font.pixelSize: Style.fontSizeLarge; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+            LineText { text: "No audio devices found"; font.pixelSize: Style.fontSizeLarge; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             LoomButton { variant: "tonal"; iconName: "speaker"; text: "Audio"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.openZones() }
         }
     }

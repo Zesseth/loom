@@ -83,7 +83,7 @@ LoomDialog {
         width: parent.width
         spacing: Style.spacingS
         LoadingState { compact: true; visible: !!root.sc.loading; width: parent.width }
-        LineText { visible: !!root.sc.error; width: parent.width; text: root.sc.error || ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: !!root.sc.error; width: parent.width; text: root.sc.error || ""; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LoomTextField { width: parent.width; labelText: "Comment"; placeholderText: "Say something about this " + (root.isShow ? "show" : root.kind) + "!"; text: root.comment; onEdited: root.comment = text }
         LoomTextField { width: parent.width; labelText: "Your name"; text: root.author; onEdited: root.author = text }
         // share_rating_popup
@@ -129,7 +129,7 @@ LoomDialog {
             Flow {
                 width: parent.width
                 spacing: Style.spacingXS
-                Repeater { model: ps.items; delegate: DChip { required property var modelData; text: modelData[ps.nameKey] + (modelData.role ? " (" + modelData.role + ")" : ""); removable: true; onRemoved: ps.remove(modelData) } }
+                Repeater { model: ps.items; delegate: LoomChip { required property var modelData; text: modelData[ps.nameKey] + (modelData.role ? " (" + modelData.role + ")" : ""); removable: true; onRemoved: ps.remove(modelData) } }
             }
         }
         PickSection {
@@ -161,7 +161,7 @@ LoomDialog {
             visible: root.kind === "track"
             spacing: Style.spacingS
             LineText { text: "Share lyrics"; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
-            LineText { text: root.lyrics.length ? root.lyrics.length + " lines" : "No lyrics selected"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+            LineText { text: root.lyrics.length ? root.lyrics.length + " lines" : "No lyrics selected"; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             LoomButton { variant: "text"; text: "Choose lyrics"; buttonHeight: Style.buttonHeightXS; onClicked: { Roon.muse("shareCardLyrics"); lyricsDlg.picked = root.lyrics.slice(); lyricsDlg.open(); } }
         }
     }
@@ -174,9 +174,9 @@ LoomDialog {
         LineText { text: "Preview image"; font.weight: Style.fontWeightMedium }
         Rectangle {
             width: parent.width; height: 320
-            radius: Style.cornerRadiusM; color: Theme.surfaceContainerLow
+            radius: Style.cornerRadiusM; color: Style.cardSurface
             Image { id: preview; anchors.fill: parent; anchors.margins: Style.spacingS; fillMode: Image.PreserveAspectFit; source: root.sc.imageUrl || ""; asynchronous: true }
-            LineText { anchors.centerIn: parent; visible: preview.status !== Image.Ready; text: root.sc.generating ? "Generating" : root.sc.error ? "Failed to share image" : "Preview image"; color: Theme.onSurfaceVariant }
+            LineText { anchors.centerIn: parent; visible: preview.status !== Image.Ready; text: root.sc.generating ? "Generating" : root.sc.error ? "Failed to share image" : "Preview image"; color: Style.onSurfaceVariant }
         }
         LineText { text: "How to share on social media:"; font.weight: Style.fontWeightMedium }
         Row {
@@ -184,7 +184,7 @@ LoomDialog {
             LineText { text: "1."; anchors.verticalCenter: parent.verticalCenter }
             LoomButton { variant: "tonal"; iconName: "download"; text: "Save image to desktop"; buttonHeight: Style.buttonHeightXS; enabled: !!root.sc.imageUrl; onClicked: Tools.saveUrl(root.sc.imageUrl, root.sc.fileName || "RoonShareImage.png") }
         }
-        LineText { id: savedText; visible: text !== ""; leftPadding: Style.spacingL; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+        LineText { id: savedText; visible: text !== ""; leftPadding: Style.spacingL; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         Flow {
             width: parent.width
             spacing: Style.spacingS

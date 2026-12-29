@@ -2,9 +2,10 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Widgets
 
 // A Home shelf's MORE page: every item of the shelf in a grid (albums, tracks, artists, playlists).
-Flickable {
+DFlickable {
     id: root
     property string title
     property var rows: []
@@ -19,9 +20,6 @@ Flickable {
 
     contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
-    SmoothWheel {}
 
     Column {
         id: col

@@ -59,8 +59,8 @@ Rectangle {
     visible: !!it
     height: visible ? Math.max(56, flow.height + Style.spacingM * 2) : 0
     radius: Style.cornerRadiusL
-    color: it && it.error ? Theme.errorContainer : Theme.secondaryContainer
-    readonly property color ink: it && it.error ? Theme.onErrorContainer : Theme.onSecondaryContainer
+    color: it && it.error ? Style.errorContainer : Style.secondaryContainer
+    readonly property color ink: it && it.error ? Style.onErrorContainer : Style.onSecondaryContainer
     DIcon { id: icon; size: Style.iconSize; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; name: root.it ? root.it.icon : ""; color: root.ink }
     Flow {
         id: flow

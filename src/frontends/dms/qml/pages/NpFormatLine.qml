@@ -40,17 +40,17 @@ Column {
                 width: lbl.implicitWidth + Style.spacingM * 2
                 height: 24
                 radius: Style.cornerRadiusS
-                color: Theme.withAlpha(Theme.secondaryContainer, 0.85)
-                LineText { id: lbl; anchors.centerIn: parent; text: String(modelData).toUpperCase(); font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.onSecondaryContainer }
+                color: Style.withAlpha(Style.secondaryContainer, 0.85)
+                LineText { id: lbl; anchors.centerIn: parent; text: String(modelData).toUpperCase(); font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Style.onSecondaryContainer }
             }
         }
-        LineText { visible: !!(root.file || {}).corrupt; text: "CORRUPT"; color: Theme.error; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightBold }
+        LineText { visible: !!(root.file || {}).corrupt; text: "CORRUPT"; color: Style.error; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightBold }
     }
     LinkText {
         visible: (root.file || {}).loudnessRange !== undefined && (root.file || {}).loudnessRange !== null
         text: "Dynamic range " + (Math.round(((root.file || {}).loudnessRange || 0) * 10) / 10).toFixed(1) + " LU"
         font.pixelSize: Style.fontSizeSmall
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         onActivated: drInfo.open()
     }
     LoomDialog {

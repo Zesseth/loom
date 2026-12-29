@@ -47,7 +47,6 @@ Column {
             height: 52
             first: index === 0
             last: index === root.rows.length - 1
-            restColor: Theme.surfaceContainerLow
             selected: root.selected === modelData.id
             enabled: !modelData.disabled
             opacity: enabled ? 1 : 0.38
@@ -58,7 +57,7 @@ Column {
                 x: modelData.depth * Style.spacingXL
                 anchors.verticalCenter: parent.verticalCenter
                 name: modelData.id === "" ? "queue_music" : "folder"
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
             }
             LineText {
                 anchors.left: ficon.right; anchors.leftMargin: Style.spacingM

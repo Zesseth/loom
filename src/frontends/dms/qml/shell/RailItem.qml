@@ -23,7 +23,7 @@ Item {
     activeFocusOnTab: true
     Keys.onPressed: ev => { if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_Space) { root.clicked(); ev.accepted = true; } }
 
-    readonly property color fg: active ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
+    readonly property color fg: active ? Style.onSecondaryContainer : Style.onSurfaceVariant
 
     Rectangle {
         id: indicator
@@ -40,7 +40,7 @@ Item {
             height: parent.height
             radius: parent.radius
             width: parent.width * pill
-            color: Theme.secondaryContainer
+            color: Style.secondaryContainer
             visible: root.active
             property real pill: root.active ? 1 : 0.4
             Behavior on pill {
@@ -51,7 +51,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
-            color: Theme.onSecondaryContainer
+            color: Style.onSecondaryContainer
             opacity: mouse.pressed ? Style.stateLayerPressed : root.activeFocus ? Style.stateLayerFocus : mouse.containsMouse ? Style.stateLayerHover : 0
             Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
         }
@@ -75,7 +75,7 @@ Item {
         color: root.fg
     }
     DIcon {
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         visible: root.expanded && root.smart
         anchors.right: parent.right
         anchors.rightMargin: Style.spacingL
@@ -92,7 +92,7 @@ Item {
         text: root.text
         font.pixelSize: Style.fontSizeSmall
         font.weight: root.active ? Style.fontWeightBold : Style.fontWeightMedium
-        color: root.active ? Theme.secondary : Theme.onSurfaceVariant
+        color: root.active ? Style.secondary : Style.onSurfaceVariant
     }
     MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
 }

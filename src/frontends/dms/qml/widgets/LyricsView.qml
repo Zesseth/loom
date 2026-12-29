@@ -22,12 +22,12 @@ Item {
     property bool centred: false
     readonly property var lyrics: Roon.lyrics
 
-    readonly property bool animationsEnabled: !Theme.reduceMotion
+    readonly property bool animationsEnabled: !Style.reduceMotion
     readonly property bool sweep: animationsEnabled
     readonly property bool synced: lyrics.synced
     readonly property bool playing: lyrics.playing
     // Lead voice first, then the other singers of a duet.
-    readonly property var accents: [Theme.primary, Theme.tertiary, Theme.secondary]
+    readonly property var accents: [Style.primary, Style.tertiary, Style.secondary]
 
     // --- The follow clock (LyricsController): line groups, the sung group, and the one moving in early.
     property var lines: []
@@ -305,7 +305,7 @@ Item {
         anchors.fill: parent
         anchors.bottomMargin: credit.visible ? credit.height + Style.spacingS : 0
 
-        ListView {
+        DListView {
             id: transcript
             anchors.fill: parent
             visible: root.synced
@@ -313,8 +313,6 @@ Item {
             clip: true
             reuseItems: true
             cacheBuffer: Math.max(0, Math.round(height / 2))
-            boundsBehavior: Flickable.StopAtBounds
-            SmoothWheel {}
             onCountChanged: root.requestFollow(false)
             // Her own scrolling: browse, and follow again 3 s after it ends.
             onMovementStarted: root.browse()
@@ -368,17 +366,14 @@ Item {
                 maskThresholdMin: 0.5
                 maskSpreadAtMin: 1.0
             }
-            Flickable {
+            DFlickable {
                 id: plain
                 anchors.fill: parent
                 topMargin: (Style.spacingXL + Style.spacingS)
                 bottomMargin: (Style.spacingXL + Style.spacingS)
                 contentHeight: plainText.height
                 clip: true
-                boundsBehavior: Flickable.StopAtBounds
                 // Drawn outside the faded layer, at full strength.
-                ScrollBar.vertical: ScrollBar { parent: root; x: root.width - width; y: scroller.y; height: scroller.height }
-                SmoothWheel {}
                 LineText {
                     id: plainText
                     width: parent.width
@@ -387,7 +382,7 @@ Item {
                     elide: Text.ElideNone
                     font.pixelSize: root.fontSize * 0.85
                     lineHeight: 1.4
-                    color: Theme.onSurface
+                    color: Style.onSurface
                     horizontalAlignment: root.centred ? Text.AlignHCenter : Text.AlignLeft
                 }
             }
@@ -431,7 +426,7 @@ Item {
         visible: root.lyrics.available && root.lyrics.source !== ""
         text: "Lyrics from " + root.lyrics.source
         font.pixelSize: Style.fontSizeSmall
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
         horizontalAlignment: root.centred ? Text.AlignHCenter : Text.AlignLeft
     }
 
@@ -440,7 +435,7 @@ Item {
         visible: !root.synced && root.lyrics.plain === ""
         spacing: Style.spacingS
         DIcon {
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
             anchors.horizontalCenter: parent.horizontalCenter
             name: root.lyrics.instrumental ? "music_note" : "lyrics"
             size: Style.iconSizeLarge
@@ -448,7 +443,7 @@ Item {
         LineText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.lyrics.loading ? "Looking for lyrics…" : root.lyrics.instrumental ? "Instrumental." : "No lyrics found for this track."
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
     }
 }

@@ -33,9 +33,9 @@ LoomDialog {
             Column {
                 anchors.left: av.right; anchors.leftMargin: Style.spacingM; anchors.right: mark.left; anchors.verticalCenter: parent.verticalCenter
                 LineText { width: parent.width; text: r.modelData.title; font.strikeout: r.on }
-                LineText { width: parent.width; visible: !!r.modelData.subtitle; text: r.modelData.subtitle || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; visible: !!r.modelData.subtitle; text: r.modelData.subtitle || ""; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
             }
-            DIcon { id: mark; size: Style.iconSize; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: r.on ? "remove_circle" : "remove_circle_outline"; color: r.on ? Theme.error : Theme.onSurfaceVariant }
+            DIcon { id: mark; size: Style.iconSize; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: r.on ? "remove_circle" : "remove_circle_outline"; color: r.on ? Style.error : Style.onSurfaceVariant }
         }
     }
     buttons: [ LoomButton { variant: "filled"; text: "Done"; onClicked: { root.close(); root.done(root.items.filter(i => root.marked.indexOf(i.key) >= 0).map(i => i.value)); } } ]

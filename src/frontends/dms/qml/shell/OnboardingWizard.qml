@@ -80,16 +80,15 @@ LoomDialog {
                 height: Math.max(56, lrCol.implicitHeight + Style.spacingM * 2)
                 first: index === 0
                 last: index === root.locations.length - 1
-                restColor: Theme.surfaceContainerLow
                 interactive: false
-                DIcon { id: lrIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: lr.modelData.type === "CIFSShare" ? "lan" : "folder"; color: Theme.primary }
+                DIcon { id: lrIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: lr.modelData.type === "CIFSShare" ? "lan" : "folder"; color: Style.primary }
                 Column {
                     id: lrCol
                     anchors.left: lrIcon.right; anchors.leftMargin: Style.spacingM
                     anchors.right: lrAction.left; anchors.rightMargin: Style.spacingS
                     anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: root.locName(lr.modelData); font.weight: Style.fontWeightMedium }
-                    LineText { width: parent.width; visible: !!lr.modelData.path; text: lr.modelData.path || ""; elide: Text.ElideMiddle; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { width: parent.width; visible: !!lr.modelData.path; text: lr.modelData.path || ""; elide: Text.ElideMiddle; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
                 Item {
                     id: lrAction
@@ -101,7 +100,7 @@ LoomDialog {
                         // the label's own width (a fixed 190 left the folder name a few pixels on a phone); measured apart,
                         // since the checkbox sizes its label from its own width
                         width: 40 + Style.spacingS + Math.ceil(watchTm.advanceWidth) + 2
-                        TextMetrics { id: watchTm; font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium; text: lrCheck.text }
+                        TextMetrics { id: watchTm; font.family: Style.fontFamily; font.pixelSize: Style.fontSizeMedium; text: lrCheck.text }
                         visible: lr.builtIn && lr.modelData.canEnableDisable !== false
                         text: "Watch for music"
                         checked: !!lr.modelData.isEnabled
@@ -124,10 +123,10 @@ LoomDialog {
                 width: Math.max(120, root.width - addBtn.width - Style.spacingXL * 2 - Style.spacingL)
                 wrapMode: Text.WordWrap; elide: Text.ElideNone
                 text: "Your files won't be moved or modified in any way"
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
             }
         }
-        LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "You can add a storage location at any time."; color: Theme.onSurfaceVariant }
+        LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "You can add a storage location at any time."; color: Style.onSurfaceVariant }
     }
 
     // ---- streaming services
@@ -150,17 +149,16 @@ LoomDialog {
                     required property int index
                     first: index === 0
                     last: index === root.services.length - 1
-                    restColor: Theme.surfaceContainerLow
                     title: modelData.name || ""
                     detail: modelData.signedIn ? modelData.username || "" : modelData.status === "NoAccountConfigured" ? "" : modelData.statusText || ""
                     trailing: [
-                        DIcon { size: Style.iconSize; visible: !!svc.modelData.signedIn; anchors.verticalCenter: parent.verticalCenter; name: "check_circle"; color: Theme.primary },
+                        DIcon { size: Style.iconSize; visible: !!svc.modelData.signedIn; anchors.verticalCenter: parent.verticalCenter; name: "check_circle"; color: Style.primary },
                         LoomButton { visible: !!svc.modelData.canSignIn; anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; variant: "tonal"; text: "Log in"; onClicked: root.signIn(svc.modelData.id) }
                     ]
                 }
             }
         }
-        LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "You can always add a music service later."; color: Theme.onSurfaceVariant }
+        LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "You can always add a music service later."; color: Style.onSurfaceVariant }
     }
 
     // ---- audio devices
@@ -188,7 +186,7 @@ LoomDialog {
                     visible: !!grp.modelData.isCore
                     width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
                     text: "These devices are connected to your Roon Server directly."
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                 }
                 Repeater {
                     model: grp.open ? grp.devs : grp.devs.slice(0, grp.cap)
@@ -200,7 +198,6 @@ LoomDialog {
                         height: 56
                         first: index === 0
                         last: index === (grp.open ? grp.devs.length : Math.min(grp.cap, grp.devs.length)) - 1
-                        restColor: Theme.surfaceContainerLow
                         interactive: false
                         LineText {
                             anchors.left: parent.left; anchors.right: sw.left; anchors.rightMargin: Style.spacingM
@@ -228,7 +225,7 @@ LoomDialog {
         }
         ListRow {
             visible: !!(root.setup.squeezebox && root.setup.squeezebox.supported)
-            width: parent.width; height: 56; first: true; last: true; restColor: Theme.surfaceContainerLow; interactive: false
+            width: parent.width; height: 56; first: true; last: true; interactive: false
             LineText { anchors.left: parent.left; anchors.right: sqSwitch.left; anchors.verticalCenter: parent.verticalCenter; text: "Searching for Squeezebox devices" }
             DToggle {
                 id: sqSwitch
@@ -240,7 +237,7 @@ LoomDialog {
         LineText {
             width: parent.width; topPadding: Style.spacingM; wrapMode: Text.WordWrap; elide: Text.ElideNone
             text: "Don't worry, you can add audio devices at any time."
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
     }
 

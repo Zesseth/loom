@@ -134,7 +134,7 @@ Column {
             // The Tracks and Compositions per-column text filters (set from the table's header icons, or by "View tracks in library").
             Repeater {
                 model: Object.keys(root.view.columns || {})
-                delegate: DChip {
+                delegate: LoomChip {
                     required property string modelData
                     selected: true
                     removable: true
@@ -252,7 +252,7 @@ Column {
     LineText {
         visible: root.narrowed && root.emptyHint !== ""
         text: root.emptyHint
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
     // Set by the page: true when the narrowed view shows nothing.
     property bool empty: false

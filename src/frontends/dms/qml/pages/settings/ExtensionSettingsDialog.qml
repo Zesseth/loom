@@ -51,9 +51,9 @@ LoomDialog {
     }
     onClosed: Roon.muse("extensionSettingsClose")
 
-    LineText { visible: !!st.version; text: st.version || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+    LineText { visible: !!st.version; text: st.version || ""; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
     LoadingState { compact: true; visible: !!st.loading; width: parent.width }
-    LineText { visible: !!(st.result && st.result.message); width: parent.width; text: st.result ? st.result.message || "" : ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { visible: !!(st.result && st.result.message); width: parent.width; text: st.result ? st.result.message || "" : ""; color: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
 
     component ItemView: Column {
         id: iv
@@ -67,7 +67,7 @@ LoomDialog {
             width: parent.width
             text: iv.item.title || ""
             font.pixelSize: Style.fontSizeSmall
-            color: Theme.onSurfaceVariant
+            color: Style.onSurfaceVariant
         }
         LineText { visible: iv.type === "label"; width: parent.width; text: iv.item.title || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         ChoiceField {
@@ -101,7 +101,7 @@ LoomDialog {
             placeholder: "Select zone"
             onChoose: v => { const z = (Roon.zones || []).find(z => (z.outputs && z.outputs.length ? z.outputs[0].id : z.id) === v); root.setValue(iv.item, { output_id: v, name: z ? z.name : "" }); }
         }
-        LineText { visible: !!iv.item.error; width: parent.width; text: iv.item.error || ""; color: Theme.error; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: !!iv.item.error; width: parent.width; text: iv.item.error || ""; color: Style.error; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     }
     // A group: its title (Roon's "Untitled" without one), subtitle, +/- toggle when collapsable, then its items.
     component GroupView: Column {
@@ -115,8 +115,8 @@ LoomDialog {
             Column {
                 id: grpHead
                 width: parent.width - (grpToggle.visible ? grpToggle.width : 0)
-                LineText { width: parent.width; text: gv.item.title || "Untitled"; font.weight: Style.fontWeightMedium; color: Theme.primary }
-                LineText { visible: !!gv.item.subtitle; width: parent.width; text: gv.item.subtitle || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                LineText { width: parent.width; text: gv.item.title || "Untitled"; font.weight: Style.fontWeightMedium; color: Style.primary }
+                LineText { visible: !!gv.item.subtitle; width: parent.width; text: gv.item.subtitle || ""; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             }
             LoomIconButton {
                 id: grpToggle

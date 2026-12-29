@@ -79,7 +79,7 @@ Item {
                 visible: (Roon.alerts.count || 0) > 0 || root.working || root.unreadMessages
                 x: parent.width - 12; y: 6
                 width: 8; height: 8; radius: 4
-                color: Theme.error
+                color: Style.error
             }
         }
         LoomIconButton {
@@ -129,7 +129,7 @@ Item {
             height: Style.buttonHeightS
             anchors.verticalCenter: parent.verticalCenter
             LoomIconButton { anchors.centerIn: parent; iconName: "notifications"; tooltipText: "Notifications"; onClicked: notifications.opened ? notifications.close() : notifications.open() }
-            Rectangle { visible: root.unreadMessages; x: parent.width - 12; y: 6; width: 8; height: 8; radius: 4; color: Theme.error }
+            Rectangle { visible: root.unreadMessages; x: parent.width - 12; y: 6; width: 8; height: 8; radius: 4; color: Style.error }
             NotificationsPopup { id: notifications; anchorItem: bell }
         }
         // Roon's background work icon (docs: Alerts): the spinner while work runs, the red warning when
@@ -145,7 +145,7 @@ Item {
                 anchors.centerIn: parent
                 iconName: alertButton.attention > 0 ? "warning" : root.working ? "" : root.completed ? "task_alt" : "sync"
                 iconFilled: alertButton.attention > 0
-                iconColor: alertButton.attention > 0 ? Theme.error : root.completed && !root.working ? Theme.primary : Theme.onSurfaceVariant
+                iconColor: alertButton.attention > 0 ? Style.error : root.completed && !root.working ? Style.primary : Style.onSurfaceVariant
                 tooltipText: alertButton.attention > 0 ? "Alerts" : root.working ? "Background work" : root.completed ? "Completed" : "Background work"
                 onClicked: root.openAlerts()
                 DLoadingIndicator {
@@ -162,8 +162,8 @@ Item {
                 width: Math.max(18, badgeText.implicitWidth + 8)
                 height: 18
                 radius: 9
-                color: Theme.error
-                LineText { id: badgeText; anchors.centerIn: parent; text: alertButton.attention; font.pixelSize: Style.fontSizeSmall - 1; font.weight: Style.fontWeightBold; color: Theme.onError }
+                color: Style.error
+                LineText { id: badgeText; anchors.centerIn: parent; text: alertButton.attention; font.pixelSize: Style.fontSizeSmall - 1; font.weight: Style.fontWeightBold; color: Style.onError }
             }
         }
         // Roon's ⋯: About, Keyboard shortcuts, Enter / Exit full screen.

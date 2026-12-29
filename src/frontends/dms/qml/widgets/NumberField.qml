@@ -68,7 +68,7 @@ LoomTextField {
             LineText {
                 visible: root.unit !== ""
                 text: root.unit
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 font.pixelSize: Style.fontSizeSmall
                 anchors.verticalCenter: parent.verticalCenter
             }

@@ -6,13 +6,11 @@ import Loom
 import qs.DCommon.Common
 
 // A Live Radio section's "More": the whole list, with the section's sort.
-Flickable {
+DFlickable {
     id: ra
     readonly property var a: win.current.args
     contentHeight: allCol.height + (Style.spacingXL + Style.spacingS)
     clip: true
-    boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
     Component.onCompleted: Roon.loadList(a.list, a.args || {})
     property string sort: "popularity"
     property bool flipped: false

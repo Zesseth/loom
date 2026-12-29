@@ -16,8 +16,8 @@ LoomDialog {
     dialogWidth: 680
     onAboutToShow: Roon.muse("importSettingsLoad")
     function set(k, v) { const c = {}; c[k] = v; Roon.muse("importSettingsSet", { changes: c }); }
-    component Section: LineText { width: parent ? parent.width : 0; topPadding: Style.spacingM; font.weight: Style.fontWeightMedium; color: Theme.primary }
-    component Note: LineText { width: parent ? parent.width : 0; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    component Section: LineText { width: parent ? parent.width : 0; topPadding: Style.spacingM; font.weight: Style.fontWeightMedium; color: Style.primary }
+    component Note: LineText { width: parent ? parent.width : 0; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     component Switch: Item {
         id: sw
         property string key

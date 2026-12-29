@@ -1,53 +1,33 @@
 import QtQuick
-import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
+import qs.DCommon.Settings
 
-// One settings row (M3 list item): title + supporting text on the left, the row's own
-// control on the right. Heights follow M3 list items: one line 56, two lines 72, taller
-// only when the text wraps. A row is clickable only when the click does something
-// (toggle rows flip their switch, choice rows pick); rows that just hold a button group
-// or a status chip show no hover and no pointing hand.
-ListRow {
+// The library's settings row: title and supporting text, the row's own control on the right (or under the text where it would
+// crowd it). A row is clickable only when the click does something. first/last give the group's outer corners.
+SettingsRow {
     id: row
-    property alias title: t.text
-    property alias detail: d.text
-    property alias detailColor: d.color
-    property alias trailing: trail.data
+    property alias detail: row.subtitle
+    property alias detailColor: row.subtitleColor
+    property alias restColor: row.rowColor
+    property alias selected: row.active
+    property alias interactive: row.clickable
+    property bool first: false
+    property bool last: false
     property string alertText: ""
     signal alertLink(string link)
-    interactive: false
-    property string iconName: ""      // a leading icon
-    width: parent ? parent.width : 0
-    // Compact windows: a control that would crowd the text drops under it, left-aligned.
-    readonly property bool stacked: Ui.compact && trail.width > (width - Style.spacingL * 2) * 0.4
-    // M3 list items: one line 56, two lines 72, taller only when the text wraps or a control (a text field)
-    // needs the room, so a field's row is as tall as its neighbours with a supporting line.
-    height: stacked ? texts.implicitHeight + trail.height + Style.spacingM * 2 + Style.spacingS
-                    : Math.max(d.visible ? 72 : 56, texts.implicitHeight + Style.spacingM * 2, trail.height + Style.spacingM * 2)
-    DIcon { id: lead; size: Style.iconSize; visible: iconName !== ""; name: iconName; anchors.verticalCenter: texts.verticalCenter; color: selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
-    Column {
-        id: texts
-        x: lead.visible ? lead.width + Style.spacingL : 0
-        width: stacked ? parent.width - x : parent.width - x - (trail.width > 0 ? trail.width + Style.spacingL : 0)
-        y: stacked ? Style.spacingM : (parent.height - height) / 2
-        LineText { id: t; width: parent.width; font.pixelSize: Style.fontSizeLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        LineText { id: d; width: parent.width; visible: text !== ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        LineText { width: parent.width; visible: text !== ""; text: alertText; textFormat: Text.StyledText; color: Theme.error; linkColor: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone; onLinkActivated: l => alertLink(l) }
+
+    topRadius: first ? Style.groupedListOuterRadius : Style.groupedListInnerRadius
+    bottomRadius: last ? Style.groupedListOuterRadius : Style.groupedListInnerRadius
+    rowColor: Style.cardSurface
+    body: Loader {
+        width: parent.width
+        active: row.alertText !== ""
+        visible: active
+        sourceComponent: LineText { text: row.alertText; textFormat: Text.StyledText; color: Style.error; linkColor: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone; onLinkActivated: l => row.alertLink(l) }
     }
-    Row {
-        id: trail
-        x: stacked ? 0 : parent.width - width
-        y: stacked ? texts.y + texts.height + Style.spacingS : (parent.height - height) / 2
-        spacing: Style.spacingS
-        // Every control sits on the row's centre line, a button as much as a field.
-        function centre() {
-            for (let i = 0; i < children.length; i++) {
-                const c = children[i];
-                if (c && c.anchors !== undefined && c.visible !== undefined)
-                    c.anchors.verticalCenter = trail.verticalCenter;
-            }
-        }
-        onChildrenChanged: centre()
-    }
+    // Every control sits on the row's centre line, a button as much as a field.
+    readonly property Item slot: trailing.length ? trailing[0].parent : null
+    readonly property var controls: slot ? slot.children : []
+    onControlsChanged: { for (let i = 0; i < controls.length; i++) controls[i].anchors.verticalCenter = slot.verticalCenter; }
 }

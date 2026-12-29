@@ -11,7 +11,7 @@ Column {
     readonly property var shown: (channels || []).filter(c => showAll || !c.hidden)
     spacing: 0
     visible: shown.length > 0
-    LineText { text: "Apply to channels:"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; bottomPadding: Style.spacingXS }
+    LineText { text: "Apply to channels:"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; bottomPadding: Style.spacingXS }
     Flow {
         width: parent.width
         Repeater {

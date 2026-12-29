@@ -31,7 +31,7 @@ Item {
     property Item backgroundMetrics: null
     property real breakSize: 32
     // Lead, second and further voices (duets); the view passes the theme's accents.
-    property var accents: [Theme.primary, Theme.tertiary, Theme.secondary]
+    property var accents: [Style.primary, Style.tertiary, Style.secondary]
     readonly property color leadAccent: accents[0]
     property real shift: 0
     // A line that playback moves on from keeps its highlight a moment before it dims.
@@ -49,7 +49,7 @@ Item {
     readonly property real breakProgress: isBreak ? Math.max(0, Math.min(1, (clock - item.t) / (item.e - item.t))) : 0
     // Lines that wait or are done rest in one translucent colour, a single fade instead of a colour and
     // an opacity that move at different paces. While browsing every line stays fully visible.
-    readonly property color restingColor: Theme.withAlpha(Theme.onSurfaceVariant, synced && following ? LyricsModel.lineInactiveAlpha : 1)
+    readonly property color restingColor: Style.withAlpha(Style.onSurfaceVariant, synced && following ? LyricsModel.lineInactiveAlpha : 1)
     readonly property bool shrunk: synced && following && !isPlain && !promoted
     // Every part is wrapped here, so the height is known when the row is created. A height that
     // settles a frame later moves the rows around it while the view scrolls past. Measuring writes
@@ -208,7 +208,7 @@ Item {
             sourceComponent: DCircularWavyProgress {
                 progress: root.ringProgress
                 color: root.lit ? root.leadAccent : root.restingColor
-                trackColor: root.lit && root.following ? Theme.withAlpha(root.leadAccent, LyricsModel.restAlpha) : root.restingColor
+                trackColor: root.lit && root.following ? Style.withAlpha(root.leadAccent, LyricsModel.restAlpha) : root.restingColor
                 waveSpeed: root.promoted && root.playing && root.animationsEnabled ? wavelength : 0
 
                 Behavior on color {
@@ -236,7 +236,7 @@ Item {
 
             sourceComponent: LineText {
                 text: root.item.text || " "
-                color: Theme.onSurfaceVariant
+                color: Style.onSurfaceVariant
                 font.pixelSize: root.leadFontSize
                 font.weight: Style.fontWeightMedium
                 horizontalAlignment: Text.AlignHCenter
@@ -275,7 +275,7 @@ Item {
             return root.leadAccent;
         }
         // While browsing every line rests in the same colour, so the playing one reads by its fill alone.
-        readonly property color restColor: lit && root.following ? Theme.withAlpha(accent, LyricsModel.restAlpha) : root.restingColor
+        readonly property color restColor: lit && root.following ? Style.withAlpha(accent, LyricsModel.restAlpha) : root.restingColor
         readonly property color fillColor: lit ? accent : root.restingColor
 
         height: layout.rows.length * layout.rowHeight
@@ -327,7 +327,7 @@ Item {
                     text: row.modelData.text
                     font: lyricsPart.layout.font
                     // Only the coverage reaches the shader, the colour is applied there.
-                    color: Theme.onSurface
+                    color: Style.onSurface
                     wrapMode: Text.NoWrap
                     Accessible.ignored: true
                 }

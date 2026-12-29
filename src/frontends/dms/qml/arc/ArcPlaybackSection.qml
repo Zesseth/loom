@@ -3,6 +3,7 @@ import qs.DCommon.Widgets
 import Loom
 import "ArcFmt.js" as Fmt
 import qs.DCommon.Common
+import qs.DCommon.Settings
 
 // Settings > Playback and downloads in Loom ARC: streaming quality per kind of network, volume leveling, and the downloads' quality,
 // network and storage.
@@ -23,7 +24,7 @@ Column {
         trailing: ChoiceField { options: Fmt.options(Fmt.QUALITY); value: quality.value; onChoose: v => quality.chosen(v) }
     }
 
-    SettingsSection { text: "Streaming" }
+    SettingsSectionLabel { text: "Streaming" }
     ToggleRow {
         first: true
         title: "Automatically pick best quality"
@@ -52,7 +53,7 @@ Column {
         onChosen: v => ArcApi.call("setReplayGain", { mode: v })
     }
 
-    SettingsSection { text: "Downloads" }
+    SettingsSectionLabel { text: "Downloads" }
     ToggleRow {
         first: true
         title: "Don't download on metered connections"
@@ -70,7 +71,7 @@ Column {
         title: "Smart Downloads"
         detail: ArcApi.smart.enabled ? "On, up to " + Fmt.bytes(ArcApi.smart.maxTotalContentSize) + "." : "Off"
         onClicked: Window.window.navigate("smartdownloads", {})
-        trailing: DIcon { size: Style.iconSize; name: "chevron_right"; color: Theme.onSurfaceVariant }
+        trailing: DIcon { size: Style.iconSize; name: "chevron_right"; color: Style.onSurfaceVariant }
     }
     SettingRow { title: "Storage"; detail: Fmt.bytes(root.storage.roonBytes) + " of downloads, " + Fmt.bytes(root.storage.freeBytes) + " free." }
     SettingRow {

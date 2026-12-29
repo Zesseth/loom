@@ -3,6 +3,7 @@ import qs.DCommon.Widgets
 import Loom
 import "ArcFmt.js" as Fmt
 import qs.DCommon.Common
+import qs.DCommon.Settings
 
 // Settings > Account in Loom ARC: the Roon Server and the account it comes from, who listens, Offline mode, and the ways out.
 Column {
@@ -16,7 +17,7 @@ Column {
     readonly property var conn: ArcApi.connection
     readonly property var profiles: Roon.profiles || []
 
-    SettingsSection { text: "Roon Server" }
+    SettingsSectionLabel { text: "Roon Server" }
     SettingRow {
         first: true
         iconName: "dns"
@@ -51,7 +52,7 @@ Column {
         trailing: LoomButton { buttonHeight: Style.buttonHeightXS; variant: "outlined"; text: "Disconnect"; enabled: (Roon.coreId || "") !== ""; onClicked: disconnectDialog.open() }
     }
 
-    SettingsSection { visible: root.profiles.length > 0; text: "Profile" }
+    SettingsSectionLabel { visible: root.profiles.length > 0; text: "Profile" }
     Repeater {
         model: root.profiles
         delegate: SettingRow {
@@ -69,12 +70,12 @@ Column {
                 size: Style.iconSize
                 name: person.selected ? "check_circle" : "radio_button_unchecked"
                 filled: person.selected
-                color: person.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
+                color: person.selected ? Style.onSecondaryContainer : Style.onSurfaceVariant
             }
         }
     }
 
-    SettingsSection { text: "Roon account" }
+    SettingsSectionLabel { text: "Roon account" }
     SettingRow { first: true; iconName: "account_circle"; title: "Signed in as"; detail: ArcApi.session.email || "" }
     SettingRow {
         iconName: "translate"

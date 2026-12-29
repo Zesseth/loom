@@ -101,7 +101,7 @@ LoomDialog {
         heading: d.title || "Duplicate tracks found"
         dialogWidth: 420
         LineText { width: parent.width; text: dupDialog.d.text || ""; wrapMode: Text.WordWrap }
-        LineText { width: parent.width; visible: !!dupDialog.d.detail; text: dupDialog.d.detail || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+        LineText { width: parent.width; visible: !!dupDialog.d.detail; text: dupDialog.d.detail || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         onClosed: { Roon.muse("clearPlaylistDuplicates"); root.pendingPlaylist = ""; root.pendingNew = ""; }
         // Roon's buttons for the case (addmenu.broo:3816-3819), as loomd sends them: [{label, action: add | addNew | cancel}].
         // `addNew` ("Skip duplicates" / "Add only new tracks") adds with exclude_duplicates.
@@ -147,7 +147,7 @@ LoomDialog {
     // Roon's v2 picker: "Recent", "All" (folders, then playlists by name) and "Search".
     Row {
         spacing: Style.spacingS
-        Repeater { model: [{ id: "recent", t: "Recent" }, { id: "all", t: "All" }, { id: "search", t: "Search" }]; delegate: DChip { required property var modelData; text: modelData.t; selected: root.tab === modelData.id; onClicked: { root.tab = modelData.id; root.folder = ""; } } }
+        Repeater { model: [{ id: "recent", t: "Recent" }, { id: "all", t: "All" }, { id: "search", t: "Search" }]; delegate: LoomChip { required property var modelData; text: modelData.t; selected: root.tab === modelData.id; onClicked: { root.tab = modelData.id; root.folder = ""; } } }
     }
     DSearchField { visible: root.tab === "search"; width: parent.width; placeholderText: "Filter"; onTextEdited: root.filter = text.trim() }
     Row {
@@ -163,7 +163,7 @@ LoomDialog {
         Repeater {
             model: root.tab === "all" ? (Roon.playlistFolders || []).filter(f => (f.parentId || "") === root.folder && !f.tidal).sort((a, b) => String(a.name).localeCompare(String(b.name))) : []
             delegate: ListRow { required property var modelData; width: parent.width; height: 48; onClicked: root.folder = modelData.id
-                DIcon { id: fic; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "folder"; color: Theme.primary }
+                DIcon { id: fic; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: "folder"; color: Style.primary }
                 LineText { anchors.left: fic.right; anchors.leftMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name } }
         }
     }
@@ -175,15 +175,13 @@ LoomDialog {
         LoomTextField { id: newName; width: parent.width - createButton.width - parent.spacing; placeholderText: "New playlist"; onAccepted: root.create() }
         LoomButton { id: createButton; anchors.verticalCenter: parent.verticalCenter; text: "Create"; enabled: newName.text.trim() !== ""; onClicked: root.create() }
     }
-    ListView {
+    DListView {
         id: list
         width: parent.width
         height: Math.min(contentHeight, 360)
         clip: true
         spacing: 2
         model: root.shown
-        boundsBehavior: Flickable.StopAtBounds
-        SmoothWheel {}
         delegate: ListRow {
             id: pl
             required property var modelData
@@ -208,7 +206,7 @@ LoomDialog {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 LineText { width: parent.width; text: pl.modelData.title; font.weight: Style.fontWeightMedium }
-                LineText { width: parent.width; text: pl.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { width: parent.width; text: pl.modelData.subtitle || ""; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             }
         }
     }
@@ -217,7 +215,7 @@ LoomDialog {
         width: parent.width
         wrapMode: Text.WordWrap
         text: root.canCreate ? "No playlists here yet. Name a new one above." : "No playlists here yet."
-        color: Theme.onSurfaceVariant
+        color: Style.onSurfaceVariant
     }
     Item {
         width: parent.width

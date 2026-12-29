@@ -116,10 +116,10 @@ DialogFrame {
                     text: "MUSE"
                     font.pixelSize: Style.fontSizeXXLarge
                     font.weight: Style.fontWeightBold
-                    color: logoMouse.containsMouse ? Theme.primary : Theme.onSurface
+                    color: logoMouse.containsMouse ? Style.primary : Style.onSurface
                     MouseArea { id: logoMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.showIntro() }
                 }
-                LineText { width: parent.width; text: "Precision audio control"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { width: parent.width; text: "Precision audio control"; color: Style.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             }
             Row {
                 id: headerRight
@@ -131,7 +131,7 @@ DialogFrame {
                 Column {
                     visible: root.endpoints.length > 1
                     anchors.verticalCenter: parent.verticalCenter
-                    LineText { text: "Grouped zone"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { text: "Grouped zone"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
                     Row {
                         spacing: 2
                         LoomButton {
@@ -160,7 +160,7 @@ DialogFrame {
                         width: Math.min(implicitWidth, root.narrow ? 150 : 260)
                         elide: Text.ElideRight
                         font.pixelSize: Style.fontSizeSmall
-                        color: Theme.onSurfaceVariant
+                        color: Style.onSurfaceVariant
                     }
                 }
                 LoomIconButton { iconName: "close"; tooltipText: "Close"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.close() }
@@ -178,7 +178,7 @@ DialogFrame {
             anchors.rightMargin: header.hPad
             spacing: Style.spacingS
             height: visible ? implicitHeight : 0
-            LineText { height: Style.buttonHeightXS; verticalAlignment: Text.AlignVCenter; text: "Presets"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { height: Style.buttonHeightXS; verticalAlignment: Text.AlignVCenter; text: "Presets"; font.pixelSize: Style.fontSizeSmall; color: Style.onSurfaceVariant }
             LoomButton {
                 id: presetBtn
                 variant: "tonal"
@@ -255,7 +255,7 @@ DialogFrame {
             anchors.bottomMargin: header.hPad
             height: 64
             radius: Style.cornerRadiusL
-            color: Theme.surfaceContainerLow
+            color: Style.cardSurface
             readonly property var ep: {
                 const l = (root.sp.endpoints || []).filter(e => e.available !== false);
                 return l.length ? l[0] : null;
@@ -278,11 +278,11 @@ DialogFrame {
                     width: parent.width
                     visible: !!pathCard.ep
                     text: pathCard.ep ? (pathCard.ep.stages || []).map(s => s.title).join("  ›  ") : ""
-                    color: Theme.onSurfaceVariant
+                    color: Style.onSurfaceVariant
                     font.pixelSize: Style.fontSizeSmall
                 }
             }
-            DIcon { id: pathGo; size: Style.iconSize; color: Theme.onSurfaceVariant; visible: !!root.sp.clickable; anchors.right: parent.right; anchors.rightMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; name: "chevron_right" }
+            DIcon { id: pathGo; size: Style.iconSize; color: Style.onSurfaceVariant; visible: !!root.sp.clickable; anchors.right: parent.right; anchors.rightMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; name: "chevron_right" }
             StateLayer {
                 id: pathMouse
                 disabled: !(!!root.sp.clickable)
@@ -319,7 +319,7 @@ DialogFrame {
                     id: listHead
                     width: parent.width - (listFlick.interactive ? Style.spacingS : 0)
                     height: 48
-                    LineText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Filters"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; color: Theme.primary }
+                    LineText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Filters"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; color: Style.primary }
                     Row {
                         visible: !!root.cfg && (root.cfg.canBypass || root.cfg.canRestore || root.cfg.isBypass)
                         spacing: Style.spacingS
@@ -334,7 +334,7 @@ DialogFrame {
                         }
                     }
                 }
-                Flickable {
+                DFlickable {
                     id: listFlick
                     anchors.top: listHead.bottom
                     anchors.bottom: addBtn.top
@@ -342,9 +342,6 @@ DialogFrame {
                     width: parent.width
                     clip: true
                     contentHeight: listCol.implicitHeight
-                    boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-                    SmoothWheel {}
                     Column {
                         id: listCol
                         width: listFlick.width - (listFlick.interactive ? Style.spacingS : 0)
@@ -379,7 +376,7 @@ DialogFrame {
                                         anchors.verticalCenter: parent.verticalCenter
                                         name: "drag_indicator"
                                         size: Style.iconSizeMedium
-                                        color: Theme.onSurfaceVariant
+                                        color: Style.onSurfaceVariant
                                         MouseArea {
                                             id: dragArea
                                             anchors.fill: parent
@@ -400,7 +397,7 @@ DialogFrame {
                                             }
                                         }
                                     }
-                                    DIcon { id: ic; size: Style.iconSize; anchors.left: grip.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(fr.modelData.kind); color: lr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
+                                    DIcon { id: ic; size: Style.iconSize; anchors.left: grip.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(fr.modelData.kind); color: lr.selected ? Style.onSecondaryContainer : Style.onSurfaceVariant }
                                     LineText {
                                         anchors.left: ic.right
                                         anchors.leftMargin: Style.spacingM
@@ -408,7 +405,7 @@ DialogFrame {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: fr.modelData.title || fr.modelData.kind || ""
                                         opacity: fr.modelData.enabled ? 1 : 0.6
-                                        color: lr.selected ? Theme.onSecondaryContainer : Theme.onSurface
+                                        color: lr.selected ? Style.onSecondaryContainer : Style.onSurface
                                     }
                                     Row {
                                         id: rowCtrls
@@ -511,16 +508,13 @@ DialogFrame {
                         onToggled: on => Roon.muse("setDspItemEnabled", { oid: root.sel.oid, on: on })
                     }
                 }
-                Flickable {
+                DFlickable {
                     id: editFlick
                     anchors.top: editHead.bottom
                     anchors.bottom: parent.bottom
                     width: parent.width
                     clip: true
                     contentHeight: editCol.implicitHeight + Style.spacingL
-                    boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-                    SmoothWheel {}
                     Column {
                         id: editCol
                         width: editFlick.width - (editFlick.interactive ? Style.spacingM : 0)
@@ -530,9 +524,9 @@ DialogFrame {
                             width: parent.width
                             textFormat: Text.StyledText
                             text: root.sel ? root.linkify(root.sel.description || "", root.sel.descriptionLinks || []) : ""
-                            linkColor: Theme.primary
+                            linkColor: Style.primary
                             onLinkActivated: link => Ui.openWebLink(link)
-                            color: Theme.onSurfaceVariant
+                            color: Style.onSurfaceVariant
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
                         }
@@ -639,7 +633,7 @@ DialogFrame {
                 first: index === 0
                 last: index === (root.cfg.addTypes || []).length - 1
                 onClicked: { addFilter.close(); Roon.muse("dspAddItem", { type: modelData.value }); }
-                DIcon { id: ai; size: Style.iconSize; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(modelData.value) }
+                DIcon { id: ai; size: Style.iconSize; color: Style.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(modelData.value) }
                 LineText { anchors.left: ai.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.label; font.pixelSize: Style.fontSizeLarge }
             }
         }
