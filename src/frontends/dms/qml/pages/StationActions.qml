@@ -167,7 +167,7 @@ Item {
                     width: parent.width
                     spacing: Style.spacingXS
                     LoomTextField { id: fUrl; width: parent.width - 88 }
-                    LoomIconButton { anchors.verticalCenter: parent.verticalCenter; iconName: "content_copy"; tooltipText: "Copy"; onClicked: { clip.copy(fUrl.text); root.toast("Copied to clipboard"); } }
+                    LoomIconButton { anchors.verticalCenter: parent.verticalCenter; iconName: "content_copy"; tooltipText: "Copy"; onClicked: { clipboard.copy(fUrl.text); root.toast("Copied to clipboard"); } }
                     LoomIconButton { anchors.verticalCenter: parent.verticalCenter; iconName: "check"; tooltipText: "Reset"; visible: fUrl.text !== ((editor.received.urls || [])[0] || editor.received.url || ""); onClicked: fUrl.text = (editor.received.urls || [])[0] || editor.received.url || "" }
                 }
             }
@@ -193,7 +193,7 @@ Item {
             ]
         }
     }
-    ClipboardHelper { id: clip }
+    ClipboardHelper { id: clipboard }
     FileDialog {
         id: imagePicker
         title: "Image"

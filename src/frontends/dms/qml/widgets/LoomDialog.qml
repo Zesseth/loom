@@ -13,13 +13,19 @@ DialogFrame {
     default property alias body: dialog.content
     property alias buttons: dialog.actions
     property alias headerActions: dialog.headerActions
-    function view() { return dialog.contentItem.parent.parent.parent; }   // the library's scroller around the body
+    // The library's scroller around the body.
+    function view() {
+        let v = dialog.contentItem;
+        while (v && !(v instanceof Flickable))
+            v = v.parent;
+        return v;
+    }
     function scrollTo(item) {
         const v = view();
         v.contentY = Math.max(0, Math.min(v.contentHeight - v.height, item.mapToItem(v.contentItem, 0, 0).y - Style.spacingS));
     }
-    // Screenshot hook: the body scrolled to its end.
-    function scrollToEnd() { const v = view(); v.contentY = Math.max(0, v.contentHeight - v.height); }
+    // Screenshot hook: the body scrolled to its end, and kept there while the body fills in.
+    function scrollToEnd() { const v = view(); v.contentY = Qt.binding(() => Math.max(0, v.contentHeight - v.height)); }
 
     padding: 0
     height: Math.min(implicitHeight, parent ? parent.height - Style.spacingL * 2 : implicitHeight)

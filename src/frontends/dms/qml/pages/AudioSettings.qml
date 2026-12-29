@@ -63,7 +63,7 @@ Column {
     Connections {
         target: Roon
         function onAudioDevicesChanged() {
-            if (!airplay.get().waiting || !airplay.get().device) return;
+            if (!airplay.item?.waiting || !airplay.item.device) return;
             for (const g of (Roon.audioDevices || []))
                 for (const d of (g.devices || []))
                     if (d.oid === airplay.get().device.oid && d.pinStarted) { airplay.get().waiting = false; airplay.get().device = d; airplay.get().ask(""); }

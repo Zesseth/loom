@@ -17,6 +17,7 @@ Item {
         sourceSize: Qt.size(Math.ceil(root.size * Screen.devicePixelRatio), Math.ceil(root.size * Screen.devicePixelRatio))
         visible: false
     }
-    // Whitened first: the tint multiplies the glyph's own colour.
-    MultiEffect { anchors.fill: parent; source: img; brightness: 1; colorization: 1; colorizationColor: root.color }
+    // Whitened first: the tint multiplies the glyph's own colour. It mixes a translucent colour with the white, so the
+    // alpha goes on the whole glyph.
+    MultiEffect { anchors.fill: parent; source: img; brightness: 1; colorization: 1; colorizationColor: Qt.rgba(root.color.r, root.color.g, root.color.b, 1); opacity: root.color.a }
 }

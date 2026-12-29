@@ -36,10 +36,10 @@ LoomPopup {
         return out;
     }
     onClosed: if (Roon.trackSheet && Roon.trackSheet.kind) Roon.setTrackSheet({})
-    x: parent.width - width
+    x: parent ? parent.width - width : 0
     y: 0
-    width: Math.min(400, parent.width)
-    height: parent.height
+    width: parent ? Math.min(400, parent.width) : 400
+    height: parent ? parent.height : 0
     padding: Style.spacingXL
     enter: Transition { NumberAnimation { property: "x"; from: root.parent.width; to: root.parent.width - root.width; duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
     exit: Transition { NumberAnimation { property: "x"; to: root.parent.width; duration: Style.expressiveDurations.expressiveFastEffects } }

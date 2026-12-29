@@ -1916,7 +1916,7 @@ ApplicationWindow {
             onOpenTarget: target => win.navigate("settings", { tab: target.indexOf("settings/") === 0 ? target.substring(9) : "" })
         }
     }
-    Lazy { id: yorStory; YorStory { win: win } }
+    Lazy { id: yorStory; YorStory { host: win } }
     Lazy { id: shareDlg; ShareDialog { onToast: text => snackbar.show(text) } }
     Lazy { id: exportDlg; ExportDialog { onToast: text => snackbar.show(text) } }
     // The queue's ⋮ asks which items first (Roon's queue picker), then goes on to the playlist picker, the tag picker or Export.

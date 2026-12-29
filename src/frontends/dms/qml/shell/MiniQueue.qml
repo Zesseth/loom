@@ -49,13 +49,13 @@ DListView {
         Lazy {
             id: menu
             ActionMenu {
-                x: row.width - width
-                y: row.height
-                items: (row.current ? [] : [{ text: "Play this now", icon: "play_arrow", action: "playNow" }]).concat([
+                x: parent.width - width
+                y: parent.height
+                items: (parent.current ? [] : [{ text: "Play this now", icon: "play_arrow", action: "playNow" }]).concat([
                     { text: "Play from here", icon: "playlist_play", action: "playFromHere" },
                     { text: "Remove", icon: "playlist_remove", action: "remove" }
                 ])
-                onTriggered: a => Roon.itemAction("queue", row.id, a, {})
+                onTriggered: a => Roon.itemAction("queue", parent.id, a, {})
             }
         }
     }

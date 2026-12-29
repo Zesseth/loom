@@ -10,7 +10,7 @@ import qs.DCommon.Common
 // window's own shortcuts stay quiet while it is up.
 Popup {
     id: root
-    property var win
+    property var host   // Main's window
     readonly property var data_: Roon.yearOnRecord || ({})
     readonly property string status: data_.status || ""
     // Kept apart from the prop, which is sent whole whenever a button's state changes: the pages are built once.
@@ -75,8 +75,8 @@ Popup {
     onVisibleChanged: if (!silentRun) startMusic()
     onLastChanged: if (started && ok) music.tell({ sharing: last })
 
-    onAboutToShow: { if (win) win.popupOpened(root); take(); content.forceActiveFocus(); }
-    onClosed: { if (win) win.popupClosed(root); Roon.muse("yearOnRecordClose"); started = false; pages = []; index = 0; }
+    onAboutToShow: { if (host) host.popupOpened(root); take(); content.forceActiveFocus(); }
+    onClosed: { if (host) host.popupClosed(root); Roon.muse("yearOnRecordClose"); started = false; pages = []; index = 0; }
 
     contentItem: FocusScope {
         id: content
@@ -249,7 +249,7 @@ Popup {
     function hook(what) {
         if (what === "gift") return;
         _hook = what;
-        win.hookPending = true;
+        host.hookPending = true;
         begin();
         shot.start();
     }
@@ -273,7 +273,7 @@ Popup {
                 return;
             }
             calm = root._hook === "" && pg.pending === 0 && (!shareDlg.shown || shareDlg.get().ready) ? calm + 1 : 0;
-            if (calm >= 2) { stop(); root.win.hookPending = false; }
+            if (calm >= 2) { stop(); root.host.hookPending = false; }
         }
     }
 }
