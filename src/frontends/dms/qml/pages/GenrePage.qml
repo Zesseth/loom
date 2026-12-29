@@ -140,13 +140,13 @@ Flickable {
                         onClicked: Roon.playGenre(root.name, "now")
                         onMenuTriggered: a => Roon.playGenre(root.name, a)
                     }
-                    DIconButton {
+                    LoomIconButton {
                         id: genreMore
                         objectName: "genreMore"
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "more_horiz"
+                        iconName: "more_horiz"
                         variant: "tonal"
-                        tooltip: "More"
+                        tooltipText: "More"
                         onClicked: Ui.itemMenu("genre", root.genre.oid || "", genreMore, { context: "grid", play: false, title: root.name })
                     }
                 }
@@ -176,16 +176,16 @@ Flickable {
                     font.pixelSize: Style.fontSizeLarge
                     lineHeight: 1.35
                 }
-                DIconButton {
+                LoomIconButton {
                     visible: desc.truncated || root.descriptionOpen
-                    icon: root.descriptionOpen ? "expand_less" : "expand_more"
-                    tooltip: root.descriptionOpen ? "Show less" : "Show more"
+                    iconName: root.descriptionOpen ? "expand_less" : "expand_more"
+                    tooltipText: root.descriptionOpen ? "Show less" : "Show more"
                     onClicked: root.descriptionOpen = !root.descriptionOpen
                 }
             }
         }
 
-        component MoreButton: DButton {
+        component MoreButton: LoomButton {
             variant: "text"
             text: "More"
             iconName: "chevron_right"
@@ -415,7 +415,7 @@ Flickable {
                 width: parent.width
                 height: sortButton.height
                 LineText { anchors.verticalCenter: parent.verticalCenter; text: "Subgenres"; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium }
-                DButton {
+                LoomButton {
                     id: sortButton
                     objectName: "subgenreSort"
                     anchors.right: parent.right

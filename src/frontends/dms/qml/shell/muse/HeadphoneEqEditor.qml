@@ -55,14 +55,14 @@ Column {
                 topPadding: Style.spacingS
                 DIcon { name: "info"; size: Style.iconSizeMedium; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
                 LineText { text: "There's an updated version of this preset"; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
-                DButton { variant: "text"; text: "Update"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setPreset(root.upd.oid) }
+                LoomButton { variant: "text"; text: "Update"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setPreset(root.upd.oid) }
             }
             Flow {
                 width: parent.width
                 spacing: Style.spacingS
                 topPadding: Style.spacingS
-                DButton { variant: "filled"; iconName: "ios_share"; text: "Export to Parametric EQ"; buttonHeight: Style.buttonHeightXS; onClicked: exportName.ask((root.sel.author || "") + " - " + (root.sel.product || "")) }
-                DButton { variant: "text"; text: "Clear"; buttonHeight: Style.buttonHeightXS; onClicked: root.setPreset(null) }
+                LoomButton { variant: "filled"; iconName: "ios_share"; text: "Export to Parametric EQ"; buttonHeight: Style.buttonHeightXS; onClicked: exportName.ask((root.sel.author || "") + " - " + (root.sel.product || "")) }
+                LoomButton { variant: "text"; text: "Clear"; buttonHeight: Style.buttonHeightXS; onClicked: root.setPreset(null) }
             }
         }
     }
@@ -105,7 +105,7 @@ Column {
         visible: root.query !== "" && !root.product && (root.db.products || []).length === 0
         spacing: Style.spacingS
         LineText { text: "No matches for \"" + root.query + "\"."; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-        DButton { variant: "text"; text: "Reset"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: { search.text = ""; root.runSearch(); } }
+        LoomButton { variant: "text"; text: "Reset"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: { search.text = ""; root.runSearch(); } }
     }
 
     // --- PickingVendor: manufacturer cards ----------------------------------------------------
@@ -211,7 +211,7 @@ Column {
                     LineText { width: parent.width; text: ps.modelData.author || ""; font.weight: Style.fontWeightBold }
                     LineText { visible: text !== ""; width: parent.width; text: [ps.modelData.type, ps.modelData.details].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
-                DButton { id: selBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: ps.chosen ? "Selected" : "Select"; enabled: !ps.chosen; buttonHeight: Style.buttonHeightXS; onClicked: root.setPreset(ps.modelData.oid) }
+                LoomButton { id: selBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: ps.chosen ? "Selected" : "Select"; enabled: !ps.chosen; buttonHeight: Style.buttonHeightXS; onClicked: root.setPreset(ps.modelData.oid) }
             }
         }
     }
@@ -223,8 +223,8 @@ Column {
     }
     Row {
         spacing: Style.spacingS
-        DButton { variant: "text"; text: "Use custom repo"; buttonHeight: Style.buttonHeightXS; onClicked: repoPrompt.ask(root.item ? root.item.customUrl || "" : "") }
-        DButton { visible: !!(root.item && root.item.customUrl); variant: "text"; text: "Clear Custom Repo"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspHeadphoneSetCustomUrl", { oid: root.item.subOid, url: "" }) }
+        LoomButton { variant: "text"; text: "Use custom repo"; buttonHeight: Style.buttonHeightXS; onClicked: repoPrompt.ask(root.item ? root.item.customUrl || "" : "") }
+        LoomButton { visible: !!(root.item && root.item.customUrl); variant: "text"; text: "Clear Custom Repo"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspHeadphoneSetCustomUrl", { oid: root.item.subOid, url: "" }) }
     }
     // Roon's dialog_ohd_export_to_parametric: "Name", prefilled "<author> - <product>", overwrite asks.
     PresetNameDialog {

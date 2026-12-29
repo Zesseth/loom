@@ -151,7 +151,7 @@ Flickable {
             visible: !root.d.loading && Object.keys(root.shelves).length === 0
             spacing: Style.spacingM
             LineText { text: "There isn't enough music in your library."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge }
-            DButton { variant: "tonal"; text: "Add Music"; onClicked: root.addMusic() }
+            LoomButton { variant: "tonal"; text: "Add Music"; onClicked: root.addMusic() }
         }
     }
 }

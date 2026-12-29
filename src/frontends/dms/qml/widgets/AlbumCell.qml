@@ -112,14 +112,14 @@ Item {
             Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
         }
 
-        DIconButton {
+        LoomIconButton {
             anchors.right: parent.right   // bottom-left is the badges' corner
             anchors.bottom: parent.bottom
             anchors.margins: Style.spacingS
             variant: "filled"
-            icon: "play_arrow"
+            iconName: "play_arrow"
             iconFilled: true
-            tooltip: "Play now"
+            tooltipText: "Play now"
             visible: hover.hovered && root.playable && !root.circle && !root.selecting
             onClicked: root.playClicked()
         }

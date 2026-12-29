@@ -535,14 +535,14 @@ Item {
                 visible: !pg.card
                 width: parent.width
                 spacing: Style.spacingS
-                DButton {
-                    variant: "filled"; fill: pg.c.accent; ink: pg.c.onAccent; iconName: "play_arrow"; text: "Play"
+                LoomButton {
+                    variant: "filled"; backgroundColor: pg.c.accent; textColor: pg.c.onAccent; iconName: "play_arrow"; text: "Play"
                     enabled: sp.play.state !== "busy" && !!pg.page.canSave
                     visible: !!pg.page.canSave
                     onClicked: pg.play()
                 }
-                DButton {
-                    variant: "outlined"; ink: pg.c.fg; border.color: pg.c.soft
+                LoomButton {
+                    variant: "outlined"; textColor: pg.c.fg; border.color: pg.c.soft
                     visible: !!pg.page.canSave
                     iconName: sp.pl.state === "saved" ? "check" : sp.pl.state === "failed" ? "error" : "playlist_add"
                     text: sp.pl.text || "Save as a playlist"
@@ -579,9 +579,9 @@ Item {
             YorText { k: pg; width: parent.width; px: pg.pick(24, 18); strong: true; value: [sp.album.artist, pg.page.year].filter(t => !!t).join(" · ") }
             YorText { k: pg; width: parent.width; px: pg.pick(22, 16); quiet: true; value: pg.page.headline || "" }
             YorText { k: pg; width: parent.width; px: pg.pick(20, 15); quiet: true; value: pg.page.reason || "" }
-            DButton {
+            LoomButton {
                 visible: !pg.card && !!pg.page.canAdd
-                variant: "filled"; fill: pg.c.accent; ink: pg.c.onAccent
+                variant: "filled"; backgroundColor: pg.c.accent; textColor: pg.c.onAccent
                 iconName: sp.later.state === "added" ? "check" : sp.later.state === "failed" ? "error" : "schedule"
                 text: sp.later.text || "Add to Listen Later"
                 enabled: sp.later.state !== "busy" && sp.later.state !== "added"

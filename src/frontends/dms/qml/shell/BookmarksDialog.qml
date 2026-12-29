@@ -78,8 +78,8 @@ Popup {
             LineText { anchors.left: parent.left; anchors.leftMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; text: root.pickedIds.length + " selected"; color: Theme.onSecondaryContainer }
             Row {
                 anchors.right: parent.right; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter
-                DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Delete"; iconName: "delete"; onClicked: { root.removed(root.pickedIds); root.picked = ({}); } }
-                DIconButton { icon: "close"; tooltip: "Clear selection"; onClicked: root.picked = ({}) }
+                LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Delete"; iconName: "delete"; onClicked: { root.removed(root.pickedIds); root.picked = ({}); } }
+                LoomIconButton { iconName: "close"; tooltipText: "Clear selection"; onClicked: root.picked = ({}) }
             }
         }
         Flickable {
@@ -115,7 +115,7 @@ Popup {
                             text: row.modelData.name
                             font.pixelSize: Style.fontSizeLarge
                         }
-                        DButton { id: renameBtn; anchors.right: dragIcon.left; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Rename"; onClicked: renameDlg.begin(row.modelData) }
+                        LoomButton { id: renameBtn; anchors.right: dragIcon.left; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Rename"; onClicked: renameDlg.begin(row.modelData) }
                         // Roon's drag handle: drop on another row to move it there.
                         DIcon {
                             id: dragIcon
@@ -148,8 +148,8 @@ Popup {
         Row {
             anchors.right: parent.right
             spacing: Style.spacingS
-            DButton { visible: root.mode === "add"; variant: "text"; text: "Cancel"; onClicked: root.close() }
-            DButton {
+            LoomButton { visible: root.mode === "add"; variant: "text"; text: "Cancel"; onClicked: root.close() }
+            LoomButton {
                 variant: root.mode === "add" ? "filled" : "text"
                 text: root.mode === "add" ? "Save" : "Done"
                 onClicked: root.mode === "add" ? root.save() : root.close()
@@ -173,8 +173,8 @@ Popup {
         DTextField { id: renameField; width: parent.width; label: "Bookmark name"; error: renameDlg.err; onEdited: renameDlg.err = false; onAccepted: renameDlg.save() }
         LineText { visible: renameDlg.err; text: "Enter a name for your bookmark"; color: Theme.error }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: renameDlg.close() },
-            DButton { variant: "filled"; text: "Save"; onClicked: renameDlg.save() }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: renameDlg.close() },
+            LoomButton { variant: "filled"; text: "Save"; onClicked: renameDlg.save() }
         ]
     }
 }

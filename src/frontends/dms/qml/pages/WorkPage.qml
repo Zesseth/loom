@@ -161,19 +161,19 @@ Flickable {
                         onClicked: Roon.playWork(spec.first)
                         onMenuTriggered: a => Roon.playWork(a)
                     }
-                    DIconButton {
+                    LoomIconButton {
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "favorite"
+                        iconName: "favorite"
                         variant: root.work.favorite ? "filled" : "tonal"
-                        tooltip: root.work.favorite ? "Remove from favourites" : "Add to favourites"
+                        tooltipText: root.work.favorite ? "Remove from favourites" : "Add to favourites"
                         onClicked: Roon.itemAction("work", "", root.work.favorite ? "unfavorite" : "favorite")
                     }
-                    DIconButton {
+                    LoomIconButton {
                         id: workMore
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "more_horiz"
+                        iconName: "more_horiz"
                         variant: "tonal"
-                        tooltip: "More"
+                        tooltipText: "More"
                         onClicked: root.itemMenu("work", "", workMore, { context: "workPage", play: false, title: root.work.title || "", subtitle: root.work.year || "", artists: root.work.composers || [] })
                     }
                 }
@@ -237,7 +237,7 @@ Flickable {
                     LineText { width: parent.width; visible: text !== ""; text: [modelData.role || "", modelData.firstLine ? "“" + modelData.firstLine + "”" : ""].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap }
                 }
             }
-            DButton { visible: partsCol.parts.length > 8; variant: "text"; text: partsCol.expanded ? "Show less" : "Show more"; onClicked: partsCol.expanded = !partsCol.expanded }
+            LoomButton { visible: partsCol.parts.length > 8; variant: "text"; text: partsCol.expanded ? "Show less" : "Show more"; onClicked: partsCol.expanded = !partsCol.expanded }
         }
         // Top conductors and top ensembles beside Top performers.
         Repeater {
@@ -336,7 +336,7 @@ Flickable {
                     text: root.view.text || ""
                     onChanged: t => root.change({ text: t })
                 }
-                DButton {
+                LoomButton {
                     id: sortButton
                     anchors.verticalCenter: parent.verticalCenter
                     variant: "tonal"
@@ -487,11 +487,11 @@ Flickable {
                         y: Style.spacingM + (56 - height) / 2
                         spacing: Style.spacingS
                         LineText { anchors.verticalCenter: parent.verticalCenter; text: Ui.formatTime(rr.modelData.length); color: Theme.onSurfaceVariant; font.features: { "tnum": 1 } }
-                        DIconButton {
+                        LoomIconButton {
                             id: moreButton
                             anchors.verticalCenter: parent.verticalCenter
-                            icon: "more_horiz"
-                            tooltip: "More"
+                            iconName: "more_horiz"
+                            tooltipText: "More"
                             onClicked: root.itemMenu("performance", rr.modelData.oid || "", moreButton, rr.menuHintFor())
                         }
                     }

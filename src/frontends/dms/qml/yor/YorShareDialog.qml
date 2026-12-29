@@ -53,13 +53,13 @@ DDialog {
                 columns: Ui.compact ? 2 : 1
                 spacing: Style.spacingS
                 readonly property real cell: (width - spacing * (columns - 1)) / columns
-                DButton {
+                LoomButton {
                     width: ways.cell
                     variant: "filled"; iconName: "download"; text: "Save image"
                     enabled: root.ready
                     onClicked: Tools.saveImageItem(card, card.width, card.height, root.saveName, (ok, path) => Roon.message(ok ? "Saved to " + path : "Couldn’t save the image."))
                 }
-                DButton {
+                LoomButton {
                     width: ways.cell
                     variant: "tonal"; iconName: "content_copy"; text: "Copy image"
                     enabled: root.ready
@@ -81,5 +81,5 @@ DDialog {
             }
         }
     }
-    buttons: DButton { variant: "text"; text: "Done"; onClicked: root.close() }
+    buttons: LoomButton { variant: "text"; text: "Done"; onClicked: root.close() }
 }

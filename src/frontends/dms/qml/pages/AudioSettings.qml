@@ -124,7 +124,7 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Style.spacingXS
                     BusyIndicator { visible: !!srv.modelData.refreshing; running: visible; width: 28; height: 28; anchors.verticalCenter: parent.verticalCenter }
-                    DButton {
+                    LoomButton {
                         variant: "text"
                         buttonHeight: Style.buttonHeightXS
                         iconName: "refresh"
@@ -160,7 +160,7 @@ Column {
                     delegate: DeviceTile { required property var modelData; device: modelData }
                 }
             }
-            DButton {
+            LoomButton {
                 visible: srv.hidden.length > 0 && (srv.shown.length > 0 || srv.all)
                 variant: "text"
                 buttonHeight: Style.buttonHeightXS
@@ -210,7 +210,7 @@ Column {
             visible: parent.devices.length === 0 && !root.squeeze.enabled && !!root.squeeze.activity
             text: "Roon's Squeezebox support conflicts with LMS. Make sure that LMS is turned off before turning on Squeezebox Support."
         }
-        DButton {
+        LoomButton {
             visible: parent.devices.length === 0 && !root.squeeze.enabled
             variant: "tonal"
             text: "Enable Squeezebox support"
@@ -233,7 +233,7 @@ Column {
             spacing: Style.spacingS
             Repeater { model: parent.parent.devices; delegate: DeviceTile { required property var modelData; device: modelData } }
         }
-        DButton { visible: !!root.hq.supported; variant: "tonal"; iconName: "add"; text: "Add HQPlayer"; onClicked: hqAdd.begin() }
+        LoomButton { visible: !!root.hq.supported; variant: "tonal"; iconName: "add"; text: "Add HQPlayer"; onClicked: hqAdd.begin() }
     }
 
     // ---- one device tile ------------------------------------------------------------------------
@@ -284,7 +284,7 @@ Column {
                     id: uncertifiedTip
                     dialogWidth: 360
                     LineText { width: parent.width; text: "This device has not been certified by Roon Labs and may not function properly."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                    buttons: [ DButton { variant: "text"; text: "Close"; onClicked: uncertifiedTip.close() } ]
+                    buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: uncertifiedTip.close() } ]
                 }
             }
             LinkText {
@@ -297,14 +297,14 @@ Column {
             Row {
                 spacing: Style.spacingS
                 topPadding: Style.spacingS
-                DButton {
+                LoomButton {
                     visible: !tile.on
                     variant: "tonal"
                     buttonHeight: Style.buttonHeightXS
                     text: "Enable"
                     onClicked: root.enable(tile.device)
                 }
-                DButton {
+                LoomButton {
                     visible: tile.on && !!tile.device.zoneId && tile.device.zoneId !== Roon.currentZoneId
                     variant: "text"
                     buttonHeight: Style.buttonHeightXS
@@ -314,13 +314,13 @@ Column {
             }
         }
         // Roon's settings button on an enabled tile (menu_endpoint).
-        DIconButton {
+        LoomIconButton {
             id: gear
             visible: tile.on
             x: parent.width - width - Style.spacingS
             y: Style.spacingS
-            icon: "settings"
-            tooltip: "Settings"
+            iconName: "settings"
+            tooltipText: "Settings"
             onClicked: { tileMenu.x = gear.x; tileMenu.y = gear.y + gear.height; tileMenu.open(); }
         }
         DMenu {
@@ -372,7 +372,7 @@ Column {
         LineText { width: parent.width; text: (uncertified.device.name || "") + (uncertified.device.ip ? " (" + uncertified.device.ip + ")" : ""); font.weight: Style.fontWeightMedium }
         LineText { width: parent.width; text: "Unfortunately, the manufacturer has not yet completed certification for this device."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText { width: parent.width; text: "Contact your device's manufacturer to find out when they expect this device to be certified for use with Roon."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: uncertified.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: uncertified.close() } ]
     }
     // dialog_add_hqplayer.
     DDialog {
@@ -402,8 +402,8 @@ Column {
         LineText { visible: hqAdd.tried && hqHost.text.trim() === ""; text: "Enter a network address"; color: Theme.error }
         LineText { width: parent.width; text: "Requires HQPlayer Desktop 4.16.2+ or HQPlayer Embedded 4.29.3+"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: hqAdd.close() },
-            DButton { variant: "filled"; text: "Add"; enabled: hqHost.text.trim() !== ""; onClicked: hqAdd.submit() }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: hqAdd.close() },
+            LoomButton { variant: "filled"; text: "Add"; enabled: hqHost.text.trim() !== ""; onClicked: hqAdd.submit() }
         ]
     }
     // dialog_added_hqplayer.
@@ -414,6 +414,6 @@ Column {
         dialogWidth: 400
         Row { spacing: Style.spacingM; DIcon { size: Style.iconSize; name: "graphic_eq"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } LineText { text: hqAdded.host; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter } }
         LineText { width: parent.width; text: "To configure your HQPlayer zone, visit Audio Settings."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ DButton { variant: "filled"; text: "Ok"; onClicked: hqAdded.close() } ]
+        buttons: [ LoomButton { variant: "filled"; text: "Ok"; onClicked: hqAdded.close() } ]
     }
 }

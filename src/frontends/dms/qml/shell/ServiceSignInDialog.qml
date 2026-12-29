@@ -78,10 +78,10 @@ DDialog {
         LineText { anchors.verticalCenter: parent.verticalCenter; text: "Successfully signed in." }
     }
     buttons: [
-        DButton { visible: !root.done; variant: "text"; text: "Cancel"; onClicked: root.close() },
-        DButton { visible: root.how === "code" && !root.done && root.state_ !== "" && !root.working; variant: "text"; text: "I need a code"; onClicked: root.begin() },
-        DButton { visible: !root.done && (root.how === "browser" || (root.how === "code" && root.state_ === "")) && root.state_ !== "waiting"; variant: "filled"; enabled: !root.working; text: root.state_ === "failed" ? "Retry" : "Log in"; onClicked: root.begin() },
-        DButton { visible: !root.done && secret.visible; variant: "filled"; enabled: !root.working && secret.text !== "" && (root.how !== "password" || user.text.trim() !== ""); text: root.how === "code" ? "Submit" : "Log in"; onClicked: root.send() },
-        DButton { visible: root.done; variant: "filled"; text: "Done"; onClicked: root.close() }
+        LoomButton { visible: !root.done; variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton { visible: root.how === "code" && !root.done && root.state_ !== "" && !root.working; variant: "text"; text: "I need a code"; onClicked: root.begin() },
+        LoomButton { visible: !root.done && (root.how === "browser" || (root.how === "code" && root.state_ === "")) && root.state_ !== "waiting"; variant: "filled"; enabled: !root.working; text: root.state_ === "failed" ? "Retry" : "Log in"; onClicked: root.begin() },
+        LoomButton { visible: !root.done && secret.visible; variant: "filled"; enabled: !root.working && secret.text !== "" && (root.how !== "password" || user.text.trim() !== ""); text: root.how === "code" ? "Submit" : "Log in"; onClicked: root.send() },
+        LoomButton { visible: root.done; variant: "filled"; text: "Done"; onClicked: root.close() }
     ]
 }

@@ -159,23 +159,23 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
                 // checked mirrors the zone; a click asks Roon for the next state.
-                DIconButton {
+                LoomIconButton {
+                    iconColor: iconFilled ? Theme.primary : Theme.onSurfaceVariant
                     visible: root.tab === "queue"
-                    icon: root.zone.loop === "loop_one" ? "repeat_one" : "repeat"
-                    checkable: true
-                    checked: !!root.zone.loop && root.zone.loop !== "disabled"
-                    tooltip: root.zone.loop === "loop_one" ? "Loop one" : root.zone.loop === "loop" ? "Loop" : "Loop off"
+                    iconName: root.zone.loop === "loop_one" ? "repeat_one" : "repeat"
+                    iconFilled: !!root.zone.loop && root.zone.loop !== "disabled"
+                    tooltipText: root.zone.loop === "loop_one" ? "Loop one" : root.zone.loop === "loop" ? "Loop" : "Loop off"
                     onClicked: Roon.setLoop(root.zone.loop === "disabled" || !root.zone.loop ? "loop" : root.zone.loop === "loop" ? "loop_one" : "disabled")
                 }
-                DIconButton { visible: root.tab === "queue"; icon: "shuffle"; checkable: true; checked: !!root.zone.shuffle; tooltip: "Shuffle"; onClicked: Roon.setShuffle(!root.zone.shuffle) }
-                DIconButton {
+                LoomIconButton { iconColor: iconFilled ? Theme.primary : Theme.onSurfaceVariant; visible: root.tab === "queue"; iconName: "shuffle"; iconFilled: !!root.zone.shuffle; tooltipText: "Shuffle"; onClicked: Roon.setShuffle(!root.zone.shuffle) }
+                LoomIconButton {
                     id: queueMore
                     visible: root.tab === "queue"
-                    icon: "more_vert"
-                    tooltip: "Queue"
+                    iconName: "more_vert"
+                    tooltipText: "Queue"
                     onClicked: root.itemMenu("queueAll", "", queueMore, {})
                 }
-                DIconButton { icon: "close"; tooltip: "Close"; onClicked: root.close() }
+                LoomIconButton { iconName: "close"; tooltipText: "Close"; onClicked: root.close() }
             }
         }
 
@@ -201,7 +201,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 // The text size: a tonal dropdown button with its menu, like the pages' sort buttons (widgets/SortButton.qml).
-                DButton {
+                LoomButton {
                     id: sizeChoice
                     readonly property var sizes: [{ value: "normal", label: "Normal text size" }, { value: "medium", label: "Large text size" }, { value: "big", label: "Extra-large text size" }]
                     variant: "tonal"
@@ -330,12 +330,12 @@ Rectangle {
                 spacing: Style.spacingXS
                 Row {
                     spacing: Style.spacingS
-                    DIconButton { icon: "close"; tooltip: "Clear selection"; buttonSize: 36; iconColor: Theme.onTertiaryContainer; anchors.verticalCenter: parent.verticalCenter; onClicked: root.clearPicks() }
+                    LoomIconButton { iconName: "close"; tooltipText: "Clear selection"; buttonSize: 36; iconColor: Theme.onTertiaryContainer; anchors.verticalCenter: parent.verticalCenter; onClicked: root.clearPicks() }
                     LineText { text: root.pickedCount + " selected"; color: Theme.onTertiaryContainer; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
                     // Roon's queue_menu_selection.
-                    DIconButton {
+                    LoomIconButton {
                         id: selMore
-                        icon: "more_vert"; tooltip: "Select"; buttonSize: 36; iconColor: Theme.onTertiaryContainer
+                        iconName: "more_vert"; tooltipText: "Select"; buttonSize: 36; iconColor: Theme.onTertiaryContainer
                         anchors.verticalCenter: parent.verticalCenter
                         onClicked: selMenu.open()
                         DMenu {
@@ -364,7 +364,7 @@ Rectangle {
                 Flow {
                     width: parent.width
                     spacing: Style.spacingS
-                    DButton {
+                    LoomButton {
                         variant: "tonal"
                         iconName: "arrow_upward"
                         text: "Move to next"
@@ -372,7 +372,7 @@ Rectangle {
                         enabled: root.pickedIds(true).length > 0
                         onClicked: { Roon.muse("queueMoveTo", { ids: root.pickedIds(true), to: "next" }); root.clearPicks(); }
                     }
-                    DButton {
+                    LoomButton {
                         variant: "tonal"
                         iconName: "arrow_downward"
                         text: "Move to end"
@@ -380,7 +380,7 @@ Rectangle {
                         enabled: root.pickedIds(true).length > 0
                         onClicked: { Roon.muse("queueMoveTo", { ids: root.pickedIds(true), to: "end" }); root.clearPicks(); }
                     }
-                    DButton {
+                    LoomButton {
                         variant: "outlined"
                         iconName: "playlist_remove"
                         text: "Remove from queue"
@@ -391,7 +391,7 @@ Rectangle {
             }
         }
 
-        DButton {
+        LoomButton {
             id: jumpNow
             z: 5
             visible: list.visible && list.userScrolled
@@ -711,55 +711,55 @@ Rectangle {
                         }
                     }
                     // Roon's "View lyrics" (queue.row_lyrics) and the heart (queue.row_favorite).
-                    DIconButton {
+                    LoomIconButton {
                         id: lyricsBtn
                         visible: cell.lyricsShown
                         anchors.right: heart.left
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "lyrics"
+                        iconName: "lyrics"
                         buttonSize: 32
                         iconSize: Style.iconSizeMedium
                         iconColor: Theme.onSurfaceVariant
-                        tooltip: "View lyrics"
+                        tooltipText: "View lyrics"
                         onClicked: Roon.trackAction(cell.trackOid, "lyrics")
                     }
-                    DIconButton {
+                    LoomIconButton {
                         id: heart
                         visible: cell.heartShown
                         anchors.right: cell.thumbs ? thumbDownBtn.left : len.left
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "favorite"
+                        iconName: "favorite"
                         iconFilled: !!cell.rowData.favorite
                         iconColor: cell.rowData.favorite ? Theme.primary : Theme.onSurfaceVariant
                         buttonSize: 32
                         iconSize: Style.iconSizeMedium
-                        tooltip: cell.rowData.favorite ? "Remove from favorites" : "Add to favorites"
+                        tooltipText: cell.rowData.favorite ? "Remove from favorites" : "Add to favorites"
                         onClicked: Roon.trackAction(cell.trackOid, cell.rowData.favorite ? "unfavorite" : "favorite")
                     }
                     // Roon Radio's feedback: a thumbs down opens Roon's reasons, a thumbs up is a call per tap (the Core says what is set).
-                    DIconButton {
+                    LoomIconButton {
                         id: thumbDownBtn
                         visible: cell.thumbs
                         anchors.right: thumbBtn.left
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "thumb_down"
+                        iconName: "thumb_down"
                         iconColor: Theme.onSurfaceVariant
                         buttonSize: 32
                         iconSize: Style.iconSizeMedium
-                        tooltip: "Thumbs down"
+                        tooltipText: "Thumbs down"
                         onClicked: { Roon.muse("radioThumbDown", { id: cell.id }); radioAlerts.thumbDown({ id: cell.id, title: cell.title }); }
                     }
-                    DIconButton {
+                    LoomIconButton {
                         id: thumbBtn
                         visible: cell.thumbs
                         anchors.right: len.left
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "thumb_up"
+                        iconName: "thumb_up"
                         iconFilled: cell.thumbed
                         iconColor: cell.thumbed ? Theme.primary : Theme.onSurfaceVariant
                         buttonSize: 32
                         iconSize: Style.iconSizeMedium
-                        tooltip: cell.thumbed ? "Remove thumbs up" : "Thumbs up"
+                        tooltipText: cell.thumbed ? "Remove thumbs up" : "Thumbs up"
                         onClicked: Roon.muse("radioThumb", { id: cell.id, up: !cell.thumbed })
                     }
                     LineText {
@@ -771,12 +771,12 @@ Rectangle {
                         font.pixelSize: Style.fontSizeSmall
                         color: Theme.onSurfaceVariant
                     }
-                    DIconButton {
+                    LoomIconButton {
                         id: rowMore
                         anchors.right: handle.left
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "more_horiz"
-                        tooltip: "More"
+                        iconName: "more_horiz"
+                        tooltipText: "More"
                         onClicked: root.itemMenu("queue", cell.id, rowMore, { title: cell.title, subtitle: cell.artist, image: cell.image, current: cell.current, trackOid: cell.trackOid })
                     }
                     Item {
@@ -902,12 +902,12 @@ Rectangle {
                         anchors.right: radioMore.left
                         anchors.verticalCenter: parent.verticalCenter
                     }
-                    DIconButton {
+                    LoomIconButton {
                         id: radioMore
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "more_vert"
-                        tooltip: "More"
+                        iconName: "more_vert"
+                        tooltipText: "More"
                         onClicked: radioMenu.open()
                         DMenu {
                             id: radioMenu
@@ -994,25 +994,25 @@ Rectangle {
                         LineText { width: parent.width; text: parent.parent.it ? (parent.parent.it.workTitle || parent.parent.it.title) : ""; font.weight: Style.fontWeightBold }
                         LineText { width: parent.width; text: parent.parent.it ? parent.parent.it.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     }
-                    DIconButton {
+                    LoomIconButton {
                         id: recUp
                         anchors.right: recDown.left
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "thumb_up"; buttonSize: 32; iconSize: Style.iconSizeMedium; tooltip: "Add to queue"
+                        iconName: "thumb_up"; buttonSize: 32; iconSize: Style.iconSizeMedium; tooltipText: "Add to queue"
                         onClicked: { const it = parent.it; Roon.muse("radioAddToQueue", { id: it.id }); radioAlerts.addedToQueue(it.workTitle || it.title); }
                     }
-                    DIconButton {
+                    LoomIconButton {
                         id: recDown
                         anchors.right: parent.right
                         anchors.rightMargin: Style.spacingXS
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "thumb_down"; buttonSize: 32; iconSize: Style.iconSizeMedium; tooltip: "Pick another"
+                        iconName: "thumb_down"; buttonSize: 32; iconSize: Style.iconSizeMedium; tooltipText: "Pick another"
                         onClicked: { const it = parent.it; Roon.muse("radioPickAnother", { id: it.id }); radioAlerts.thumbDown(it); }
                     }
                 }
                 Row {
                     spacing: Style.spacingS
-                    DButton {
+                    LoomButton {
                         visible: !!root.radio.running
                         variant: "tonal"
                         text: "End"
@@ -1020,7 +1020,7 @@ Rectangle {
                         buttonHeight: Style.buttonHeightXS
                         onClicked: Roon.muse("endRadio")
                     }
-                    DButton {
+                    LoomButton {
                         visible: !!root.radio.running && (root.rec.items || []).length >= 2
                         variant: "text"
                         text: "Be the DJ"

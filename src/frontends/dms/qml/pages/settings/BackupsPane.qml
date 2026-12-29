@@ -97,7 +97,7 @@ Column {
             LineText { width: parent.width; text: "Scheduled backups"; font.pixelSize: Style.fontSizeLarge }
             LineText { width: parent.width; text: root.schedules.length === 1 ? "1 scheduled backup" : root.schedules.length + " scheduled backups"; color: Theme.onSurfaceVariant }
         }
-        DButton { id: schedBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; text: "View"; buttonHeight: Style.buttonHeightXS; onClicked: schedDlg.open() }
+        LoomButton { id: schedBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; text: "View"; buttonHeight: Style.buttonHeightXS; onClicked: schedDlg.open() }
     }
     ListRow {
         width: parent.width
@@ -110,7 +110,7 @@ Column {
             LineText { width: parent.width; text: "Backup your Roon database immediately. Playback will stop and Roon will be unavailable for a few minutes before the backup starts."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             Status { st: root.b.immediate }
         }
-        DButton { id: manBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "filled"; iconName: "backup"; text: "Start"; buttonHeight: Style.buttonHeightXS; onClicked: { root.pickFor = "manual"; root.picker.pickFolder("Choose folder to backup to"); } }
+        LoomButton { id: manBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "filled"; iconName: "backup"; text: "Start"; buttonHeight: Style.buttonHeightXS; onClicked: { root.pickFor = "manual"; root.picker.pickFolder("Choose folder to backup to"); } }
     }
     ListRow {
         width: parent.width
@@ -122,7 +122,7 @@ Column {
             LineText { width: parent.width; text: "Restore from backup"; font.pixelSize: Style.fontSizeLarge }
             LineText { width: parent.width; text: "Find backups in a folder, then restore or delete them."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
-        DButton { id: findBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; iconName: "folder_open"; text: "Find backups"; buttonHeight: Style.buttonHeightXS; onClicked: { root.pickFor = "find"; root.picker.pickFolder("Choose folder that contains your backup"); } }
+        LoomButton { id: findBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; iconName: "folder_open"; text: "Find backups"; buttonHeight: Style.buttonHeightXS; onClicked: { root.pickFor = "find"; root.picker.pickFolder("Choose folder that contains your backup"); } }
     }
 
     // --- dialog_automatic_backups -------------------------------------------------------------
@@ -152,10 +152,10 @@ Column {
                         text: "Backing up every " + root.days(sr.modelData.secondsBetweenBackups || 86400) + " at " + root.timeText(sr.modelData.secondsAfterMidnightLocal || 0) + ", maximum " + (sr.modelData.backupsKept || 0) + " backups." }
                     Status { st: sr.modelData.status }
                 }
-                DIconButton {
+                LoomIconButton {
                     id: srMore
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    icon: "more_vert"; tooltip: "More"
+                    iconName: "more_vert"; tooltipText: "More"
                     onClicked: srMenu.open()
                     DMenu {
                         id: srMenu
@@ -171,8 +171,8 @@ Column {
             }
         }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: schedDlg.close() },
-            DButton { variant: "filled"; iconName: "add"; text: "Add"; onClicked: editDlg.add() }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: schedDlg.close() },
+            LoomButton { variant: "filled"; iconName: "add"; text: "Add"; onClicked: editDlg.add() }
         ]
     }
     ConfirmDialog {
@@ -240,13 +240,13 @@ Column {
         LineText { text: "Backup location"; font.weight: Style.fontWeightMedium }
         LineText { width: parent.width; text: "This is where you want your database to be backed up to. We will create a folder called \"RoonBackups\" in the folder you choose, and that folder can support backing up multiple Roon Servers."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText { visible: editDlg.locationPath !== ""; width: parent.width; text: editDlg.locationPath; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
-        DButton { variant: "tonal"; iconName: "folder_open"; text: "Choose folder to backup to"; buttonHeight: Style.buttonHeightXS; onClicked: { root.pickFor = "schedule"; root.picker.pickFolder("Choose folder to backup to"); } }
+        LoomButton { variant: "tonal"; iconName: "folder_open"; text: "Choose folder to backup to"; buttonHeight: Style.buttonHeightXS; onClicked: { root.pickFor = "schedule"; root.picker.pickFolder("Choose folder to backup to"); } }
         LineText { visible: editDlg.error !== ""; width: parent.width; text: editDlg.error; color: Theme.error }
         buttons: [
-            DButton { id: delBtn; visible: !!editDlg.sched; variant: "text"; text: "Delete"; onClicked: removeConfirm.open() },
+            LoomButton { id: delBtn; visible: !!editDlg.sched; variant: "text"; text: "Delete"; onClicked: removeConfirm.open() },
             Item { width: delBtn.visible ? Math.max(0, editDlg.availableWidth - delBtn.width - cBtn.width - sBtn.width - Style.spacingS * 3) : 0; height: 1 },
-            DButton { id: cBtn; variant: "text"; text: "Cancel"; onClicked: editDlg.close() },
-            DButton { id: sBtn; variant: "filled"; text: "Save"; enabled: !root.immediateRunning; onClicked: editDlg.save() }
+            LoomButton { id: cBtn; variant: "text"; text: "Cancel"; onClicked: editDlg.close() },
+            LoomButton { id: sBtn; variant: "filled"; text: "Save"; enabled: !root.immediateRunning; onClicked: editDlg.save() }
         ]
     }
     ConfirmDialog {
@@ -292,12 +292,12 @@ Column {
                 Row {
                     id: brBtns
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    DButton { visible: root.b.restoreSupported !== false; variant: "text"; iconName: "refresh"; text: "Restore"; buttonHeight: Style.buttonHeightXS; onClicked: { restoreConfirm.item = br.modelData; restoreConfirm.open(); } }
-                    DButton { variant: "text"; iconName: "delete"; text: "Delete"; buttonHeight: Style.buttonHeightXS; onClicked: { deleteConfirm.item = br.modelData; deleteConfirm.open(); } }
+                    LoomButton { visible: root.b.restoreSupported !== false; variant: "text"; iconName: "refresh"; text: "Restore"; buttonHeight: Style.buttonHeightXS; onClicked: { restoreConfirm.item = br.modelData; restoreConfirm.open(); } }
+                    LoomButton { variant: "text"; iconName: "delete"; text: "Delete"; buttonHeight: Style.buttonHeightXS; onClicked: { deleteConfirm.item = br.modelData; deleteConfirm.open(); } }
                 }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: listDlg.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: listDlg.close() } ]
     }
     ConfirmDialog {
         id: restoreConfirm
@@ -325,9 +325,9 @@ Column {
         LineText { width: parent.width; text: root.del ? (root.del.stalled ? "Stalled due to network issues" : root.del.text || "Deleting selected backup files") : ""; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText { visible: !!root.del && root.del.percent > 0; text: Math.round(root.del ? root.del.percent || 0 : 0) + "%"; color: Theme.onSurfaceVariant }
         buttons: [
-            DButton { visible: !!root.del && !!root.del.stalled; variant: "text"; text: "Retry"; onClicked: Roon.muse("backupDeleteRetry") },
-            DButton { variant: "text"; text: "Cancel"; onClicked: Roon.muse("backupDeleteCancel") },
-            DButton { variant: "filled"; text: "Hide"; onClicked: { Roon.muse("backupDeleteClose"); delDlg.close(); } }
+            LoomButton { visible: !!root.del && !!root.del.stalled; variant: "text"; text: "Retry"; onClicked: Roon.muse("backupDeleteRetry") },
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: Roon.muse("backupDeleteCancel") },
+            LoomButton { variant: "filled"; text: "Hide"; onClicked: { Roon.muse("backupDeleteClose"); delDlg.close(); } }
         ]
     }
 
@@ -348,7 +348,7 @@ Column {
                 text: root.immediateRunning && !root.rest.text && !root.rest.resultText ? "Snapshotting databases for backup..." : "Restoring backup" }
             LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
                 text: root.immediateRunning && !root.rest.text && !root.rest.resultText ? "This can take a few minutes or an hour, depending on the size of your Roon Library." : (root.rest.resultText || root.rest.text || "") }
-            DButton { visible: !!root.rest.resultText; anchors.horizontalCenter: parent.horizontalCenter; variant: "filled"; text: "OK"; onClicked: Roon.muse("backupRestoreClear") }
+            LoomButton { visible: !!root.rest.resultText; anchors.horizontalCenter: parent.horizontalCenter; variant: "filled"; text: "OK"; onClicked: Roon.muse("backupRestoreClear") }
         }
     }
 }

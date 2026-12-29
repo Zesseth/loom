@@ -127,7 +127,7 @@ DDialog {
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
         }
-        DButton {
+        LoomButton {
             visible: root.items.length > 0
             variant: "text"
             text: "View items"
@@ -144,8 +144,8 @@ DDialog {
         spacing: Style.spacingS
         // The count is the dialog title (Roon: "N items selected"); this row only carries the two selection buttons.
         Item { width: parent.width - allBtn.width - noneBtn.width - Style.spacingS * 2; height: 1 }
-        DButton { id: allBtn; variant: "text"; text: "Select all"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setSelection(root.selectable.map(i => i.index)) }
-        DButton { id: noneBtn; variant: "text"; text: "Deselect all"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setSelection([]) }
+        LoomButton { id: allBtn; variant: "text"; text: "Select all"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setSelection(root.selectable.map(i => i.index)) }
+        LoomButton { id: noneBtn; variant: "text"; text: "Deselect all"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setSelection([]) }
     }
     // win_delete_view_items columns: Title, Artist, Source. The header uses the rows' column geometry
     // (check box 40, text columns, file button 40, source 70 + 8 margin), so the labels sit over their values.
@@ -184,13 +184,13 @@ DDialog {
                     onToggled: root.toggle(ir.modelData.index)
                 }
                 // The file icon of a track row opens its file info (itemAction fileInfo).
-                DIconButton {
+                LoomIconButton {
                     id: fileBtn
                     visible: !!ir.modelData.trackOid
                     anchors.right: srcText.left
                     anchors.verticalCenter: parent.verticalCenter
-                    icon: "description"
-                    tooltip: "File info"
+                    iconName: "description"
+                    tooltipText: "File info"
                     onClicked: Roon.muse("itemAction", { kind: "track", oids: [ir.modelData.trackOid], action: "fileInfo" })
                 }
                 LineText {
@@ -309,28 +309,28 @@ DDialog {
     }
 
     buttons: [
-        DButton {
+        LoomButton {
             visible: root.step === "summary"
             variant: "text"
             text: "Cancel"
             onClicked: root.cancel()
         },
-        DButton {
+        LoomButton {
             visible: root.step === "summary" && !root.streamingOnly
             variant: "filled"
             text: "Permanently delete"
             enabled: (root.p.count || 0) > 0
             onClicked: root.step = "confirm"
         },
-        DButton {
+        LoomButton {
             visible: root.step === "summary" && root.streamingOnly
             variant: "filled"
             text: "Remove"
             onClicked: { root.sent = true; Roon.confirmRemoveFromLibrary(); root.close(); }
         },
-        DButton { visible: root.step === "items"; variant: "text"; text: "Close"; onClicked: root.step = "summary" },
-        DButton { visible: root.step === "confirm"; variant: "text"; text: "No"; enabled: !root.waiting; onClicked: root.cancel() },
-        DButton { visible: root.step === "confirm"; variant: "filled"; text: "Yes"; enabled: !root.waiting; onClicked: root.confirmYes() },
-        DButton { visible: root.step === "result"; variant: "filled"; text: root.result.okLabel || "Ok"; onClicked: root.close() }
+        LoomButton { visible: root.step === "items"; variant: "text"; text: "Close"; onClicked: root.step = "summary" },
+        LoomButton { visible: root.step === "confirm"; variant: "text"; text: "No"; enabled: !root.waiting; onClicked: root.cancel() },
+        LoomButton { visible: root.step === "confirm"; variant: "filled"; text: "Yes"; enabled: !root.waiting; onClicked: root.confirmYes() },
+        LoomButton { visible: root.step === "result"; variant: "filled"; text: root.result.okLabel || "Ok"; onClicked: root.close() }
     ]
 }

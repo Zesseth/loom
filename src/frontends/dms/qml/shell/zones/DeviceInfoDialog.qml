@@ -44,7 +44,7 @@ DDialog {
     }
     LineText { visible: root.facts.length === 0 && !root.info.networkText; text: "No info"; color: Theme.onSurfaceVariant }
     buttons: [
-        DButton { visible: !!root.info.configUrl; variant: "tonal"; iconName: "open_in_new"; text: "Configure device"; onClicked: Ui.openWeb(root.info.configUrl) },
-        DButton { variant: "text"; text: "Close"; onClicked: root.close() }
+        LoomButton { visible: !!root.info.configUrl; variant: "tonal"; iconName: "open_in_new"; text: "Configure device"; onClicked: Ui.openWeb(root.info.configUrl) },
+        LoomButton { variant: "text"; text: "Close"; onClicked: root.close() }
     ]
 }

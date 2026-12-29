@@ -148,7 +148,7 @@ Popup {
                     LineText { text: "Grouped zone"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                     Row {
                         spacing: 2
-                        DButton {
+                        LoomButton {
                             id: endpointBtn
                             variant: "tonal"
                             iconName: "speaker_group"
@@ -164,7 +164,7 @@ Popup {
                                 onTriggered: a => Roon.muse("dspSelectEndpoint", { oid: a })
                             }
                         }
-                        DIconButton { icon: "edit"; tooltip: "Rename"; buttonSize: 32; onClicked: renameEndpoint.ask(root.endpointName()) }
+                        LoomIconButton { iconName: "edit"; tooltipText: "Rename"; buttonSize: 32; onClicked: renameEndpoint.ask(root.endpointName()) }
                     }
                     // The endpoint's audio device line (settings_dsp.broo:4247-4289): the device name, model or address by type.
                     LineText {
@@ -177,7 +177,7 @@ Popup {
                         color: Theme.onSurfaceVariant
                     }
                 }
-                DIconButton { icon: "close"; tooltip: "Close"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.close() }
+                LoomIconButton { iconName: "close"; tooltipText: "Close"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.close() }
             }
         }
 
@@ -193,7 +193,7 @@ Popup {
             spacing: Style.spacingS
             height: visible ? implicitHeight : 0
             LineText { height: Style.buttonHeightXS; verticalAlignment: Text.AlignVCenter; text: "Presets"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
-            DButton {
+            LoomButton {
                 id: presetBtn
                 variant: "tonal"
                 iconName: "arrow_drop_down"
@@ -214,15 +214,15 @@ Popup {
                     onSaveAs: savePreset.ask("")
                 }
             }
-            DButton { visible: !!(root.cfg && root.cfg.activePresetIsModified); variant: "text"; text: "Save"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspSaveActive") }
-            DButton { visible: !!(root.cfg && root.cfg.activePresetIsModified); variant: "text"; text: "Revert"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspRevert") }
-            DButton { variant: "text"; text: "Save preset as..."; buttonHeight: Style.buttonHeightXS; onClicked: savePreset.ask("") }
-            DButton { variant: "text"; text: "Manage presets"; buttonHeight: Style.buttonHeightXS; onClicked: managePresets.open() }
-            DButton { visible: !!(root.cfg && root.cfg.isApplyPending); variant: "filled"; text: "Apply changes"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspApply") }
-            DIconButton {
+            LoomButton { visible: !!(root.cfg && root.cfg.activePresetIsModified); variant: "text"; text: "Save"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspSaveActive") }
+            LoomButton { visible: !!(root.cfg && root.cfg.activePresetIsModified); variant: "text"; text: "Revert"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspRevert") }
+            LoomButton { variant: "text"; text: "Save preset as..."; buttonHeight: Style.buttonHeightXS; onClicked: savePreset.ask("") }
+            LoomButton { variant: "text"; text: "Manage presets"; buttonHeight: Style.buttonHeightXS; onClicked: managePresets.open() }
+            LoomButton { visible: !!(root.cfg && root.cfg.isApplyPending); variant: "filled"; text: "Apply changes"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspApply") }
+            LoomIconButton {
                 id: overflow
-                icon: "more_vert"
-                tooltip: "More"
+                iconName: "more_vert"
+                tooltipText: "More"
                 buttonSize: Style.buttonHeightXS
                 onClicked: overflowMenu.open()
                 DMenu {
@@ -436,14 +436,14 @@ Popup {
                                             checked: !!fr.modelData.enabled
                                             onToggled: on => Roon.muse("setDspItemEnabled", { oid: fr.modelData.oid, on: on })
                                         }
-                                        DIconButton {
+                                        LoomIconButton {
                                             id: rowMore
                                             // a row without the menu keeps its place (the switches stay in one column)
                                             readonly property bool has: fr.movable || !!fr.modelData.canRemove
                                             opacity: has ? 1 : 0
                                             enabled: has
-                                            icon: "more_vert"
-                                            tooltip: "More"
+                                            iconName: "more_vert"
+                                            tooltipText: "More"
                                             buttonSize: 36
                                             anchors.verticalCenter: parent.verticalCenter
                                             onClicked: rowMenu.open()
@@ -473,7 +473,7 @@ Popup {
                         }
                     }
                 }
-                DButton {
+                LoomButton {
                     id: addBtn
                     anchors.bottom: parent.bottom
                     variant: "tonal"
@@ -497,15 +497,15 @@ Popup {
                     width: parent.width - (editFlick.interactive ? Style.spacingM : 0)
                     height: 48
                     visible: !!root.sel || root.intro
-                    DIconButton { id: back; visible: root.narrow; icon: "arrow_back"; tooltip: "Back"; anchors.verticalCenter: parent.verticalCenter; onClicked: { root.showEditor = false; root.intro = false; } }
+                    LoomIconButton { id: back; visible: root.narrow; iconName: "arrow_back"; tooltipText: "Back"; anchors.verticalCenter: parent.verticalCenter; onClicked: { root.showEditor = false; root.intro = false; } }
                     // Roon's collapse / show sidebar buttons around the EQ editors.
-                    DIconButton {
+                    LoomIconButton {
                         id: expandBtn
                         visible: root.canExpand
                         anchors.left: back.visible ? back.right : parent.left
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: root.expanded ? "left_panel_open" : "left_panel_close"
-                        tooltip: root.expanded ? "Show filters" : "Hide filters"
+                        iconName: root.expanded ? "left_panel_open" : "left_panel_close"
+                        tooltipText: root.expanded ? "Show filters" : "Hide filters"
                         onClicked: root.expanded = !root.expanded
                     }
                     LineText {
@@ -657,6 +657,6 @@ Popup {
                 LineText { anchors.left: ai.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.label; font.pixelSize: Style.fontSizeLarge }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: addFilter.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: addFilter.close() } ]
     }
 }

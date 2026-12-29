@@ -74,12 +74,12 @@ DDialog {
                     LineText { width: parent.width; text: tz.np.title || "Nothing playing"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     LineText { width: parent.width; visible: text !== ""; text: tz.np.title ? tz.np.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
-                DIconButton {
+                LoomIconButton {
                     id: tzPlay
                     anchors.verticalCenter: parent.verticalCenter
-                    icon: tz.modelData.state === "playing" ? "pause" : "play_arrow"
+                    iconName: tz.modelData.state === "playing" ? "pause" : "play_arrow"
                     iconFilled: true
-                    tooltip: tz.modelData.state === "playing" ? "Pause" : "Play"
+                    tooltipText: tz.modelData.state === "playing" ? "Pause" : "Play"
                     onClicked: Roon.muse("playpause", { zone: tz.modelData.id })
                 }
             }
@@ -96,6 +96,6 @@ DDialog {
     buttons: [
         BusyIndicator { visible: root.transferring; running: visible; width: 32; height: 32 },
         LineText { visible: root.transferring; text: "Transferring..."; color: Theme.onSurfaceVariant },
-        DButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
     ]
 }

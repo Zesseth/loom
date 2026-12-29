@@ -51,7 +51,7 @@ DDialog {
         columns: 2
         spacing: Style.spacingS
         readonly property real cell: (width - spacing) / 2
-        DButton {
+        LoomButton {
             width: ways.cell
             variant: "filled"
             iconName: "content_copy"
@@ -59,7 +59,7 @@ DDialog {
             enabled: root.ready
             onClicked: { clip.copy(root.link.url); root.close(); root.toast("Sharable link created"); }
         }
-        DButton {
+        LoomButton {
             width: ways.cell
             variant: "tonal"
             iconName: "mail"
@@ -69,5 +69,5 @@ DDialog {
         }
         ShareSites { buttonWidth: ways.cell; enabled: root.ready; onShare: site => Ui.shareText(site, root.postText) }
     }
-    buttons: DButton { variant: "text"; text: "Done"; onClicked: root.close() }
+    buttons: LoomButton { variant: "text"; text: "Done"; onClicked: root.close() }
 }

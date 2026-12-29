@@ -20,8 +20,8 @@ DDialog {
     function begin(playlistOid, lbl) { oid = playlistOid; label = lbl || ""; off = ({}); Roon.muse("playlistImproverItems", { oid: playlistOid }); open(); }
     Row {
         spacing: Style.spacingS
-        DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Select all"; onClicked: root.off = ({}) }
-        DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Select none"; onClicked: { const o = {}; for (const i of root.items) o[i.id] = true; root.off = o; } }
+        LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Select all"; onClicked: root.off = ({}) }
+        LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Select none"; onClicked: { const o = {}; for (const i of root.items) o[i.id] = true; root.off = o; } }
     }
     LoadingState { compact: true; visible: !!root.data.loading; width: parent.width }
     Repeater {
@@ -44,8 +44,8 @@ DDialog {
         }
     }
     buttons: [
-        DButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
-        DButton {
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton {
             variant: "filled"
             enabled: root.chosen.length > 0
             text: root.chosen.length === 1 ? "Save 1 improvement" : "Save " + root.chosen.length + " improvements"

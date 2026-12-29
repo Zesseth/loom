@@ -120,8 +120,8 @@ DDialog {
     }
 
     buttons: [
-        DButton { variant: "text"; text: root.none ? "Add location" : "Cancel"; onClicked: { root.close(); if (root.none) root.addFolder(); } },
-        DButton {
+        LoomButton { variant: "text"; text: root.none ? "Add location" : "Cancel"; onClicked: { root.close(); if (root.none) root.addFolder(); } },
+        LoomButton {
             variant: root.none ? "text" : "filled"
             text: root.none ? "Cancel" : "Yes, copy!"
             enabled: root.none || (!!root.current && !!root.current.online)

@@ -126,7 +126,7 @@ Rectangle {
                     color: Theme.onSurfaceVariant
                     font.pixelSize: Style.fontSizeSmall
                 }
-                DButton {
+                LoomButton {
                     id: more
                     visible: root.hasMore
                     variant: "text"

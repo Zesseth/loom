@@ -62,12 +62,12 @@ DDialog {
         }
     }
     LineText { anchors.horizontalCenter: parent.horizontalCenter; text: "or"; color: Theme.onSurfaceVariant }
-    DButton { anchors.horizontalCenter: parent.horizontalCenter; variant: "tonal"; iconName: "folder_open"; text: "Browse for image"; onClicked: files.open() }
+    LoomButton { anchors.horizontalCenter: parent.horizontalCenter; variant: "tonal"; iconName: "folder_open"; text: "Browse for image"; onClicked: files.open() }
     LineText { anchors.horizontalCenter: parent.horizontalCenter; text: "or"; color: Theme.onSurfaceVariant }
-    DButton { anchors.horizontalCenter: parent.horizontalCenter; variant: "tonal"; iconName: "content_paste"; text: "Paste URL from clipboard"; onClicked: { paste.text = ""; paste.paste(); root.fromUrl(paste.text); } }
+    LoomButton { anchors.horizontalCenter: parent.horizontalCenter; variant: "tonal"; iconName: "content_paste"; text: "Paste URL from clipboard"; onClicked: { paste.text = ""; paste.paste(); root.fromUrl(paste.text); } }
     TextEdit { id: paste; visible: false }
     LineText { visible: root.error !== ""; width: parent.width; text: root.error; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-    buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: root.close() } ]
+    buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() } ]
     FileDialog {
         id: files
         title: "Add an image"
@@ -78,6 +78,6 @@ DDialog {
         id: bad
         heading: "Warning"
         LineText { width: parent.width; text: "The following files did not get added. Are they valid JPG or PNG files?"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ DButton { variant: "text"; text: "OK"; onClicked: bad.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: bad.close() } ]
     }
 }

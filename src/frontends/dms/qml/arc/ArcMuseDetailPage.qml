@@ -129,7 +129,7 @@ ArcPage {
                 last: true
                 title: "Reset"
                 detail: "Every band back to 0 dB."
-                trailing: DButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "undo"; text: "Reset"; onClicked: page.set({ gain_db: 0, bands: Fmt.flatBands() }) }
+                trailing: LoomButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "undo"; text: "Reset"; onClicked: page.set({ gain_db: 0, bands: Fmt.flatBands() }) }
             }
             SettingsSection { text: "Saved EQs" }
             Repeater {
@@ -145,7 +145,7 @@ ArcPage {
                     iconName: selected ? "check" : "equalizer"
                     title: modelData.name || ""
                     onClicked: ArcApi.call("applyEqPreset", { equalizerPresetId: modelData.equalizerPresetId })
-                    trailing: DIconButton { icon: "delete"; tooltip: "Delete " + savedRow.modelData.name; onClicked: { deleteEq.preset = savedRow.modelData; deleteEq.open(); } }
+                    trailing: LoomIconButton { iconName: "delete"; tooltipText: "Delete " + savedRow.modelData.name; onClicked: { deleteEq.preset = savedRow.modelData; deleteEq.open(); } }
                 }
             }
             SettingRow {
@@ -207,7 +207,7 @@ ArcPage {
                       : hp.line ? "Preset by " + ((hp.line.data || {}).author || "") + "." : "Search by manufacturer or model."
                 onClicked: picker.open()
                 trailing: [
-                    DButton { visible: !!hp.line; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove"; onClicked: ArcApi.call("clearHeadphoneEq") },
+                    LoomButton { visible: !!hp.line; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove"; onClicked: ArcApi.call("clearHeadphoneEq") },
                     DIcon { size: Style.iconSize; name: "chevron_right"; color: Theme.onSurfaceVariant }
                 ]
             }

@@ -67,8 +67,8 @@ Popup {
             }
         }
         buttons: [
-            DButton { variant: "text"; text: "Make top-level genre"; onClicked: { root.parentOid = ""; root.parentName = ""; parentPicker.close(); } },
-            DButton { variant: "text"; text: "Cancel"; onClicked: parentPicker.close() }
+            LoomButton { variant: "text"; text: "Make top-level genre"; onClicked: { root.parentOid = ""; root.parentName = ""; parentPicker.close(); } },
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: parentPicker.close() }
         ]
         onClosed: Roon.muse("editPickerClear")
     }
@@ -76,9 +76,9 @@ Popup {
         id: badParent
         heading: "Error"
         LineText { width: parent.width; text: "A genre's parent can not be set to itself or one of its subgenres."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ DButton { variant: "text"; text: "OK"; onClicked: badParent.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: badParent.close() } ]
     }
-    DDialog { id: copiedTip; heading: "Copied to clipboard"; buttons: [ DButton { variant: "text"; text: "OK"; onClicked: copiedTip.close() } ] }
+    DDialog { id: copiedTip; heading: "Copied to clipboard"; buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: copiedTip.close() } ] }
     TextEditorDialog { id: textEd; onSaved: t => descField.text = t }
 
     contentItem: Column {
@@ -115,7 +115,7 @@ Popup {
                 text: root.ed.parentMeta || "Top-level genre"
                 color: root.ed.parentMeta ? Theme.onSurface : Theme.onSurfaceVariant
             }
-            DButton {
+            LoomButton {
                 id: parentPick
                 objectName: "parentPick"
                 visible: root.parentCustom
@@ -172,8 +172,8 @@ Popup {
             Row {
                 visible: root.descriptionCustom
                 spacing: Style.spacingS
-                DButton { variant: "tonal"; iconName: "edit"; text: "Edit"; buttonHeight: Style.buttonHeightXS; onClicked: textEd.begin("Description", descField.text) }
-                DButton { variant: "text"; iconName: "content_copy"; text: "Copy"; buttonHeight: Style.buttonHeightXS; enabled: descField.text !== ""; onClicked: { genreClip.copy(descField.text); copiedTip.open(); } }
+                LoomButton { variant: "tonal"; iconName: "edit"; text: "Edit"; buttonHeight: Style.buttonHeightXS; onClicked: textEd.begin("Description", descField.text) }
+                LoomButton { variant: "text"; iconName: "content_copy"; text: "Copy"; buttonHeight: Style.buttonHeightXS; enabled: descField.text !== ""; onClicked: { genreClip.copy(descField.text); copiedTip.open(); } }
             }
             ClipboardHelper { id: genreClip }
             Rectangle {
@@ -207,8 +207,8 @@ Popup {
         Row {
             anchors.right: parent.right
             spacing: Style.spacingS
-            DButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
-            DButton {
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
+            LoomButton {
                 objectName: "genreEditSave"
                 variant: "filled"
                 text: "Save"

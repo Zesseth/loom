@@ -173,7 +173,7 @@ Popup {
                 LineText { anchors.verticalCenter: parent.verticalCenter; text: "Album art: Cycle through gallery"; font.pixelSize: Style.fontSizeLarge }
             }
 
-            DButton {
+            LoomButton {
                 anchors.right: parent.right
                 variant: "text"
                 text: "Done"

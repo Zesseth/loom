@@ -31,8 +31,8 @@ DDialog {
         }
     }
     buttons: [
-        DButton { variant: "text"; text: "Cancel"; onClicked: root.cancel() },
-        DButton { variant: "filled"; text: "Save"; onClicked: { root.close(); if (area.text !== root.original) root.saved(area.text); } }
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.cancel() },
+        LoomButton { variant: "filled"; text: "Save"; onClicked: { root.close(); if (area.text !== root.original) root.saved(area.text); } }
     ]
     ConfirmDialog { id: discard; heading: "Discard changes?"; message: "Are you sure you want to leave without saving your changes?"; confirmText: "Yes"; cancelText: "No"; onConfirmed: root.close() }
 }

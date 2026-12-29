@@ -78,7 +78,7 @@ LibraryListPage {
                 onClicked: Roon.playPlaylist(spec.first)
                 onMenuTriggered: a => Roon.playPlaylist(a)
             }
-            DButton {
+            LoomButton {
                 visible: !!root.info.editable && !root.info.smart && Roon.features.playlistTools
                 variant: "tonal"
                 buttonHeight: Style.buttonHeightS
@@ -86,13 +86,13 @@ LibraryListPage {
                 text: (root.improver.total || 0) > 0 ? "Improve (" + root.improver.total + ")" : "Improve"
                 onClicked: improveDialog.open()
             }
-            DButton {
+            LoomButton {
+                Accessible.name: "Select"
                 variant: root.selecting ? "filled" : "tonal"
                 buttonHeight: Style.buttonHeightS
                 iconName: "checklist"
-                text: "Select"
-                showLabel: !Ui.compact
-                tooltip: "Select"
+                text: !Ui.compact ? "Select" : ""
+                tooltipText: "Select"
                 onClicked: root.sel.toggleMode()
             }
             DTextField {
@@ -109,10 +109,10 @@ LibraryListPage {
                 color: Theme.onSurfaceVariant
             }
             // playlist_spreadsheet_menu: the columns the rows carry, and Restore defaults.
-            DIconButton {
+            LoomIconButton {
                 id: colsBtn
-                icon: "view_column"
-                tooltip: "Columns"
+                iconName: "view_column"
+                tooltipText: "Columns"
                 onClicked: colsMenu.open()
                 DMenu {
                     id: colsMenu
@@ -133,11 +133,11 @@ LibraryListPage {
                 }
             }
             ArcDownloadButton { type: "playlist"; itemId: String(root.info.oid || ""); downloadable: !!root.info.downloadable }
-            DIconButton {
+            LoomIconButton {
                 id: plMore
-                icon: "more_horiz"
+                iconName: "more_horiz"
                 variant: "tonal"
-                tooltip: "More"
+                tooltipText: "More"
                 Component.onCompleted: root.moreButton = plMore
                 onClicked: root.itemMenu("playlist", root.info.oid || "", plMore, { play: false, title: root.info.title })
             }
@@ -248,7 +248,7 @@ LibraryListPage {
                     }
                 }
             }
-            DButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: improveDialog.close() }
+            LoomButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: improveDialog.close() }
         }
     }
 }

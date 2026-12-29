@@ -155,7 +155,7 @@ Item {
                     LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.emptyTitle; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium }
                     LineText { width: parent.width; visible: text !== ""; horizontalAlignment: Text.AlignHCenter; text: root.emptyText; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     Item { width: 1; height: Style.spacingS; visible: root.emptyActionText !== "" }
-                    DButton {
+                    LoomButton {
                         anchors.horizontalCenter: parent.horizontalCenter
                         visible: root.emptyActionText !== ""
                         variant: "tonal"
@@ -291,33 +291,33 @@ Item {
                     }
                 }
             }
-            DIconButton {
+            LoomIconButton {
                 id: playButton
                 visible: !!root.playableOf && root.playableOf(row.full)
                 width: visible ? Style.buttonHeightS : 0
                 anchors.right: root.showRemove ? removeButton.left : (root.showMore ? moreButton.left : parent.right)
                 anchors.verticalCenter: parent.verticalCenter
-                icon: "play_arrow"
-                tooltip: "Play now"
+                iconName: "play_arrow"
+                tooltipText: "Play now"
                 onClicked: root.playRequested(root.rows.get(row.index))
             }
-            DIconButton {
+            LoomIconButton {
                 id: moreButton
                 visible: root.showMore
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                icon: "more_horiz"
-                tooltip: "More"
+                iconName: "more_horiz"
+                tooltipText: "More"
                 onClicked: root.moreRequested(root.rows.get(row.index), moreButton)
             }
-            DIconButton {
+            LoomIconButton {
                 id: removeButton
                 visible: root.showRemove
                 anchors.right: root.showMore ? moreButton.left : parent.right
                 anchors.rightMargin: root.showMore ? 2 : 0
                 anchors.verticalCenter: parent.verticalCenter
-                icon: "close"
-                tooltip: "Remove"
+                iconName: "close"
+                tooltipText: "Remove"
                 onClicked: root.removeRequested(root.rows.get(row.index))
             }
             Row {
@@ -327,15 +327,15 @@ Item {
                 anchors.rightMargin: (root.showRemove || root.showMore) ? 2 : 0
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 0
-                DIconButton {
-                    icon: "arrow_upward"
-                    tooltip: "Move up"
+                LoomIconButton {
+                    iconName: "arrow_upward"
+                    tooltipText: "Move up"
                     enabled: row.index > 0
                     onClicked: if (row.index > 0) root.moved(root.rows.get(row.index), root.rows.get(row.index - 1))
                 }
-                DIconButton {
-                    icon: "arrow_downward"
-                    tooltip: "Move down"
+                LoomIconButton {
+                    iconName: "arrow_downward"
+                    tooltipText: "Move down"
                     enabled: row.index < list.count - 1
                     onClicked: if (row.index < list.count - 1) root.moved(root.rows.get(row.index), root.rows.get(row.index + 1))
                 }

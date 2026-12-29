@@ -88,12 +88,12 @@ Flickable {
             spacing: Style.spacingXS
             topPadding: Style.spacingS
             // The up button (folder_up_button_*) leaves the folder for its parent.
-            DIconButton {
-                icon: "arrow_upward"; tooltip: "Up"; buttonSize: Style.buttonHeightXS; iconSize: Style.iconSizeMedium; variant: "tonal"
+            LoomIconButton {
+                iconName: "arrow_upward"; tooltipText: "Up"; buttonSize: Style.buttonHeightXS; iconSize: Style.iconSizeMedium; variant: "tonal"
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: { const cf = root.currentFolder(); Roon.playlistFolderId = cf ? (cf.parentId || "") : ""; }
             }
-            DButton {
+            LoomButton {
                 variant: "text"
                 text: "My Playlists"
                 buttonHeight: Style.buttonHeightXS
@@ -109,7 +109,7 @@ Flickable {
                     spacing: Style.spacingXS
                     anchors.verticalCenter: parent.verticalCenter
                     DIcon { name: "chevron_right"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                    DButton {
+                    LoomButton {
                         visible: !crumb.last
                         variant: "text"; text: crumb.modelData.name || ""; buttonHeight: Style.buttonHeightXS
                         onClicked: Roon.playlistFolderId = crumb.modelData.id
@@ -138,7 +138,7 @@ Flickable {
         Item {
             width: parent.width
             height: Ui.compact ? Style.buttonHeightXS * 2 + Style.spacingS : Style.buttonHeightXS
-            DButton {
+            LoomButton {
                 id: sortButton
                 variant: "tonal"
                 text: "By " + root.sortNames[root.sort.key].toLowerCase()
@@ -186,7 +186,7 @@ Flickable {
                         Keys.onEscapePressed: { Roon.playlistsFilter = ""; root.filtering = false; }
                     }
                 }
-                DButton {
+                LoomButton {
                     id: newButton
                     variant: "tonal"; text: "New"; iconName: "add"; buttonHeight: Style.buttonHeightXS
                     anchors.verticalCenter: parent.verticalCenter
@@ -197,7 +197,7 @@ Flickable {
                         newMenu.open();
                     }
                 }
-                DButton {
+                LoomButton {
                     variant: root.selecting ? "filled" : "tonal"
                     text: "Select"
                     iconName: "checklist"
@@ -205,7 +205,7 @@ Flickable {
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: plSel.toggleMode()
                 }
-                DButton {
+                LoomButton {
                     variant: root.filtering ? "filled" : "tonal"
                     text: "Filter"
                     iconName: "search"
@@ -268,13 +268,13 @@ Flickable {
                             text: (frow.modelData.count || 0) === 1 ? "1 playlist" : (frow.modelData.count || 0) + " playlists"
                         }
                     }
-                    DIconButton {
+                    LoomIconButton {
                         id: fMore
                         visible: !!frow.modelData.custom
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "more_horiz"
-                        tooltip: "More"
+                        iconName: "more_horiz"
+                        tooltipText: "More"
                         onClicked: folderMenu.openAt(fMore, [
                             { text: "Rename...", icon: "edit", action: "rename:" + frow.modelData.id + ":" + frow.modelData.name },
                             { text: "Move...", icon: "drive_file_move", action: "move:" + frow.modelData.id },
@@ -290,7 +290,7 @@ Flickable {
             width: parent.width
             spacing: Style.spacingM
             LineText { width: parent.width; wrapMode: Text.Wrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "This folder has been deleted. Please select another." }
-            DButton { variant: "tonal"; text: "My Playlists"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.playlistFolderId = "" }
+            LoomButton { variant: "tonal"; text: "My Playlists"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.playlistFolderId = "" }
         }
         LineText {
             visible: root.loadFailed
@@ -396,12 +396,12 @@ Flickable {
                         LineText { width: parent.width; height: 24; text: pl.title; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
                         LineText { width: parent.width; height: 20; text: pl.subtitle; color: Theme.onSurfaceVariant }
                     }
-                    DIconButton {
+                    LoomIconButton {
                         id: plMore
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "more_horiz"
-                        tooltip: "More"
+                        iconName: "more_horiz"
+                        tooltipText: "More"
                         onClicked: {
                             Roon.openPlaylist(pl.oid);
                             root.itemMenu("playlist", pl.oid, plMore, { title: pl.title, subtitle: pl.subtitle })
@@ -472,8 +472,8 @@ Flickable {
         LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Are you sure you want to delete the folder " + (deleteFolderDlg.folder.name || "") + "?" }
         LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; font.weight: Style.fontWeightBold; text: "Playlists and subfolders will be permanently deleted." }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: deleteFolderDlg.close() },
-            DButton { variant: "filled"; text: "Delete"; enabled: !!deleteFolderDlg.folder.custom; onClicked: { Roon.deletePlaylistFolder(deleteFolderDlg.folder.id); deleteFolderDlg.close(); } }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: deleteFolderDlg.close() },
+            LoomButton { variant: "filled"; text: "Delete"; enabled: !!deleteFolderDlg.folder.custom; onClicked: { Roon.deletePlaylistFolder(deleteFolderDlg.folder.id); deleteFolderDlg.close(); } }
         ]
     }
     // Roon's dialog_move_folders: "Move folder", "New folder", the folders to pick from (Playlists = the root),
@@ -484,7 +484,7 @@ Flickable {
         property string target: ""
         function begin(id) { folder = root.folderById(id); target = ""; open(); }
         heading: "Move folder"
-        DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "create_new_folder"; text: "New folder"; onClicked: { moveFolderDlg.close(); root.newFolder(moveFolderDlg.target); } }
+        LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "create_new_folder"; text: "New folder"; onClicked: { moveFolderDlg.close(); root.newFolder(moveFolderDlg.target); } }
         FolderTree {
             width: parent.width
             selected: moveFolderDlg.target
@@ -492,8 +492,8 @@ Flickable {
             onPicked: id => moveFolderDlg.target = id
         }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: moveFolderDlg.close() },
-            DButton {
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: moveFolderDlg.close() },
+            LoomButton {
                 variant: "filled"; text: "Move here"
                 enabled: moveFolderDlg.target !== moveFolderDlg.folder.id && moveFolderDlg.target !== (moveFolderDlg.folder.parentId || "")
                 onClicked: { Roon.muse("playlistFolderMove", { folder: moveFolderDlg.folder.id, destination: moveFolderDlg.target }); moveFolderDlg.close(); }
@@ -513,8 +513,8 @@ Flickable {
             text: "This folder contains " + (delFolder.lists === 1 ? "1 playlist" : delFolder.lists + " playlists") + " and " + (delFolder.subs === 1 ? "1 subfolder" : delFolder.subs + " subfolders") + "." }
         LineText { width: parent.width; text: "Playlists and subfolders will be permanently deleted."; font.weight: Style.fontWeightBold; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: delFolder.close() },
-            DButton { variant: "filled"; text: "Delete"; onClicked: { delFolder.close(); Roon.deletePlaylistFolder(delFolder.fid); } }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: delFolder.close() },
+            LoomButton { variant: "filled"; text: "Delete"; onClicked: { delFolder.close(); Roon.deletePlaylistFolder(delFolder.fid); } }
         ]
     }
 }

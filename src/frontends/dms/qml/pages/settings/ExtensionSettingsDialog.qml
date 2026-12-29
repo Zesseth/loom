@@ -117,13 +117,13 @@ DDialog {
                 LineText { width: parent.width; text: gv.item.title || "Untitled"; font.weight: Style.fontWeightMedium; color: Theme.primary }
                 LineText { visible: !!gv.item.subtitle; width: parent.width; text: gv.item.subtitle || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             }
-            DIconButton {
+            LoomIconButton {
                 id: grpToggle
                 visible: !!gv.item.collapsable
                 anchors.right: parent.right
                 buttonSize: 32
-                icon: root.folded[gv.item.title || ""] ? "add" : "remove"
-                tooltip: root.folded[gv.item.title || ""] ? "Expand" : "Collapse"
+                iconName: root.folded[gv.item.title || ""] ? "add" : "remove"
+                tooltipText: root.folded[gv.item.title || ""] ? "Expand" : "Collapse"
                 onClicked: { const m = Object.assign({}, root.folded); m[gv.item.title || ""] = !m[gv.item.title || ""]; root.folded = m; }
             }
         }
@@ -149,7 +149,7 @@ DDialog {
         }
     }
     buttons: [
-        DButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
-        DButton { variant: "filled"; text: root.pendingReal ? "Saving" : "Save"; enabled: !st.loading && !root.pendingReal; onClicked: root.save() }
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton { variant: "filled"; text: root.pendingReal ? "Saving" : "Save"; enabled: !st.loading && !root.pendingReal; onClicked: root.save() }
     ]
 }

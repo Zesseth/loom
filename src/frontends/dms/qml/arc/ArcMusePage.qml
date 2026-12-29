@@ -17,8 +17,8 @@ ArcPage {
     readonly property var used: (ArcApi.outputs.rows || []).find(r => r.id === ArcApi.outputs.id) || ({})
 
     actions: [
-        DIconButton { variant: "tonal"; icon: "sync"; tooltip: "Sync presets"; onClicked: ArcApi.call("museSync") },
-        DButton { variant: "tonal"; iconName: "edit"; text: "Edit presets"; onClicked: Window.window.navigate("musepresets", {}) }
+        LoomIconButton { variant: "tonal"; iconName: "sync"; tooltipText: "Sync presets"; onClicked: ArcApi.call("museSync") },
+        LoomButton { variant: "tonal"; iconName: "edit"; text: "Edit presets"; onClicked: Window.window.navigate("musepresets", {}) }
     ]
 
     component Block: SettingRow {
@@ -49,7 +49,7 @@ ArcPage {
                 onClicked: ArcApi.call("selectDspPreset", { dspPresetId: modelData.dspPresetId })
             }
         }
-        DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "add"; text: "New preset"; onClicked: newPreset.ask("") }
+        LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "add"; text: "New preset"; onClicked: newPreset.ask("") }
     }
     SettingRow {
         first: true
@@ -119,7 +119,7 @@ ArcPage {
                     }
                 }
             }
-            buttons: [ DButton { variant: "text"; text: "Close"; onClicked: dlg.close() } ]
+            buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: dlg.close() } ]
         }
     }
 }

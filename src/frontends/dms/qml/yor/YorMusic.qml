@@ -52,13 +52,13 @@ Rectangle {
     // The pointer anywhere but on the equalizer opens the slider.
     HoverHandler { id: hover; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus }
     // In the tab order: mute, the slider it opened, the equalizer.
-    DIconButton {
+    LoomIconButton {
         id: mute
         anchors.right: eq.left
-        icon: root.silent ? "volume_off" : root.volume < 0.5 ? "volume_down" : "volume_up"
+        iconName: root.silent ? "volume_off" : root.volume < 0.5 ? "volume_down" : "volume_up"
         iconColor: root.c.fg
-        focusColor: root.c.accent
-        tooltip: root.silent ? "Unmute music" : "Mute music"
+        focusRingColor: root.c.accent
+        tooltipText: root.silent ? "Unmute music" : "Mute music"
         onClicked: if (!press.consumeClick()) root.toggleMuted()
         ContextTap { id: press; onRequested: root.hold_() }
     }
@@ -99,12 +99,12 @@ Rectangle {
         }
         Rectangle { visible: volumeKeys.activeFocus; anchors.fill: parent; anchors.margins: -2; anchors.leftMargin: -6; anchors.rightMargin: -6; radius: height / 2; color: "transparent"; border.width: 2; border.color: root.c.accent }
     }
-    DIconButton {
+    LoomIconButton {
         id: eq
         anchors.right: parent.right
         iconColor: root.c.fg
-        focusColor: root.c.accent
-        tooltip: (root.playing ? "Pause music" : "Play music") + "\tSpace"
+        focusRingColor: root.c.accent
+        tooltipText: (root.playing ? "Pause music" : "Play music") + " (Space)"
         onClicked: root.toggle()
         // Four bars, stepped a few times a second while it plays; at rest they lie low.
         Item {

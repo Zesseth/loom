@@ -62,12 +62,12 @@ Column {
                 }
             }
             // Roon's cover edit / add button (playlists that take a cover, not Smart or read-only).
-            DIconButton {
+            LoomIconButton {
                 visible: root.mine && !!root.ex.supportsCover && !root.info.smart && !root.ex.readOnly
                 anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: Style.spacingXS
                 variant: "tonal"
-                icon: root.ex.hasCustomCover ? "edit" : "add_photo_alternate"
-                tooltip: root.ex.hasCustomCover ? "Change image" : "Add image"
+                iconName: root.ex.hasCustomCover ? "edit" : "add_photo_alternate"
+                tooltipText: root.ex.hasCustomCover ? "Change image" : "Add image"
                 onClicked: coverMenu.open()
                 DMenu {
                     id: coverMenu
@@ -121,7 +121,7 @@ Column {
             model: Array.prototype.slice.call(root.sf.criteria || [])
             delegate: DChip { required property var modelData; enabled: false; text: (modelData.exclude ? "Not " : "") + (modelData.text || modelData.label || modelData.value || String(modelData)) }
         }
-        DButton {
+        LoomButton {
             variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "filter_alt"; text: "Edit Focus"
             onClicked: {
                 // Roon's Edit Focus: the playlist's criteria go back into the browser (smartPlaylistEdit), which then offers to

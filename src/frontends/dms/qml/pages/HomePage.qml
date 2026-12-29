@@ -319,7 +319,7 @@ Flickable {
             readonly property bool wanted: Roon.listenLaterOnHome
             onWantedChanged: if (wanted) Roon.loadList("listenlater")
             Component.onCompleted: { if (Roon.listenLaterOnHome) Roon.loadList("listenlater"); count(); }
-            Heading { text: "Listen Later"; DButton { visible: llCard.pending > 0; variant: "tonal"; text: "View all"; buttonHeight: Style.buttonHeightXS; onClicked: root.navigateTo("listenlater") } }
+            Heading { text: "Listen Later"; LoomButton { visible: llCard.pending > 0; variant: "tonal"; text: "View all"; buttonHeight: Style.buttonHeightXS; onClicked: root.navigateTo("listenlater") } }
             // Empty: "Your musical to do list"; nothing unplayed left: "You're all caught up".
             Rectangle {
                 visible: llCard.pending === 0
@@ -403,9 +403,9 @@ Flickable {
                         id: picksNav
                         anchors.right: parent.right
                         spacing: Style.spacingS
-                        DButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "View all"; visible: !picks.performerBox; onClicked: root.openPage("dailypicks", { id: picks.box.id }) }
-                        DIconButton { icon: "chevron_left"; variant: "tonal"; enabled: root.pick > 0; onClicked: root.pick-- }
-                        DIconButton { icon: "chevron_right"; variant: "tonal"; enabled: root.pick < picks.boxes.length - 1; onClicked: root.pick++ }
+                        LoomButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "View all"; visible: !picks.performerBox; onClicked: root.openPage("dailypicks", { id: picks.box.id }) }
+                        LoomIconButton { iconName: "chevron_left"; variant: "tonal"; enabled: root.pick > 0; onClicked: root.pick-- }
+                        LoomIconButton { iconName: "chevron_right"; variant: "tonal"; enabled: root.pick < picks.boxes.length - 1; onClicked: root.pick++ }
                     }
                 }
                 ListView {
@@ -451,7 +451,7 @@ Flickable {
                     onSelected: v => root.singles = v === "singles"
                 }
                 LineText { anchors.verticalCenter: parent.verticalCenter; text: "SORT BY"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant; leftPadding: Style.spacingS }
-                DButton {
+                LoomButton {
                     id: sortBtn
                     variant: "text"
                     buttonHeight: Style.buttonHeightXS
@@ -567,26 +567,26 @@ Flickable {
                 ContextTap {
                     onRequested: (x, y) => Ui.contextMenu("mix", mix.modelData.oid || "", mix, x, y, { title: mix.modelData.title || "", subtitle: mix.modelData.subtitle || "", image: mix.modelData.image || "" })
                 }
-                DIconButton {
+                LoomIconButton {
                     id: mixMore
                     anchors.right: mixPlay.left
                     anchors.top: parent.top
                     anchors.topMargin: Style.spacingL
                     anchors.rightMargin: Style.spacingXS
                     z: 1001
-                    icon: "more_horiz"
+                    iconName: "more_horiz"
                     variant: "tonal"
-                    tooltip: "More"
+                    tooltipText: "More"
                     onClicked: Ui.contextMenu("mix", mix.modelData.oid || "", mixMore, 0, mixMore.height, { title: mix.modelData.title || "", subtitle: mix.modelData.subtitle || "", image: mix.modelData.image || "" })
                 }
-                DIconButton {
+                LoomIconButton {
                     id: mixPlay
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.margins: Style.spacingL
-                    icon: "play_arrow"
+                    iconName: "play_arrow"
                     variant: "filled"
-                    tooltip: "Play " + mix.modelData.title
+                    tooltipText: "Play " + mix.modelData.title
                     onClicked: Roon.playHome("mix", mix.modelData.oid)
                 }
             }
@@ -733,7 +733,7 @@ Flickable {
             spacing: Style.spacingM
             Heading {
                 text: "What you've been listening to"
-                DButton {
+                LoomButton {
                     id: periodButton
                     variant: "tonal"
                     text: statsSection.periodNames[statsSection.period] || "Last week"
@@ -774,7 +774,7 @@ Flickable {
                     // Distinct hues for the slices (Roon's graph palette is a set of separate colours): the accent turned round the colour wheel.
                     readonly property var colors: [0, 0.16, 0.33, 0.5, 0.66, 0.83].map(d => Qt.hsla((Theme.primary.hslHue + d) % 1, Math.max(0.45, Theme.primary.hslSaturation), Theme.isLight ? 0.45 : 0.65, 1))
                     LineText { id: genreTitle; x: Style.spacingL; y: Style.spacingL; text: "Genres"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
-                    DButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "More"; onClicked: statsMore.openFor("genres") }
+                    LoomButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "More"; onClicked: statsMore.openFor("genres") }
                     Column {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: genreTitle.y + genreTitle.height + (parent.height - genreTitle.y - genreTitle.height - height) / 2
@@ -846,7 +846,7 @@ Flickable {
                         height: 360
                         radius: Style.cornerRadiusL
                         color: Theme.surfaceContainerLow
-                        DButton {
+                        LoomButton {
                             anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM
                             variant: "text"; buttonHeight: Style.buttonHeightXS; text: "More"
                             onClicked: statsMore.openFor(topCard.modelData.round ? "artists" : "albums")
@@ -1067,7 +1067,7 @@ Flickable {
                             linkEnabled: feat.modelData.kind === "covered"
                             onActivated: root.openArtist(feat.modelData.key)
                         }
-                        DButton {
+                        LoomButton {
                             variant: "filled"
                             iconName: "play_arrow"
                             text: "Play tracks"
@@ -1075,7 +1075,7 @@ Flickable {
                             onClicked: Roon.playHome("tracks", feat.modelData.tracks.join(","))
                         }
                         // The card's tracks as rows: Roon's "view all tracks" page (home.featured[].trackRows).
-                        DButton {
+                        LoomButton {
                             variant: "text"
                             iconName: "queue_music"
                             text: "View all tracks"

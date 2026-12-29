@@ -214,9 +214,9 @@ DDialog {
                     spacing: Style.spacingXS
                     Repeater {
                         model: (pr.modelData === "mainImage" ? [{ t: "Prefer Roon", p: "meta" }, { t: "Prefer file", p: "file" }, { t: "Prefer best", p: "base" }] : [{ t: "Prefer Roon", p: "meta" }, { t: "Prefer file", p: "file" }])
-                        delegate: DButton { required property var modelData; variant: pr.cur === modelData.p ? "tonal" : "text"; text: modelData.t; buttonHeight: Style.buttonHeightXS; onClicked: root.setEntry(pr.modelData, { pref: modelData.p }) }
+                        delegate: LoomButton { required property var modelData; variant: pr.cur === modelData.p ? "tonal" : "text"; text: modelData.t; buttonHeight: Style.buttonHeightXS; onClicked: root.setEntry(pr.modelData, { pref: modelData.p }) }
                     }
-                    DIconButton { visible: pr.cur !== ""; icon: "check"; tooltip: "Clear"; buttonSize: 32; onClicked: root.setEntry(pr.modelData, undefined) }
+                    LoomIconButton { visible: pr.cur !== ""; iconName: "check"; tooltipText: "Clear"; buttonSize: 32; onClicked: root.setEntry(pr.modelData, undefined) }
                 }
             }
         }
@@ -224,9 +224,9 @@ DDialog {
         Row {
             visible: root.isTrack && !!root.info.importDate
             spacing: Style.spacingXS
-            DButton { variant: root.importFrom === "modification" ? "tonal" : "text"; text: "Prefer file modification date"; buttonHeight: Style.buttonHeightXS; onClicked: root.importFrom = "modification" }
-            DButton { variant: root.importFrom === "creation" ? "tonal" : "text"; text: "Prefer file creation date"; buttonHeight: Style.buttonHeightXS; onClicked: root.importFrom = "creation" }
-            DButton { variant: root.draft.importDate && root.draft.importDate.pref === "meta" ? "tonal" : "text"; text: "Prefer Roon import time"; buttonHeight: Style.buttonHeightXS; onClicked: { root.importFrom = ""; root.setEntry("importDate", { pref: "meta" }); } }
+            LoomButton { variant: root.importFrom === "modification" ? "tonal" : "text"; text: "Prefer file modification date"; buttonHeight: Style.buttonHeightXS; onClicked: root.importFrom = "modification" }
+            LoomButton { variant: root.importFrom === "creation" ? "tonal" : "text"; text: "Prefer file creation date"; buttonHeight: Style.buttonHeightXS; onClicked: root.importFrom = "creation" }
+            LoomButton { variant: root.draft.importDate && root.draft.importDate.pref === "meta" ? "tonal" : "text"; text: "Prefer Roon import time"; buttonHeight: Style.buttonHeightXS; onClicked: { root.importFrom = ""; root.setEntry("importDate", { pref: "meta" }); } }
         }
     }
 
@@ -247,7 +247,7 @@ DDialog {
             spacing: 2
             LineText { visible: op.title !== ""; text: op.title; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
             LineText { width: parent.width; text: op.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            DButton { variant: "tonal"; iconName: op.icon; text: op.button; buttonHeight: Style.buttonHeightXS; onClicked: op.act() }
+            LoomButton { variant: "tonal"; iconName: op.icon; text: op.button; buttonHeight: Style.buttonHeightXS; onClicked: op.act() }
         }
         Option {
             visible: root.isAlbum && !!(root.info.albumOptions && root.info.albumOptions.identify)
@@ -306,16 +306,16 @@ DDialog {
                     required property var modelData
                     width: yourFile.width
                     spacing: 2
-                    DButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: fileOp.modelData.icon; text: root.isAlbum ? fileOp.modelData.album : fileOp.modelData.track
+                    LoomButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: fileOp.modelData.icon; text: root.isAlbum ? fileOp.modelData.album : fileOp.modelData.track
                               onClicked: { Roon.muse(fileOp.modelData.op, { kind: root.kind, oids: [root.oid] }); root.close(); } }
                     LineText { width: parent.width; text: root.isAlbum ? fileOp.modelData.albumText : fileOp.modelData.trackText; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
             }
-            DButton { id: deleteBtn; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "delete_forever"; text: root.isAlbum ? "Delete album" : "Delete track"
+            LoomButton { id: deleteBtn; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "delete_forever"; text: root.isAlbum ? "Delete album" : "Delete track"
                       onClicked: { const k = root.kind, o = root.oid; root.close(); Roon.requestRemoveFromLibrary(k, o); } }
             LineText { width: parent.width; text: "Permanently deletes files from your hard drive. Tracks from streaming services will be removed from your favorites on the streaming service, and will no longer appear in your Loom library."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
-        DButton { variant: "text"; iconName: "undo"; text: "Revert edits..."; buttonHeight: Style.buttonHeightXS; onClicked: revert.begin(root.info.revert || []) }
+        LoomButton { variant: "text"; iconName: "undo"; text: "Revert edits..."; buttonHeight: Style.buttonHeightXS; onClicked: revert.begin(root.info.revert || []) }
     }
     // Screenshot hook: each "Your file" button once (the mock log shows the calls), Delete last.
     function shotFile() { tab = "Options"; for (let i = 0; i < fileOps.count; i++) Roon.muse(fileOps.model[i].op, { kind: kind, oids: [oid] }); }
@@ -323,10 +323,10 @@ DDialog {
     onConfirmRevertChanged: if (confirmRevert) { revert.begin(info.revert || []); confirmRevert = false; }
 
     buttons: [
-        DButton { id: revBtn; visible: root.ready && root.tab !== "Options"; variant: "text"; text: "Revert edits..."; onClicked: revert.begin(root.info.revert || []) },
+        LoomButton { id: revBtn; visible: root.ready && root.tab !== "Options"; variant: "text"; text: "Revert edits..."; onClicked: revert.begin(root.info.revert || []) },
         Item { width: revBtn.visible ? Math.max(0, root.availableWidth - revBtn.width - cancelBtn.width - saveBtn.width - Style.spacingS * 3) : 0; height: 1 },
-        DButton { id: cancelBtn; variant: "text"; text: "Cancel"; onClicked: root.tryClose() },
-        DButton { id: saveBtn; variant: "filled"; text: "Save"; enabled: root.valid && root.dirty; onClicked: root.save() }
+        LoomButton { id: cancelBtn; variant: "text"; text: "Cancel"; onClicked: root.tryClose() },
+        LoomButton { id: saveBtn; variant: "filled"; text: "Save"; enabled: root.valid && root.dirty; onClicked: root.save() }
     ]
 
     ConfirmDialog {
@@ -353,7 +353,7 @@ DDialog {
         id: tracksHelp
         heading: "Edit tracks"
         LineText { width: parent.width; text: "To Edit tracks in Loom, select them with a right-click (or a long tap on touch) then choose Edit"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: tracksHelp.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: tracksHelp.close() } ]
     }
     DiscsDialog { id: discs; edits: root.discEdits; onEdited: (m, e) => { const d = Object.assign({}, root.discEdits); d[m] = e; root.discEdits = d; } }
     MetadataWizard { id: wizard }

@@ -46,7 +46,7 @@ Popup {
         Item {
             width: parent.width
             height: closeBtn.height
-            DIconButton { id: closeBtn; anchors.right: parent.right; icon: "close"; tooltip: "Close"; onClicked: root.dismiss() }
+            LoomIconButton { id: closeBtn; anchors.right: parent.right; iconName: "close"; tooltipText: "Close"; onClicked: root.dismiss() }
         }
         LineText {
             width: parent.width
@@ -59,7 +59,7 @@ Popup {
             elide: Text.ElideNone
         }
         LineText { width: parent.width; text: root.h.body || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        DButton {
+        LoomButton {
             visible: !!root.h.actionLabel
             variant: "filled"
             text: root.h.actionLabel || ""

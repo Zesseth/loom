@@ -78,13 +78,13 @@ LibraryListPage {
             Component.onCompleted: root.bar = llBar
             function openFilter() { ff.open = true; }
             FilterField { id: ff; anchors.verticalCenter: parent.verticalCenter; text: root.filterText; onChanged: t => root.filterText = t }
-            DButton { anchors.verticalCenter: parent.verticalCenter; variant: root.selecting ? "filled" : "tonal"; iconName: "checklist"; text: "Select"; buttonHeight: Style.buttonHeightXS; onClicked: root.sel.toggleMode() }
-            DIconButton {
+            LoomButton { anchors.verticalCenter: parent.verticalCenter; variant: root.selecting ? "filled" : "tonal"; iconName: "checklist"; text: "Select"; buttonHeight: Style.buttonHeightXS; onClicked: root.sel.toggleMode() }
+            LoomIconButton {
                 id: llMore
-                icon: "more_horiz"
+                iconName: "more_horiz"
                 buttonSize: Style.buttonHeightXS
                 anchors.verticalCenter: parent.verticalCenter
-                tooltip: "More"
+                tooltipText: "More"
                 onClicked: llMenu.open()
                 DMenu {
                     id: llMenu
@@ -108,7 +108,7 @@ LibraryListPage {
         const at = lv.indexAt(10, lv.contentY + lv.height / 2);
         return at >= firstPlayed;
     }
-    DButton {
+    LoomButton {
         visible: root.firstPlayed >= 0 && !root.inPlayed
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
@@ -119,7 +119,7 @@ LibraryListPage {
         text: "Jump to played items"
         onClicked: root.jumpTo(root.firstPlayed)
     }
-    DButton {
+    LoomButton {
         visible: root.firstPlayed >= 0 && root.inPlayed
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top

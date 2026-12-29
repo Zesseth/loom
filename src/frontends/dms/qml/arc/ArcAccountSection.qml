@@ -24,7 +24,7 @@ Column {
         detail: [Roon.coreVersion || root.core.displayVersion || "",
                  ArcApi.offline.forced ? "Offline mode is on" : ({ connected: "Connected", connecting: "Connecting…", unreachable: "Can't be reached, trying again", error: "Error", idle: "Not connected" })[root.conn.state] || ""]
                 .filter(t => t !== "").join(" · ") + (root.conn.error ? "\n" + root.conn.error : "")
-        trailing: DButton { visible: root.conn.state !== "connected" && !ArcApi.offline.forced; buttonHeight: Style.buttonHeightXS; variant: "tonal"; iconName: "refresh"; text: "Reconnect"; onClicked: Roon.reconnect() }
+        trailing: LoomButton { visible: root.conn.state !== "connected" && !ArcApi.offline.forced; buttonHeight: Style.buttonHeightXS; variant: "tonal"; iconName: "refresh"; text: "Reconnect"; onClicked: Roon.reconnect() }
     }
     ToggleRow {
         iconName: "cloud_off"
@@ -37,7 +37,7 @@ Column {
         iconName: "sync"
         title: "Sync now"
         detail: "Get your library's changes from the Roon Server."
-        trailing: DButton {
+        trailing: LoomButton {
             buttonHeight: Style.buttonHeightXS; variant: "tonal"; text: "Sync"
             enabled: root.conn.state === "connected"
             onClicked: ArcApi.request("sync", {}, (ok, r) => ArcApi.say(ok ? "Your library is syncing." : String(r)))
@@ -48,7 +48,7 @@ Column {
         iconName: "link_off"
         title: "Disconnect"
         detail: "Choose a different Roon Server."
-        trailing: DButton { buttonHeight: Style.buttonHeightXS; variant: "outlined"; text: "Disconnect"; enabled: (Roon.coreId || "") !== ""; onClicked: disconnectDialog.open() }
+        trailing: LoomButton { buttonHeight: Style.buttonHeightXS; variant: "outlined"; text: "Disconnect"; enabled: (Roon.coreId || "") !== ""; onClicked: disconnectDialog.open() }
     }
 
     SettingsSection { visible: root.profiles.length > 0; text: "Profile" }
@@ -92,7 +92,7 @@ Column {
         iconName: "logout"
         title: "Sign out"
         detail: "Loom ARC forgets your Roon account on this device."
-        trailing: DButton { buttonHeight: Style.buttonHeightXS; variant: "outlined"; text: "Sign out"; onClicked: signOut.open() }
+        trailing: LoomButton { buttonHeight: Style.buttonHeightXS; variant: "outlined"; text: "Sign out"; onClicked: signOut.open() }
     }
 
     ConfirmDialog {

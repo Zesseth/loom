@@ -107,10 +107,10 @@ DDialog {
                         checked: !!lr.modelData.isEnabled
                         onToggled: on => Roon.muse(on ? "storageEnable" : "storageDisable", { oid: lr.modelData.oid })
                     }
-                    DIconButton {
+                    LoomIconButton {
                         id: lrRemove
                         visible: !lr.builtIn && !!lr.modelData.canRemove
-                        icon: "close"; tooltip: "Remove"
+                        iconName: "close"; tooltipText: "Remove"
                         onClicked: Roon.muse("storageRemove", { oid: lr.modelData.oid })
                     }
                 }
@@ -118,7 +118,7 @@ DDialog {
         }
         Row {
             spacing: Style.spacingL
-            DButton { id: addBtn; variant: "tonal"; iconName: "create_new_folder"; text: "Add folder"; onClicked: root.addFolder() }
+            LoomButton { id: addBtn; variant: "tonal"; iconName: "create_new_folder"; text: "Add folder"; onClicked: root.addFolder() }
             LineText {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(120, root.width - addBtn.width - Style.spacingXL * 2 - Style.spacingL)
@@ -155,7 +155,7 @@ DDialog {
                     detail: modelData.signedIn ? modelData.username || "" : modelData.status === "NoAccountConfigured" ? "" : modelData.statusText || ""
                     trailing: [
                         DIcon { size: Style.iconSize; visible: !!svc.modelData.signedIn; anchors.verticalCenter: parent.verticalCenter; name: "check_circle"; color: Theme.primary },
-                        DButton { visible: !!svc.modelData.canSignIn; anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; variant: "tonal"; text: "Log in"; onClicked: root.signIn(svc.modelData.id) }
+                        LoomButton { visible: !!svc.modelData.canSignIn; anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; variant: "tonal"; text: "Log in"; onClicked: root.signIn(svc.modelData.id) }
                     ]
                 }
             }
@@ -245,8 +245,8 @@ DDialog {
     }
 
     buttons: [
-        DButton { visible: root.guided; variant: "text"; text: "Skip setup"; onClicked: Roon.muse("onboardingSkip", {}) },
-        DButton { visible: root.step !== "folders"; variant: "text"; text: "Go back"; onClicked: root.go("back") },
-        DButton { variant: "filled"; text: root.step === "audio" ? "Finish" : root.step === "services" && !root.anyService ? "Skip For Now" : "Continue"; onClicked: root.go("next") }
+        LoomButton { visible: root.guided; variant: "text"; text: "Skip setup"; onClicked: Roon.muse("onboardingSkip", {}) },
+        LoomButton { visible: root.step !== "folders"; variant: "text"; text: "Go back"; onClicked: root.go("back") },
+        LoomButton { variant: "filled"; text: root.step === "audio" ? "Finish" : root.step === "services" && !root.anyService ? "Skip For Now" : "Continue"; onClicked: root.go("next") }
     ]
 }

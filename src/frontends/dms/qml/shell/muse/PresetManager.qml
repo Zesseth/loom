@@ -52,23 +52,23 @@ DDialog {
                 id: actions
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                DButton {
+                LoomButton {
                     variant: "text"
                     text: "Rename"
                     buttonHeight: Style.buttonHeightXS
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: { root.target = row.modelData.oid; root.targetName = row.modelData.name; rename.ask(row.modelData.name); }
                 }
-                DIconButton {
-                    icon: "delete"
-                    tooltip: "Delete"
+                LoomIconButton {
+                    iconName: "delete"
+                    tooltipText: "Delete"
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: { root.target = row.modelData.oid; root.targetName = row.modelData.name; confirm.open(); }
                 }
             }
         }
     }
-    buttons: [ DButton { variant: "text"; text: "Done"; onClicked: root.close() } ]
+    buttons: [ LoomButton { variant: "text"; text: "Done"; onClicked: root.close() } ]
 
     TextPrompt {
         id: rename

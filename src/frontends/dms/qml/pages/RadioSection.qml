@@ -45,7 +45,7 @@ Column {
             y: parent.stacked ? 40 + Style.spacingXS : (parent.height - height) / 2
             spacing: Style.spacingXS
             LineText { visible: root.sortOptions.length > 0 && !Ui.compact; anchors.verticalCenter: parent.verticalCenter; text: "SORT BY"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant }
-            DButton {
+            LoomButton {
                 id: sortBtn
                 visible: root.sortOptions.length > 0
                 variant: "text"
@@ -61,8 +61,8 @@ Column {
                     onTriggered: a => root.sortChosen(a)
                 }
             }
-            DIconButton { visible: root.sortOptions.length > 0; buttonSize: Style.buttonHeightXS; icon: root.flipped ? "arrow_upward" : "arrow_downward"; tooltip: root.flipped ? "Ascending" : "Descending"; onClicked: root.flip() }
-            DButton { visible: root.showMore && root.maxRows > 0 && root.rows.length > root.shown.length; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "More"; onClicked: root.more() }
+            LoomIconButton { visible: root.sortOptions.length > 0; buttonSize: Style.buttonHeightXS; iconName: root.flipped ? "arrow_upward" : "arrow_downward"; tooltipText: root.flipped ? "Ascending" : "Descending"; onClicked: root.flip() }
+            LoomButton { visible: root.showMore && root.maxRows > 0 && root.rows.length > root.shown.length; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "More"; onClicked: root.more() }
         }
     }
     Flow {

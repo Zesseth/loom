@@ -22,6 +22,6 @@ Popup {
     contentItem: Item {
         CoverArt { anchors.fill: parent; radius: Style.cornerRadiusL; imageKey: root.imageKey; requestSize: 1200 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.close() }
-        DIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM; icon: "close"; variant: "tonal"; tooltip: "Close"; onClicked: root.close() }
+        LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM; iconName: "close"; variant: "tonal"; tooltipText: "Close"; onClicked: root.close() }
     }
 }

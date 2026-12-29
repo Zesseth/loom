@@ -182,38 +182,38 @@ Rectangle {
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
         }
-        DIconButton {
+        LoomIconButton {
             id: moreButton
             visible: root.answered && !!root.bar.more
             anchors.verticalCenter: parent.verticalCenter
-            icon: "more_horiz"; tooltip: "More"
+            iconName: "more_horiz"; tooltipText: "More"
             iconColor: Theme.onSecondaryContainer
             onClicked: root.more()
         }
-        DButton {
+        LoomButton {
+            Accessible.name: root.bar.edit ? root.bar.edit.label : ""
             visible: !!root.bar.edit
             anchors.verticalCenter: parent.verticalCenter
             variant: "text"; buttonHeight: Style.buttonHeightS
-            iconName: "edit"; text: root.bar.edit ? root.bar.edit.label : ""
-            showLabel: !root.compact
-            tooltip: root.bar.edit ? root.bar.edit.label : ""
+            iconName: "edit"; text: !root.compact ? (root.bar.edit ? root.bar.edit.label : "") : ""
+            tooltipText: root.bar.edit ? root.bar.edit.label : ""
             onClicked: root.editRequested()
         }
-        DButton {
+        LoomButton {
             visible: !!root.bar.merge
             anchors.verticalCenter: parent.verticalCenter
             variant: "text"; buttonHeight: Style.buttonHeightS
             iconName: "merge"; text: root.bar.merge ? root.bar.merge.label : ""
             onClicked: root.merge()
         }
-        DButton {
+        LoomButton {
             visible: !!root.bar.remove
             anchors.verticalCenter: parent.verticalCenter
             variant: "text"; buttonHeight: Style.buttonHeightS
             iconName: "playlist_remove"; text: root.bar.remove ? root.bar.remove.label : ""
             onClicked: removeDlg.open()
         }
-        DButton {
+        LoomButton {
             visible: !!root.del
             anchors.verticalCenter: parent.verticalCenter
             variant: "text"; buttonHeight: Style.buttonHeightS
@@ -221,9 +221,9 @@ Rectangle {
             enabled: !!root.del && root.del.enabled !== false
             onClicked: deleteDlg.open()
         }
-        DIconButton {
+        LoomIconButton {
             anchors.verticalCenter: parent.verticalCenter
-            icon: "close"; tooltip: "Close"
+            iconName: "close"; tooltipText: "Close"
             iconColor: Theme.onSecondaryContainer
             onClicked: { if (root.sel) root.sel.close(); root.closed(); }
         }

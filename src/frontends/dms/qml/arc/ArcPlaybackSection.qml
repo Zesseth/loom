@@ -76,7 +76,7 @@ Column {
     SettingRow {
         last: true
         title: "Remove all downloads"
-        trailing: DButton {
+        trailing: LoomButton {
             buttonHeight: Style.buttonHeightXS; variant: "outlined"; iconName: "delete"; text: "Remove"
             enabled: (ArcApi.counts.completed || 0) + (ArcApi.counts.queued || 0) + (ArcApi.counts.failed || 0) > 0
             onClicked: removeAll.open()

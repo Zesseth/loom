@@ -413,15 +413,15 @@ Item {
     }
 
     // Roon's jump_to_current_time: back to the sung line after she scrolled away.
-    DIconButton {
+    LoomIconButton {
         visible: root.synced && !root.following
         z: 2
         anchors.right: parent.right
         anchors.bottom: scroller.bottom
         anchors.margins: Style.spacingS
         variant: "tonal"
-        icon: "vertical_align_center"
-        tooltip: "Jump to current time"
+        iconName: "vertical_align_center"
+        tooltipText: "Jump to current time"
         onClicked: root.resume()
     }
     LineText {

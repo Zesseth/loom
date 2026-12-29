@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -69,13 +70,13 @@ Column {
                             elide: Text.ElideNone
                         }
                     }
-                    DIconButton {
+                    LoomIconButton {
                         id: exp
                         visible: slot.modelData.expander
                         anchors.right: parent.right
                         y: Style.spacingS
-                        icon: slot.modelData.open ? "expand_less" : "expand_more"
-                        tooltip: slot.modelData.open ? "Collapse" : "Expand"
+                        iconName: slot.modelData.open ? "expand_less" : "expand_more"
+                        tooltipText: slot.modelData.open ? "Collapse" : "Expand"
                         onClicked: root.toggleSection(slot.modelData.section)
                     }
                     MouseArea { visible: slot.modelData.expander; anchors.fill: secCol; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection(slot.modelData.section) }

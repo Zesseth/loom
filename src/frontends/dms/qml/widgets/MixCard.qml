@@ -50,12 +50,12 @@ Item {
             opacity: hover.hovered ? Style.stateLayerHover : 0
             Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
         }
-        DIconButton {
+        LoomIconButton {
             anchors.centerIn: parent
             variant: "filled"
-            icon: "play_arrow"
+            iconName: "play_arrow"
             iconFilled: true
-            tooltip: "Play " + root.title
+            tooltipText: "Play " + root.title
             onClicked: root.playClicked()
         }
     }

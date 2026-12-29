@@ -73,7 +73,7 @@ Item {
             visible: root.compact && !root.closeMode
             width: visible ? 40 : 0; height: 40
             anchors.verticalCenter: parent.verticalCenter
-            DIconButton { anchors.centerIn: parent; icon: "menu"; tooltip: "Navigation"; onClicked: root.openDrawer() }
+            LoomIconButton { anchors.centerIn: parent; iconName: "menu"; tooltipText: "Navigation"; onClicked: root.openDrawer() }
             Rectangle {
                 visible: (Roon.alerts.count || 0) > 0 || root.working || root.unreadMessages
                 x: parent.width - 12; y: 6
@@ -81,23 +81,23 @@ Item {
                 color: Theme.error
             }
         }
-        DIconButton {
-            icon: root.closeMode ? "close" : "arrow_back"
+        LoomIconButton {
+            iconName: root.closeMode ? "close" : "arrow_back"
             variant: "tonal"
             enabled: root.closeMode || root.canBack
-            tooltip: root.closeMode ? "Close\tCtrl+S" : "Back\tCtrl+Left"
+            tooltipText: root.closeMode ? "Close (Ctrl+S)" : "Back (Ctrl+Left)"
             onClicked: root.closeMode ? root.close() : root.back()
         }
-        DIconButton {
+        LoomIconButton {
             visible: !root.closeMode && !root.compact && !root.bottomBarShown
-            icon: "arrow_forward"
+            iconName: "arrow_forward"
             variant: "tonal"
             enabled: root.canForward
-            tooltip: "Forward\tCtrl+Right"
+            tooltipText: "Forward (Ctrl+Right)"
             onClicked: root.forward()
         }
         // Roon shows Refresh on streaming service pages only.
-        DIconButton { visible: root.showRefresh && !root.closeMode; icon: "refresh"; variant: "tonal"; tooltip: "Refresh\tCtrl+R"; onClicked: root.refresh() }
+        LoomIconButton { visible: root.showRefresh && !root.closeMode; iconName: "refresh"; variant: "tonal"; tooltipText: "Refresh (Ctrl+R)"; onClicked: root.refresh() }
     }
     Row {
         anchors.right: parent.right
@@ -106,18 +106,18 @@ Item {
         spacing: Style.spacingXS
         visible: !root.closeMode
         // Roon's share button on album and artist pages (opens the share dialog).
-        DIconButton {
+        LoomIconButton {
             visible: !!root.shareTarget && Roon.shareSupport.linkSharing !== false
             anchors.verticalCenter: parent.verticalCenter
-            icon: "share"
-            tooltip: "Share"
+            iconName: "share"
+            tooltipText: "Share"
             onClicked: root.share()
         }
-        DIconButton {
+        LoomIconButton {
             visible: root.yearOnRecord && !root.compact
             anchors.verticalCenter: parent.verticalCenter
-            icon: "featured_seasonal_and_gifts"
-            tooltip: "Your Year On Record"
+            iconName: "featured_seasonal_and_gifts"
+            tooltipText: "Your Year On Record"
             onClicked: root.openYearOnRecord()
         }
         // Roon's notifications bell (topbar.notifications): Core messages, a dot while one is unread.
@@ -127,7 +127,7 @@ Item {
             width: visible ? Style.buttonHeightS : 0
             height: Style.buttonHeightS
             anchors.verticalCenter: parent.verticalCenter
-            DIconButton { anchors.centerIn: parent; icon: "notifications"; tooltip: "Notifications"; onClicked: notifications.opened ? notifications.close() : notifications.open() }
+            LoomIconButton { anchors.centerIn: parent; iconName: "notifications"; tooltipText: "Notifications"; onClicked: notifications.opened ? notifications.close() : notifications.open() }
             Rectangle { visible: root.unreadMessages; x: parent.width - 12; y: 6; width: 8; height: 8; radius: 4; color: Theme.error }
             NotificationsPopup { id: notifications; anchorItem: bell }
         }
@@ -140,12 +140,12 @@ Item {
             height: Style.buttonHeightS
             anchors.verticalCenter: parent.verticalCenter
             readonly property int attention: Roon.alerts.count || 0
-            DIconButton {
+            LoomIconButton {
                 anchors.centerIn: parent
-                icon: alertButton.attention > 0 ? "warning" : root.working ? "" : root.completed ? "task_alt" : "sync"
+                iconName: alertButton.attention > 0 ? "warning" : root.working ? "" : root.completed ? "task_alt" : "sync"
                 iconFilled: alertButton.attention > 0
                 iconColor: alertButton.attention > 0 ? Theme.error : root.completed && !root.working ? Theme.primary : Theme.onSurfaceVariant
-                tooltip: alertButton.attention > 0 ? "Alerts" : root.working ? "Background work" : root.completed ? "Completed" : "Background work"
+                tooltipText: alertButton.attention > 0 ? "Alerts" : root.working ? "Background work" : root.completed ? "Completed" : "Background work"
                 onClicked: root.openAlerts()
                 BusyIndicator {
                     visible: alertButton.attention === 0 && root.working
@@ -166,12 +166,12 @@ Item {
             }
         }
         // Roon's ⋯: About, Keyboard shortcuts, Enter / Exit full screen.
-        DIconButton {
+        LoomIconButton {
             id: moreButton
             anchors.verticalCenter: parent.verticalCenter
             visible: !root.bottomBarShown
-            icon: "more_horiz"
-            tooltip: "More"
+            iconName: "more_horiz"
+            tooltipText: "More"
             onClicked: moreMenu.opened ? moreMenu.close() : moreMenu.open()
             DMenu {
                 id: moreMenu
@@ -192,12 +192,12 @@ Item {
             }
         }
         // Roon's bookmarks: Add bookmark…, the saved ones (open that page), Manage bookmarks.
-        DIconButton {
+        LoomIconButton {
             id: bookmarkButton
             anchors.verticalCenter: parent.verticalCenter
             visible: !root.bottomBarShown && Roon.features.bookmarks
-            icon: "bookmark"
-            tooltip: "Bookmarks\tCtrl+B"
+            iconName: "bookmark"
+            tooltipText: "Bookmarks (Ctrl+B)"
             onClicked: bookmarkMenu.opened ? bookmarkMenu.close() : bookmarkMenu.open()
             DMenu {
                 id: bookmarkMenu
@@ -215,14 +215,14 @@ Item {
             }
         }
         // The profile: the profile's picture in an icon button's box, on the row's centre line like the buttons beside it.
-        DIconButton {
+        LoomIconButton {
             id: avatar
             visible: !root.bottomBarShown
             anchors.verticalCenter: parent.verticalCenter
             readonly property var me: (Roon.profiles || []).find(p => p.id === Roon.profileId) || null
-            icon: "account_circle"
+            placeholderIcon: "account_circle"
             imageKey: me ? me.image || "" : ""
-            tooltip: me ? me.name : "Profile"
+            tooltipText: me ? me.name : "Profile"
             onClicked: profileMenu.opened ? profileMenu.close() : profileMenu.open()
             ProfileMenu {
                 id: profileMenu

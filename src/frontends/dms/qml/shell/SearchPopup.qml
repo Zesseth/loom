@@ -81,10 +81,10 @@ Popup {
             onAccepted: { if (list.currentIndex >= 0) root.pick(root.rows[list.currentIndex]); else root.submit(); }
             Keys.onDownPressed: root.moveBy(1)
             Keys.onUpPressed: root.moveBy(-1)
-            DIconButton {
+            LoomIconButton {
                 visible: field.text !== ""
                 anchors.right: parent.right; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter
-                icon: "close"; tooltip: "Clear"
+                iconName: "close"; tooltipText: "Clear"
                 onClicked: { field.text = ""; list.currentIndex = -1; Roon.muse("searchSuggestClear"); field.focusAndSelect(); }
             }
         }

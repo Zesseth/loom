@@ -25,7 +25,7 @@ DDialog {
     }
     Row {
         spacing: Style.spacingM
-        DButton {
+        LoomButton {
             id: periodBtn
             variant: "tonal"
             buttonHeight: Style.buttonHeightXS
@@ -98,5 +98,5 @@ DDialog {
             }
         }
     }
-    buttons: [ DButton { variant: "text"; text: "Done"; onClicked: root.close() } ]
+    buttons: [ LoomButton { variant: "text"; text: "Done"; onClicked: root.close() } ]
 }

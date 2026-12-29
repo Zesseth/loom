@@ -234,7 +234,7 @@ Popup {
             id: buttons
             width: parent.width
             height: closeBtn.implicitHeight + Style.spacingL * 2
-            DButton {
+            LoomButton {
                 id: closeBtn
                 anchors.right: parent.right
                 anchors.rightMargin: Style.spacingXL

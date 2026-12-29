@@ -33,5 +33,5 @@ DDialog {
             }
         }
     }
-    buttons: [ DButton { variant: "filled"; text: "Done"; onClicked: root.close() } ]
+    buttons: [ LoomButton { variant: "filled"; text: "Done"; onClicked: root.close() } ]
 }

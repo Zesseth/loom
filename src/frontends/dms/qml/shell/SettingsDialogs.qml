@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -176,7 +177,7 @@ Item {
                     }
                 }
                 }
-                DButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: albumDisplayDialog.close() }
+                LoomButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: albumDisplayDialog.close() }
             }
         }
     }
@@ -273,8 +274,8 @@ Item {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: Style.spacingXS
-                            DIconButton { visible: !!lr.modelData.enabled; icon: "arrow_upward"; enabled: lr.index > 0; tooltip: "Move up"; onClicked: lr.move(-1) }
-                            DIconButton { visible: !!lr.modelData.enabled; icon: "arrow_downward"; enabled: lr.index < lr.onCount - 1; tooltip: "Move down"; onClicked: lr.move(1) }
+                            LoomIconButton { visible: !!lr.modelData.enabled; iconName: "arrow_upward"; enabled: lr.index > 0; tooltipText: "Move up"; onClicked: lr.move(-1) }
+                            LoomIconButton { visible: !!lr.modelData.enabled; iconName: "arrow_downward"; enabled: lr.index < lr.onCount - 1; tooltipText: "Move down"; onClicked: lr.move(1) }
                             DToggle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 enabled: !lr.locked
@@ -285,7 +286,7 @@ Item {
                         }
                     }
                 }
-                DButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: languagesDialog.close() }
+                LoomButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: languagesDialog.close() }
             }
         }
     }
@@ -394,8 +395,8 @@ Item {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: Style.spacingXS
-                            DIconButton { visible: !!er.modelData.enabled; icon: "arrow_upward"; enabled: er.index > 0; tooltip: "Move up"; onClicked: er.move(-1) }
-                            DIconButton { visible: !!er.modelData.enabled; icon: "arrow_downward"; enabled: er.index < er.onCount - 1; tooltip: "Move down"; onClicked: er.move(1) }
+                            LoomIconButton { visible: !!er.modelData.enabled; iconName: "arrow_upward"; enabled: er.index > 0; tooltipText: "Move up"; onClicked: er.move(-1) }
+                            LoomIconButton { visible: !!er.modelData.enabled; iconName: "arrow_downward"; enabled: er.index < er.onCount - 1; tooltipText: "Move down"; onClicked: er.move(1) }
                             DToggle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 checked: !!er.modelData.enabled
@@ -404,7 +405,7 @@ Item {
                         }
                     }
                 }
-                DButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: editorialDialog.close() }
+                LoomButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: editorialDialog.close() }
             }
         }
     }
@@ -541,7 +542,7 @@ Item {
                         }
                     }
                 }
-                DButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: listenLaterDialog.close() }
+                LoomButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: listenLaterDialog.close() }
             }
         }
     }
@@ -619,7 +620,7 @@ Item {
                                     }
                                     ClipboardHelper { id: authClip }
                                 }
-                                DButton {
+                                LoomButton {
                                     id: revokeBtn
                                     anchors.right: parent.right
                                     anchors.verticalCenter: parent.verticalCenter
@@ -640,7 +641,7 @@ Item {
                         }
                     }
                 }
-                DButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: authorizationsDialog.close() }
+                LoomButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: authorizationsDialog.close() }
             }
         }
     }
@@ -693,7 +694,7 @@ Item {
                 Item {
                     width: parent.width
                     height: Style.buttonHeightS
-                    DButton {
+                    LoomButton {
                         visible: Roon.manualCoreHost !== ""
                         variant: "text"
                         text: "Clear"
@@ -704,8 +705,8 @@ Item {
                     Row {
                         anchors.right: parent.right
                         spacing: Style.spacingS
-                        DButton { variant: "text"; text: "Cancel"; onClicked: manualCoreDialog.close() }
-                        DButton { variant: "filled"; text: "Scan"; onClicked: manualCoreDialog.submit() }
+                        LoomButton { variant: "text"; text: "Cancel"; onClicked: manualCoreDialog.close() }
+                        LoomButton { variant: "filled"; text: "Scan"; onClicked: manualCoreDialog.submit() }
                     }
                 }
             }
@@ -747,8 +748,8 @@ Item {
                 }
                 Row {
                     anchors.right: parent.right; spacing: Style.spacingS
-                    DButton { variant: "text"; text: "Cancel"; onClicked: raatNameDialog.close() }
-                    DButton { variant: "filled"; text: "Save"; onClicked: raatNameDialog.submit() }
+                    LoomButton { variant: "text"; text: "Cancel"; onClicked: raatNameDialog.close() }
+                    LoomButton { variant: "filled"; text: "Save"; onClicked: raatNameDialog.submit() }
                 }
             }
         }
@@ -812,7 +813,7 @@ Item {
                 }
                 Item {
                     width: parent.width; height: Style.buttonHeightS
-                    DButton {
+                    LoomButton {
                         visible: !!(Roon.raatEndpoint && Roon.raatEndpoint.raatflectorServer)
                         variant: "text"; text: "Disable"
                         anchors.left: parent.left; anchors.leftMargin: -Style.spacingL
@@ -820,8 +821,8 @@ Item {
                     }
                     Row {
                         anchors.right: parent.right; spacing: Style.spacingS
-                        DButton { variant: "text"; text: "Cancel"; onClicked: raatflectorDialog.close() }
-                        DButton { variant: "filled"; text: "Save"; onClicked: raatflectorDialog.submit() }
+                        LoomButton { variant: "text"; text: "Cancel"; onClicked: raatflectorDialog.close() }
+                        LoomButton { variant: "filled"; text: "Save"; onClicked: raatflectorDialog.submit() }
                     }
                 }
             }
@@ -861,8 +862,8 @@ Item {
                 }
                 Row {
                     anchors.right: parent.right; spacing: Style.spacingS
-                    DButton { variant: "text"; text: "Cancel"; onClicked: renameZoneDialog.close() }
-                    DButton { variant: "filled"; text: "Save"; enabled: renameZoneInput.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: renameZoneDialog.submit() }
+                    LoomButton { variant: "text"; text: "Cancel"; onClicked: renameZoneDialog.close() }
+                    LoomButton { variant: "filled"; text: "Save"; enabled: renameZoneInput.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: renameZoneDialog.submit() }
                 }
             }
         }

@@ -195,7 +195,7 @@ Column {
             font.pixelSize: Style.fontSizeXLarge
             font.weight: Style.fontWeightMedium
         }
-        DButton {
+        LoomButton {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             visible: root.more && !!root.model && root.model.total > 0

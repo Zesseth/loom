@@ -324,12 +324,12 @@ Item {
                 color: Theme.onSurfaceVariant
                 font.features: { "tnum": 1 }
             }
-            DIconButton {
+            LoomIconButton {
                 id: more
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                icon: "more_horiz"
-                tooltip: "More"
+                iconName: "more_horiz"
+                tooltipText: "More"
                 onClicked: root.trackMenu(row.model.oid, more)
             }
         }

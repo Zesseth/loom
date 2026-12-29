@@ -3,7 +3,7 @@ import Loom
 import qs.DCommon.Common
 
 // Loom ARC's Download on an album's or playlist's header: starts it, shows how far it is, and takes a finished one off again.
-DIconButton {
+LoomIconButton {
     id: root
     property string type
     property string itemId
@@ -13,9 +13,9 @@ DIconButton {
     readonly property bool working: status === "inProgress"
     readonly property int percent: Math.round((row && row.progress || 0) * 100)
     visible: Roon.arcMode && (downloadable || row !== null)
-    icon: working ? "" : status === "" ? "download" : status === "completed" ? "download_done" : status === "failed" ? "error" : "hourglass_top"
+    iconName: working ? "" : status === "" ? "download" : status === "completed" ? "download_done" : status === "failed" ? "error" : "hourglass_top"
     variant: status === "completed" ? "filled" : "tonal"
-    tooltip: status === "" ? "Download" : status === "completed" ? "Remove from downloads" : status === "failed" ? "Download failed, try again"
+    tooltipText: status === "" ? "Download" : status === "completed" ? "Remove from downloads" : status === "failed" ? "Download failed, try again"
            : (working ? "Downloading, " + percent + " %" : "Waiting to download") + ". Click to cancel"
     onClicked: {
         if (status === "" || status === "failed")

@@ -34,7 +34,7 @@ DDialog {
         text: "You can also drop files or folders on this window to copy them into your library."
     }
     buttons: [
-        DButton { variant: "text"; text: "Setup wizard"; onClicked: { root.close(); root.openWizard(); } },
-        DButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
+        LoomButton { variant: "text"; text: "Setup wizard"; onClicked: { root.close(); root.openWizard(); } },
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
     ]
 }

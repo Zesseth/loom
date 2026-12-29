@@ -39,7 +39,7 @@ Column {
                 LineText { width: parent.width; text: row.modelData.name; font.pixelSize: Style.fontSizeLarge }
                 LineText { width: parent.width; text: (row.modelData.items || []).map(h => root.label(h)).join(", "); color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             }
-            DButton { id: custBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; text: "Customize"; buttonHeight: Style.buttonHeightXS; onClicked: root.open(row.modelData.id) }
+            LoomButton { id: custBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; text: "Customize"; buttonHeight: Style.buttonHeightXS; onClicked: root.open(row.modelData.id) }
         }
     }
 
@@ -113,8 +113,8 @@ Column {
             }
         }
         buttons: [
-            DButton { variant: "text"; text: "Reset to default"; onClicked: root.save(custom.catId, null) },
-            DButton { variant: "filled"; text: "Done"; onClicked: custom.close() }
+            LoomButton { variant: "text"; text: "Reset to default"; onClicked: root.save(custom.catId, null) },
+            LoomButton { variant: "filled"; text: "Done"; onClicked: custom.close() }
         ]
     }
 }

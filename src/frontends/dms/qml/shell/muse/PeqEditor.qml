@@ -55,7 +55,7 @@ Column {
             font.weight: Style.fontWeightMedium
             color: Theme.primary
         }
-        DButton {
+        LoomButton {
             id: addBtn
             variant: "tonal"
             iconName: "add"
@@ -148,10 +148,10 @@ Column {
                             checked: !!card.f.enabled
                             onToggled: on => Roon.muse("dspSet", { oid: card.f.oid, prop: "IsEnabled", value: on })
                         }
-                        DIconButton {
+                        LoomIconButton {
                             id: more
-                            icon: "more_vert"
-                            tooltip: "More"
+                            iconName: "more_vert"
+                            tooltipText: "More"
                             anchors.verticalCenter: parent.verticalCenter
                             onClicked: rowMenu.open()
                             DMenu {
@@ -339,9 +339,9 @@ Column {
                                     onToggled: on => Roon.muse("dspSet", { oid: rule.modelData.oid, prop: "InvertPhase", value: on })
                                 }
                             }
-                            DIconButton {
-                                icon: "more_vert"
-                                tooltip: "More"
+                            LoomIconButton {
+                                iconName: "more_vert"
+                                tooltipText: "More"
                                 onClicked: ruleMenu.open()
                                 DMenu {
                                     id: ruleMenu
@@ -353,7 +353,7 @@ Column {
                             }
                         }
                     }
-                    DButton {
+                    LoomButton {
                         variant: "tonal"
                         iconName: "add"
                         text: "Add mixing rule"
@@ -383,8 +383,8 @@ Column {
         LineText { text: "Gain (dB)"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         NumberField { from: -60; to: 24; step: 0.5; decimals: 1; value: ruleDialog.gain; onCommit: v => ruleDialog.gain = v }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: ruleDialog.close() },
-            DButton {
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: ruleDialog.close() },
+            LoomButton {
                 variant: "filled"
                 text: "Add"
                 enabled: ruleDialog.chans.length > 0

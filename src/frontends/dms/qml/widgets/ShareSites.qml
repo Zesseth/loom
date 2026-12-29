@@ -10,15 +10,23 @@ Repeater {
     property string variant: "tonal"
     signal share(string site)
     model: Ui.shareSites
-    delegate: DButton {
+    delegate: LoomButton {
         required property var modelData
         width: root.buttonWidth > 0 ? root.buttonWidth : implicitWidth
         buttonHeight: root.buttonHeight
         variant: root.variant
         enabled: root.enabled
-        iconSource: "qrc:/loom/icons/loom-" + modelData.id + "-symbolic.svg"
+        iconName: "share"   // holds the place of the glyph below
+        iconColor: "transparent"
         text: modelData.name
-        accessibleName: "Share on " + modelData.name
+        Accessible.name: "Share on " + modelData.name
         onClicked: root.share(modelData.id)
+        SymbolicIcon {
+            x: (parent.width - parent.implicitWidth) / 2 + parent.horizontalPadding
+            anchors.verticalCenter: parent.verticalCenter
+            source: "qrc:/loom/icons/loom-" + modelData.id + "-symbolic.svg"
+            size: parent.iconSize
+            color: parent.contentColor
+        }
     }
 }

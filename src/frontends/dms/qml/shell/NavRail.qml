@@ -90,13 +90,13 @@ Item {
         Item {
             width: parent.width
             height: 48
-            DIconButton {
+            LoomIconButton {
                 id: menuButton
                 // Expanded: centred on the item icons' column (x 40), like the FAB's icon.
                 x: root.expanded ? Style.spacingM + 16 + Style.iconSize / 2 - width / 2 : (parent.width - width) / 2
                 anchors.verticalCenter: parent.verticalCenter
-                icon: root.expanded ? "menu_open" : "menu"
-                tooltip: "Navigation\tCtrl+\\"
+                iconName: root.expanded ? "menu_open" : "menu"
+                tooltipText: "Navigation (Ctrl+\\)"
                 onClicked: root.toggle()
             }
             LineText {
@@ -139,7 +139,7 @@ Item {
                 }
             }
             StateLayer { id: fabMouse; stateColor: Theme.onPrimaryContainer; anchors.fill: parent; onClicked: root.search() }
-            Loader { active: fabMouse.containsMouse && !fabMouse.pressed; sourceComponent: Item { DTooltip { target: fab; text: "Search\tCtrl+F" } } }
+            Loader { active: fabMouse.containsMouse && !fabMouse.pressed; sourceComponent: Item { DTooltip { target: fab; text: "Search (Ctrl+F)" } } }
         }
     }
 
@@ -242,16 +242,16 @@ Item {
                     Row {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        DIconButton {
+                        LoomIconButton {
                             id: plAdd
-                            icon: "add"; iconSize: Style.iconSizeMedium; buttonSize: 32
-                            tooltip: "New"
+                            iconName: "add"; iconSize: Style.iconSizeMedium; buttonSize: 32
+                            tooltipText: "New"
                             onClicked: root.openMenu(plAddMenu, plAdd)
                         }
-                        DIconButton {
+                        LoomIconButton {
                             id: plMoreButton
-                            icon: "more_horiz"; iconSize: Style.iconSizeMedium; buttonSize: 32
-                            tooltip: "Sort"
+                            iconName: "more_horiz"; iconSize: Style.iconSizeMedium; buttonSize: 32
+                            tooltipText: "Sort"
                             onClicked: root.openMenu(plSortMenu, plMoreButton)
                         }
                     }
@@ -297,27 +297,27 @@ Item {
         Row {
             anchors.centerIn: parent
             spacing: 0
-            DIconButton { icon: "arrow_forward"; tooltip: "Forward"; buttonSize: 36; iconSize: Style.iconSizeMedium; enabled: root.canForward; onClicked: root.forward() }
-            DIconButton {
+            LoomIconButton { iconName: "arrow_forward"; tooltipText: "Forward"; buttonSize: 36; iconSize: Style.iconSizeMedium; enabled: root.canForward; onClicked: root.forward() }
+            LoomIconButton {
                 visible: (Roon.alerts.total || 0) > 0 || root.working
-                icon: (Roon.alerts.count || 0) > 0 ? "warning" : "sync"
+                iconName: (Roon.alerts.count || 0) > 0 ? "warning" : "sync"
                 iconColor: (Roon.alerts.count || 0) > 0 ? Theme.error : Theme.onSurfaceVariant
-                tooltip: (Roon.alerts.count || 0) > 0 ? "Alerts" : "Background work"
+                tooltipText: (Roon.alerts.count || 0) > 0 ? "Alerts" : "Background work"
                 buttonSize: 36; iconSize: Style.iconSizeMedium
                 onClicked: root.openAlerts()
             }
-            DIconButton { visible: !!Roon.coreMessages.hasMessages; icon: "notifications"; tooltip: "Notifications"; buttonSize: 36; iconSize: Style.iconSizeMedium; onClicked: root.openNotifications() }
-            DIconButton { id: bbBookmarks; visible: Roon.features.bookmarks; icon: "bookmark"; tooltip: "Bookmarks"; buttonSize: 36; iconSize: Style.iconSizeMedium; onClicked: root.showMenu("bookmarks", bbBookmarks) }
-            DIconButton { icon: "settings"; tooltip: "Settings"; buttonSize: 36; iconSize: Style.iconSizeMedium; onClicked: root.openSettings() }
+            LoomIconButton { visible: !!Roon.coreMessages.hasMessages; iconName: "notifications"; tooltipText: "Notifications"; buttonSize: 36; iconSize: Style.iconSizeMedium; onClicked: root.openNotifications() }
+            LoomIconButton { id: bbBookmarks; visible: Roon.features.bookmarks; iconName: "bookmark"; tooltipText: "Bookmarks"; buttonSize: 36; iconSize: Style.iconSizeMedium; onClicked: root.showMenu("bookmarks", bbBookmarks) }
+            LoomIconButton { iconName: "settings"; tooltipText: "Settings"; buttonSize: 36; iconSize: Style.iconSizeMedium; onClicked: root.openSettings() }
             // The profile's picture (Roon's sidebar avatar), in the same box as the buttons beside it.
-            DIconButton {
+            LoomIconButton {
                 id: bbProfile
                 readonly property var me: (Roon.profiles || []).find(p => p.id === Roon.profileId) || null
-                icon: "account_circle"; imageKey: me ? me.image || "" : ""; tooltip: me ? me.name : "Profile"
+                placeholderIcon: "account_circle"; imageKey: me ? me.image || "" : ""; tooltipText: me ? me.name : "Profile"
                 buttonSize: 36; iconSize: Style.iconSizeMedium
                 onClicked: root.showMenu("profile", bbProfile)
             }
-            DIconButton { id: bbMore; icon: "more_horiz"; tooltip: "More"; buttonSize: 36; iconSize: Style.iconSizeMedium; onClicked: root.showMenu("more", bbMore) }
+            LoomIconButton { id: bbMore; iconName: "more_horiz"; tooltipText: "More"; buttonSize: 36; iconSize: Style.iconSizeMedium; onClicked: root.showMenu("more", bbMore) }
         }
     }
     property bool fullScreen: false

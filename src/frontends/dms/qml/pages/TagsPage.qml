@@ -76,7 +76,7 @@ Item {
             Item {
                 width: parent.width
                 height: Ui.compact ? Style.buttonHeightXS * 2 + Style.spacingS : Style.buttonHeightXS
-                DButton {
+                LoomButton {
                     id: scopeButton
                     Component.onCompleted: root.scopeAnchor = scopeButton
                     anchors.verticalCenter: Ui.compact ? undefined : parent.verticalCenter
@@ -122,7 +122,7 @@ Item {
                         }
                         Timer { id: filterDelay; interval: 300; onTriggered: Roon.setTagsView({ filter: filterInput.text }) }
                     }
-                    DButton {
+                    LoomButton {
                         id: sortButton
                         Component.onCompleted: root.sortAnchor = sortButton
                         variant: "tonal"
@@ -132,14 +132,14 @@ Item {
                         buttonHeight: Style.buttonHeightXS
                         onClicked: root.openSortMenu()
                     }
-                    DButton {
+                    LoomButton {
                         variant: root.selecting ? "filled" : "tonal"
                         text: "Select"
                         iconName: "checklist"
                         buttonHeight: Style.buttonHeightXS
                         onClicked: tagSel.toggleMode()
                     }
-                    DButton {
+                    LoomButton {
                         variant: root.filtering ? "filled" : "tonal"
                         text: "Filter"
                         iconName: "search"

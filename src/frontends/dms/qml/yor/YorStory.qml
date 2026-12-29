@@ -143,7 +143,7 @@ Popup {
                 }
             }
             YorMusic { id: music; c: root.c; narrow: root.tall; anchors.right: exit_.left; anchors.rightMargin: Style.spacingXS; anchors.verticalCenter: parent.verticalCenter }
-            DIconButton { id: exit_; focusColor: root.c.accent; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; icon: "close"; iconColor: root.c.fg; tooltip: "Close\tEsc"; onClicked: root.close() }
+            LoomIconButton { id: exit_; focusRingColor: root.c.accent; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; iconName: "close"; iconColor: root.c.fg; tooltipText: "Close\tEsc"; onClicked: root.close() }
         }
 
         // --- the page ---
@@ -216,7 +216,7 @@ Popup {
             }
             YorText { k: pg; width: parent.width; horizontalAlignment: Text.AlignHCenter; px: root.tall ? 34 : 48; display: true; tint: root.c.fg; value: root.status === "loading" || root.status === "" ? "Getting your Year On Record…" : root.data_.title || "" }
             YorText { k: pg; width: parent.width; horizontalAlignment: Text.AlignHCenter; px: root.tall ? 16 : 20; tint: root.c.soft; value: root.data_.text || "" }
-            DButton { anchors.horizontalCenter: parent.horizontalCenter; visible: !!root.data_.canRetry; variant: "filled"; buttonHeight: Style.buttonHeightM; iconName: "refresh"; text: "Try again"; onClicked: Roon.muse("yearOnRecordOpen") }
+            LoomButton { anchors.horizontalCenter: parent.horizontalCenter; visible: !!root.data_.canRetry; variant: "filled"; buttonHeight: Style.buttonHeightM; iconName: "refresh"; text: "Try again"; onClicked: Roon.muse("yearOnRecordOpen") }
         }
 
         // --- the way on ---
@@ -229,15 +229,15 @@ Popup {
             anchors.rightMargin: anchors.leftMargin
             height: root.ok ? 88 : 0
             visible: root.ok
-            DButton { anchors.verticalCenter: parent.verticalCenter; visible: root.index > 0; variant: "text"; buttonHeight: Style.buttonHeightM; iconName: "arrow_back"; text: "Back"; ink: root.c.fg; onClicked: root.step(-1) }
-            DButton {
+            LoomButton { anchors.verticalCenter: parent.verticalCenter; visible: root.index > 0; variant: "text"; buttonHeight: Style.buttonHeightM; iconName: "arrow_back"; text: "Back"; textColor: root.c.fg; onClicked: root.step(-1) }
+            LoomButton {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 buttonHeight: Style.buttonHeightM
                 iconName: root.last ? "check" : "arrow_forward"
                 iconTrailing: !root.last
-                fill: root.c.accent
-                ink: root.c.onAccent
+                backgroundColor: root.c.accent
+                textColor: root.c.onAccent
                 text: root.last ? "Done" : root.index === 0 ? "See your year" : "Continue"
                 onClicked: root.last ? root.close() : root.step(1)
             }

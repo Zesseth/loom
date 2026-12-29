@@ -89,5 +89,5 @@ DDialog {
             }
         }
     }
-    buttons: [ DButton { variant: "text"; text: "Close"; onClicked: root.close() } ]
+    buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: root.close() } ]
 }

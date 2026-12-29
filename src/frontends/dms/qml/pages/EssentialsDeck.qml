@@ -57,9 +57,9 @@ Popup {
         Row {
             width: parent.width
             LineText { width: parent.width - 40 * 3; text: "Essentials"; font.pixelSize: Style.fontSizeXLarge; anchors.verticalCenter: parent.verticalCenter }
-            DIconButton { icon: "chevron_left"; tooltip: "Previous"; enabled: root.focusIndex > 0; onClicked: root.step(-1) }
-            DIconButton { icon: "chevron_right"; tooltip: "Next"; enabled: root.focusIndex < root.cards.length - 1; onClicked: root.step(1) }
-            DIconButton { icon: "close"; tooltip: "Close"; onClicked: root.close() }
+            LoomIconButton { iconName: "chevron_left"; tooltipText: "Previous"; enabled: root.focusIndex > 0; onClicked: root.step(-1) }
+            LoomIconButton { iconName: "chevron_right"; tooltipText: "Next"; enabled: root.focusIndex < root.cards.length - 1; onClicked: root.step(1) }
+            LoomIconButton { iconName: "close"; tooltipText: "Close"; onClicked: root.close() }
         }
         Item {
             width: parent.width
@@ -85,7 +85,7 @@ Popup {
                     spacing: Style.spacingS
                     LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Your device is muted"; color: "white"; font.pixelSize: Style.fontSizeLarge }
                     LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Unmute your device to play Essentials"; color: "white" }
-                    DButton { anchors.horizontalCenter: parent.horizontalCenter; variant: "tonal"; text: "Close"; onClicked: root.mutedNoticeClosed = true }
+                    LoomButton { anchors.horizontalCenter: parent.horizontalCenter; variant: "tonal"; text: "Close"; onClicked: root.mutedNoticeClosed = true }
                 }
             }
             // A clip that failed: "Try again", or "Couldn't play this drop".
@@ -98,10 +98,10 @@ Popup {
                     anchors.centerIn: parent
                     spacing: Style.spacingS
                     LineText { anchors.horizontalCenter: parent.horizontalCenter; text: root.retrying ? "Trying again…" : "Couldn't play this drop"; color: "white" }
-                    DIconButton {
+                    LoomIconButton {
                         visible: !root.card.failure && !root.retrying
                         anchors.horizontalCenter: parent.horizontalCenter
-                        variant: "tonal"; icon: "refresh"; tooltip: "Try again"
+                        variant: "tonal"; iconName: "refresh"; tooltipText: "Try again"
                         onClicked: { root.retrying = true; Roon.muse("artistExtrasLoad", { key: root.deck.key || "" }); Roon.muse("essentialsDeckLoad", { focus: root.focusIndex }); }
                     }
                 }
@@ -123,18 +123,18 @@ Popup {
                 LineText { width: parent.width; visible: text !== ""; text: root.card.subtitle || ""; color: Theme.onSurfaceVariant }
                 LinkText { visible: !!root.card.sharedBy; text: root.card.sharedBy || ""; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; onActivated: dropsInfo.open() }
             }
-            DIconButton {
+            LoomIconButton {
                 visible: !!root.deck.listenLaterSupported && !!root.card.listenLaterReady
-                icon: "schedule"
+                iconName: "schedule"
                 iconFilled: !!root.card.inListenLater
                 variant: root.card.inListenLater ? "filled" : "standard"
-                tooltip: root.card.inListenLater ? "Remove from listen later" : "Add to listen later"
+                tooltipText: root.card.inListenLater ? "Remove from listen later" : "Add to listen later"
                 onClicked: Roon.muse("essentialsListenLater", { index: root.card.index !== undefined ? root.card.index : root.focusIndex })
             }
-            DIconButton {
+            LoomIconButton {
                 id: cardMore
-                icon: "more_vert"
-                tooltip: "More"
+                iconName: "more_vert"
+                tooltipText: "More"
                 onClicked: cardMenu.open()
                 // menu_essentials_card.
                 DMenu {
@@ -148,7 +148,7 @@ Popup {
         Row {
             width: parent.width
             spacing: Style.spacingS
-            DIconButton { icon: root.muted ? "volume_off" : "volume_up"; tooltip: root.muted ? "Unmute" : "Mute"; onClicked: { root.muted = !root.muted; root.mutedNoticeClosed = false; } }
+            LoomIconButton { iconName: root.muted ? "volume_off" : "volume_up"; tooltipText: root.muted ? "Unmute" : "Mute"; onClicked: { root.muted = !root.muted; root.mutedNoticeClosed = false; } }
             DSlider { width: parent.width - 40 - Style.spacingS; from: 0; to: 1; value: root.volume; anchors.verticalCenter: parent.verticalCenter; onMoved: v => root.volume = v }
         }
         LineText { width: parent.width; text: "Drops play on this device, not through your Roon zone."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap }

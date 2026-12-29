@@ -65,15 +65,15 @@ Item {
             text: 'If you would prefer to leave them where they are, you can <a href="add">Add A Folder</a>.'
             onLinkActivated: { confirm.close(); root.addFolder(); } }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: confirm.close() },
-            DButton { variant: "filled"; text: "Yes, copy!"; enabled: root.location !== ""; onClicked: { confirm.close(); Roon.muse("importFiles", { paths: root.paths, location: root.location }); } }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: confirm.close() },
+            LoomButton { variant: "filled"; text: "Yes, copy!"; enabled: root.location !== ""; onClicked: { confirm.close(); Roon.muse("importFiles", { paths: root.paths, location: root.location }); } }
         ]
     }
     DDialog {
         id: noLocations
         heading: "Import error"
         LineText { width: parent.width; text: "No import locations are available. Please add or enable one before importing."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ DButton { variant: "filled"; text: "OK"; onClicked: { noLocations.close(); folders.open(); } } ]
+        buttons: [ LoomButton { variant: "filled"; text: "OK"; onClicked: { noLocations.close(); folders.open(); } } ]
     }
     // win_import_dups
     DDialog {
@@ -110,8 +110,8 @@ Item {
             }
         }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: { dups.close(); Roon.muse("importDuplicatesDismiss"); } },
-            DButton { variant: "filled"; enabled: dups.picked.length > 0; text: dups.picked.length === 1 ? "Import 1 duplicate" : "Import " + dups.picked.length + " duplicates"; onClicked: { dups.close(); Roon.muse("importDuplicates", { paths: dups.picked }); } }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: { dups.close(); Roon.muse("importDuplicatesDismiss"); } },
+            LoomButton { variant: "filled"; enabled: dups.picked.length > 0; text: dups.picked.length === 1 ? "Import 1 duplicate" : "Import " + dups.picked.length + " duplicates"; onClicked: { dups.close(); Roon.muse("importDuplicates", { paths: dups.picked }); } }
         ]
     }
     // win_importlocation_picker
@@ -137,8 +137,8 @@ Item {
             }
         }
         buttons: [
-            DButton { variant: "text"; iconName: "create_new_folder"; text: "Add location"; onClicked: { picker.close(); root.addFolder(); } },
-            DButton { variant: "text"; text: "Cancel"; onClicked: picker.close() }
+            LoomButton { variant: "text"; iconName: "create_new_folder"; text: "Add location"; onClicked: { picker.close(); root.addFolder(); } },
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: picker.close() }
         ]
     }
     // dialog_add_music
@@ -146,7 +146,7 @@ Item {
         id: addMusic
         heading: "Add a folder"
         LineText { width: parent.width; text: "Choose this option to have Loom import your music, without moving or modifying your files."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: addMusic.close() }, DButton { variant: "filled"; iconName: "create_new_folder"; text: "Add a folder"; onClicked: { addMusic.close(); root.addFolder(); } } ]
+        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: addMusic.close() }, LoomButton { variant: "filled"; iconName: "create_new_folder"; text: "Add a folder"; onClicked: { addMusic.close(); root.addFolder(); } } ]
     }
     // dialog_settings_folders
     DDialog {
@@ -170,7 +170,7 @@ Item {
                     LineText { width: parent.width; text: modelData.path || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall } }
             }
         }
-        buttons: [ DButton { variant: "text"; iconName: "create_new_folder"; text: "Add folder"; onClicked: { folders.close(); root.addFolder(); } }, DButton { variant: "filled"; text: "Done"; onClicked: folders.close() } ]
+        buttons: [ LoomButton { variant: "text"; iconName: "create_new_folder"; text: "Add folder"; onClicked: { folders.close(); root.addFolder(); } }, LoomButton { variant: "filled"; text: "Done"; onClicked: folders.close() } ]
     }
     function hook(h) {
         if (h === "drop") { paths = ["/home/noa/Music/New Album"]; location = (locs[0] || {}).oid || ""; confirm.open(); }

@@ -33,7 +33,7 @@ Row {
         }
         Timer { id: delay; interval: 300; onTriggered: root.changed(input.text) }
     }
-    DButton {
+    LoomButton {
         variant: root.open ? "filled" : "tonal"
         text: "Filter"
         iconName: "search"

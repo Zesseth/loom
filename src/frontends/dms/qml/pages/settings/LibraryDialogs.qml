@@ -97,11 +97,11 @@ Item {
                 Who { id: src; o: ur.modelData.source; round: unmerge.kind === "artist"; nameWidth: Math.max(60, (ur.width - 260) / 2); anchors.verticalCenter: parent.verticalCenter }
                 DIcon { id: arrow; size: Style.iconSize; anchors.left: src.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "arrow_forward"; color: Theme.onSurfaceVariant }
                 Who { anchors.left: arrow.right; anchors.leftMargin: Style.spacingS; o: ur.modelData.target; round: unmerge.kind === "artist"; nameWidth: Math.max(60, (ur.width - 260) / 2); anchors.verticalCenter: parent.verticalCenter }
-                DButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: "Unmerge"; buttonHeight: Style.buttonHeightXS
+                LoomButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: "Unmerge"; buttonHeight: Style.buttonHeightXS
                     onClicked: Roon.muse("unmerge", { kind: unmerge.kind, sources: [ur.modelData.source.oid] }) }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: unmerge.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: unmerge.close() } ]
         onClosed: Roon.muse("libraryMappingsClear")
     }
 
@@ -117,7 +117,7 @@ Item {
             width: parent.width
             spacing: Style.spacingS
             DTextField { width: parent.width - helpBtn.width - Style.spacingS; placeholder: "Filter genres"; onEdited: genres.filter = text }
-            DIconButton { id: helpBtn; icon: "help"; tooltip: "Help"; anchors.verticalCenter: parent.verticalCenter; onClicked: genreHelp.open() }
+            LoomIconButton { id: helpBtn; iconName: "help"; tooltipText: "Help"; anchors.verticalCenter: parent.verticalCenter; onClicked: genreHelp.open() }
         }
         Row {
             width: parent.width
@@ -142,10 +142,10 @@ Item {
                 LineText { x: parent.width / 2; width: parent.width / 2 - 80; anchors.verticalCenter: parent.verticalCenter
                     text: gr.modelData.hidden ? "Hidden" : (gr.modelData.genre && (gr.modelData.genre.name || gr.modelData.genre)) || ""
                     color: gr.modelData.edited ? Theme.primary : gr.modelData.hidden ? Theme.onSurfaceVariant : Theme.onSurface }
-                DButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: "Edit"; buttonHeight: Style.buttonHeightXS; onClicked: editMapping.begin(gr.modelData) }
+                LoomButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: "Edit"; buttonHeight: Style.buttonHeightXS; onClicked: editMapping.begin(gr.modelData) }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: genres.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: genres.close() } ]
         onClosed: Roon.muse("libraryMappingsClear")
     }
     DDialog {
@@ -154,7 +154,7 @@ Item {
         LineText { width: parent.width; text: "Genre mappings let you customize Roon's handling of the genre tags embedded in your files. This ensures everything is organized properly."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText { width: parent.width; textFormat: Text.StyledText; text: "These mappings only affect how your genres are displayed in Loom, and <b>Your files are not modified.</b>"; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText { width: parent.width; text: "Note that to see mapped Genres in Loom, you will need to choose \"Show Genres From File tags\" in Import settings."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: genreHelp.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: genreHelp.close() } ]
     }
     // dialog_edit_genre_mapping: Hide, Set to default, the Roon genre tree with a filter, Save / Cancel.
     DDialog {
@@ -169,8 +169,8 @@ Item {
         function begin(r) { row = r; chosen = null; Roon.muse("editPicker", { kind: "genres", filter: "" }); open(); }
         Row {
             spacing: Style.spacingS
-            DButton { variant: "tonal"; iconName: "visibility_off"; text: "Hide"; buttonHeight: Style.buttonHeightXS; onClicked: { Roon.muse("genreMappingHide", { fileGenre: editMapping.row.fileGenre }); editMapping.close(); } }
-            DButton { visible: !!editMapping.row && !!editMapping.row.edited; variant: "text"; text: "Set to default"; buttonHeight: Style.buttonHeightXS
+            LoomButton { variant: "tonal"; iconName: "visibility_off"; text: "Hide"; buttonHeight: Style.buttonHeightXS; onClicked: { Roon.muse("genreMappingHide", { fileGenre: editMapping.row.fileGenre }); editMapping.close(); } }
+            LoomButton { visible: !!editMapping.row && !!editMapping.row.edited; variant: "text"; text: "Set to default"; buttonHeight: Style.buttonHeightXS
                 onClicked: { Roon.muse("genreMappingReset", { fileGenre: editMapping.row.fileGenre, genre: editMapping.row.genre && editMapping.row.genre.oid ? editMapping.row.genre.oid : editMapping.row.genre }); editMapping.close(); } }
         }
         DTextField { width: parent.width; placeholder: "Filter Roon genres"; onEdited: Roon.muse("editPicker", { kind: "genres", filter: text }) }
@@ -194,8 +194,8 @@ Item {
         }
         LineText { width: parent.width; text: editMapping.chosen ? editMapping.chosen.name : "Select genre above"; color: editMapping.chosen ? Theme.onSurface : Theme.onSurfaceVariant; font.weight: Style.fontWeightMedium }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: editMapping.close() },
-            DButton { variant: "filled"; text: "Save"; enabled: !!editMapping.chosen; onClicked: { Roon.muse("genreMappingSet", { fileGenre: editMapping.row.fileGenre, genre: editMapping.chosen.oid }); editMapping.close(); } }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: editMapping.close() },
+            LoomButton { variant: "filled"; text: "Save"; enabled: !!editMapping.chosen; onClicked: { Roon.muse("genreMappingSet", { fileGenre: editMapping.row.fileGenre, genre: editMapping.chosen.oid }); editMapping.close(); } }
         ]
         onClosed: Roon.muse("editPickerClear")
     }
@@ -248,8 +248,8 @@ Item {
         Box { value: "Scheduled"; title: "Scheduled"; text: "Recommended - Audio files will be analyzed according to your background work schedule."; withSchedule: true }
         Box { value: "Unscheduled"; title: "Unscheduled"; text: "Analysis can happen at any time, including during playback."; withSpeed: true }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: mode.close() },
-            DButton { variant: "filled"; text: "Save"; onClicked: {
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: mode.close() },
+            LoomButton { variant: "filled"; text: "Save"; onClicked: {
                 mode.close();
                 if (mode.pick === "Scheduled") Roon.muse("analysisSet", { speed: "Scheduled" });
                 else if (String(mode.speed).startsWith("Fast:")) root.chooseSpeed("Fast", parseInt(String(mode.speed).slice(5)));
@@ -279,8 +279,8 @@ Item {
         DCheck { width: parent.width; text: "Disable schedule (run continuously)"; checked: work.disabled; onToggled: on => work.disabled = on }
         LinkText { text: "Reset to defaults"; color: Theme.primary; onActivated: { work.startH = 1; work.endH = 5; work.disabled = false; work.error = ""; } }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: work.close() },
-            DButton { variant: "filled"; text: "Save"; onClicked: {
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: work.close() },
+            LoomButton { variant: "filled"; text: "Save"; onClicked: {
                 if (!work.disabled && work.span() < 4) { work.error = "The window must be at least 4 hours long"; return; }
                 Roon.muse("analysisSet", { scheduleStart: work.startH * 3600, scheduleEnd: work.endH * 3600, scheduleDisabled: work.disabled });
                 work.close();

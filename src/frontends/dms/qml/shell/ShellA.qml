@@ -604,7 +604,7 @@ Item {
         onWantedChanged: if (wanted) open()
         heading: err.title || "Can't Access this Content"
         LineText { width: parent.width; text: shareError.err.text || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant }
-        buttons: [ DButton { variant: "text"; text: "OK"; onClicked: shareError.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: shareError.close() } ]
     }
 
     // Always open on Home: do not restore the previous session's navigation stack.
@@ -637,7 +637,7 @@ Item {
         id: cannotJumpDlg
         property string message
         LineText { width: parent.width; text: cannotJumpDlg.message; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ DButton { variant: "text"; text: "OK"; onClicked: cannotJumpDlg.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: cannotJumpDlg.close() } ]
     }
     ScrollBubble {
         parent: root.pane

@@ -91,7 +91,7 @@ Popup {
                             }
                             LineText { width: parent.width; text: card.n.body || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                             Item { width: 1; height: Style.spacingXS; visible: actionBtn.visible }
-                            DButton {
+                            LoomButton {
                                 id: actionBtn
                                 visible: !!card.n.actionLabel
                                 variant: "tonal"
@@ -103,13 +103,13 @@ Popup {
                                 }
                             }
                         }
-                        DIconButton {
+                        LoomIconButton {
                             id: closeBtn
                             anchors.right: parent.right
                             anchors.top: parent.top
                             anchors.margins: Style.spacingXS
-                            icon: "close"
-                            tooltip: "Dismiss"
+                            iconName: "close"
+                            tooltipText: "Dismiss"
                             onClicked: Roon.muse("messageDismiss", { oid: String(card.modelData.oid) })
                         }
                     }

@@ -78,7 +78,7 @@ Flickable {
                 anchors.bottomMargin: Ui.compact ? 0 : Style.spacingS
                 spacing: Style.spacingS
                 // Roon's language picker button: a world icon and the picked languages.
-                DButton {
+                LoomButton {
                     id: langBtn
                     variant: "tonal"
                     buttonHeight: Style.buttonHeightXS
@@ -97,7 +97,7 @@ Flickable {
                             Item {
                                 width: parent.width; height: Style.buttonHeightXS
                                 LineText { anchors.verticalCenter: parent.verticalCenter; text: "Languages"; font.weight: Style.fontWeightMedium }
-                                DButton { anchors.right: parent.right; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Reset"; enabled: root.langs.length > 0; onClicked: { root.langs = []; root.loadAllLists(); } }
+                                LoomButton { anchors.right: parent.right; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Reset"; enabled: root.langs.length > 0; onClicked: { root.langs = []; root.loadAllLists(); } }
                             }
                             Flow {
                                 width: parent.width

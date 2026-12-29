@@ -1488,7 +1488,7 @@ ApplicationWindow {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial
         }
-        DIconButton {
+        LoomIconButton {
             id: scrollTopBtn
             readonly property bool shown: Roon.prefs.showScrollToTop !== false
                 && !win.nowPlayingOpen
@@ -1505,9 +1505,9 @@ ApplicationWindow {
             Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects } }
             Behavior on scale { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
             buttonSize: 48
-            icon: "arrow_upward"
+            iconName: "arrow_upward"
             variant: "tonal"
-            tooltip: "Back to top"
+            tooltipText: "Back to top"
             onClicked: {
                 if (!pane.activeFlickable) return;
                 scrollTopAnim.stop();
@@ -1642,7 +1642,7 @@ ApplicationWindow {
             headerExtra: Component {
                 Row {
                     spacing: Style.spacingS
-                    DButton { variant: "tonal"; iconName: "add"; text: "Add station"; buttonHeight: Style.buttonHeightS; onClicked: addOrBrowse.open() }
+                    LoomButton { variant: "tonal"; iconName: "add"; text: "Add station"; buttonHeight: Style.buttonHeightS; onClicked: addOrBrowse.open() }
                     AddOrBrowseDialog { id: addOrBrowse; onBrowse: win.navigate("liveradio", {}); onManual: myStationActions.add() }
                     FilterField {
                         id: myRadioFilterField
@@ -1721,7 +1721,7 @@ ApplicationWindow {
             readonly property bool classicalOnly: !!(Roon.browserViews.works && Roon.browserViews.works.classical)
             title: classicalOnly ? "My Classical Compositions" : "My Compositions"
             titleExtra: Component {
-                DButton {
+                LoomButton {
                     variant: "text"; buttonHeight: Style.buttonHeightXS
                     text: Roon.browserViews.works && Roon.browserViews.works.classical ? "Show all compositions" : "Show Only classical compositions"
                     onClicked: Roon.setBrowserView("works", Object.assign({}, Roon.browserViews.works || {}, { classical: !(Roon.browserViews.works && Roon.browserViews.works.classical) }))
@@ -2217,15 +2217,15 @@ ApplicationWindow {
             LineText { visible: globalManualCoreDialog.invalid; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Please enter a valid IP address or hostname to scan"; color: Theme.error }
             Item {
                 width: parent.width; height: Style.buttonHeightS
-                DButton {
+                LoomButton {
                     visible: Roon.manualCoreHost !== ""
                     variant: "text"; text: "Clear"; anchors.left: parent.left; anchors.leftMargin: -Style.spacingL
                     onClicked: { Roon.connectManualCore(""); globalManualCoreDialog.close(); }
                 }
                 Row {
                     anchors.right: parent.right; spacing: Style.spacingS
-                    DButton { variant: "text"; text: "Cancel"; onClicked: globalManualCoreDialog.close() }
-                    DButton { variant: "filled"; text: "Scan"; onClicked: globalManualCoreDialog.submit() }
+                    LoomButton { variant: "text"; text: "Cancel"; onClicked: globalManualCoreDialog.close() }
+                    LoomButton { variant: "filled"; text: "Scan"; onClicked: globalManualCoreDialog.submit() }
                 }
             }
         }

@@ -64,12 +64,12 @@ Popup {
     }
 
     // A - or + button: one step on press, then repeating while held (Roon's add_timer_repeating).
-    component StepButton: DIconButton {
+    component StepButton: LoomIconButton {
         id: sb
         property var output: ({})
         property string dir: "up"
-        icon: dir === "up" ? "add_circle" : "do_not_disturb_on"
-        tooltip: (dir === "up" ? "Volume up" : "Volume down") + (dir === "up" ? "	Ctrl+Up" : "	Ctrl+Down")
+        iconName: dir === "up" ? "add_circle" : "do_not_disturb_on"
+        tooltipText: (dir === "up" ? "Volume up" : "Volume down") + (dir === "up" ? " (Ctrl+Up)" : " (Ctrl+Down)")
         signal stepped
         onClicked: {}
         Timer { id: rep; interval: 400; repeat: true; onTriggered: { interval = 120; root.step(sb.output, sb.dir); sb.stepped(); } }
@@ -98,12 +98,12 @@ Popup {
             Row {
                 id: buttons
                 // Standby: one power button, or one behind a menu when several endpoints have one.
-                DIconButton {
+                LoomIconButton {
                     id: power
                     visible: root.standbyOutputs.length > 0
-                    icon: "power_settings_new"
+                    iconName: "power_settings_new"
                     iconColor: root.standbyOutputs.some(o => !!o.isStandby) ? Theme.error : Theme.onSurfaceVariant
-                    tooltip: "Standby"
+                    tooltipText: "Standby"
                     onClicked: {
                         if (root.standbyOutputs.length === 1) Roon.muse("standby", { output: root.standbyOutputs[0].id });
                         else powerMenu.open();
@@ -115,10 +115,10 @@ Popup {
                         onTriggered: a => Roon.muse("standby", { output: a })
                     }
                 }
-                DIconButton { visible: Roon.features.zones; icon: Roon.zoneSettings.sleepOn ? "bedtime" : "bedtime_off"; tooltip: "Sleep timer"; onClicked: root.sleepTimer() }
-                DIconButton { icon: "swap_horiz"; tooltip: "Transfer zone"; visible: !root.audioInput && Roon.features.zones; enabled: (Roon.zones || []).length > 1; onClicked: root.transferZone() }
-                DIconButton { icon: Roon.arcMode ? "speaker" : "speaker_group"; tooltip: Roon.arcMode ? "Outputs" : "Switch zone"; onClicked: root.openZones() }
-                DIconButton { visible: Roon.features.zones; icon: "settings"; tooltip: "Zone settings"; onClicked: root.zoneSettings() }
+                LoomIconButton { visible: Roon.features.zones; iconName: Roon.zoneSettings.sleepOn ? "bedtime" : "bedtime_off"; tooltipText: "Sleep timer"; onClicked: root.sleepTimer() }
+                LoomIconButton { iconName: "swap_horiz"; tooltipText: "Transfer zone"; visible: !root.audioInput && Roon.features.zones; enabled: (Roon.zones || []).length > 1; onClicked: root.transferZone() }
+                LoomIconButton { iconName: Roon.arcMode ? "speaker" : "speaker_group"; tooltipText: Roon.arcMode ? "Outputs" : "Switch zone"; onClicked: root.openZones() }
+                LoomIconButton { visible: Roon.features.zones; iconName: "settings"; tooltipText: "Zone settings"; onClicked: root.zoneSettings() }
             }
         }
         Repeater {
@@ -175,7 +175,7 @@ Popup {
                     visible: out.incremental
                     width: parent.width
                     spacing: Style.spacingS
-                    DIconButton { icon: out.o.muted ? "volume_off" : "volume_up"; tooltip: "Mute"; anchors.verticalCenter: parent.verticalCenter; onClicked: { Roon.toggleMute(out.o.id); out.flash("Toggle mute"); } }
+                    LoomIconButton { iconName: out.o.muted ? "volume_off" : "volume_up"; tooltipText: "Mute"; anchors.verticalCenter: parent.verticalCenter; onClicked: { Roon.toggleMute(out.o.id); out.flash("Toggle mute"); } }
                     LineText { width: parent.width - 40 * 3 - Style.spacingS * 3; text: out.hint; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     StepButton { output: out.o; dir: "down"; anchors.verticalCenter: parent.verticalCenter; onStepped: out.flash("Volume down") }
                     StepButton { output: out.o; dir: "up"; anchors.verticalCenter: parent.verticalCenter; onStepped: out.flash("Volume up") }
@@ -185,7 +185,7 @@ Popup {
                     visible: out.slider
                     width: parent.width
                     spacing: Style.spacingXS
-                    DIconButton { icon: out.o.muted ? "volume_off" : "volume_up"; tooltip: out.o.muted ? "Unmute" : "Mute"; anchors.verticalCenter: parent.verticalCenter; onClicked: Roon.toggleMute(out.o.id) }
+                    LoomIconButton { iconName: out.o.muted ? "volume_off" : "volume_up"; tooltipText: out.o.muted ? "Unmute" : "Mute"; anchors.verticalCenter: parent.verticalCenter; onClicked: Roon.toggleMute(out.o.id) }
                     StepButton { output: out.o; dir: "down"; anchors.verticalCenter: parent.verticalCenter }
                     Item {
                         id: sliderBox
@@ -228,7 +228,7 @@ Popup {
             }
         }
         // Grouped zones: one button mutes or unmutes every output (the daemon loops over them).
-        DButton {
+        LoomButton {
             visible: root.grouped
             width: parent.width
             variant: "tonal"
@@ -250,29 +250,29 @@ Popup {
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
             }
-            DButton { id: limitsBtn; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Set limits now"; onClicked: root.setLimits() }
+            LoomButton { id: limitsBtn; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Set limits now"; onClicked: root.setLimits() }
         }
         Rectangle { width: parent.width; height: 1; color: Theme.outlineVariant; opacity: 0.6 }
         // Roon's volume popup entries: Display zone (cast / Web display) and MUSE (DSP / Signal path).
         Row {
             width: parent.width
             spacing: Style.spacingS
-            DButton {
+            LoomButton {
                 visible: Roon.features.audioDevices
                 width: (parent.width - parent.spacing) / 2
                 variant: root.anyDisplayActive ? "filled" : "tonal"
                 iconName: "tv"
                 text: "Displays"
-                tooltip: "Display zone"
+                tooltipText: "Display zone"
                 buttonHeight: Style.buttonHeightXS
                 onClicked: root.openDisplays()
             }
-            DButton {
+            LoomButton {
                 width: Roon.features.audioDevices ? (parent.width - parent.spacing) / 2 : parent.width
                 variant: (Roon.arcMode ? ArcApi.museOn : !!Roon.zoneDsp.config && !Roon.zoneDsp.config.isBypass) ? "filled" : "tonal"
                 iconName: "tune"
                 text: "MUSE"
-                tooltip: "MUSE	Ctrl+/"
+                tooltipText: "MUSE (Ctrl+/)"
                 buttonHeight: Style.buttonHeightXS
                 onClicked: root.openDsp()
             }

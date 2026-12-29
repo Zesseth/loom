@@ -31,8 +31,8 @@ DDialog {
     }
     LineText { visible: root.warning !== ""; width: parent.width; text: root.warning; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone; topPadding: Style.spacingS }
     buttons: [
-        DButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
-        DButton { variant: "filled"; text: "Revert"; enabled: root.picked.length > 0; onClicked: confirm.open() }
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton { variant: "filled"; text: "Revert"; enabled: root.picked.length > 0; onClicked: confirm.open() }
     ]
     ConfirmDialog {
         id: confirm

@@ -51,10 +51,10 @@ DDialog {
         font.pixelSize: Style.fontSizeSmall
     }
     buttons: [
-        DButton { id: delBtn; visible: root.canDelete; variant: "text"; text: "Delete"; onClicked: delConfirm.open() },
+        LoomButton { id: delBtn; visible: root.canDelete; variant: "text"; text: "Delete"; onClicked: delConfirm.open() },
         Item { width: delBtn.visible ? Math.max(0, root.availableWidth - delBtn.width - cancelBtn.width - saveBtn.width - Style.spacingS * 3) : 0; height: 1 },
-        DButton { id: cancelBtn; variant: "text"; text: "Cancel"; onClicked: root.close() },
-        DButton { id: saveBtn; variant: "filled"; text: "Save"; onClicked: root.submit() }
+        LoomButton { id: cancelBtn; variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton { id: saveBtn; variant: "filled"; text: "Save"; onClicked: root.submit() }
     ]
     ConfirmDialog {
         id: overwrite

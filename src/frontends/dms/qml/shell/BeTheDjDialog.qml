@@ -56,7 +56,7 @@ DDialog {
                     }
                     LineText { width: parent.width; text: modelData.workTitle || modelData.title || ""; font.weight: Style.fontWeightBold }
                     LineText { width: parent.width; text: modelData.artist || ""; color: Theme.onSurfaceVariant }
-                    DButton { variant: "tonal"; iconName: "add"; text: "Add to queue"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("radioAddToQueue", { id: modelData.id }) }
+                    LoomButton { variant: "tonal"; iconName: "add"; text: "Add to queue"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("radioAddToQueue", { id: modelData.id }) }
                 }
             }
         }
@@ -67,5 +67,5 @@ DDialog {
         color: Theme.primary
         onActivated: Roon.muse("radioPickAnother", { ids: [root.items[1].id, root.items[0].id] })
     }
-    buttons: [ DButton { variant: "text"; text: "Close"; onClicked: root.close() } ]
+    buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: root.close() } ]
 }

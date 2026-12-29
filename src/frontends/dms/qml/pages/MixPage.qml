@@ -96,7 +96,7 @@ Flickable {
                         onClicked: Roon.playHome("mix", root.oid, spec.first)
                         onMenuTriggered: a => Roon.playHome("mix", root.oid, a)
                     }
-                    DButton { variant: "tonal"; iconName: "playlist_add"; text: "Save"; onClicked: saveDlg.begin() }
+                    LoomButton { variant: "tonal"; iconName: "playlist_add"; text: "Save"; onClicked: saveDlg.begin() }
                 }
             }
         }
@@ -156,20 +156,20 @@ Flickable {
                     LineText { width: 60; horizontalAlignment: Text.AlignRight; text: mr.r.trailing || (mr.r.length ? Ui.formatTime(mr.r.length) : ""); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
                 // Roon's "play from here": PlayMix from_index (a mixItems row's `index`).
-                DIconButton {
+                LoomIconButton {
                     id: mrPlay
                     anchors.right: mrMore.left
                     anchors.verticalCenter: parent.verticalCenter
-                    icon: "play_arrow"
-                    tooltip: "Play from here"
+                    iconName: "play_arrow"
+                    tooltipText: "Play from here"
                     onClicked: Roon.muse("playHome", { kind: "mix", oid: root.oid, how: "now", from: mr.r.index !== undefined ? mr.r.index : mr.index })
                 }
-                DIconButton {
+                LoomIconButton {
                     id: mrMore
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    icon: "more_horiz"
-                    tooltip: "More"
+                    iconName: "more_horiz"
+                    tooltipText: "More"
                     onClicked: Ui.itemMenu("track", String(mr.r.oid || ""), mrMore, { title: mr.r.title || "", subtitle: mr.r.artist || "", image: mr.r.image || "" })
                 }
             }
@@ -191,7 +191,7 @@ Flickable {
             spacing: Style.spacingM
             DIcon { size: Style.iconSize; name: "folder"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             LineText { text: saveDlg.folderName; anchors.verticalCenter: parent.verticalCenter }
-            DButton {
+            LoomButton {
                 id: folderBtn
                 variant: "text"; text: "Select Folder"
                 onClicked: folderMenu.open()
@@ -204,8 +204,8 @@ Flickable {
             }
         }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: saveDlg.close() },
-            DButton {
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: saveDlg.close() },
+            LoomButton {
                 variant: "filled"; text: "Save"
                 onClicked: {
                     saveDlg.asked = true;

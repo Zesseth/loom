@@ -40,8 +40,8 @@ Column {
             x: Ui.compact ? 0 : parent.width - width
             y: Ui.compact ? convText.y + convText.height + Style.spacingS : (parent.height - height) / 2
             spacing: Style.spacingS
-            DButton { variant: "tonal"; iconName: "upload_file"; text: "Load convolution filter"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.pick() }
-            DButton {
+            LoomButton { variant: "tonal"; iconName: "upload_file"; text: "Load convolution filter"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.pick() }
+            LoomButton {
                 variant: "outlined"
                 iconName: "close"
                 text: "Clear"
@@ -96,7 +96,7 @@ Column {
                 }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: errDialog.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: errDialog.close() } ]
     }
     FileDialog {
         id: chooser

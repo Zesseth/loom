@@ -36,7 +36,7 @@ Item {
             width: parent.width
             spacing: Style.spacingXS
             DTextField { id: tf; width: parent.width - 44 }
-            DIconButton { anchors.verticalCenter: parent.verticalCenter; icon: "check"; tooltip: "Reset"; visible: tf.text !== fc.original; onClicked: tf.text = fc.original }
+            LoomIconButton { anchors.verticalCenter: parent.verticalCenter; iconName: "check"; tooltipText: "Reset"; visible: tf.text !== fc.original; onClicked: tf.text = fc.original }
         }
     }
     function openMenu(row, anchor) { Ui.itemMenu("station", row.oid || "", anchor, { context: "stationPage", title: row.title || "", key: row.key || "" }); }
@@ -84,7 +84,7 @@ Item {
                 LineText { anchors.left: ci.right; anchors.leftMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.pixelSize: Style.fontSizeLarge }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: chooser.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: chooser.close() } ]
     }
 
     // dialog_add_channel.
@@ -100,7 +100,7 @@ Item {
         }
         LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "Enter the URL of any internet radio stream in MP3, AAC, or FLAC format. You can also enter links to TuneIn stations" }
         DTextField { id: urlField; width: parent.width; label: "URL"; placeholder: "https://"; onAccepted: urlDlg.submit() }
-        DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "content_paste"; text: "Paste from clipboard"; onClicked: { urlField.inputItem.selectAll(); urlField.inputItem.paste(); } }
+        LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "content_paste"; text: "Paste from clipboard"; onClicked: { urlField.inputItem.selectAll(); urlField.inputItem.paste(); } }
         // Roon's closable error banner.
         Rectangle {
             visible: !!(root.lr.addError || {}).text
@@ -109,12 +109,12 @@ Item {
             radius: Style.cornerRadiusM
             color: Theme.errorContainer
             LineText { id: errText; x: Style.spacingM; y: Style.spacingM; width: parent.width - Style.spacingM * 2 - 40; text: (root.lr.addError || {}).text || ""; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            DIconButton { anchors.right: parent.right; anchors.top: parent.top; buttonSize: 36; icon: "close"; tooltip: "Close"; onClicked: Roon.muse("liveRadioAddErrorClear", {}) }
+            LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; buttonSize: 36; iconName: "close"; tooltipText: "Close"; onClicked: Roon.muse("liveRadioAddErrorClear", {}) }
         }
         BusyIndicator { visible: !!root.lr.adding; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: urlDlg.close() },
-            DButton { variant: "filled"; text: "Add station"; enabled: urlField.text.trim() !== "" && !root.lr.adding; onClicked: urlDlg.submit() }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: urlDlg.close() },
+            LoomButton { variant: "filled"; text: "Add station"; enabled: urlField.text.trim() !== "" && !root.lr.adding; onClicked: urlDlg.submit() }
         ]
     }
 
@@ -158,8 +158,8 @@ Item {
                 width: parent.width
                 spacing: Style.spacingXS
                 DTextField { id: fUrl; width: parent.width - 88 }
-                DIconButton { anchors.verticalCenter: parent.verticalCenter; icon: "content_copy"; tooltip: "Copy"; onClicked: { clip.copy(fUrl.text); root.toast("Copied to clipboard"); } }
-                DIconButton { anchors.verticalCenter: parent.verticalCenter; icon: "check"; tooltip: "Reset"; visible: fUrl.text !== ((editor.received.urls || [])[0] || editor.received.url || ""); onClicked: fUrl.text = (editor.received.urls || [])[0] || editor.received.url || "" }
+                LoomIconButton { anchors.verticalCenter: parent.verticalCenter; iconName: "content_copy"; tooltipText: "Copy"; onClicked: { clip.copy(fUrl.text); root.toast("Copied to clipboard"); } }
+                LoomIconButton { anchors.verticalCenter: parent.verticalCenter; iconName: "check"; tooltipText: "Reset"; visible: fUrl.text !== ((editor.received.urls || [])[0] || editor.received.url || ""); onClicked: fUrl.text = (editor.received.urls || [])[0] || editor.received.url || "" }
             }
         }
         // "Image": the picture, a picker and "Remove image".
@@ -172,15 +172,15 @@ Item {
                 LineText { text: "Image"; font.weight: Style.fontWeightMedium }
                 Row {
                     spacing: Style.spacingXS
-                    DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Add image"; onClicked: { if (Ui.sandboxed) console.log("loom: file picker (sandboxed)"); else imagePicker.open(); } }
-                    DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove image"; enabled: !editor.removeImage && (!!root.se.image || editor.imageFile !== ""); onClicked: { editor.imageFile = ""; editor.removeImage = true; } }
+                    LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Add image"; onClicked: { if (Ui.sandboxed) console.log("loom: file picker (sandboxed)"); else imagePicker.open(); } }
+                    LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove image"; enabled: !editor.removeImage && (!!root.se.image || editor.imageFile !== ""); onClicked: { editor.imageFile = ""; editor.removeImage = true; } }
                 }
             }
         }
         LineText { visible: !!(root.se.error || {}).text; width: parent.width; text: (root.se.error || {}).text || ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: editor.close() },
-            DButton { variant: "filled"; text: root.se.saveLabel || "Save"; enabled: !root.se.saving; onClicked: editor.save() }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: editor.close() },
+            LoomButton { variant: "filled"; text: root.se.saveLabel || "Save"; enabled: !root.se.saving; onClicked: editor.save() }
         ]
     }
     ClipboardHelper { id: clip }

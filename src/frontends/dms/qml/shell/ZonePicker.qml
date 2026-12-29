@@ -135,14 +135,14 @@ Popup {
                     }
                 }
                 // Play / pause this zone, whichever zone is selected (the transport commands take a zone).
-                DIconButton {
+                LoomIconButton {
                     id: playPause
                     anchors.right: parent.right
                     anchors.rightMargin: Style.spacingS
                     anchors.verticalCenter: parent.verticalCenter
-                    icon: zoneRow.modelData.state === "playing" || zoneRow.modelData.state === "loading" ? "pause" : "play_arrow"
+                    iconName: zoneRow.modelData.state === "playing" || zoneRow.modelData.state === "loading" ? "pause" : "play_arrow"
                     iconFilled: true
-                    tooltip: (zoneRow.modelData.state === "playing" ? "Pause " : "Play ") + zoneRow.modelData.name
+                    tooltipText: (zoneRow.modelData.state === "playing" ? "Pause " : "Play ") + zoneRow.modelData.name
                     onClicked: Roon.muse("playpause", { zone: zoneRow.modelData.id })
                 }
             }
@@ -214,14 +214,14 @@ Popup {
                      || !!Roon.currentZone.canGroup
             anchors.right: parent.right
             spacing: Style.spacingS
-            DButton {
+            LoomButton {
                 visible: (Roon.zones || []).some(z => z.state === "playing")
                 variant: "text"
                 iconName: "pause"
                 text: "Pause all"
                 onClicked: { Roon.muse("pauseAllZones"); root.close(); }
             }
-            DButton {
+            LoomButton {
                 visible: (Roon.currentZone.outputs || []).length > 1
                 variant: "outlined"
                 iconName: "call_split"
@@ -229,7 +229,7 @@ Popup {
                 onClicked: { Roon.ungroupCurrent(); root.close(); }
             }
             // Roon's "Group": only while the selected zone's first endpoint has a link candidate.
-            DButton {
+            LoomButton {
                 visible: !!Roon.currentZone.canGroup
                 variant: "tonal"
                 iconName: "join"

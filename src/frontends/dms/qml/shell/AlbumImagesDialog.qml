@@ -85,9 +85,9 @@ DDialog {
     Row {
         visible: root.pages > 1
         spacing: Style.spacingS
-        DIconButton { icon: "chevron_left"; tooltip: "Previous page"; enabled: root.page > 0; onClicked: root.page-- }
+        LoomIconButton { iconName: "chevron_left"; tooltipText: "Previous page"; enabled: root.page > 0; onClicked: root.page-- }
         LineText { text: (root.page + 1) + " / " + root.pages; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
-        DIconButton { icon: "chevron_right"; tooltip: "Next page"; enabled: root.page < root.pages - 1; onClicked: root.page++ }
+        LoomIconButton { iconName: "chevron_right"; tooltipText: "Next page"; enabled: root.page < root.pages - 1; onClicked: root.page++ }
     }
     Flow {
         visible: root.images.length > 1
@@ -125,8 +125,8 @@ DDialog {
         }
     }
     buttons: [
-        DButton { variant: "text"; text: "Close"; onClicked: root.close() },
-        DButton {
+        LoomButton { variant: "text"; text: "Close"; onClicked: root.close() },
+        LoomButton {
             variant: "filled"
             iconName: "image"
             text: "Set as album cover"
@@ -145,8 +145,8 @@ DDialog {
         LineText { text: root.current && root.current.width ? [root.current.format || "", root.current.width + " x " + root.current.height, root.current.bpp ? root.current.bpp + "bpp" : "", root.current.fileSize >= 0 ? root.sizeText(root.current.fileSize) : ""].filter(x => !!x).join(" · ") : ""; color: Theme.onSurfaceVariant }
         LineText { visible: !!root.current && root.current.tooLarge === true; width: parent.width; text: "This image is too large to use as a cover"; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
-            DButton { variant: "text"; text: "Close"; onClicked: imageInfo.close() },
-            DButton { visible: !!root.g.supportsSetMain; enabled: !(root.current && root.current.tooLarge === true); variant: "tonal"; text: "Set as album cover"; onClicked: { imageInfo.close(); coverConfirm.open(); } }
+            LoomButton { variant: "text"; text: "Close"; onClicked: imageInfo.close() },
+            LoomButton { visible: !!root.g.supportsSetMain; enabled: !(root.current && root.current.tooLarge === true); variant: "tonal"; text: "Set as album cover"; onClicked: { imageInfo.close(); coverConfirm.open(); } }
         ]
     }
     // dialog_album_fullscreen: the image on black, scaled to fit.
@@ -161,7 +161,7 @@ DDialog {
         background: Rectangle { color: "black" }
         Image { anchors.fill: parent; anchors.margins: Style.spacingXL; source: root.current ? root.current.url : ""; fillMode: Image.PreserveAspectFit; asynchronous: true }
         BusyIndicator { anchors.centerIn: parent; running: fullView.visible && !!root.current && parent.children[0].status === Image.Loading }
-        DIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; icon: "close"; iconColor: "white"; tooltip: "Close"; onClicked: fullView.close() }
+        LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; iconName: "close"; iconColor: "white"; tooltipText: "Close"; onClicked: fullView.close() }
     }
     ConfirmDialog {
         id: coverConfirm

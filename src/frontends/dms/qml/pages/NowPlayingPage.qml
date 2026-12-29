@@ -233,7 +233,7 @@ Item {
         y: cover.y
         width: 48
         spacing: Style.spacingS
-        DIconButton { visible: root.gallery.length > 1; icon: "keyboard_arrow_up"; buttonSize: 36; tooltip: "Previous"; enabled: root.stripTop > 0; onClicked: root.stripTop = Math.max(0, root.stripTop - galleryStrip.fit) }
+        LoomIconButton { visible: root.gallery.length > 1; iconName: "keyboard_arrow_up"; buttonSize: 36; tooltipText: "Previous"; enabled: root.stripTop > 0; onClicked: root.stripTop = Math.max(0, root.stripTop - galleryStrip.fit) }
         Repeater {
             model: root.gallery.slice(root.stripTop, root.stripTop + galleryStrip.fit)
             delegate: Rectangle {
@@ -247,12 +247,12 @@ Item {
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.galleryHeld = true; root.galleryIndex = root.stripTop + index; } }
             }
         }
-        DIconButton { visible: root.gallery.length > 1; icon: "keyboard_arrow_down"; buttonSize: 36; tooltip: "Next"; enabled: root.stripTop + galleryStrip.fit < root.gallery.length; onClicked: root.stripTop = Math.min(root.gallery.length - 1, root.stripTop + galleryStrip.fit) }
+        LoomIconButton { visible: root.gallery.length > 1; iconName: "keyboard_arrow_down"; buttonSize: 36; tooltipText: "Next"; enabled: root.stripTop + galleryStrip.fit < root.gallery.length; onClicked: root.stripTop = Math.min(root.gallery.length - 1, root.stripTop + galleryStrip.fit) }
         Column {
             readonly property int n: (root.npAlbum.documents || []).length
             visible: n > 0
             width: 48
-            DIconButton { anchors.horizontalCenter: parent.horizontalCenter; icon: "picture_as_pdf"; variant: "tonal"; tooltip: parent.n === 1 ? "1 PDF" : parent.n + " PDFs"; onClicked: docPicker.openWith(root.npAlbum.documents) }
+            LoomIconButton { anchors.horizontalCenter: parent.horizontalCenter; iconName: "picture_as_pdf"; variant: "tonal"; tooltipText: parent.n === 1 ? "1 PDF" : parent.n + " PDFs"; onClicked: docPicker.openWith(root.npAlbum.documents) }
             LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: parent.n === 1 ? "1 PDF" : parent.n + " PDFs"; font.pixelSize: 10; color: Theme.onSurfaceVariant }
         }
     }
@@ -300,7 +300,7 @@ Item {
             spacing: Style.spacingS
             DIcon { size: Style.iconSize; name: "input"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             LineText { text: root.audioInput.displayName || ""; font.pixelSize: Style.fontSizeLarge; anchors.verticalCenter: parent.verticalCenter }
-            DIconButton { icon: "close"; tooltip: "Stop"; anchors.verticalCenter: parent.verticalCenter; onClicked: Roon.stop() }
+            LoomIconButton { iconName: "close"; tooltipText: "Stop"; anchors.verticalCenter: parent.verticalCenter; onClicked: Roon.stop() }
         }
         // A live radio channel: the station (and its place), a card that opens the station page.
         // The card (fullscreen_now_playing.radio_station_details) opens the station page; the heart (radio_favorite) adds the
@@ -321,15 +321,15 @@ Item {
                 enabled: !!(root.channel.key || root.channel.oid)
                 onClicked: Window.window.navigate("radiostation", { key: String(root.channel.key || root.channel.oid) })
             }
-            DIconButton {
+            LoomIconButton {
                 id: stationHeart
                 anchors.right: parent.right
                 anchors.top: parent.top
                 visible: !!(root.channel.oid || root.channel.key)
-                icon: "favorite"
+                iconName: "favorite"
                 iconFilled: !!root.channel.inLibrary
                 iconColor: root.channel.inLibrary ? Theme.error : Theme.onSurfaceVariant
-                tooltip: root.channel.inLibrary ? "Remove from library" : "Add to library"
+                tooltipText: root.channel.inLibrary ? "Remove from library" : "Add to library"
                 onClicked: Roon.muse("stationLibrary", { oid: root.channel.oid || root.channel.key, add: !root.channel.inLibrary })
             }
         }
@@ -498,34 +498,34 @@ Item {
                 font.pixelSize: Style.fontSizeSmall
                 anchors.verticalCenter: parent.verticalCenter
             }
-            DIconButton {
+            LoomIconButton {
                 id: thumbUp
                 visible: !root.thanked
                 anchors.verticalCenter: parent.verticalCenter
-                icon: "thumb_up"
+                iconName: "thumb_up"
                 iconFilled: !!root.feedbackRow && !!root.feedbackRow.thumbsUp
                 iconColor: iconFilled ? Theme.primary : Theme.onSurfaceVariant
-                tooltip: iconFilled ? "Remove thumbs up" : "Thumbs up"
+                tooltipText: iconFilled ? "Remove thumbs up" : "Thumbs up"
                 onClicked: { const up = !root.feedbackRow.thumbsUp; Roon.muse("radioThumb", { id: root.feedbackRow.id, up: up }); if (up) { root.thanked = true; thanks.restart(); } }
             }
-            DIconButton {
+            LoomIconButton {
                 id: thumbDown
                 visible: !root.thanked
                 anchors.verticalCenter: parent.verticalCenter
-                icon: "thumb_down"
+                iconName: "thumb_down"
                 iconColor: Theme.onSurfaceVariant
-                tooltip: "Thumbs down"
+                tooltipText: "Thumbs down"
                 onClicked: { Roon.muse("radioThumbDown", { id: root.feedbackRow.id }); npAlerts.thumbDown({ id: root.feedbackRow.id, title: root.np.title }); }
             }
         }
         Row {
             spacing: Style.spacingS
-            DIconButton {
+            LoomIconButton {
                 id: more
                 visible: !!root.info.oid
                 anchors.verticalCenter: parent.verticalCenter
-                icon: "more_vert"
-                tooltip: "More"
+                iconName: "more_vert"
+                tooltipText: "More"
                 onClicked: root.trackMenu(root.info.oid, more)
             }
         }
@@ -819,11 +819,11 @@ Item {
                 onSelected: v => root.selectPage(v)
             }
         }
-        DIconButton {
+        LoomIconButton {
             id: gear
             anchors.verticalCenter: parent.verticalCenter
-            icon: "tune"
-            tooltip: "Customize"
+            iconName: "tune"
+            tooltipText: "Customize"
             onClicked: customize.open()
         }
     }
@@ -850,15 +850,14 @@ Item {
     }
 
     // Roon's heart cycles favorite -> banned -> none (bans where the library supports them).
-    component HeartButton: DIconButton {
+    component HeartButton: LoomIconButton {
         readonly property bool fav: !!root.info.favorite
         readonly property bool banned: !!root.info.banned || (!!root.currentRow && !!root.currentRow.banned)
         visible: !!root.info.oid
-        icon: banned ? "heart_broken" : "favorite"
+        iconName: banned ? "heart_broken" : "favorite"
         iconFilled: fav || banned
-        checked: fav
         iconColor: banned ? Theme.error : fav ? Theme.primary : Theme.onSurfaceVariant
-        tooltip: banned ? "Banned" : fav ? "Favorite" : "Not a favorite"
+        tooltipText: banned ? "Banned" : fav ? "Favorite" : "Not a favorite"
         onClicked: {
             if (banned) Roon.itemAction("track", root.info.oid, "unban");
             else if (fav) Roon.itemAction("track", root.info.oid, "ban");
@@ -881,7 +880,7 @@ Item {
                 onActivated: { performersList.close(); root.openArtist(modelData.key); }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: performersList.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: performersList.close() } ]
     }
     RadioAlerts {
         id: npAlerts
@@ -931,12 +930,12 @@ Item {
                     elide: Text.ElideNone
                 }
                 // menu_performer_bio_selector: the track's performers with a biography, the shown one marked.
-                DIconButton {
+                LoomIconButton {
                     id: perfPick
                     visible: tp.performers.length >= 2
                     anchors.verticalCenter: parent.verticalCenter
-                    icon: "arrow_drop_down"
-                    tooltip: "Artist bio"
+                    iconName: "arrow_drop_down"
+                    tooltipText: "Artist bio"
                     onClicked: perfMenu.open()
                     DMenu {
                         id: perfMenu

@@ -166,8 +166,8 @@ Item {
             Row {
                 anchors.right: parent.right
                 spacing: Style.spacingS
-                DButton { variant: "text"; text: "Cancel"; onClicked: createDialog.close() }
-                DButton { variant: "text"; text: "Create"; enabled: createName.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: createDialog.create() }
+                LoomButton { variant: "text"; text: "Cancel"; onClicked: createDialog.close() }
+                LoomButton { variant: "text"; text: "Create"; enabled: createName.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: createDialog.create() }
             }
         }
     }
@@ -260,12 +260,12 @@ Item {
                 Row {
                     visible: !!parent.ex.supportsCover && !parent.ex.readOnly
                     spacing: Style.spacingS
-                    DButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: parent.parent.ex.hasCustomCover ? "Change image" : "Add image"; onClicked: if (!Ui.sandboxed) playlistCoverFile.open() }
-                    DButton { visible: !!parent.parent.ex.hasCustomCover; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove image"; onClicked: Roon.muse("playlistCover", { oid: root.subject.oid, remove: true }) }
+                    LoomButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: parent.parent.ex.hasCustomCover ? "Change image" : "Add image"; onClicked: if (!Ui.sandboxed) playlistCoverFile.open() }
+                    LoomButton { visible: !!parent.parent.ex.hasCustomCover; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove image"; onClicked: Roon.muse("playlistCover", { oid: root.subject.oid, remove: true }) }
                 }
                 LineText { visible: !!parent.ex.coverError; width: parent.width; text: parent.ex.coverError || ""; color: Theme.error; wrapMode: Text.WordWrap }
                 LineText { visible: !!parent.ex.readOnlyNote; width: parent.width; text: parent.ex.readOnlyNote || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap }
-                DButton { visible: !!parent.ex.readOnly; variant: "tonal"; text: "Save a local copy"; onClicked: { Roon.muse("clonePlaylistToLocal", { oid: root.subject.oid }); editDialog.close(); } }
+                LoomButton { visible: !!parent.ex.readOnly; variant: "tonal"; text: "Save a local copy"; onClicked: { Roon.muse("clonePlaylistToLocal", { oid: root.subject.oid }); editDialog.close(); } }
                 FileDialog {
                     id: playlistCoverFile
                     nameFilters: ["Images (*.png *.jpg *.jpeg)"]
@@ -275,7 +275,7 @@ Item {
             Item {
                 width: parent.width
                 height: Style.buttonHeightS
-                DButton {
+                LoomButton {
                     visible: !!root.subject.deletable
                     variant: "text"
                     text: "Delete playlist"
@@ -286,8 +286,8 @@ Item {
                 Row {
                     anchors.right: parent.right
                     spacing: Style.spacingS
-                    DButton { variant: "text"; text: "Cancel"; onClicked: editDialog.close() }
-                    DButton { variant: "text"; text: "Save"; enabled: editDialog.changed; opacity: enabled ? 1 : 0.38; onClicked: editDialog.save() }
+                    LoomButton { variant: "text"; text: "Cancel"; onClicked: editDialog.close() }
+                    LoomButton { variant: "text"; text: "Save"; enabled: editDialog.changed; opacity: enabled ? 1 : 0.38; onClicked: editDialog.save() }
                 }
             }
         }
@@ -345,8 +345,8 @@ Item {
             Row {
                 anchors.right: parent.right
                 spacing: Style.spacingS
-                DButton { variant: "text"; text: "Cancel"; onClicked: folderDialog.close() }
-                DButton { variant: "text"; text: root.folderEditId !== "" ? "Save" : "Create"; enabled: folderName.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: folderDialog.save() }
+                LoomButton { variant: "text"; text: "Cancel"; onClicked: folderDialog.close() }
+                LoomButton { variant: "text"; text: root.folderEditId !== "" ? "Save" : "Create"; enabled: folderName.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: folderDialog.save() }
             }
         }
     }
@@ -374,7 +374,7 @@ Item {
                 LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 NameField { id: copyName }
             }
-            DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "create_new_folder"; text: "New folder"; onClicked: { moveDialog.close(); root.newFolder(root.moveTarget); } }
+            LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "create_new_folder"; text: "New folder"; onClicked: { moveDialog.close(); root.newFolder(root.moveTarget); } }
             FolderTree {
                 width: parent.width
                 selected: root.moveTarget
@@ -383,8 +383,8 @@ Item {
             Row {
                 anchors.right: parent.right
                 spacing: Style.spacingS
-                DButton { variant: "text"; text: "Cancel"; onClicked: moveDialog.close() }
-                DButton {
+                LoomButton { variant: "text"; text: "Cancel"; onClicked: moveDialog.close() }
+                LoomButton {
                     variant: "filled"
                     text: root.moveMode === "copy" ? "Copy here" : "Move here"
                     enabled: root.moveMode === "copy" ? copyName.text.trim() !== "" : root.moveTarget !== (root.subject.folderId || "")
@@ -468,8 +468,8 @@ Item {
             Row {
                 anchors.right: parent.right
                 spacing: Style.spacingS
-                DButton { variant: "text"; text: root.smartMode === "tracks" ? "Back" : "Cancel"; onClicked: root.smartMode === "tracks" ? (root.smartMode = "pick") : smartPickerDialog.close() }
-                DButton {
+                LoomButton { variant: "text"; text: root.smartMode === "tracks" ? "Back" : "Cancel"; onClicked: root.smartMode === "tracks" ? (root.smartMode = "pick") : smartPickerDialog.close() }
+                LoomButton {
                     visible: root.smartMode === "tracks"
                     text: "Create"
                     enabled: smartTrackName.text.trim() !== ""
@@ -501,8 +501,8 @@ Item {
             Row {
                 anchors.right: parent.right
                 spacing: Style.spacingS
-                DButton { variant: "text"; text: "Cancel"; onClicked: deleteDialog.close() }
-                DButton { variant: "text"; text: "Delete"; onClicked: { Roon.deletePlaylist(root.subject.oid); deleteDialog.close(); } }
+                LoomButton { variant: "text"; text: "Cancel"; onClicked: deleteDialog.close() }
+                LoomButton { variant: "text"; text: "Delete"; onClicked: { Roon.deletePlaylist(root.subject.oid); deleteDialog.close(); } }
             }
         }
     }

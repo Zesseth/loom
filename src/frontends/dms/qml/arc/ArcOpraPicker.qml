@@ -56,7 +56,7 @@ DDialog {
         DIcon { size: Style.iconSize; anchors.centerIn: parent; name: "headphones"; color: Theme.onSurfaceVariant; visible: img.status !== Image.Ready }
     }
 
-    DButton { visible: !root.top; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "arrow_back"; text: root.product && root.vendor ? root.vendor.name : "All headphones"; onClicked: root.back() }
+    LoomButton { visible: !root.top; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "arrow_back"; text: root.product && root.vendor ? root.vendor.name : "All headphones"; onClicked: root.back() }
     DTextField { id: search; visible: root.top; width: parent.width; toolbar: true; placeholder: "Model or manufacturer"; onAccepted: root.find() }
     LineText { visible: root.error !== ""; width: parent.width; text: root.error; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     LoadingState { visible: root.loading; compact: true; width: parent.width; running: visible && root.opened }
@@ -129,5 +129,5 @@ DDialog {
         text: root.product ? (root.eqs.length === 0 ? "No presets for these headphones." : "")
             : root.products.length === 0 && (root.vendor || (root.terms !== "" && root.vendors.length === 0)) ? "No headphones found." : ""
     }
-    buttons: [ DButton { variant: "text"; text: "Close"; onClicked: root.close() } ]
+    buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: root.close() } ]
 }

@@ -94,15 +94,15 @@ Item {
         maximumLineCount: 3
         verticalAlignment: Text.AlignTop
     }
-    DIconButton {
+    LoomIconButton {
         id: play
         anchors.left: parent.left
         anchors.bottom: parent.bottom
         anchors.margins: Style.spacingL
         variant: "filled"
-        icon: "play_arrow"
+        iconName: "play_arrow"
         iconFilled: true
-        tooltip: "Play " + root.title
+        tooltipText: "Play " + root.title
         onClicked: root.playClicked()
     }
     HoverHandler { id: hover }

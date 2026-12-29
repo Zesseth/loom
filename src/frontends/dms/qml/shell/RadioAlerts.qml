@@ -81,7 +81,7 @@ Column {
                     elide: Text.ElideNone
                     anchors.verticalCenter: parent.verticalCenter
                 }
-                DIconButton { icon: "close"; buttonSize: 32; iconColor: Theme.inverseOnSurface; tooltip: "Dismiss"; onClicked: { feedbackTimer.stop(); root.skipped = null; } }
+                LoomIconButton { iconName: "close"; buttonSize: 32; iconColor: Theme.inverseOnSurface; tooltipText: "Dismiss"; onClicked: { feedbackTimer.stop(); root.skipped = null; } }
             }
             Repeater {
                 model: root.more ? [["Not related", "bad_for_seed"], ["Bad for radio", "bad_for_radio"], ["Holiday music", "holiday"]]
@@ -114,7 +114,7 @@ Column {
                 LineText { text: "ADDED TO QUEUE"; color: Theme.inverseOnSurface; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
                 LineText { width: parent.width; text: root.added; color: Theme.inverseOnSurface }
             }
-            DIconButton { icon: "arrow_forward"; iconColor: Theme.inverseOnSurface; tooltip: "Queue"; anchors.verticalCenter: parent.verticalCenter; onClicked: { root.added = ""; root.openQueue(); } }
+            LoomIconButton { iconName: "arrow_forward"; iconColor: Theme.inverseOnSurface; tooltipText: "Queue"; anchors.verticalCenter: parent.verticalCenter; onClicked: { root.added = ""; root.openQueue(); } }
         }
     }
     Card {
@@ -133,9 +133,9 @@ Column {
                 LineText { width: parent.width; text: root.item ? (root.item.workTitle || root.item.title) : ""; font.weight: Style.fontWeightBold }
                 LineText { width: parent.width; text: root.item ? root.item.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             }
-            DIconButton { icon: "thumb_up"; buttonSize: 32; tooltip: "Add to queue"; anchors.verticalCenter: parent.verticalCenter; onClicked: { const t = root.item.workTitle || root.item.title; Roon.muse("radioAddToQueue", { id: root.item.id }); root.addedToQueue(t); } }
-            DIconButton { icon: "thumb_down"; buttonSize: 32; tooltip: "Pick another"; anchors.verticalCenter: parent.verticalCenter; onClicked: { const it = root.item; Roon.muse("radioPickAnother", { id: it.id }); root.thumbDown(it); } }
-            DIconButton { icon: "close"; buttonSize: 32; tooltip: "Dismiss"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.barDismissed = true }
+            LoomIconButton { iconName: "thumb_up"; buttonSize: 32; tooltipText: "Add to queue"; anchors.verticalCenter: parent.verticalCenter; onClicked: { const t = root.item.workTitle || root.item.title; Roon.muse("radioAddToQueue", { id: root.item.id }); root.addedToQueue(t); } }
+            LoomIconButton { iconName: "thumb_down"; buttonSize: 32; tooltipText: "Pick another"; anchors.verticalCenter: parent.verticalCenter; onClicked: { const it = root.item; Roon.muse("radioPickAnother", { id: it.id }); root.thumbDown(it); } }
+            LoomIconButton { iconName: "close"; buttonSize: 32; tooltipText: "Dismiss"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.barDismissed = true }
         }
     }
     // After a few bars: Roon asks once whether to keep them.
@@ -151,7 +151,7 @@ Column {
             Row {
                 width: parent.width
                 LineText { width: parent.width - 32; text: "Disable Roon Radio notifications? You can turn them back on in Settings > Setup."; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
-                DIconButton { icon: "close"; buttonSize: 32; tooltip: "Dismiss"; onClicked: root.setPopups({ hideDisablePopup: true }) }
+                LoomIconButton { iconName: "close"; buttonSize: 32; tooltipText: "Dismiss"; onClicked: root.setPopups({ hideDisablePopup: true }) }
             }
             LinkText { text: "Disable Roon Radio notifications"; color: Theme.primary; onActivated: root.setPopups({ hideRadioPopup: true }) }
             LinkText { text: "Keep notifications enabled"; color: Theme.primary; onActivated: root.setPopups({ hideDisablePopup: true }) }

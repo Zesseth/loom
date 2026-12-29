@@ -62,7 +62,7 @@ DDialog {
                     onClicked: root.modeChosen(col.modelData.id, root.modeOf(col.modelData.id) === "any" ? "all" : "any")
                 }
             }
-            DButton {
+            LoomButton {
                 visible: col.isInspector
                 variant: "tonal"
                 buttonHeight: Style.buttonHeightXS
@@ -99,8 +99,8 @@ DDialog {
         }
     }
     buttons: [
-        DButton { visible: root.canSmart && root.applied.length > 0; variant: "text"; iconName: "playlist_add"; text: "Create Smart Playlist"; onClicked: { root.close(); root.smartRequested(); } },
-        DButton { text: "Done"; onClicked: root.close() }
+        LoomButton { visible: root.canSmart && root.applied.length > 0; variant: "text"; iconName: "playlist_add"; text: "Create Smart Playlist"; onClicked: { root.close(); root.smartRequested(); } },
+        LoomButton { text: "Done"; onClicked: root.close() }
     ]
 
     // Roon's Inspector dialog (menu_focus_inspector, focus_inspector_done).
@@ -125,6 +125,6 @@ DDialog {
                 }
             }
         }
-        buttons: [ DButton { text: "Done"; onClicked: inspectorDialog.close() } ]
+        buttons: [ LoomButton { text: "Done"; onClicked: inspectorDialog.close() } ]
     }
 }

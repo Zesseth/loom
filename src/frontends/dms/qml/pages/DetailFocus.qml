@@ -79,6 +79,6 @@ Flow {
                 }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Done"; onClicked: picker.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Done"; onClicked: picker.close() } ]
     }
 }

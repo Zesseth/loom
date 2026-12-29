@@ -47,6 +47,6 @@ YorSplit {
                 StateLayer { id: mouse; stateColor: Theme.onSurface; focused: row.activeFocus; anchors.fill: parent; onClicked: row.clicked() }
             }
         },
-        DButton { visible: !root.all && root.pages.length > 6; variant: "text"; text: "View all " + root.pages.length + " cards"; onClicked: root.all = true }
+        LoomButton { visible: !root.all && root.pages.length > 6; variant: "text"; text: "View all " + root.pages.length + " cards"; onClicked: root.all = true }
     ]
 }

@@ -55,7 +55,7 @@ DDialog {
         font.pixelSize: Style.fontSizeSmall
     }
     buttons: [
-        DButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
-        DButton { variant: "filled"; text: root.confirmText; onClicked: root.submit() }
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton { variant: "filled"; text: root.confirmText; onClicked: root.submit() }
     ]
 }

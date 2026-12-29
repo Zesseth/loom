@@ -66,8 +66,8 @@ DDialog {
         text: "To select individual queue items, right-click or long press them in the queue."
     }
     buttons: [
-        DButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
-        DButton {
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton {
             variant: "filled"
             text: "Continue"
             enabled: root.scope !== ""

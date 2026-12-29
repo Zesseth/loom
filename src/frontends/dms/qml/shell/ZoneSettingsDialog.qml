@@ -85,7 +85,7 @@ Popup {
             LineText { width: parent.width; visible: text !== ""; text: dr.detail; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             LineText { width: parent.width; visible: text !== ""; text: dr.value; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
-        DButton { id: drBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: dr.button; onClicked: dr.activated() }
+        LoomButton { id: drBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: dr.button; onClicked: dr.activated() }
     }
     component Label: LineText { color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
     modal: true
@@ -184,7 +184,7 @@ Popup {
                     LineText { width: parent.width; text: "Zone icon" }
                     LineText { width: parent.width; text: zoneIconKey === "default" || zoneIconKey === "" ? "Default icon" : zoneIconKey; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
-                DButton { id: iconBtn; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "Edit zone icon"; onClicked: iconDialog.open() }
+                LoomButton { id: iconBtn; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "Edit zone icon"; onClicked: iconDialog.open() }
             }
             LineText { text: "Zone options"; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
             // Roon's rows: Crossfade time (when the Core can analyse), Volume leveling, then the leveling target and default.
@@ -412,7 +412,7 @@ Popup {
                     }
                 }
             }
-            buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: chooser.close() } ]
+            buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: chooser.close() } ]
         }
         // Roon's "Zone icons" picker.
         DDialog {
@@ -445,24 +445,24 @@ Popup {
                     }
                 }
             }
-            buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: iconDialog.close() } ]
+            buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: iconDialog.close() } ]
         }
 
         Row {
             id: buttons
             anchors.right: parent.right
             spacing: Style.spacingS
-            DButton {
+            LoomButton {
                 visible: root.mode === "sleep" && root.sleepRunning
                 variant: "tonal"; text: "Cancel sleep timer"
                 onClicked: Roon.zoneSetting("sleep", 0)
             }
-            DButton {
+            LoomButton {
                 visible: root.mode === "sleep" && !root.sleepRunning
                 variant: "filled"; text: "Set sleep timer"
                 onClicked: { Roon.zoneSetting("sleep", root.sleepStops[root.sleepStop]); root.close(); }
             }
-            DButton {
+            LoomButton {
                 variant: "text"; text: root.mode === "sleep" ? "Close" : "Done"
                 onClicked: root.close()   // aboutToHide commits the name
             }

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -120,7 +121,7 @@ DDialog {
             Row {
                 spacing: Style.spacingS
                 LineText { text: ps.title; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
-                DButton { variant: "text"; iconName: "add"; text: "Add"; buttonHeight: Style.buttonHeightXS; onClicked: pickMenu.open()
+                LoomButton { variant: "text"; iconName: "add"; text: "Add"; buttonHeight: Style.buttonHeightXS; onClicked: pickMenu.open()
                     DMenu { id: pickMenu; y: parent.height + 2
                         items: (ps.pool || []).map((x, i) => ({ text: x[ps.nameKey] + (x.role ? " (" + x.role + ")" : ""), action: String(i) }))
                         onTriggered: a => ps.add(ps.pool[parseInt(a)]) } }
@@ -161,7 +162,7 @@ DDialog {
             spacing: Style.spacingS
             LineText { text: "Share lyrics"; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
             LineText { text: root.lyrics.length ? root.lyrics.length + " lines" : "No lyrics selected"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-            DButton { variant: "text"; text: "Choose lyrics"; buttonHeight: Style.buttonHeightXS; onClicked: { Roon.muse("shareCardLyrics"); lyricsDlg.picked = root.lyrics.slice(); lyricsDlg.open(); } }
+            LoomButton { variant: "text"; text: "Choose lyrics"; buttonHeight: Style.buttonHeightXS; onClicked: { Roon.muse("shareCardLyrics"); lyricsDlg.picked = root.lyrics.slice(); lyricsDlg.open(); } }
         }
     }
 
@@ -181,7 +182,7 @@ DDialog {
         Row {
             spacing: Style.spacingS
             LineText { text: "1."; anchors.verticalCenter: parent.verticalCenter }
-            DButton { variant: "tonal"; iconName: "download"; text: "Save image to desktop"; buttonHeight: Style.buttonHeightXS; enabled: !!root.sc.imageUrl; onClicked: Tools.saveUrl(root.sc.imageUrl, root.sc.fileName || "RoonShareImage.png") }
+            LoomButton { variant: "tonal"; iconName: "download"; text: "Save image to desktop"; buttonHeight: Style.buttonHeightXS; enabled: !!root.sc.imageUrl; onClicked: Tools.saveUrl(root.sc.imageUrl, root.sc.fileName || "RoonShareImage.png") }
         }
         LineText { id: savedText; visible: text !== ""; leftPadding: Style.spacingL; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         Flow {
@@ -199,10 +200,10 @@ DDialog {
         LineText { text: "3.  Share image" }
     }
     buttons: [
-        DButton { variant: "text"; text: "Cancel"; onClicked: root.leave() },
-        DButton { visible: root.page === 2; variant: "text"; text: "Back"; onClicked: root.page = 1 },
-        DButton { visible: root.page === 1; variant: "filled"; text: "Next"; enabled: !!root.sc.ready; onClicked: root.generate() },
-        DButton { visible: root.page === 2; variant: "filled"; text: "Done"; onClicked: root.leave() }
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.leave() },
+        LoomButton { visible: root.page === 2; variant: "text"; text: "Back"; onClicked: root.page = 1 },
+        LoomButton { visible: root.page === 1; variant: "filled"; text: "Next"; enabled: !!root.sc.ready; onClicked: root.generate() },
+        LoomButton { visible: root.page === 2; variant: "filled"; text: "Done"; onClicked: root.leave() }
     ]
     ConfirmDialog { id: leaveAsk; heading: "Confirm"; message: "Are you sure you want to leave without sharing your image?"; confirmText: "Yes"; cancelText: "No"; onConfirmed: root.close() }
     // dialog_share_track_lyrics: "Choose up to 8 lyrics", numbered picks.
@@ -223,6 +224,6 @@ DDialog {
                 LineText { anchors.verticalCenter: parent.verticalCenter; text: (parent.pos >= 0 ? (parent.pos + 1) + ".  " : "") + modelData }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: lyricsDlg.close() }, DButton { variant: "filled"; text: "Continue"; onClicked: { root.lyrics = lyricsDlg.picked; lyricsDlg.close(); } } ]
+        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: lyricsDlg.close() }, LoomButton { variant: "filled"; text: "Continue"; onClicked: { root.lyrics = lyricsDlg.picked; lyricsDlg.close(); } } ]
     }
 }

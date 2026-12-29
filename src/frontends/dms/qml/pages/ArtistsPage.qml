@@ -116,7 +116,7 @@ Item {
                 tools: Component {
                     Row {
                         spacing: Style.spacingS
-                        DButton {
+                        LoomButton {
                             visible: root.selectable
                             variant: root.selecting ? "filled" : "tonal"
                             iconName: "checklist"
@@ -156,7 +156,7 @@ Item {
                 topPadding: Style.spacingXL
                 spacing: Style.spacingM
                 LineText { text: root.emptyText; font.pixelSize: Style.fontSizeLarge; color: Theme.onSurfaceVariant }
-                DButton { visible: root.toggleText !== ""; variant: "tonal"; text: root.toggleText; onClicked: root.toggled() }
+                LoomButton { visible: root.toggleText !== ""; variant: "tonal"; text: root.toggleText; onClicked: root.toggled() }
             }
         }
         delegate: Item {

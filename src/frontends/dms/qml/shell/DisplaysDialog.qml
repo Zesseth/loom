@@ -69,7 +69,7 @@ Popup {
                 LineText { text: "Web display URL"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                 LineText { width: parent.width; text: Roon.webDisplayUrl; font.weight: Style.fontWeightMedium }
             }
-            DButton {
+            LoomButton {
                 id: openBtn
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
@@ -80,6 +80,6 @@ Popup {
                 onClicked: Ui.openExternal(Roon.webDisplayUrl)
             }
         }
-        DButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: root.close() }
+        LoomButton { anchors.right: parent.right; variant: "text"; text: "Done"; onClicked: root.close() }
     }
 }

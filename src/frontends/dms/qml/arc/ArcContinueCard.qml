@@ -48,7 +48,7 @@ Rectangle {
         anchors.rightMargin: Style.spacingM
         anchors.verticalCenter: parent.verticalCenter
         spacing: Style.spacingXS
-        DIconButton { variant: "filled"; icon: "play_arrow"; iconFilled: true; tooltip: "Continue"; onClicked: ArcApi.call("continueFrom") }
-        DIconButton { icon: "close"; tooltip: "Dismiss"; onClicked: ArcApi.call("dismissContinueListening") }
+        LoomIconButton { variant: "filled"; iconName: "play_arrow"; iconFilled: true; tooltipText: "Continue"; onClicked: ArcApi.call("continueFrom") }
+        LoomIconButton { iconName: "close"; tooltipText: "Dismiss"; onClicked: ArcApi.call("dismissContinueListening") }
     }
 }

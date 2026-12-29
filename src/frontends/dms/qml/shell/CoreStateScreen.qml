@@ -93,7 +93,7 @@ Rectangle {
                     HoverHandler { cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
                 }
             }
-            DButton {
+            LoomButton {
                 visible: !root.mismatch && root.failed && root.ls.state === "corrupt"
                 anchors.horizontalCenter: parent.horizontalCenter
                 variant: "filled"
@@ -159,14 +159,14 @@ Rectangle {
                                 visible: dev.modelData.server
                                 spacing: Style.spacingS
                                 topPadding: Style.spacingS
-                                DButton {
+                                LoomButton {
                                     visible: !!root.vm.updateNowVisible
                                     variant: "filled"; buttonHeight: Style.buttonHeightXS
                                     text: ((root.vm.serverUpdates || {}).status === "pending") ? "Relaunch" : "Update now"
                                     enabled: !(root.vm.serverUpdates || {}).updateWorking
                                     onClicked: Roon.muse("coreVersionUpdate", {})
                                 }
-                                DButton {
+                                LoomButton {
                                     visible: !!root.vm.retryNowVisible
                                     variant: "tonal"; buttonHeight: Style.buttonHeightXS
                                     text: "Retry now"
@@ -189,7 +189,7 @@ Rectangle {
                 text: "In order to connect, first click \"Update now\" above."
             }
 
-            DButton {
+            LoomButton {
                 visible: root.failed || root.mismatch
                 anchors.horizontalCenter: parent.horizontalCenter
                 variant: "text"

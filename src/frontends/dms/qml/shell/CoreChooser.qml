@@ -61,7 +61,7 @@ Popup {
             Item {
                 width: parent.width
                 height: closeBtn.height
-                DIconButton { id: closeBtn; anchors.right: parent.right; icon: "close"; tooltip: "Close"; onClicked: root.close() }
+                LoomIconButton { id: closeBtn; anchors.right: parent.right; iconName: "close"; tooltipText: "Close"; onClicked: root.close() }
             }
             LineText {
                 width: parent.width
@@ -121,13 +121,13 @@ Popup {
                     text: "Roon Server is required to proceed. Make sure your Roon Server is powered on and connected to your network."
                 }
             }
-            DButton {
+            LoomButton {
                 variant: "text"
                 text: "Need help finding your Roon Server?"
                 onClicked: { root.close(); root.needHelpFinding(); }
             }
             // "Configure Roon OS devices" (login.broo:1377): the Roon OS devices on the network.
-            DButton {
+            LoomButton {
                 variant: "text"
                 iconName: "search"
                 text: "Configure Roon OS devices"

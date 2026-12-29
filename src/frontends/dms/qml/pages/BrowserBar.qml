@@ -113,7 +113,7 @@ Column {
             anchors.top: root.narrow ? parent.top : undefined
             anchors.verticalCenter: root.narrow ? undefined : parent.verticalCenter
             spacing: Style.spacingS
-            DButton {
+            LoomButton {
                 visible: root.hasFocus
                 variant: root.focusOpen ? "filled" : "tonal"
                 text: "Focus"
@@ -122,7 +122,7 @@ Column {
                 // Roon's small screens: Focus opens the page's mini-focus dialog.
                 onClicked: root.narrow ? miniFocus.open() : root.focusOpen = !root.focusOpen
             }
-            DButton {
+            LoomButton {
                 visible: root.hasHeart
                 variant: root.view.favorites ? "filled" : "tonal"
                 iconName: "favorite"
@@ -165,7 +165,7 @@ Column {
                     }
                 }
             }
-            DButton {
+            LoomButton {
                 visible: root.hasSmart && Roon.features.smartPlaylists && root.applied.length > 0
                 variant: "text"
                 text: "Create Smart Playlist"
@@ -173,7 +173,7 @@ Column {
                 buttonHeight: Style.buttonHeightXS
                 onClicked: smartDialog.open()
             }
-                DButton {
+                LoomButton {
                     visible: !!Window.window.editingSmart && Window.window.editingSmart.page === root.page
                     variant: "filled"
                     text: "Update smart playlist"
@@ -222,7 +222,7 @@ Column {
                 Timer { id: filterDelay; interval: 300; onTriggered: root.change({ filter: filterInput.text }) }
             }
             Loader { sourceComponent: root.tools; active: root.tools !== null }
-            DButton {
+            LoomButton {
                 visible: root.hasFilter
                 variant: root.filtering ? "filled" : "tonal"
                 text: "Filter"

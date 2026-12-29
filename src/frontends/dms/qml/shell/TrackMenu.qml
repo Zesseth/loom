@@ -538,16 +538,16 @@ Popup {
                         color: Theme.onSurfaceVariant
                     }
                 }
-                DIconButton {
+                LoomIconButton {
                     id: heart
                     visible: !!root.head.heart
                     anchors.right: parent.right
                     anchors.rightMargin: root.inset - (buttonSize - Style.iconSize) / 2
                     anchors.verticalCenter: parent.verticalCenter
-                    icon: "favorite"
+                    iconName: "favorite"
                     iconFilled: root.head.heart === "unfavorite"
                     iconColor: root.head.heart === "unfavorite" ? Theme.primary : Theme.onSurfaceVariant
-                    tooltip: "Favorite"
+                    tooltipText: "Favorite"
                     onClicked: root.heartTrigger()
                 }
             }

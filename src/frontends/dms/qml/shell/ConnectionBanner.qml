@@ -64,24 +64,24 @@ Rectangle {
         Row {
             id: buttons
             spacing: Style.spacingS
-            DButton {
+            LoomButton {
                 visible: !root.wasConnected
                 variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "help"
                 text: "Need help finding your Roon Server?"
                 onClicked: root.needHelpFinding()
             }
-            DButton {
+            LoomButton {
                 visible: root.wasConnected
                 variant: "text"; buttonHeight: Style.buttonHeightXS
                 text: "Select a different Roon Server"
                 onClicked: root.chooseCore()
             }
-            DIconButton {
+            LoomIconButton {
                 id: infoBtn
                 visible: root.wasConnected
                 buttonSize: Style.buttonHeightXS
-                icon: "info"
-                tooltip: "Loom will resume automatically as soon as your Roon Server is available."
+                iconName: "info"
+                tooltipText: "Loom will resume automatically as soon as your Roon Server is available."
                 onClicked: infoPop.open()
                 Popup {
                     id: infoPop

@@ -48,7 +48,7 @@ Rectangle {
             color: Theme.onSurfaceVariant
             wrapMode: Text.Wrap
         }
-        DButton {
+        LoomButton {
             visible: root.actionText !== ""
             anchors.horizontalCenter: parent.horizontalCenter
             variant: "tonal"

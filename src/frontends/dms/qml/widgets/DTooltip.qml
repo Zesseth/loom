@@ -21,7 +21,7 @@ ToolTip {
     x: target ? Math.round((target.width - width) / 2) : 0
     y: !target ? 0 : target.mapToItem(null, 0, 0).y - height - Style.spacingXS < Style.spacingS ? target.height + Style.spacingXS : -height - Style.spacingXS
     background: Rectangle { color: Theme.inverseSurface; radius: Style.cornerRadiusXS }
-    // Roon's tooltip_with_keys: "Search	Ctrl+F" shows the label and the keys as key caps.
+    // Roon's tooltip_with_keys: "Search (Ctrl+F)" shows the label and the keys as key caps.
     readonly property var parts: String(root.text).split("	")
     contentItem: Row {
         spacing: Style.spacingS

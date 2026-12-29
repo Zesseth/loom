@@ -124,8 +124,8 @@ Popup {
         Row {
             anchors.right: parent.right
             spacing: Style.spacingS
-            DButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
-            DButton {
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
+            LoomButton {
                 variant: "filled"
                 text: root.confirmText
                 enabled: !root.asksName || field.text.trim() !== ""

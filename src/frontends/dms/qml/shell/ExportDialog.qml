@@ -70,7 +70,7 @@ DDialog {
             LineText { width: parent.width; text: card.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             LinkText { visible: card.linkText !== ""; text: card.linkText; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; onActivated: Ui.openWebLink(card.link) }
         }
-        DButton { id: cardBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; text: card.action; buttonHeight: Style.buttonHeightXS; onClicked: card.act() }
+        LoomButton { id: cardBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; text: card.action; buttonHeight: Style.buttonHeightXS; onClicked: card.act() }
     }
 
     LineText { visible: root.itemTitle !== ""; width: parent.width; text: root.itemTitle; font.weight: Style.fontWeightMedium; font.pixelSize: Style.fontSizeLarge }
@@ -105,7 +105,7 @@ DDialog {
         color: root.sheet.failed ? Theme.error : Theme.onSurfaceVariant
         text: root.sheet.loading ? "Saving" : root.sheet.failed ? (root.sheet.status || "Export failed to complete.") : root.sheet.path || ""
     }
-    buttons: [ DButton { variant: "text"; text: "Done"; onClicked: root.close() } ]
+    buttons: [ LoomButton { variant: "text"; text: "Done"; onClicked: root.close() } ]
 
     // --- dialog_export_to_folder -----------------------------------------------------------------
     DDialog {
@@ -122,12 +122,12 @@ DDialog {
             width: parent.width
             spacing: Style.spacingS
             LineText { width: parent.width - chooseBtn.width - Style.spacingS; anchors.verticalCenter: parent.verticalCenter; text: toFolder.dest || ""; elide: Text.ElideMiddle }
-            DButton { id: chooseBtn; variant: "tonal"; iconName: "folder_open"; text: "Choose folder"; buttonHeight: Style.buttonHeightXS; onClicked: folderPick.open() }
+            LoomButton { id: chooseBtn; variant: "tonal"; iconName: "folder_open"; text: "Choose folder"; buttonHeight: Style.buttonHeightXS; onClicked: folderPick.open() }
         }
         DCheck { width: parent.width; text: "Clean up duplicates"; checked: toFolder.cleanUp; onToggled: on => toFolder.cleanUp = on }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: toFolder.close() },
-            DButton { variant: "filled"; text: "Export"; enabled: toFolder.dest !== "" && toFolder.n > 0
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: toFolder.close() },
+            LoomButton { variant: "filled"; text: "Export"; enabled: toFolder.dest !== "" && toFolder.n > 0
                 onClicked: { Roon.muse("exportRun", { dest: toFolder.dest, cleanUp: toFolder.cleanUp }); toFolder.close(); exports.open(); } }
         ]
         FolderDialog {
@@ -198,11 +198,11 @@ DDialog {
             }
         }
         buttons: [
-            DButton { variant: "text"; text: "Clean up"; visible: exports.canClean; onClicked: Roon.muse("exportCleanUp") },
-            DButton { variant: "text"; text: "Pause all"; visible: exports.canPause; onClicked: Roon.muse("exportPauseAll") },
-            DButton { variant: "text"; text: "Resume all"; visible: exports.canResume; onClicked: Roon.muse("exportResumeAll") },
-            DButton { visible: !!exports.r.running; variant: "text"; text: "Cancel"; onClicked: Roon.muse("exportCancel") },
-            DButton { variant: "filled"; text: "Done"; onClicked: exports.close() }
+            LoomButton { variant: "text"; text: "Clean up"; visible: exports.canClean; onClicked: Roon.muse("exportCleanUp") },
+            LoomButton { variant: "text"; text: "Pause all"; visible: exports.canPause; onClicked: Roon.muse("exportPauseAll") },
+            LoomButton { variant: "text"; text: "Resume all"; visible: exports.canResume; onClicked: Roon.muse("exportResumeAll") },
+            LoomButton { visible: !!exports.r.running; variant: "text"; text: "Cancel"; onClicked: Roon.muse("exportCancel") },
+            LoomButton { variant: "filled"; text: "Done"; onClicked: exports.close() }
         ]
         onClosed: Roon.clearExportInfo()
     }

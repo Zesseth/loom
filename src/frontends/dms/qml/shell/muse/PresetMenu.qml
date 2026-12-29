@@ -75,14 +75,14 @@ Popup {
             font.weight: mr.checked || mr.accent ? Style.fontWeightMedium : Theme.fontWeight
             color: mr.checked ? Theme.onTertiaryContainer : mr.accent ? Theme.primary : Theme.onSurface
         }
-        DIconButton {
+        LoomIconButton {
             id: moreBtn
             visible: mr.hasMore
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             buttonSize: 36
-            icon: "more_vert"
-            tooltip: "Edit"
+            iconName: "more_vert"
+            tooltipText: "Edit"
             onClicked: mr.more()
         }
     }

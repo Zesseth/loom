@@ -74,8 +74,8 @@ DDialog {
         }
     }
     buttons: [
-        DButton { variant: "text"; text: "Cancel"; onClicked: { root.answered = true; Roon.muse("importDuplicatesDismiss", {}); root.close(); } },
-        DButton {
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: { root.answered = true; Roon.muse("importDuplicatesDismiss", {}); root.close(); } },
+        LoomButton {
             variant: "filled"
             enabled: root.chosen.length > 0
             text: root.chosen.length === 1 ? "Import 1 duplicate" : "Import " + root.chosen.length + " duplicates"

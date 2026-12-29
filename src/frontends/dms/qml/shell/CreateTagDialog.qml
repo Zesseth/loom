@@ -54,8 +54,8 @@ Popup {
         Row {
             anchors.right: parent.right
             spacing: Style.spacingS
-            DButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
-            DButton { variant: "filled"; text: "Create"; enabled: nameField.text.trim() !== ""; onClicked: root.create() }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
+            LoomButton { variant: "filled"; text: "Create"; enabled: nameField.text.trim() !== ""; onClicked: root.create() }
         }
     }
 }

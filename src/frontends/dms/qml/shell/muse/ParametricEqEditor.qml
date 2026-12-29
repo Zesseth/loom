@@ -150,7 +150,7 @@ Column {
         }
         // Roon's "Save/load EQ" link and menu_parametric_equalizer: a row loads (no confirm), its ⋮ renames or
         // deletes, "Save EQ as..." saves the current curve.
-        DButton {
+        LoomButton {
             id: presetBtn
             visible: root.presetMenu
             variant: "text"
@@ -300,17 +300,17 @@ Column {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: Style.spacingXS
-            DIconButton {
-                icon: "zoom_in"
-                tooltip: "Zoom in"
+            LoomIconButton {
+                iconName: "zoom_in"
+                tooltipText: "Zoom in"
                 buttonSize: 32
                 iconSize: 20
                 enabled: root.yMax - root.yMin > 6
                 onClicked: root.edit(s => { const r = Math.max(3, (root.yMax - root.yMin) / 4); s.yMaxDb = r; s.yMinDb = -r; })
             }
-            DIconButton {
-                icon: "zoom_out"
-                tooltip: "Zoom out"
+            LoomIconButton {
+                iconName: "zoom_out"
+                tooltipText: "Zoom out"
                 buttonSize: 32
                 iconSize: 20
                 enabled: root.yMax - root.yMin < 96
@@ -354,7 +354,7 @@ Column {
         if (hasQ(b.type)) parts.push("Q " + (has(b.q) ? b.q : 1));
         return parts.join("  ");
     }
-    DButton {
+    LoomButton {
         id: bandBtn
         variant: "tonal"
         iconName: "arrow_drop_down"
@@ -533,7 +533,7 @@ Column {
             isLast: true
             label: ""
             controlItem: [
-                DButton {
+                LoomButton {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     variant: "outlined"
@@ -622,7 +622,7 @@ Column {
                 }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: typePicker.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: typePicker.close() } ]
     }
     // Screenshot hooks (DspDialog.runHook).
     function hook(h) {

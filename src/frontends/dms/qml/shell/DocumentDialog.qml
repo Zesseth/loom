@@ -24,8 +24,8 @@ DDialog {
                 LineText { width: parent.width; text: modelData.fileName || modelData.title || "" }
                 LineText { width: parent.width; visible: text !== ""; text: modelData.relativePath || modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             }
-            DButton { id: openBtn; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "Open file"; enabled: !!modelData.url; anchors.verticalCenter: parent.verticalCenter; onClicked: Ui.openWeb(modelData.url) }
+            LoomButton { id: openBtn; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "Open file"; enabled: !!modelData.url; anchors.verticalCenter: parent.verticalCenter; onClicked: Ui.openWeb(modelData.url) }
         }
     }
-    buttons: [ DButton { variant: "text"; text: "Close"; onClicked: root.close() } ]
+    buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: root.close() } ]
 }

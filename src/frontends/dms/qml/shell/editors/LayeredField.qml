@@ -84,7 +84,7 @@ Rectangle {
                     LineText { width: parent.width - 80; text: root.show(root.current); font.pixelSize: Style.fontSizeLarge; color: root.has(root.current) ? Theme.onSurface : Theme.onSurfaceVariant }
                 }
             }
-            DIconButton { id: resetBtn; visible: root.edited; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; icon: "check"; tooltip: "Revert"; buttonSize: 32; onClicked: root.changed(undefined) }
+            LoomIconButton { id: resetBtn; visible: root.edited; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; iconName: "check"; tooltipText: "Revert"; buttonSize: 32; onClicked: root.changed(undefined) }
         }
         LineText { visible: root.caption !== ""; width: parent.width; text: root.caption; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         ConnectedButtonGroup {
@@ -99,7 +99,7 @@ Rectangle {
             visible: root.choices.length > 1 && Ui.compact
             width: parent.width
             spacing: Style.spacingXS
-            Repeater { model: root.choices; delegate: DButton { required property var modelData; variant: root.pref === modelData.value ? "tonal" : "text"; text: modelData.text; buttonHeight: Style.buttonHeightXS; onClicked: root.choose(modelData.value) } }
+            Repeater { model: root.choices; delegate: LoomButton { required property var modelData; variant: root.pref === modelData.value ? "tonal" : "text"; text: modelData.text; buttonHeight: Style.buttonHeightXS; onClicked: root.choose(modelData.value) } }
         }
         // The input for "Edit", by kind.
         Loader {
@@ -204,7 +204,7 @@ Rectangle {
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.changed({ pref: "edit", value: { oid: modelData.oid } }); onDoubleClicked: if (modelData.key) Ui.bigImage(modelData.key) }
                 }
             }
-            DButton { anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; iconName: "add_photo_alternate"; text: root.has(root.current) ? "Change image" : "Add image"; buttonHeight: Style.buttonHeightXS; onClicked: root.addImage() }
+            LoomButton { anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; iconName: "add_photo_alternate"; text: root.has(root.current) ? "Change image" : "Add image"; buttonHeight: Style.buttonHeightXS; onClicked: root.addImage() }
         }
     }
     Component {

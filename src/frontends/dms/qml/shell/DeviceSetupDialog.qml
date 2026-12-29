@@ -127,7 +127,7 @@ DDialog {
                 MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
             }
             // Roon's title link "Reset": the device's own range, the comfort limit at the top.
-            DButton { id: resetLink; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Reset"; enabled: !!root.limits.canReset; onClicked: Roon.muse("zoneSetupVolumeLimitsReset") }
+            LoomButton { id: resetLink; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Reset"; enabled: !!root.limits.canReset; onClicked: Roon.muse("zoneSetupVolumeLimitsReset") }
         }
         Row {
             spacing: Style.spacingM
@@ -258,7 +258,7 @@ DDialog {
             model: root.fields.filter(f => !f.advanced)
             delegate: FieldRow { required property var modelData; field: modelData; width: parent.width }
         }
-        DButton {
+        LoomButton {
             visible: root.fields.some(f => !!f.advanced)
             variant: "text"
             iconName: root.advanced ? "arrow_drop_up" : "arrow_drop_down"
@@ -335,10 +335,10 @@ DDialog {
                     spacing: Style.spacingS
                     readonly property var opt: (fr.field.options || []).find(o => o.value === modelData) || ({ label: String(modelData) })
                     LineText { width: parent.width - 40 - Style.spacingS; text: opt.label; anchors.verticalCenter: parent.verticalCenter }
-                    DIconButton { icon: "close"; tooltip: "Remove"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setField(fr.field.key, root.listOf(fr.field.value).filter(v => v !== modelData)) }
+                    LoomIconButton { iconName: "close"; tooltipText: "Remove"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setField(fr.field.key, root.listOf(fr.field.value).filter(v => v !== modelData)) }
                 }
             }
-            DButton {
+            LoomButton {
                 id: addSrc
                 visible: parent.opts.some(o => parent.set.indexOf(o.value) < 0)
                 variant: "text"
@@ -360,8 +360,8 @@ DDialog {
 
     buttons: [
         // Roon's "Load defaults" title link: the device's defaults into the open setup.
-        DButton { visible: root.kind === "device" && root.ready; variant: "text"; iconName: "restart_alt"; text: "Load defaults"; onClicked: Roon.muse("zoneSetupRestoreDefaults") },
-        DButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
-        DButton { variant: "filled"; text: "Save"; enabled: root.ready && (root.kind === "autoStandby" || !!root.setup.hasUnsavedChanges); onClicked: root.save() }
+        LoomButton { visible: root.kind === "device" && root.ready; variant: "text"; iconName: "restart_alt"; text: "Load defaults"; onClicked: Roon.muse("zoneSetupRestoreDefaults") },
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton { variant: "filled"; text: "Save"; enabled: root.ready && (root.kind === "autoStandby" || !!root.setup.hasUnsavedChanges); onClicked: root.save() }
     ]
 }

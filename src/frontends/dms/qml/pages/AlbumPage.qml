@@ -298,7 +298,7 @@ Flickable {
                         value: root.album.profileRating > 0 ? root.album.profileRating : (root.album.rating !== undefined ? root.album.rating : -1)
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ratingMenu.open() }
                     }
-                    DButton {
+                    LoomButton {
                         visible: root.album.profileRating > 0
                         variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Clear"
                         onClicked: Roon.muse("albumRating", { oid: root.album.oid, clear: true })
@@ -325,9 +325,9 @@ Flickable {
                         onClicked: Roon.playAlbum(root.album.key, spec.first)
                         onMenuTriggered: a => Roon.playAlbum(root.album.key, a)
                     }
-                    DButton { variant: "tonal"; iconName: "radio"; text: "Start radio"; onClicked: Roon.playAlbum(root.album.key, "radio") }
+                    LoomButton { variant: "tonal"; iconName: "radio"; text: "Start radio"; onClicked: Roon.playAlbum(root.album.key, "radio") }
                     // Roon's "Add to Library": streaming albums not in the library yet (not Local, not a show).
-                    DButton {
+                    LoomButton {
                         visible: !root.album.inLibrary && root.album.source !== "local" && !root.album.isShow && !root.album.banned && !!root.album.key
                         variant: "tonal"; iconName: "library_add"; text: "Add to Library"
                         onClicked: Roon.albumAction("addLibrary")
@@ -335,25 +335,25 @@ Flickable {
                     Row {
                         spacing: 2
                         // The heart cycles favorite -> banned -> none on streaming albums (Roon's global bans).
-                        DIconButton {
+                        LoomIconButton {
                             readonly property bool bans: root.album.source !== "local"
-                            icon: root.album.banned ? "heart_broken" : "favorite"
+                            iconName: root.album.banned ? "heart_broken" : "favorite"
                             variant: root.album.favorite || root.album.banned ? "filled" : "tonal"
-                            tooltip: root.album.banned ? "Banned" : root.album.favorite ? "Favorite" : "Not a favorite"
+                            tooltipText: root.album.banned ? "Banned" : root.album.favorite ? "Favorite" : "Not a favorite"
                             onClicked: Roon.albumAction(root.album.banned ? "unban" : root.album.favorite ? (bans ? "ban" : "unfavorite") : "favorite")
                         }
-                        DIconButton {
-                            icon: "schedule"
+                        LoomIconButton {
+                            iconName: "schedule"
                             variant: root.album.listenLater ? "filled" : "tonal"
-                            tooltip: root.album.listenLater ? "Remove from listen later" : "Add to listen later"
+                            tooltipText: root.album.listenLater ? "Remove from listen later" : "Add to listen later"
                             onClicked: Roon.albumAction(root.album.listenLater ? "removeListenLater" : "listenLater")
                         }
                         ArcDownloadButton { type: "album"; itemId: String(root.album.oid || root.album.key || ""); downloadable: !!root.album.downloadable }
-                        DIconButton {
+                        LoomIconButton {
                             id: tagsButton
-                            icon: "sell"
+                            iconName: "sell"
                             variant: "tonal"
-                            tooltip: "Tags"
+                            tooltipText: "Tags"
                             onClicked: {
                                 const p = tagsButton.mapToItem(root, 0, tagsButton.height + Style.spacingXS);
                                 tagPicker.x = p.x;
@@ -361,11 +361,11 @@ Flickable {
                                 tagPicker.open();
                             }
                         }
-                        DIconButton {
+                        LoomIconButton {
                             id: albumMore
-                            icon: "more_horiz"
+                            iconName: "more_horiz"
                             variant: "tonal"
-                            tooltip: "More"
+                            tooltipText: "More"
                             onClicked: root.itemMenu("album", "", albumMore, { context: "albumPage", play: false, title: root.album.title, subtitle: root.album.artist,
                                                                                 image: root.album.image, artists: root.album.artists || [], albumKey: root.album.key, hidden: root.hiddenAlbum })
                         }
@@ -412,7 +412,7 @@ Flickable {
                 requestSize: 1000
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { discCover.close(); fullImage.openWith(discCover.image); } }
             }
-            buttons: [ DIconButton { icon: "close"; iconColor: "white"; tooltip: "Close"; onClicked: discCover.close() } ]
+            buttons: [ LoomIconButton { iconName: "close"; iconColor: "white"; tooltipText: "Close"; onClicked: discCover.close() } ]
         }
         Popup {
             id: fullImage
@@ -426,7 +426,7 @@ Flickable {
             padding: 0
             background: Rectangle { color: "black" }
             CoverArt { anchors.centerIn: parent; width: Math.min(parent.width, parent.height) - Style.spacingXL * 2; height: width; imageKey: fullImage.image; requestSize: 1600; radius: 0 }
-            DIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; icon: "close"; iconColor: "white"; tooltip: "Close"; onClicked: fullImage.close() }
+            LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; iconName: "close"; iconColor: "white"; tooltipText: "Close"; onClicked: fullImage.close() }
         }
         // dialog_disc_versions: "Other versions" of a disc's own album, by quality.
         DDialog {
@@ -457,7 +457,7 @@ Flickable {
                     }
                 }
             }
-            buttons: [ DButton { variant: "text"; text: "Close"; onClicked: discVersions.close() } ]
+            buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: discVersions.close() } ]
         }
         EditorialCard {
             onOpenAlbum: key => root.openAlbum(key)
@@ -554,13 +554,13 @@ Flickable {
                 Row {
                     spacing: Style.spacingS
                     topPadding: Style.spacingS
-                    DButton {
+                    LoomButton {
                         variant: "tonal"; buttonHeight: Style.buttonHeightS; iconName: "join"
                         text: "Group selected versions"
                         enabled: root.pickedCount >= 2
                         onClicked: { Roon.muse("versionsGroup", { oids: Object.keys(root.picked) }); root.picked = ({}); }
                     }
-                    DButton {
+                    LoomButton {
                         variant: "text"; buttonHeight: Style.buttonHeightS
                         text: "Group all"
                         onClicked: { Roon.muse("versionsGroup", { oids: parent.parent.parent.libraryRows.map(v => v.oid) }); root.picked = ({}); }
@@ -629,7 +629,7 @@ Flickable {
                                     text: [vrow.modelData.formatText || vrow.modelData.format || "", vrow.modelData.dynamicRange ? "Dynamic range " + vrow.modelData.dynamicRange : "", vrow.storageText].filter(x => x !== "").join(" · ")
                                     color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
                                 }
-                                DButton {
+                                LoomButton {
                                     visible: Ui.compact && !!vrow.modelData.canAddToLibrary
                                     x: -Style.spacingM
                                     variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "library_add"; text: "Add to library"
@@ -647,18 +647,18 @@ Flickable {
                                 LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; text: vrow.modelData.formatText || vrow.modelData.format || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                                 LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; visible: !!vrow.modelData.dynamicRange; text: "Dynamic range " + (vrow.modelData.dynamicRange || ""); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                                 LineText { anchors.right: parent.right; width: Math.min(implicitWidth, vmeta.cap); elide: Text.ElideRight; visible: vrow.storageText !== ""; text: vrow.storageText; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                                DButton {
+                                LoomButton {
                                     anchors.right: parent.right
                                     visible: !!vrow.modelData.canAddToLibrary
                                     variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "library_add"; text: "Add to library"
                                     onClicked: Roon.itemAction("album", vrow.modelData.oid, "addLibrary")
                                 }
                             }
-                            DIconButton {
+                            LoomIconButton {
                                 id: vmore
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                                icon: "more_horiz"; tooltip: "More"
+                                iconName: "more_horiz"; tooltipText: "More"
                                 onClicked: {
                                     versionMenu.row = vrow.modelData;
                                     versionMenu.parent = vmore;
@@ -717,7 +717,7 @@ Flickable {
             }
         }
         property bool creditsOpen: false
-        DButton {
+        LoomButton {
             visible: root.tab === "credits" && (root.album.credited || []).length > creditGrid.columns
             variant: "text"; buttonHeight: Style.buttonHeightXS
             text: col.creditsOpen ? "Show less" : "Show more"
@@ -973,7 +973,7 @@ Flickable {
                                 onActivated: { Roon.muse("discVersions", { disc: trackWrap.discNum, key: trackWrap.discMeta.memberAlbumKey }); discVersions.open(); }
                             }
                         }
-                        DButton {
+                        LoomButton {
                             id: playDiscBtn
                             anchors.right: parent.right
                             anchors.bottom: parent.bottom
@@ -1121,14 +1121,14 @@ Flickable {
                                 MouseArea { id: hidTip; anchors.fill: parent; hoverEnabled: true }
                             }
                             // M3 toggle icon button: outlined heart at rest, filled in primary when on.
-                            DIconButton {
-                                icon: "favorite"
+                            LoomIconButton {
+                                iconColor: iconFilled ? Theme.primary : Theme.onSurfaceVariant
+                                iconName: "favorite"
                                 variant: "standard"
-                                checkable: true
-                                checked: !!tr.modelData.favorite
+                                iconFilled: !!tr.modelData.favorite
                                 iconSize: Style.iconSizeSmall
                                 buttonSize: 32
-                                tooltip: tr.modelData.favorite ? "Remove from favourites" : "Add to favourites"
+                                tooltipText: tr.modelData.favorite ? "Remove from favourites" : "Add to favourites"
                                 anchors.verticalCenter: parent.verticalCenter
                                 onClicked: Roon.trackAction(tr.modelData.oid, tr.modelData.favorite ? "unfavorite" : "favorite")
                             }
@@ -1151,14 +1151,14 @@ Flickable {
                             }
                         }
                         // Narrow rows: the credits button (Roon's menu_track_credits).
-                        DIconButton {
+                        LoomIconButton {
                             id: creditsBtn
                             visible: Ui.compact && root.creditItems(tr.modelData).length > 0
                             anchors.right: more.left; anchors.verticalCenter: parent.verticalCenter
-                            icon: "badge"; tooltip: "Credits"
+                            iconName: "badge"; tooltipText: "Credits"
                             onClicked: { creditsMenu.track = tr.modelData; creditsMenu.parent = creditsBtn; creditsMenu.x = creditsBtn.width - creditsMenu.width; creditsMenu.y = creditsBtn.height; creditsMenu.open(); }
                         }
-                        DIconButton { id: more; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; icon: "more_horiz"; tooltip: "More"; onClicked: root.trackMenu(tr.modelData.oid, more, root.trackHint(tr.modelData)) }
+                        LoomIconButton { id: more; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; iconName: "more_horiz"; tooltipText: "More"; onClicked: root.trackMenu(tr.modelData.oid, more, root.trackHint(tr.modelData)) }
                     }
                 }
             }
@@ -1221,7 +1221,7 @@ Flickable {
                 required property var modelData
                 title: [modelData.header, modelData.title, modelData.subheader].filter(x => !!x).join(" ")
                 rows: modelData.albums || []
-                headerExtra: Component { DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: genreShelf.modelData.title; onClicked: root.openGenre(genreShelf.modelData.genre || genreShelf.modelData.title) } }
+                headerExtra: Component { LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: genreShelf.modelData.title; onClicked: root.openGenre(genreShelf.modelData.genre || genreShelf.modelData.title) } }
             }
         }
         TabShelf {
@@ -1247,7 +1247,7 @@ Flickable {
                 onActivated: { performersMenu.close(); root.openArtist(modelData.key); }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: performersMenu.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: performersMenu.close() } ]
     }
     // Roon's box-set ruler: a rail of "Disc N" labels on the right; a tap jumps to that disc, the current one is bold.
     property var discHeads: ({})
@@ -1304,7 +1304,7 @@ Flickable {
                 }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: creditedOn.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: creditedOn.close() } ]
     }
     // menu_albumdetails_rating: "Editorial rating" and "Your rating" (a second tap on the same value clears it).
     DDialog {
@@ -1318,7 +1318,7 @@ Flickable {
             value: root.album.profileRating !== undefined ? root.album.profileRating : -1
             onRated: n => Roon.muse("albumRating", n > 0 && n !== root.album.profileRating ? { oid: root.album.oid, stars: n } : { oid: root.album.oid, clear: true })
         }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: ratingMenu.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: ratingMenu.close() } ]
     }
     // Fixed over the page (a Flickable's children scroll): the selection bar sits in the page's own parent.
     SelectionBar { parent: root.parent; sel: trackSel; visible: trackSel.active }

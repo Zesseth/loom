@@ -69,19 +69,19 @@ Flickable {
                 Row {
                     spacing: Style.spacingS
                     topPadding: Style.spacingS
-                    DButton {
+                    LoomButton {
                         variant: "filled"
                         iconName: "play_arrow"
                         text: "Play"
                         enabled: (root.s.streams || []).some(x => x.available !== false)
                         onClicked: { const d = (root.s.streams || []).find(x => x.default && x.available !== false) || (root.s.streams || []).find(x => x.available !== false); if (d) Roon.muse("radioStreamPlay", { oid: String(d.oid) }); }
                     }
-                    DButton { visible: !root.s.inLibrary; variant: "tonal"; iconName: "library_add"; text: "Add to library"; onClicked: Roon.muse("stationLibrary", { oid: String(root.s.oid), add: true }) }
-                    DIconButton {
+                    LoomButton { visible: !root.s.inLibrary; variant: "tonal"; iconName: "library_add"; text: "Add to library"; onClicked: Roon.muse("stationLibrary", { oid: String(root.s.oid), add: true }) }
+                    LoomIconButton {
                         id: moreBtn
-                        icon: "more_horiz"
+                        iconName: "more_horiz"
                         variant: "tonal"
-                        tooltip: "More"
+                        tooltipText: "More"
                         onClicked: Ui.itemMenu("station", String(root.s.oid || ""), moreBtn, { context: "stationPage", title: root.s.name || "", subtitle: root.s.location || "", image: root.s.image || "", key: root.s.key || "" })
                     }
                 }
@@ -134,13 +134,13 @@ Flickable {
                     first: index === 0
                     last: index === (root.s.streams || []).length - 1
                     interactive: false
-                    DIconButton {
+                    LoomIconButton {
                         id: stPlay
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "play_arrow"
+                        iconName: "play_arrow"
                         variant: "tonal"
                         enabled: st.modelData.available !== false
-                        tooltip: "Play"
+                        tooltipText: "Play"
                         onClicked: Roon.muse("radioStreamPlay", { oid: String(st.modelData.oid) })
                     }
                     Column {
@@ -159,7 +159,7 @@ Flickable {
                         width: st.modelData.default ? defText.width : makeDef.width
                         height: Style.buttonHeightXS
                         LineText { id: defText; visible: !!st.modelData.default; anchors.verticalCenter: parent.verticalCenter; text: "Default stream"; color: Theme.onSurfaceVariant }
-                        DButton { id: makeDef; visible: !st.modelData.default; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Make default"; enabled: st.modelData.available !== false; onClicked: Roon.muse("radioStreamDefault", { oid: String(st.modelData.oid) }) }
+                        LoomButton { id: makeDef; visible: !st.modelData.default; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Make default"; enabled: st.modelData.available !== false; onClicked: Roon.muse("radioStreamDefault", { oid: String(st.modelData.oid) }) }
                     }
                 }
             }

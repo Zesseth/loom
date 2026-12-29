@@ -195,14 +195,14 @@ Flickable {
                 spacing: Style.spacingL
                 TidalMark { visible: root.service === "tidal"; size: 42; anchors.verticalCenter: parent.verticalCenter }
                 PageHeader { title: root.serviceName }
-                DIconButton { visible: !Ui.compact; anchors.verticalCenter: parent.verticalCenter; icon: "settings"; tooltip: root.serviceName + " Settings"; onClicked: root.openPage("settings", { tab: "services" }) }
+                LoomIconButton { visible: !Ui.compact; anchors.verticalCenter: parent.verticalCenter; iconName: "settings"; tooltipText: root.serviceName + " Settings"; onClicked: root.openPage("settings", { tab: "services" }) }
             }
             // The account went away or lost its plan while the page is open.
             Row {
                 visible: root.accountText !== ""
                 spacing: Style.spacingM
                 LineText { anchors.verticalCenter: parent.verticalCenter; text: root.accountText; color: Theme.onSurfaceVariant }
-                DButton { variant: "tonal"; text: "Settings"; onClicked: root.openPage("settings", { tab: "services" }) }
+                LoomButton { variant: "tonal"; text: "Settings"; onClicked: root.openPage("settings", { tab: "services" }) }
             }
             // On a phone the tabs wrap onto a second line (no chip is ever cut off); wider windows keep the connected group.
             Flow {
@@ -211,7 +211,7 @@ Flickable {
                 spacing: Style.spacingS
                 Repeater {
                     model: Ui.compact ? root.tabs : []
-                    delegate: DButton {
+                    delegate: LoomButton {
                         required property var modelData
                         variant: modelData.value === root.activeSection ? "filled" : "tonal"
                         text: modelData.text
@@ -219,7 +219,7 @@ Flickable {
                     }
                 }
                 // The title takes a phone's whole width: the button follows the tabs.
-                DIconButton { icon: "settings"; tooltip: root.serviceName + " Settings"; onClicked: root.openPage("settings", { tab: "services" }) }
+                LoomIconButton { iconName: "settings"; tooltipText: root.serviceName + " Settings"; onClicked: root.openPage("settings", { tab: "services" }) }
             }
             // The tabs scroll sideways when the window is narrower than they are.
             Flickable {
@@ -239,7 +239,7 @@ Flickable {
             Row {
                 visible: root.showGenreFilter
                 spacing: Style.spacingM
-                DButton {
+                LoomButton {
                     id: genreBtn
                     variant: "tonal"
                     buttonHeight: Style.buttonHeightXS
@@ -257,8 +257,8 @@ Flickable {
                             spacing: Style.spacingS
                             Row {
                                 spacing: Style.spacingS
-                                DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Select all"; onClicked: root.genre = root.genreIds().join(",") }
-                                DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Select none"; onClicked: root.genre = "" }
+                                LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Select all"; onClicked: root.genre = root.genreIds().join(",") }
+                                LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Select none"; onClicked: root.genre = "" }
                             }
                             Flow {
                                 width: parent.width

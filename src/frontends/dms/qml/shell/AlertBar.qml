@@ -78,9 +78,9 @@ Rectangle {
             spacing: Style.spacingS
             Repeater {
                 model: root.it ? (root.it.buttons || []) : []
-                delegate: DButton { required property var modelData; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: modelData[0]; onClicked: root.act(modelData[1]) }
+                delegate: LoomButton { required property var modelData; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: modelData[0]; onClicked: root.act(modelData[1]) }
             }
         }
     }
-    DIconButton { id: close; anchors.right: parent.right; anchors.rightMargin: Style.spacingXS; anchors.verticalCenter: parent.verticalCenter; icon: "close"; tooltip: "Dismiss"; onClicked: root.dismiss() }
+    LoomIconButton { id: close; anchors.right: parent.right; anchors.rightMargin: Style.spacingXS; anchors.verticalCenter: parent.verticalCenter; iconName: "close"; tooltipText: "Dismiss"; onClicked: root.dismiss() }
 }

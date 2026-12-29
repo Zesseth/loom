@@ -45,10 +45,10 @@ Item {
             anchors.right: parent.right
             y: (40 - height) / 2
             spacing: 2
-            DIconButton { icon: "chevron_left"; variant: "tonal"; visible: !Ui.compact && root.showArrows && view.contentWidth > view.width; enabled: !view.atXBeginning; tooltip: "Previous"; onClicked: view.flick(2400, 0) }
-            DIconButton { icon: "chevron_right"; variant: "tonal"; visible: !Ui.compact && root.showArrows && view.contentWidth > view.width; enabled: !view.atXEnd; tooltip: "Next"; onClicked: view.flick(-2400, 0) }
+            LoomIconButton { iconName: "chevron_left"; variant: "tonal"; visible: !Ui.compact && root.showArrows && view.contentWidth > view.width; enabled: !view.atXBeginning; tooltipText: "Previous"; onClicked: view.flick(2400, 0) }
+            LoomIconButton { iconName: "chevron_right"; variant: "tonal"; visible: !Ui.compact && root.showArrows && view.contentWidth > view.width; enabled: !view.atXEnd; tooltipText: "Next"; onClicked: view.flick(-2400, 0) }
             Item { width: Style.spacingS - 2; height: 1; visible: root.showMore }
-            DButton {
+            LoomButton {
                 visible: root.showMore
                 variant: "tonal"
                 text: "More"

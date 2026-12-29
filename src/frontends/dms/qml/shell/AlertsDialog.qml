@@ -87,15 +87,15 @@ DDialog {
                         font.weight: Style.fontWeightMedium
                     }
                     // Roon's popup_bgwork_info: a black popup with white text explains the row.
-                    DIconButton {
+                    LoomIconButton {
                         id: infoBtn
                         visible: row.hasMore
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         buttonSize: Style.buttonHeightXS
-                        icon: "info"
+                        iconName: "info"
                         iconSize: Style.iconSizeMedium
-                        tooltip: "More information"
+                        tooltipText: "More information"
                         onClicked: infoPopup.opened ? infoPopup.close() : infoPopup.open()
                     }
                     Popup {
@@ -146,7 +146,7 @@ DDialog {
                     spacing: Style.spacingS
                     topPadding: visible ? Style.spacingXS : 0
                     visible: !!row.it.action || row.it.kind === "bgworkStale" || row.hasMore
-                    DButton {
+                    LoomButton {
                         visible: !!row.it.action
                         variant: "tonal"
                         buttonHeight: Style.buttonHeightXS
@@ -158,7 +158,7 @@ DDialog {
                         }
                     }
                     // Loom's own inline explanation stays next to Roon's info popup.
-                    DButton {
+                    LoomButton {
                         visible: row.hasMore
                         variant: "text"
                         buttonHeight: Style.buttonHeightXS
@@ -185,10 +185,10 @@ DDialog {
         LineText { width: parent.width; text: "To get a detailed view of your completed, failed, or in-progress exports, check the exports list."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; font.pixelSize: Style.fontSizeSmall }
         Row {
             spacing: Style.spacingS
-            DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Clean up"; enabled: !!root.ex.dest && !root.ex.running; onClicked: Roon.muse("exportCleanUp") }
-            DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Pause all"; enabled: !!root.ex.running; onClicked: Roon.muse("exportPauseAll") }
-            DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Resume all"; enabled: !root.ex.running && (root.ex.status === "Paused" || String(root.ex.status).indexOf("Fail") >= 0); onClicked: Roon.muse("exportResumeAll") }
+            LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Clean up"; enabled: !!root.ex.dest && !root.ex.running; onClicked: Roon.muse("exportCleanUp") }
+            LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Pause all"; enabled: !!root.ex.running; onClicked: Roon.muse("exportPauseAll") }
+            LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Resume all"; enabled: !root.ex.running && (root.ex.status === "Paused" || String(root.ex.status).indexOf("Fail") >= 0); onClicked: Roon.muse("exportResumeAll") }
         }
     }
-    buttons: [ DButton { variant: "text"; text: "Done"; onClicked: root.close() } ]
+    buttons: [ LoomButton { variant: "text"; text: "Done"; onClicked: root.close() } ]
 }

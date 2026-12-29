@@ -29,5 +29,5 @@ DDialog {
     }
     Choice { first: true; icon: "radio"; title: "Live Radio browser"; text: "Browse hundreds of stations in the Live Radio browser."; onPicked: root.browse() }
     Choice { last: true; icon: "add_link"; title: "Manually add station"; text: "Enter the URL of any internet radio stream in MP3, AAC, or FLAC format. You can also enter links to TuneIn stations."; onPicked: root.manual() }
-    buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: root.close() } ]
+    buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() } ]
 }

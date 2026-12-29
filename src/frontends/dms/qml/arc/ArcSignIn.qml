@@ -127,7 +127,7 @@ Popup {
                     font.pixelSize: Style.fontSizeSmall
                     text: "Downloading the Roon ARC app's keys" + (scr.keys.total ? ": " + mb(scr.keys.received) + " of " + mb(scr.keys.total) + " MB" : "")
                 }
-                DButton { anchors.horizontalCenter: parent.horizontalCenter; variant: "text"; text: "Cancel"; onClicked: ArcApi.call("cancelConstants") }
+                LoomButton { anchors.horizontalCenter: parent.horizontalCenter; variant: "text"; text: "Cancel"; onClicked: ArcApi.call("cancelConstants") }
             }
             ErrorNote {
                 visible: scr.step === "login" && scr.keysPending && scr.keysFromConfig
@@ -143,10 +143,10 @@ Popup {
                 visible: scr.step === "login" && scr.keysPending && !scr.keysFromConfig && scr.keysStopped
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Style.spacingS
-                DButton { variant: "tonal"; iconName: "folder_open"; text: "Choose file…"; onClicked: if (!Ui.sandboxed) keysFile.open() }
-                DButton { iconName: "refresh"; text: "Try again"; onClicked: ArcApi.call("fetchConstants") }
+                LoomButton { variant: "tonal"; iconName: "folder_open"; text: "Choose file…"; onClicked: if (!Ui.sandboxed) keysFile.open() }
+                LoomButton { iconName: "refresh"; text: "Try again"; onClicked: ArcApi.call("fetchConstants") }
             }
-            DButton {
+            LoomButton {
                 visible: scr.step === "login" && scr.state_ === "loggedOut" && !!scr.session.canLogin
                 anchors.horizontalCenter: parent.horizontalCenter
                 buttonHeight: Style.buttonHeightM
@@ -192,8 +192,8 @@ Popup {
                     visible: address.visible
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: Style.spacingS
-                    DButton { variant: "text"; iconName: "refresh"; text: "Start over"; onClicked: ArcApi.login() }
-                    DButton { variant: "tonal"; iconName: "open_in_new"; text: "Open browser"; onClicked: Ui.openExternal(ArcApi.loginUrl) }
+                    LoomButton { variant: "text"; iconName: "refresh"; text: "Start over"; onClicked: ArcApi.login() }
+                    LoomButton { variant: "tonal"; iconName: "open_in_new"; text: "Open browser"; onClicked: Ui.openExternal(ArcApi.loginUrl) }
                 }
             }
 
@@ -239,7 +239,7 @@ Popup {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Style.spacingS
                 LineText { anchors.verticalCenter: parent.verticalCenter; text: "Signed in as " + (scr.session.email || ""); color: Theme.onSurfaceVariant }
-                DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Sign out"; onClicked: ArcApi.call("logout") }
+                LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Sign out"; onClicked: ArcApi.call("logout") }
             }
 
             // ---- profiles

@@ -218,7 +218,7 @@ Popup {
                 font.pixelSize: Style.fontSizeXXLarge
                 anchors.verticalCenter: parent.verticalCenter
             }
-            DButton {
+            LoomButton {
                 id: sortBtn
                 visible: root.mode === "list" && root.column.id === "genres"
                 variant: "tonal"
@@ -348,14 +348,14 @@ Popup {
                 enabled: !r.disabled
                 onClicked: root.valueClicked(root.column, r)
                 // The genre tree's arrow (focus_genres.expand_arrow) asks genreTree {name}.
-                DIconButton {
+                LoomIconButton {
                     id: arrow
                     visible: root.isGenres && (row.modelData.depth === 0 || row.r.expandable !== false)
                     x: row.modelData.depth * (Style.spacingXL + Style.spacingS)
                     anchors.verticalCenter: parent.verticalCenter
                     buttonSize: 32; iconSize: Style.iconSizeMedium
-                    icon: row.modelData.open ? "expand_more" : "chevron_right"
-                    tooltip: row.modelData.open ? "Collapse" : "Expand"
+                    iconName: row.modelData.open ? "expand_more" : "chevron_right"
+                    tooltipText: row.modelData.open ? "Collapse" : "Expand"
                     onClicked: root.toggleOpen(row.r)
                 }
                 LineText {
@@ -672,13 +672,13 @@ Popup {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             spacing: Style.spacingS
-            DButton {
+            LoomButton {
                 visible: root.mode !== "list"
                 variant: "text"
                 text: "Cancel"
                 onClicked: root.close()
             }
-            DButton {
+            LoomButton {
                 visible: root.mode === "years"
                 text: "Done"
                 onClicked: {
@@ -687,7 +687,7 @@ Popup {
                     root.close();
                 }
             }
-            DButton {
+            LoomButton {
                 visible: root.mode === "daterange"
                 text: "Apply"
                 enabled: /^\d{4}-\d{2}-\d{2}$/.test(root.dateFrom) && /^\d{4}-\d{2}-\d{2}$/.test(root.dateTo)
@@ -696,7 +696,7 @@ Popup {
                     root.close();
                 }
             }
-            DButton {
+            LoomButton {
                 visible: root.mode === "range"
                 text: "Apply"
                 onClicked: {
@@ -706,7 +706,7 @@ Popup {
                     root.close();
                 }
             }
-            DButton {
+            LoomButton {
                 visible: root.mode === "list"
                 text: "Done"
                 onClicked: {

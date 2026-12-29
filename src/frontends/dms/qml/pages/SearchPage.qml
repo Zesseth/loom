@@ -375,7 +375,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Style.spacingXS
             SourceBadges { visible: !rr.detailLine; sources: rr.item.sources || []; anchors.verticalCenter: parent.verticalCenter }
-            DIconButton { id: rrMenu; visible: rr.menu; icon: "more_horiz"; tooltip: "More"; onClicked: rr.menuRequested(rrMenu) }
+            LoomIconButton { id: rrMenu; visible: rr.menu; iconName: "more_horiz"; tooltipText: "More"; onClicked: rr.menuRequested(rrMenu) }
         }
     }
     // A cover (or circle) with one or two baseline-aligned lines under it.
@@ -445,7 +445,7 @@ Item {
         Heading {
             visible: !sec.all
             text: sec.info.title || ""
-            DButton {
+            LoomButton {
                 visible: sec.items.length > sec.preview
                 variant: "tonal"
                 text: "More"
@@ -597,14 +597,14 @@ Item {
                 visible: input.text === ""
             }
         }
-        DIconButton {
+        LoomIconButton {
             id: clearButton
             visible: input.text !== ""
             anchors.right: filterToggle.left
             anchors.rightMargin: Style.spacingS
             anchors.verticalCenter: parent.verticalCenter
-            icon: "close"
-            tooltip: "Clear"
+            iconName: "close"
+            tooltipText: "Clear"
             onClicked: {
                 input.text = "";
                 root.closeSuggest();
@@ -663,7 +663,7 @@ Item {
                 Heading {
                     visible: Roon.recentSearches.length > 0
                     text: "Recent"
-                    DButton { variant: "text"; text: "Clear all"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.clearRecentSearches() }
+                    LoomButton { variant: "text"; text: "Clear all"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.clearRecentSearches() }
                 }
                 Column {
                     width: parent.width
@@ -724,13 +724,13 @@ Item {
                                     text: [rec.modelData.label, rec.modelData.subtitle].filter(s => !!s).join(" · ")
                                 }
                             }
-                            DIconButton {
+                            LoomIconButton {
                                 id: recRemove
                                 anchors.right: parent.right
                                 anchors.rightMargin: -Style.spacingS
                                 anchors.verticalCenter: parent.verticalCenter
-                                icon: "close"
-                                tooltip: "Remove"
+                                iconName: "close"
+                                tooltipText: "Remove"
                                 onClicked: Roon.removeRecentSearch(rec.modelData.id)
                             }
                         }
@@ -867,7 +867,7 @@ Item {
                             onSelected: v => root.nugsTab = v
                         }
                     }
-                    DButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "More"; onClicked: root.openPage("nugssearch", { terms: input.text.trim(), tab: root.nugsTab }) }
+                    LoomButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "More"; onClicked: root.openPage("nugssearch", { terms: input.text.trim(), tab: root.nugsTab }) }
                 }
                 Flow {
                     width: parent.width
@@ -902,7 +902,7 @@ Item {
                     color: Theme.onSurfaceVariant
                     text: "Please make sure your words are spelled correctly, or use fewer or different keywords."
                 }
-                DButton {
+                LoomButton {
                     visible: root.view.state === "error" || (root.view.state === "done" && root.libraryOnly && root.anyUnfiltered)
                     variant: "tonal"
                     text: root.view.state === "error" ? "Try again" : "Show all results"

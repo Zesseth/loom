@@ -1,4 +1,5 @@
 import QtQuick
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -39,13 +40,13 @@ Rectangle {
             width: parent.width
             height: lbl.implicitHeight
             LineText { id: lbl; text: root.unit.label || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
-            DIconButton { visible: root.entry !== undefined; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; icon: "check"; tooltip: "Revert"; buttonSize: 28; onClicked: root.changed(undefined) }
+            LoomIconButton { visible: root.entry !== undefined; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; iconName: "check"; tooltipText: "Revert"; buttonSize: 28; onClicked: root.changed(undefined) }
         }
         Row {
             visible: root.unit.preference !== undefined && root.unit.hasFile && root.unit.hasMeta
             spacing: Style.spacingXS
-            DButton { variant: root.pref === "meta" ? "tonal" : "text"; text: "Prefer Roon"; buttonHeight: Style.buttonHeightXS; onClicked: root.changed({ values: root.values, pref: "meta" }) }
-            DButton { variant: root.pref === "file" ? "tonal" : "text"; text: "Prefer file"; buttonHeight: Style.buttonHeightXS; onClicked: root.changed({ values: root.values, pref: "file" }) }
+            LoomButton { variant: root.pref === "meta" ? "tonal" : "text"; text: "Prefer Roon"; buttonHeight: Style.buttonHeightXS; onClicked: root.changed({ values: root.values, pref: "meta" }) }
+            LoomButton { variant: root.pref === "file" ? "tonal" : "text"; text: "Prefer file"; buttonHeight: Style.buttonHeightXS; onClicked: root.changed({ values: root.values, pref: "file" }) }
         }
         LineText { visible: root.values.length === 0; text: "No value set"; color: Theme.onSurfaceVariant }
         Flow {
@@ -69,12 +70,12 @@ Rectangle {
                         CoverArt { visible: root.people; width: 22; height: 22; circle: true; imageKey: root.people ? chip.modelData.image || "" : ""; placeholderIcon: "person"; requestSize: 44; anchors.verticalCenter: parent.verticalCenter }
                         LineText { text: root.people ? chip.modelData.name || "" : String(chip.modelData); anchors.verticalCenter: parent.verticalCenter; color: chip.src === "Edit" ? Theme.onTertiaryContainer : Theme.onSecondaryContainer }
                         LineText { text: chip.src; font.pixelSize: Style.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
-                        DIconButton { buttonSize: 24; iconSize: 16; icon: "close"; tooltip: "Remove"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.set(root.values.filter(v => !root.same(v, chip.modelData))) }
+                        LoomIconButton { buttonSize: 24; iconSize: 16; iconName: "close"; tooltipText: "Remove"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.set(root.values.filter(v => !root.same(v, chip.modelData))) }
                     }
                 }
             }
         }
-        DButton {
+        LoomButton {
             visible: root.people
             variant: "text"; iconName: "person_add"; buttonHeight: Style.buttonHeightXS
             text: root.key === "composers" ? "Add composer" : "Add primary artist"

@@ -21,13 +21,14 @@ qt_add_qml_module(loom-dms
         qml/Ui.qml
         qml/DuxBackends.qml
         qml/widgets/LineText.qml
-        qml/widgets/DIconButton.qml
+        qml/widgets/LoomIconButton.qml
         qml/widgets/DTooltip.qml
         qml/widgets/PopupSurface.qml
-        qml/widgets/DButton.qml
+        qml/widgets/LoomButton.qml
         qml/widgets/DSplitButton.qml
         qml/widgets/DMenu.qml
-        qml/widgets/DToggle.qml
+        qml/widgets/TooltipOnce.qml
+        qml/widgets/TouchArea.qml
         qml/widgets/DSlider.qml
         qml/widgets/DSeekbar.qml
         qml/widgets/DChip.qml

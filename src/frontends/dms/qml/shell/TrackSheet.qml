@@ -72,7 +72,7 @@ Popup {
                     verticalAlignment: Text.AlignTop
                     FontMetrics { id: titleMetrics; font: sheetTitle.font }
                 }
-                DIconButton { id: closeButton; anchors.right: parent.right; anchors.top: parent.top; icon: "close"; tooltip: "Close"; onClicked: root.close() }
+                LoomIconButton { id: closeButton; anchors.right: parent.right; anchors.top: parent.top; iconName: "close"; tooltipText: "Close"; onClicked: root.close() }
             }
             ChoiceField {
                 visible: root.s.kind === "lyrics"
@@ -160,11 +160,11 @@ Popup {
                     width: parent.width
                     spacing: Style.spacingS
                     visible: !!root.file.path || (root.file.fileTags || []).length > 0
-                    DButton { visible: !!root.file.path; variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "content_copy"; text: "Copy file path to clipboard"; onClicked: { sheetClip.copy(root.file.localPath || root.file.path); Roon.message("Copied to clipboard"); } }
-                    DButton { visible: !!root.file.directory; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "folder_open"; text: "Open file location"; onClicked: Ui.openWeb("file://" + root.file.directory) }
-                    DButton { visible: (root.file.fileTags || []).length > 0; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "sell"; text: "File tags"; onClicked: fileTags.open() }
+                    LoomButton { visible: !!root.file.path; variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "content_copy"; text: "Copy file path to clipboard"; onClicked: { sheetClip.copy(root.file.localPath || root.file.path); Roon.message("Copied to clipboard"); } }
+                    LoomButton { visible: !!root.file.directory; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "folder_open"; text: "Open file location"; onClicked: Ui.openWeb("file://" + root.file.directory) }
+                    LoomButton { visible: (root.file.fileTags || []).length > 0; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "sell"; text: "File tags"; onClicked: fileTags.open() }
                 }
-                DButton {
+                LoomButton {
                     visible: !!root.s.url
                     variant: "tonal"
                     iconName: "open_in_new"
@@ -276,6 +276,6 @@ Popup {
                 LineText { width: parent.width - 140 - Style.spacingM; text: modelData.value || ""; wrapMode: Text.WrapAnywhere }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: fileTags.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: fileTags.close() } ]
     }
 }

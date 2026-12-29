@@ -70,13 +70,13 @@ Popup {
                     color: Theme.onSurfaceVariant
                 }
             }
-            DIconButton {
+            LoomIconButton {
                 id: addButton
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                icon: "add"
+                iconName: "add"
                 enabled: newTag.text.trim() !== ""
-                tooltip: "Create and add"
+                tooltipText: "Create and add"
                 onClicked: { Roon.createTagForAlbum(newTag.text); newTag.text = ""; }
             }
         }
@@ -132,8 +132,8 @@ Popup {
         Row {
             anchors.right: parent.right
             spacing: Style.spacingS
-            DButton { variant: "text"; text: "Cancel"; buttonHeight: Style.buttonHeightXS; onClicked: root.close() }
-            DButton { variant: "filled"; text: "Save"; buttonHeight: Style.buttonHeightXS; enabled: Object.keys(root.pending).length > 0
+            LoomButton { variant: "text"; text: "Cancel"; buttonHeight: Style.buttonHeightXS; onClicked: root.close() }
+            LoomButton { variant: "filled"; text: "Save"; buttonHeight: Style.buttonHeightXS; enabled: Object.keys(root.pending).length > 0
                 onClicked: { for (const k of Object.keys(root.pending)) Roon.tagTarget(k, root.pending[k]); root.pending = ({}); root.close(); } }
         }
     }

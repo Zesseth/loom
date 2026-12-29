@@ -229,28 +229,28 @@ Flickable {
                         onClicked: Roon.playArtist(spec.first)
                         onMenuTriggered: a => Roon.playArtist(a)
                     }
-                    DButton { variant: "tonal"; iconName: "radio"; text: "Start radio"; onClicked: Roon.playArtist("radio") }
+                    LoomButton { variant: "tonal"; iconName: "radio"; text: "Start radio"; onClicked: Roon.playArtist("radio") }
                     // Roon's hero heart and Listen Later (the daemon resolves the open artist).
-                    DIconButton {
+                    LoomIconButton {
                         id: artistHeart
-                        icon: "favorite"
+                        iconName: "favorite"
                         variant: root.artist.favorite ? "filled" : "tonal"
-                        tooltip: root.artist.favorite ? "Remove from favourites" : "Add to favourites"
+                        tooltipText: root.artist.favorite ? "Remove from favourites" : "Add to favourites"
                         onClicked: Roon.itemAction("artist", "", root.artist.favorite ? "unfavorite" : "favorite")
                     }
-                    DIconButton {
+                    LoomIconButton {
                         id: artistLater
-                        icon: "schedule"
+                        iconName: "schedule"
                         variant: "tonal"
-                        tooltip: "Listen Later"
+                        tooltipText: "Listen Later"
                         onClicked: Roon.itemAction("artist", "", "listenLater")
                     }
                     // Roon's artist ⋯ (survey [N9b]); same height as the pills, centred on them.
-                    DIconButton {
+                    LoomIconButton {
                         id: artistMore
-                        icon: "more_horiz"
+                        iconName: "more_horiz"
                         variant: "tonal"
-                        tooltip: "More"
+                        tooltipText: "More"
                         onClicked: root.itemMenu("artist", "", artistMore, { context: "artistPage", play: false, title: root.artist.name, image: root.artist.image, round: true })
                     }
                 }
@@ -312,7 +312,7 @@ Flickable {
                     }
                 }
             }
-            DButton { visible: !!parent.sh.more; variant: "text"; text: "Show more"; onClicked: Roon.muse("artistShowsMore") }
+            LoomButton { visible: !!parent.sh.more; variant: "text"; text: "Show more"; onClicked: Roon.muse("artistShowsMore") }
         }
         // Roon's Info tab on small screens: the biography, genres and the facts.
         Column {
@@ -380,9 +380,9 @@ Flickable {
                 options: discoBar.sorts.map(s => ({ value: s[0], label: s[1] }))
                 onChoose: v => discoBar.send({ sort: v, ascending: v !== "Popularity" })
             }
-            DIconButton {
-                icon: discoBar.dv.ascending ? "arrow_upward" : "arrow_downward"
-                tooltip: discoBar.dv.ascending ? "Ascending" : "Descending"
+            LoomIconButton {
+                iconName: discoBar.dv.ascending ? "arrow_upward" : "arrow_downward"
+                tooltipText: discoBar.dv.ascending ? "Ascending" : "Descending"
                 onClicked: discoBar.send({ ascending: !discoBar.dv.ascending })
             }
             DChip {
@@ -453,10 +453,10 @@ Flickable {
                         LineText { width: parent.width; visible: !!rec.modelData.dateText; text: rec.modelData.dateText || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                     }
                     LineText { id: recLen; anchors.right: recMore.left; anchors.verticalCenter: parent.verticalCenter; text: rec.modelData.length ? Ui.formatTime(rec.modelData.length) : ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
-                    DIconButton { id: recMore; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; icon: "more_horiz"; tooltip: "More"; onClicked: Ui.itemMenu("track", rec.modelData.oid || "", recMore, { title: rec.modelData.title || "" }) }
+                    LoomIconButton { id: recMore; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; iconName: "more_horiz"; tooltipText: "More"; onClicked: Ui.itemMenu("track", rec.modelData.oid || "", recMore, { title: rec.modelData.title || "" }) }
                 }
             }
-            DButton { visible: !!root.artist.recordingsMore; variant: "text"; text: "Show more"; onClicked: Roon.muse("artistRecordingsMore") }
+            LoomButton { visible: !!root.artist.recordingsMore; variant: "text"; text: "Show more"; onClicked: Roon.muse("artistRecordingsMore") }
         }
         Column {
             visible: root.tab === "discography" && !discoBar.recordings
@@ -473,7 +473,7 @@ Flickable {
                         spacing: Style.spacingL
                         LineText { text: dgroup.modelData.title + " · " + dgroup.modelData.albums.length; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
                         // component_all_albums: "All Main albums", "All singles and EPs", ...
-                        DButton {
+                        LoomButton {
                             visible: !!dgroup.modelData.viewAllTitle
                             anchors.verticalCenter: parent.verticalCenter
                             variant: "text"; buttonHeight: Style.buttonHeightXS; text: "View all"
@@ -539,13 +539,13 @@ Flickable {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Style.spacingXS
                     // Roon's selection on a composer page's compositions (surface composer): Merge compositions on the bar.
-                    DIconButton { anchors.verticalCenter: parent.verticalCenter; icon: worksSel.active ? "close" : "checklist"; tooltip: worksSel.active ? "Done" : "Select"; onClicked: worksSel.toggleMode() }
+                    LoomIconButton { anchors.verticalCenter: parent.verticalCenter; iconName: worksSel.active ? "close" : "checklist"; tooltipText: worksSel.active ? "Done" : "Select"; onClicked: worksSel.toggleMode() }
                     FilterField {
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.worksView.text || ""
                         onChanged: t => root.changeWorks({ text: t })
                     }
-                    DButton {
+                    LoomButton {
                         id: worksSortButton
                         anchors.verticalCenter: parent.verticalCenter
                         variant: "tonal"
@@ -637,11 +637,11 @@ Flickable {
                 width: parent.width
                 title: "Discover the Essentials"
                 showArrows: !root.essentialsHidden
-                headerExtra: DIconButton {
+                headerExtra: LoomIconButton {
                     id: essentialsMore
-                    icon: "more_vert"
+                    iconName: "more_vert"
                     variant: "tonal"
-                    tooltip: "More"
+                    tooltipText: "More"
                     onClicked: essentialsMenu.openAt(essentialsMore)
                 }
                 itemWidth: 320
@@ -736,7 +736,7 @@ Flickable {
                     }
                 }
             }
-            DButton {
+            LoomButton {
                 visible: concertsBox.rows.length > 4
                 variant: "text"
                 text: concertsBox.showAll ? "Show fewer" : "Show all " + concertsBox.rows.length
@@ -877,14 +877,14 @@ Flickable {
                     onSelected: v => topTracks.which = v
                 }
                 // component_artist_toptracks: the whole list ("Popular tracks by" / "Top tracks in my library by").
-                DButton {
+                LoomButton {
                     visible: topTracks.rows.length > 6
                     variant: "text"; buttonHeight: Style.buttonHeightXS; text: "View all"
                     onClicked: root.openPeople((topTracks.which === "popular" ? "Popular tracks by " : "Top tracks in my library by ") + (root.artist.name || ""),
                                                topTracks.rows.map(r => Object.assign({ kind: "track", subtitle: r.artist || "", detail: r.album || "" }, r)))
                 }
                 // menu_artist_view_all: the Tracks / My Albums browsers with this performer as their Focus.
-                DButton {
+                LoomButton {
                     id: viewAllBtn
                     visible: !!root.artist.oid
                     variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "View all"; iconName: "arrow_drop_down"; iconTrailing: true
@@ -984,8 +984,8 @@ Flickable {
                     options: [{ value: "Popularity", label: "Popularity" }, { value: "ReleaseDate", label: "Release date" }, { value: "Title", label: "Title" }]
                     onChoose: v => overview.setLibSort(v, v !== "Popularity")
                 }
-                DIconButton { icon: overview.libAsc ? "arrow_upward" : "arrow_downward"; tooltip: "Direction"; onClicked: overview.setLibSort(overview.libSort, !overview.libAsc) }
-                DButton {
+                LoomIconButton { iconName: overview.libAsc ? "arrow_upward" : "arrow_downward"; tooltipText: "Direction"; onClicked: overview.setLibSort(overview.libSort, !overview.libAsc) }
+                LoomButton {
                     visible: overview.libMain.length > 12
                     variant: "text"; buttonHeight: Style.buttonHeightXS
                     text: overview.libOpen ? "Show less" : "Show more"
@@ -1145,7 +1145,7 @@ Flickable {
                     options: recTabs.tabs.map(t => ({ text: t[0], value: t[0] }))
                     onSelected: v => recTabs.pick = v
                 }
-                DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Discography"; onClicked: root.tab = "discography" }
+                LoomButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Discography"; onClicked: root.tab = "discography" }
             }
             AlbumShelf { title: ""; rows: recTabs.cur[1] }
         }
@@ -1208,7 +1208,7 @@ Flickable {
                 Row {
                     spacing: Style.spacingL
                     LineText { text: modelData[0]; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
-                    DButton {
+                    LoomButton {
                         variant: "text"; buttonHeight: Style.buttonHeightXS; text: "View all"
                         anchors.verticalCenter: parent.verticalCenter
                         onClicked: root.openPeople(modelData[0], modelData[1].map(r => Object.assign({ kind: "track", subtitle: r.artist || "", detail: r.album || "" }, r)))

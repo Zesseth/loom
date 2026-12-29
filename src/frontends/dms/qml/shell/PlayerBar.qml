@@ -173,7 +173,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Style.spacingS
                 // Each button follows the zone's flags (canPrevious, canPause, canNext, canSkip; Play: something to play).
-                DIconButton { icon: "skip_previous"; iconFilled: true; variant: "tonal"; tooltip: "Previous	Ctrl+J"; enabled: root.zone.canPrevious !== false; onClicked: Roon.previous() }
+                LoomIconButton { iconName: "skip_previous"; iconFilled: true; variant: "tonal"; tooltipText: "Previous (Ctrl+J)"; enabled: root.zone.canPrevious !== false; onClicked: Roon.previous() }
             }
             // M3E: the key action is bigger and wider, and squares off while playing. A long press on
             // Pause stops the zone (Roon's footer).
@@ -210,16 +210,16 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Style.spacingS
                 // Roon's Stop: live streams and radio channels (no pause), and audio inputs.
-                DIconButton {
+                LoomIconButton {
                     visible: root.mode === "Channel" || root.mode.indexOf("AudioInput") === 0 || (root.playing && root.zone.canPause === false)
-                    icon: "stop"; iconFilled: true; variant: "tonal"; tooltip: "Stop"
+                    iconName: "stop"; iconFilled: true; variant: "tonal"; tooltipText: "Stop"
                     onClicked: Roon.stop()
                 }
                 // Next; a skip-only stream has Skip instead; with neither, a dead placeholder keeps the layout.
-                DIconButton {
+                LoomIconButton {
                     readonly property bool skipOnly: root.zone.canNext === false && !!root.zone.canSkip
-                    icon: skipOnly ? "fast_forward" : "skip_next"; iconFilled: true; variant: "tonal"
-                    tooltip: skipOnly ? "Skip" : "Next	Ctrl+K"
+                    iconName: skipOnly ? "fast_forward" : "skip_next"; iconFilled: true; variant: "tonal"
+                    tooltipText: skipOnly ? "Skip" : "Next (Ctrl+K)"
                     enabled: root.zone.canNext !== false || !!root.zone.canSkip
                     onClicked: skipOnly ? Roon.muse("skip", { zone: Roon.currentZoneId }) : Roon.next()
                 }
@@ -285,11 +285,10 @@ Rectangle {
     readonly property bool volumeLabel: !compact && fixedRight + volumeFull.implicitWidth + zoneFull.implicitWidth <= rightRoom
     readonly property real zoneRoom: rightRoom - fixedRight - (volumeLabel ? volumeFull.implicitWidth : 40)
     readonly property bool zoneLabel: !compact && zoneRoom >= 112
-    TextMetrics { id: volumeMetrics; font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium; font.weight: Style.fontWeightMedium
-                  text: root.output && root.output.volumeType === "db" ? "−88.5 dB" : "Fixed" }
+    readonly property string widestVolume: root.output && root.output.volumeType === "db" ? "−88.5 dB" : "Fixed"
     // Unplaced copies, only to measure the labelled widths.
-    DButton { id: volumeFull; visible: false; variant: "text"; iconName: "volume_up"; text: "x"; labelWidth: Math.ceil(volumeMetrics.advanceWidth) + 2 }
-    DButton { id: zoneFull; visible: false; variant: "tonal"; iconName: "speaker"; text: zoneButton.text }
+    LoomButton { id: volumeFull; visible: false; variant: "text"; iconName: "volume_up"; text: root.widestVolume }
+    LoomButton { id: zoneFull; visible: false; variant: "tonal"; iconName: "speaker"; text: root.zone.name || "No zone" }
 
     Row {
         id: right
@@ -306,20 +305,21 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             onClicked: signalPopup.openFrom(signalCompact)
         }
-        DButton {
+        LoomButton {
             id: zoneButton
+            Accessible.name: root.zone.name || "No zone"
             variant: "tonal"
             iconName: root.zone.device === "computer" ? "computer" : "speaker"
-            text: root.zone.name || "No zone"
-            showLabel: root.zoneLabel
-            maximumWidth: root.zoneLabel ? root.zoneRoom : -1
-            tooltip: root.zoneLabel && width >= implicitWidth ? "" : text
+            text: root.zoneLabel ? (root.zone.name || "No zone") : ""
+            maximumWidth: root.zoneLabel ? root.zoneRoom : buttonHeight
+            tooltipText: root.zoneLabel && width >= implicitWidth ? "" : (root.zone.name || "No zone")
             anchors.verticalCenter: parent.verticalCenter
             onClicked: root.openZones()
             ContextTap { onRequested: (x, y) => root.openZoneMenu(x, y) }
         }
-        DButton {
+        LoomButton {
             id: volumeButton
+            Accessible.name: Ui.volumeText(root.output)
             readonly property bool applies: !!root.output
             opacity: applies ? 1 : 0
             enabled: applies
@@ -327,10 +327,9 @@ Rectangle {
             iconName: !root.output || !root.output.hasVolume ? "volume_up" : root.output.muted ? "volume_off"
                     : (root.output.volume - root.output.min) / Math.max(1, root.output.max - root.output.min) < 0.34 ? "volume_mute"
                     : (root.output.volume - root.output.min) / Math.max(1, root.output.max - root.output.min) < 0.67 ? "volume_down" : "volume_up"
-            text: Ui.volumeText(root.output)
-            labelWidth: volumeFull.labelWidth
-            showLabel: root.volumeLabel
-            tooltip: root.volumeLabel ? "Volume" : "Volume " + text
+            text: root.volumeLabel ? Ui.volumeText(root.output) : ""
+            reserveText: root.volumeLabel ? root.widestVolume : ""
+            tooltipText: root.volumeLabel ? "Volume" : "Volume " + (Ui.volumeText(root.output))
             anchors.verticalCenter: parent.verticalCenter
             onClicked: volumePopup.open()
             // Roon's sleep_badge: the timer will stop playback at the end of this track.
@@ -357,12 +356,12 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             opacity: applies ? 1 : 0
             enabled: applies
-            DIconButton {
+            LoomIconButton {
                 anchors.fill: parent
-                icon: "lyrics"
+                iconName: "lyrics"
                 variant: root.lyricsOpen ? "filled" : "standard"
                 iconFilled: root.lyricsOpen
-                tooltip: Roon.lyrics.synced ? "Lyrics (real-time)" : "Lyrics"
+                tooltipText: Roon.lyrics.synced ? "Lyrics (real-time)" : "Lyrics"
                 onClicked: root.toggleLyrics()
             }
             // M3 badge in the button's top-right corner, ringed in the bar's colour so it
@@ -385,11 +384,11 @@ Rectangle {
                 }
             }
         }
-        DIconButton {
-            icon: "queue_music"
+        LoomIconButton {
+            iconName: "queue_music"
             variant: root.queueOpen ? "filled" : "standard"
             iconFilled: root.queueOpen
-            tooltip: "Queue	Ctrl+E"
+            tooltipText: "Queue (Ctrl+E)"
             anchors.verticalCenter: parent.verticalCenter
             onClicked: root.toggleQueue()
         }
@@ -475,7 +474,7 @@ Rectangle {
             anchors.centerIn: parent
             spacing: Style.spacingL
             LineText { text: "No audio devices found"; font.pixelSize: Style.fontSizeLarge; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-            DButton { variant: "tonal"; iconName: "speaker"; text: "Audio"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.openZones() }
+            LoomButton { variant: "tonal"; iconName: "speaker"; text: "Audio"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.openZones() }
         }
     }
 

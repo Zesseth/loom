@@ -118,12 +118,12 @@ Item {
             DIcon { visible: root.inLibrary; name: "library_music"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant }
         }
     }
-    DIconButton {
+    LoomIconButton {
         id: more
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        icon: "more_horiz"
-        tooltip: "More"
+        iconName: "more_horiz"
+        tooltipText: "More"
         opacity: hover.hovered ? 1 : 0
         enabled: hover.hovered
         onClicked: root.menuRequested(more)

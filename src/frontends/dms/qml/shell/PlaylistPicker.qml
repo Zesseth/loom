@@ -109,7 +109,7 @@ Popup {
         buttons: [
             Repeater {
                 model: dupDialog.d.buttons || []
-                delegate: DButton {
+                delegate: LoomButton {
                     required property var modelData
                     variant: modelData.action === "add" || modelData.action === "addNew" ? "filled" : "text"
                     text: modelData.label
@@ -162,7 +162,7 @@ Popup {
         Row {
             visible: root.tab === "all" && root.folder !== ""
             spacing: Style.spacingS
-            DIconButton { icon: "arrow_back"; tooltip: "Back"; buttonSize: 32; onClicked: root.folder = ((Roon.playlistFolders || []).find(f => f.id === root.folder) || {}).parentId || "" }
+            LoomIconButton { iconName: "arrow_back"; tooltipText: "Back"; buttonSize: 32; onClicked: root.folder = ((Roon.playlistFolders || []).find(f => f.id === root.folder) || {}).parentId || "" }
             LineText { anchors.verticalCenter: parent.verticalCenter; text: ((Roon.playlistFolders || []).find(f => f.id === root.folder) || {}).name || ""; font.weight: Style.fontWeightMedium }
         }
         Column {
@@ -208,7 +208,7 @@ Popup {
                     color: Theme.onSurfaceVariant
                 }
             }
-            DButton {
+            LoomButton {
                 id: createButton
                 anchors.right: parent.right
                 anchors.rightMargin: Style.spacingXS
@@ -267,7 +267,7 @@ Popup {
         Item {
             width: parent.width
             height: Style.buttonHeightS
-            DButton { anchors.right: parent.right; variant: "text"; text: "Cancel"; onClicked: root.close() }
+            LoomButton { anchors.right: parent.right; variant: "text"; text: "Cancel"; onClicked: root.close() }
         }
     }
 }

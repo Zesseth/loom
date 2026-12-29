@@ -201,7 +201,7 @@ Item {
                 tools: Component {
                     Row {
                         spacing: Style.spacingS
-                        DButton {
+                        LoomButton {
                             visible: root.selectRole !== ""
                             variant: root.selecting ? "filled" : "tonal"
                             iconName: "checklist"
@@ -210,13 +210,13 @@ Item {
                             onClicked: tableSel.toggleMode()
                         }
                         // Roon's column chooser: the defaults can go, the extra columns come in; Restore defaults.
-                        DIconButton {
+                        LoomIconButton {
                             id: gear
                             buttonSize: Style.buttonHeightXS
                             iconSize: Style.iconSizeMedium
                             variant: "tonal"
-                            icon: "settings"
-                            tooltip: "Choose columns"
+                            iconName: "settings"
+                            tooltipText: "Choose columns"
                             onClicked: colMenu.open()
                             DMenu {
                                 id: colMenu
@@ -238,7 +238,7 @@ Item {
             Row {
                 visible: root.selectRole !== "" && root.browserPage === ""
                 spacing: Style.spacingS
-                DButton {
+                LoomButton {
                     variant: root.selecting ? "filled" : "tonal"
                     iconName: "checklist"
                     text: "Select"
@@ -298,25 +298,25 @@ Item {
                                     Accessible.name: "Search " + head.modelData.title
                                     Timer { id: fDelay; interval: 300; onTriggered: root.setColumnFilter(head.fkey, fInput.text) }
                                 }
-                                DIconButton {
+                                LoomIconButton {
                                     id: fClose
                                     anchors.right: parent.right
                                     anchors.verticalCenter: parent.verticalCenter
                                     buttonSize: 24
                                     iconSize: Style.iconSizeSmall
-                                    icon: "close"
-                                    tooltip: "Clear"
+                                    iconName: "close"
+                                    tooltipText: "Clear"
                                     onClicked: { fInput.text = ""; root.searchOpen = ""; root.setColumnFilter(head.fkey, ""); }
                                 }
                             }
-                            DIconButton {
+                            LoomIconButton {
                                 visible: head.fkey !== "" && !head.searching
                                 x: headRow.x + headRow.width + Style.spacingXS
                                 anchors.verticalCenter: parent.verticalCenter
                                 buttonSize: 28
                                 iconSize: Style.iconSizeSmall
-                                icon: "search"
-                                tooltip: "Search " + head.modelData.title.toLowerCase()
+                                iconName: "search"
+                                tooltipText: "Search " + head.modelData.title.toLowerCase()
                                 onClicked: root.searchOpen = head.fkey
                             }
                             Row {
@@ -434,13 +434,13 @@ Item {
                             active: !!cell.modelData.heart && (row.rowData.favorite !== undefined || row.rowData.banned !== undefined || row.rowData.kind === "work")
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
-                            sourceComponent: DIconButton {
+                            sourceComponent: LoomIconButton {
                                 readonly property var r: row.rowData
                                 buttonSize: 36; iconSize: Style.iconSizeMedium
-                                icon: r.banned ? "block" : "favorite"
+                                iconName: r.banned ? "block" : "favorite"
                                 iconFilled: !!r.favorite
                                 iconColor: r.favorite ? Theme.error : Theme.onSurfaceVariant
-                                tooltip: r.banned ? "Banned" : r.favorite ? "Remove from favorites" : "Add to favorites"
+                                tooltipText: r.banned ? "Banned" : r.favorite ? "Remove from favorites" : "Add to favorites"
                                 onClicked: root.heartClicked(r)
                             }
                         }
@@ -555,13 +555,13 @@ Item {
                     }
                 }
             }
-            DIconButton {
+            LoomIconButton {
                 id: moreButton
                 visible: root.showMore
                 x: list.contentX + list.width - width - Style.spacingL * 2   // inside the row's own 16 px side padding
                 anchors.verticalCenter: parent.verticalCenter
-                icon: "more_horiz"
-                tooltip: "More"
+                iconName: "more_horiz"
+                tooltipText: "More"
                 onClicked: root.moreRequested(root.rows.get(row.index), moreButton)
             }
         }
@@ -576,8 +576,8 @@ Item {
         LineText { visible: pathPopup.location !== ""; width: parent.width; text: "Storage location: " + pathPopup.location; color: Theme.onSurfaceVariant; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
         LineText { width: parent.width; text: pathPopup.path; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
         buttons: [
-            DButton { variant: "text"; text: "Copy path"; onClicked: { clip.copy(pathPopup.path); pathPopup.close(); } },
-            DButton { text: "Done"; onClicked: pathPopup.close() }
+            LoomButton { variant: "text"; text: "Copy path"; onClicked: { clip.copy(pathPopup.path); pathPopup.close(); } },
+            LoomButton { text: "Done"; onClicked: pathPopup.close() }
         ]
         ClipboardHelper { id: clip }
     }

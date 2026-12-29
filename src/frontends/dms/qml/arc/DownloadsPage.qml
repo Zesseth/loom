@@ -65,12 +65,12 @@ ListView {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Style.spacingS
-                DButton { variant: "tonal"; iconName: "auto_awesome"; text: "Smart Downloads"; showLabel: !Ui.compact; tooltip: Ui.compact ? text : ""; onClicked: Window.window.navigate("smartdownloads", {}) }
-                DIconButton {
+                LoomButton { Accessible.name: "Smart Downloads"; variant: "tonal"; iconName: "auto_awesome"; text: !Ui.compact ? "Smart Downloads" : ""; tooltipText: Ui.compact ? "Smart Downloads" : ""; onClicked: Window.window.navigate("smartdownloads", {}) }
+                LoomIconButton {
                     id: moreButton
                     variant: "tonal"
-                    icon: "more_horiz"
-                    tooltip: "More"
+                    iconName: "more_horiz"
+                    tooltipText: "More"
                     onClicked: moreMenu.open()
                     DMenu {
                         id: moreMenu
@@ -121,7 +121,7 @@ ListView {
                 text: page.rows.length + (page.rows.length === 1 ? " item" : " items") + (page.tab !== "queued" ? " · " + Fmt.bytes(page.rows.reduce((n, r) => n + (Number(r.sizeBytes) || 0), 0)) : "")
                 color: Theme.onSurfaceVariant
             }
-            DButton {
+            LoomButton {
                 id: sortButton
                 visible: page.tab !== "queued"
                 anchors.right: parent.right
@@ -216,12 +216,12 @@ ListView {
                 }
             }
             LineText { id: state; anchors.right: more.left; anchors.rightMargin: text === "" ? 0 : Style.spacingS; anchors.verticalCenter: parent.verticalCenter; text: d.done || d.failed ? "" : page.statusText(d.r); color: Theme.onSurfaceVariant }
-            DIconButton {
+            LoomIconButton {
                 id: more
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                icon: "more_horiz"
-                tooltip: "More"
+                iconName: "more_horiz"
+                tooltipText: "More"
                 // A finished one has the album's or playlist's own menu; the queue's rows have theirs.
                 onClicked: {
                     if (d.done) Window.window.openItemMenu(d.r.objectType, d.r.objectId, more, d.hint);

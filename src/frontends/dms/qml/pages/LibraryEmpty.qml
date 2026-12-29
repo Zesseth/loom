@@ -23,11 +23,11 @@ Column {
         text: "It looks like one of your Storage locations could be offline. Go to Storage settings and make sure everything is connected."
         color: Theme.onSurfaceVariant
     }
-    DButton { visible: root.offline && Roon.features.coreAdmin; variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "storage"; text: "Storage"; onClicked: root.go() }
+    LoomButton { visible: root.offline && Roon.features.coreAdmin; variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "storage"; text: "Storage"; onClicked: root.go() }
     LineText {
         visible: !root.offline && !root.narrowed
         text: "You don't have any " + root.noun + " in your library"
         font.pixelSize: Style.fontSizeXLarge
     }
-    DButton { visible: !root.offline && !root.narrowed && Roon.features.coreAdmin; variant: "tonal"; iconName: "add"; text: "Add Music"; onClicked: root.go() }
+    LoomButton { visible: !root.offline && !root.narrowed && Roon.features.coreAdmin; variant: "tonal"; iconName: "add"; text: "Add Music"; onClicked: root.go() }
 }

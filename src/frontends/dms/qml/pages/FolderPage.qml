@@ -264,11 +264,11 @@ Item {
                             onMenuTriggered: a => Roon.playFolder(a)
                         }
                         // Bound to the folder's IsFavorite as the Core reports it: never a local toggle.
-                        DIconButton {
+                        LoomIconButton {
                             anchors.verticalCenter: parent.verticalCenter
-                            icon: "favorite"
+                            iconName: "favorite"
                             variant: root.info.favorite === true ? "filled" : "tonal"
-                            tooltip: root.info.favorite === true ? "Remove from favorite folders" : "Add to favorite folders"
+                            tooltipText: root.info.favorite === true ? "Remove from favorite folders" : "Add to favorite folders"
                             onClicked: Roon.favoriteFolder(root.info.favorite !== true)
                         }
                     }
@@ -317,7 +317,7 @@ Item {
                         }
                         Timer { id: filterDelay; interval: 300; onTriggered: root.applyFilter(filterInput.text) }
                     }
-                    DButton {
+                    LoomButton {
                         variant: root.filtering ? "filled" : "tonal"
                         text: "Filter"
                         iconName: "search"
@@ -330,14 +330,14 @@ Item {
                                 root.applyFilter("");
                         }
                     }
-                    DIconButton {
+                    LoomIconButton {
                         id: gearButton
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "settings"
+                        iconName: "settings"
                         variant: "tonal"
                         buttonSize: Style.buttonHeightXS
                         iconSize: Style.iconSizeSmall + 2
-                        tooltip: "Columns"
+                        tooltipText: "Columns"
                         onClicked: root.openColumnsMenu()
                     }
                 }
@@ -456,16 +456,16 @@ Item {
                                 NowPlayingBars { anchors.centerIn: parent; visible: row.nowPlaying; color: Theme.onSecondaryContainer }
                             }
                             // Roon's favorite / ban heart on a track row (set_favorite:common-track-browser).
-                            DIconButton {
+                            LoomIconButton {
                                 id: rowHeart
                                 visible: row.isTrack && (row.full.favorite !== undefined || row.full.banned !== undefined)
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
                                 buttonSize: 36; iconSize: Style.iconSizeMedium
-                                icon: row.full.banned ? "block" : "favorite"
+                                iconName: row.full.banned ? "block" : "favorite"
                                 iconFilled: !!row.full.favorite
                                 iconColor: row.full.favorite ? Theme.error : Theme.onSurfaceVariant
-                                tooltip: row.full.banned ? "Banned" : row.full.favorite ? "Remove from favorites" : "Add to favorites"
+                                tooltipText: row.full.banned ? "Banned" : row.full.favorite ? "Remove from favorites" : "Add to favorites"
                                 onClicked: Roon.trackAction(row.full.oid, row.full.favorite ? "unfavorite" : "favorite")
                             }
                             Column {
@@ -508,7 +508,7 @@ Item {
                                     onActivated: key => Window.window.openArtist(key, "")
                                 }
                             }
-                            DButton {
+                            LoomButton {
                                 visible: row.isAux && row.full.auxType === "document"
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
@@ -552,13 +552,13 @@ Item {
                     }
                 }
             }
-            DIconButton {
+            LoomIconButton {
                 id: moreButton
                 visible: row.isTrack
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                icon: "more_horiz"
-                tooltip: "More"
+                iconName: "more_horiz"
+                tooltipText: "More"
                 onClicked: root.trackMenu(root.items.get(row.index).oid, moreButton)
             }
         }
@@ -608,9 +608,9 @@ Item {
         }
         MouseArea { anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom; width: parent.width / 3; enabled: imageViewer.at > 0; onClicked: imageViewer.at-- }
         MouseArea { anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; width: parent.width / 3; enabled: imageViewer.at < imageViewer.images.length - 1; onClicked: imageViewer.at++ }
-        DIconButton { anchors.left: parent.left; anchors.leftMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; visible: imageViewer.at > 0; icon: "arrow_back"; iconColor: "#ffffff"; tooltip: "Previous"; onClicked: imageViewer.at-- }
-        DIconButton { anchors.right: parent.right; anchors.rightMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; visible: imageViewer.at < imageViewer.images.length - 1; icon: "arrow_forward"; iconColor: "#ffffff"; tooltip: "Next"; onClicked: imageViewer.at++ }
-        DIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; icon: "close"; variant: "tonal"; tooltip: "Close"; onClicked: imageViewer.close() }
+        LoomIconButton { anchors.left: parent.left; anchors.leftMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; visible: imageViewer.at > 0; iconName: "arrow_back"; iconColor: "#ffffff"; tooltipText: "Previous"; onClicked: imageViewer.at-- }
+        LoomIconButton { anchors.right: parent.right; anchors.rightMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; visible: imageViewer.at < imageViewer.images.length - 1; iconName: "arrow_forward"; iconColor: "#ffffff"; tooltipText: "Next"; onClicked: imageViewer.at++ }
+        LoomIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; iconName: "close"; variant: "tonal"; tooltipText: "Close"; onClicked: imageViewer.close() }
     }
     SelectionBar { sel: folderSel; visible: folderSel.active }
 }

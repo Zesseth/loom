@@ -174,27 +174,27 @@ Rectangle {
         }
     }
     // ‹ › at the card's sides (Roon: ‹ disabled at the start).
-    DIconButton {
+    LoomIconButton {
         anchors.left: parent.left
         anchors.leftMargin: Style.spacingXS
         anchors.verticalCenter: parent.verticalCenter
         buttonSize: Style.buttonHeightXS
         iconSize: Style.iconSizeMedium
         variant: "tonal"
-        icon: "chevron_left"
-        tooltip: "Scroll left"
+        iconName: "chevron_left"
+        tooltipText: "Scroll left"
         enabled: !strip.atXBeginning
         onClicked: strip.page(-1)
     }
-    DIconButton {
+    LoomIconButton {
         anchors.right: parent.right
         anchors.rightMargin: Style.spacingXS
         anchors.verticalCenter: parent.verticalCenter
         buttonSize: Style.buttonHeightXS
         iconSize: Style.iconSizeMedium
         variant: "tonal"
-        icon: "chevron_right"
-        tooltip: "Scroll right"
+        iconName: "chevron_right"
+        tooltipText: "Scroll right"
         enabled: !strip.atXEnd
         onClicked: strip.page(1)
     }

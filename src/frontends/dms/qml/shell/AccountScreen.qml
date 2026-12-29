@@ -93,7 +93,7 @@ Popup {
             Para { visible: scr.step === "login" && scr.login.supported === false; text: "This Roon Server is too old for signing in from Loom. Update it first." }
             BusyIndicator { visible: scr.step === "login" ? scr.busy : !!scr.license.busy; running: visible && scr.opened; anchors.horizontalCenter: parent.horizontalCenter }
             Para { visible: scr.step === "login" && scr.login.state === "checking"; text: "Logging in…"; color: Theme.onSurface }
-            DButton {
+            LoomButton {
                 visible: scr.step === "login" && !scr.waiting && !scr.busy
                 enabled: scr.login.supported !== false
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -110,8 +110,8 @@ Popup {
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: Style.spacingS
-                    DButton { variant: "text"; text: "Cancel"; onClicked: Roon.muse("accountSignInCancel", {}) }
-                    DButton { variant: "tonal"; iconName: "open_in_new"; text: "Open browser again"; onClicked: Ui.openExternal(scr.login.url) }
+                    LoomButton { variant: "text"; text: "Cancel"; onClicked: Roon.muse("accountSignInCancel", {}) }
+                    LoomButton { variant: "tonal"; iconName: "open_in_new"; text: "Open browser again"; onClicked: Ui.openExternal(scr.login.url) }
                 }
                 LinkText { visible: !scr.pasteOpen; anchors.horizontalCenter: parent.horizontalCenter; text: "The browser is done, but nothing happens"; color: Theme.primary; onActivated: { scr.pasteOpen = true; pasteField.focusAndSelect(); } }
                 Column {
@@ -120,7 +120,7 @@ Popup {
                     spacing: Style.spacingS
                     Para { text: "Copy the address the browser stopped at (it starts with roon://login) and paste it here." }
                     DTextField { id: pasteField; width: parent.width; label: "roon://login?code=…"; onAccepted: pasteButton.clicked() }
-                    DButton { id: pasteButton; anchors.right: parent.right; variant: "tonal"; text: "Continue"; enabled: pasteField.text.trim() !== ""; onClicked: { Roon.muse("accountSignInCode", { url: pasteField.text.trim() }); pasteField.text = ""; } }
+                    LoomButton { id: pasteButton; anchors.right: parent.right; variant: "tonal"; text: "Continue"; enabled: pasteField.text.trim() !== ""; onClicked: { Roon.muse("accountSignInCode", { url: pasteField.text.trim() }); pasteField.text = ""; } }
                 }
             }
 
@@ -156,17 +156,17 @@ Popup {
                 visible: scr.step === "license"
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Style.spacingS
-                DButton { variant: "text"; text: "Not right now"; onClicked: Roon.muse("accountLater", {}) }
-                DButton { variant: scr.license.kind === "move" ? "tonal" : "filled"; iconName: "refresh"; text: "Retry"; enabled: !scr.license.busy; onClicked: Roon.muse("accountRetry", {}) }
-                DButton { visible: scr.license.kind === "move"; variant: "filled"; text: "Switch"; enabled: scr.bump !== "" && !scr.license.busy; onClicked: Roon.muse("accountUseMachine", { id: scr.bump }) }
+                LoomButton { variant: "text"; text: "Not right now"; onClicked: Roon.muse("accountLater", {}) }
+                LoomButton { variant: scr.license.kind === "move" ? "tonal" : "filled"; iconName: "refresh"; text: "Retry"; enabled: !scr.license.busy; onClicked: Roon.muse("accountRetry", {}) }
+                LoomButton { visible: scr.license.kind === "move"; variant: "filled"; text: "Switch"; enabled: scr.bump !== "" && !scr.license.busy; onClicked: Roon.muse("accountUseMachine", { id: scr.bump }) }
             }
 
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Style.spacingS
-                DButton { visible: scr.step === "login"; variant: "text"; text: "Restore a backup"; onClicked: scr.openBackups() }
-                DButton { visible: scr.step === "license"; variant: "text"; text: "Log out"; onClicked: Roon.muse("accountSignOut", {}) }
-                DButton { variant: "text"; text: "Select a different Roon Server"; onClicked: scr.chooseCore() }
+                LoomButton { visible: scr.step === "login"; variant: "text"; text: "Restore a backup"; onClicked: scr.openBackups() }
+                LoomButton { visible: scr.step === "license"; variant: "text"; text: "Log out"; onClicked: Roon.muse("accountSignOut", {}) }
+                LoomButton { variant: "text"; text: "Select a different Roon Server"; onClicked: scr.chooseCore() }
             }
         }
     }

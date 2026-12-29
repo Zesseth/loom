@@ -189,7 +189,7 @@ Item {
                     anchors.top: toolbar.narrow ? parent.top : undefined
                     anchors.verticalCenter: toolbar.narrow ? undefined : parent.verticalCenter
                     spacing: Style.spacingS
-                    DButton {
+                    LoomButton {
                         id: focusButton
                         variant: root.focusOpen ? "filled" : "tonal"
                         text: "Focus"
@@ -198,7 +198,7 @@ Item {
                         // Roon's small screens: Focus opens the mini-focus dialog (every column in one dialog).
                         onClicked: toolbar.narrow ? miniFocus.open() : root.focusOpen = !root.focusOpen
                     }
-                    DButton {
+                    LoomButton {
                         variant: root.view.favorites ? "filled" : "tonal"
                         iconName: "favorite"
                         buttonHeight: Style.buttonHeightXS
@@ -225,7 +225,7 @@ Item {
                             }
                         }
                     }
-                    DButton {
+                    LoomButton {
                         visible: root.applied.length > 0 && Roon.features.smartPlaylists
                         variant: "text"
                         text: "Create Smart Playlist"
@@ -233,7 +233,7 @@ Item {
                         buttonHeight: Style.buttonHeightXS
                         onClicked: smartDialog.open()
                     }
-                    DButton {
+                    LoomButton {
                         visible: !!Window.window.editingSmart && Window.window.editingSmart.page === "albums"
                         variant: "filled"
                         text: "Update smart playlist"
@@ -278,14 +278,14 @@ Item {
                         Timer { id: filterDelay; interval: 300; onTriggered: root.change({ filter: filterInput.text }) }
                     }
                     SortButton { id: sortButton; page: "albums" }
-                    DButton {
+                    LoomButton {
                         variant: root.selecting ? "filled" : "tonal"
                         text: "Select"
                         iconName: "checklist"
                         buttonHeight: Style.buttonHeightXS
                         onClicked: albumSel.toggleMode()
                     }
-                    DButton {
+                    LoomButton {
                         variant: root.filtering ? "filled" : "tonal"
                         text: "Filter"
                         iconName: "search"

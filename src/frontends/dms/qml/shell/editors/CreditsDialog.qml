@@ -71,8 +71,8 @@ DDialog {
         Repeater { model: root.sorted(root.added); delegate: CreditRow { required property var modelData; credit: modelData; onHit: root.added = root.added.filter(c => root.keyOf(c) !== root.keyOf(modelData)) } }
     }
     buttons: [
-        DButton { variant: "text"; iconName: "add"; text: "Add credit"; onClicked: picker.begin() },
-        DButton { variant: "filled"; text: "Done"; onClicked: root.finish() }
+        LoomButton { variant: "text"; iconName: "add"; text: "Add credit"; onClicked: picker.begin() },
+        LoomButton { variant: "filled"; text: "Done"; onClicked: root.finish() }
     ]
     ArtistPicker { id: picker; onPicked: p => { root.pending = p; roles.begin(); } }
     // popup_role_picker: "Choose role", a filter, the Core's credit roles.
@@ -98,7 +98,7 @@ DDialog {
                 LineText { anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: roles.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: roles.close() } ]
         onClosed: Roon.muse("editPickerClear")
     }
 }

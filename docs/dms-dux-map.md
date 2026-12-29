@@ -10,7 +10,7 @@ state when its page has been checked in light and dark, desktop and phone width.
 |---|---|
 | `Ui` spacing, type, icon sizes, motion, state opacities | `Style` (`Ui` keeps prefs, signals, text and share helpers) |
 | StyledText | `LineText`: the library's StyledText plus Loom's fixed line height, since a CJK line is 4 px taller there |
-| DIcon, StateLayer, DButton, DIconButton, DToggle, DCheck, DTooltip | library DIcon, StateLayer, DButton, DIconButton/DActionButton, DToggle, DCheckbox, `tooltipText` |
+| DIcon, StateLayer, DButton, DIconButton, DToggle, DTooltip | library DIcon, StateLayer and DToggle; `LoomButton` and `LoomIconButton` are the library's DButton and DIconButton plus a trailing icon, the profile picture, a 44 px touch area on phones (`TouchArea`) and a tooltip that a click hides; `tooltipText` |
 | DTextField, FilterField, NumberField, TextPrompt | library DTextField (the last three stay as thin compositions of it) |
 | DSlider, DSeekbar | library DSlider where values are whole; fractional volumes and DSP stay on Loom's; seekbar: dux-music MediaSeekbar |
 | DMenu, OptionMenu | one Loom `ActionMenu` over library DMenu + DMenuItem, so model-based call sites stay |
@@ -20,10 +20,10 @@ state when its page has been checked in light and dark, desktop and phone width.
 | SmoothWheel | library DFlickable, DListView, DGridView |
 | CircularWavyProgress, LoadingState, Snackbar, PopupSurface | library DCircularWavyProgress, DLoadingIndicator; dux-music Snackbar; ElevationShadow |
 | CoverArt, AlbumCell, Carousel, TrackCell, PageHeader, SelectionBar | dux-music MediaArt, MediaTile, Shelf, TrackRow, PageHeader, SelectionBar, on Loom's image keys and models |
-| StarRating, EditorialCard, SignalChip, SignalDot, LinkLine, CreditLine, WorkCard, MixCard, GenreTile, PlaylistCard, TagChipLine, TidalMark, ShareSites, SymbolicIcon, ContextTap, SelectionState, CallResultWatcher, HeaderFocus, ClipboardHelper | stay Loom's, drawn with library widgets and tokens |
+| DCheck (the library has no checkbox), StarRating, EditorialCard, SignalChip, SignalDot, LinkLine, CreditLine, WorkCard, MixCard, GenreTile, PlaylistCard, TagChipLine, TidalMark, ShareSites, SymbolicIcon, ContextTap, SelectionState, CallResultWatcher, HeaderFocus, ClipboardHelper | stay Loom's, drawn with library widgets and tokens |
 
-Rules when converting: a control shows the Core's value and only asks for a change, so no `checkable` buttons (they flip
-themselves) and a DSlider's `value` is set through a Binding. Icon buttons name their size, since the defaults differ.
+Rules when converting: a control shows the Core's value and only asks for a change, and the library's buttons and
+toggles never flip themselves. A DSlider writes its own `value`, so that is set through a Binding. Icon buttons name their size, since the defaults differ.
 
 ## Shell
 

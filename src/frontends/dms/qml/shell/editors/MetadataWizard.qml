@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import qs.DCommon.Widgets
 import Loom
 import qs.DCommon.Common
 
@@ -67,7 +68,7 @@ DDialog {
             spacing: Style.spacingS
             DTextField { id: sArtist; width: (parent.width - sGo.width - Style.spacingS * 2) / 2; label: "Artist"; text: root.idf.artistHint || ""; onAccepted: sGo.clicked() }
             DTextField { id: sAlbum; width: (parent.width - sGo.width - Style.spacingS * 2) / 2; label: "Album"; text: root.idf.albumHint || ""; onAccepted: sGo.clicked() }
-            DButton { id: sGo; anchors.verticalCenter: parent.verticalCenter; variant: "filled"; iconName: "search"; text: "Search"
+            LoomButton { id: sGo; anchors.verticalCenter: parent.verticalCenter; variant: "filled"; iconName: "search"; text: "Search"
                 onClicked: { if (sArtist.text.trim() === "" && sAlbum.text.trim() === "") sErr.text = "Search for an album or artist."; else { sErr.text = ""; Roon.muse("identifySearch", { album: sAlbum.text.trim(), artist: sArtist.text.trim() }); } } }
         }
         Row {
@@ -120,9 +121,9 @@ DDialog {
                 Row {
                     id: nav
                     anchors.verticalCenter: parent.verticalCenter
-                    DIconButton { icon: "chevron_left"; tooltip: "Previous"; enabled: (root.idf.selected || 0) > 0; onClicked: Roon.muse("identifyEdition", { index: (root.idf.selected || 0) - 1 }) }
+                    LoomIconButton { iconName: "chevron_left"; tooltipText: "Previous"; enabled: (root.idf.selected || 0) > 0; onClicked: Roon.muse("identifyEdition", { index: (root.idf.selected || 0) - 1 }) }
                     LineText { anchors.verticalCenter: parent.verticalCenter; text: ((root.idf.selected || 0) + 1) + " of " + root.editions.length }
-                    DIconButton { icon: "chevron_right"; tooltip: "Next"; enabled: (root.idf.selected || 0) < root.editions.length - 1; onClicked: Roon.muse("identifyEdition", { index: (root.idf.selected || 0) + 1 }) }
+                    LoomIconButton { iconName: "chevron_right"; tooltipText: "Next"; enabled: (root.idf.selected || 0) < root.editions.length - 1; onClicked: Roon.muse("identifyEdition", { index: (root.idf.selected || 0) + 1 }) }
                 }
             }
         }
@@ -167,22 +168,22 @@ DDialog {
                     Row {
                         id: moveBtns
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        DIconButton { icon: "arrow_upward"; tooltip: "Up"; buttonSize: 32; enabled: !!rr.f && rr.index > 0; onClicked: Roon.muse("identifyMoveFile", { from: rr.index, to: rr.index - 1 }) }
-                        DIconButton { icon: "arrow_downward"; tooltip: "Down"; buttonSize: 32; enabled: !!rr.f && rr.index < (root.idf.rows || []).length - 1; onClicked: Roon.muse("identifyMoveFile", { from: rr.index, to: rr.index + 1 }) }
+                        LoomIconButton { iconName: "arrow_upward"; tooltipText: "Up"; buttonSize: 32; enabled: !!rr.f && rr.index > 0; onClicked: Roon.muse("identifyMoveFile", { from: rr.index, to: rr.index - 1 }) }
+                        LoomIconButton { iconName: "arrow_downward"; tooltipText: "Down"; buttonSize: 32; enabled: !!rr.f && rr.index < (root.idf.rows || []).length - 1; onClicked: Roon.muse("identifyMoveFile", { from: rr.index, to: rr.index + 1 }) }
                     }
                 }
             }
         }
         LineText { width: parent.width; text: "If you have files on the right side that don't match with anything on the left side, adding a row can help you fix up the album."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        DButton { variant: "text"; iconName: "add"; text: "Add row"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("identifyAddRow") }
+        LoomButton { variant: "text"; iconName: "add"; text: "Add row"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("identifyAddRow") }
         LineText { visible: !!root.idf.mismatchText; width: parent.width; text: root.idf.mismatchText || ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText { visible: root.idf.status === "SaveFailed"; text: "Error Saving changes. Please try again later."; color: Theme.error }
     }
     onIdfChanged: if (idf.saved) close()
     buttons: [
-        DButton { visible: root.mode === "reorder" || root.searching; variant: "text"; text: "Back"; onClicked: { if (root.manual && root.mode === "autofind") root.manual = false; else Roon.muse("identifyBack"); } },
-        DButton { visible: root.mode !== "reorder"; variant: "text"; text: "Use basic File information"; onClicked: { Roon.muse("identifyRevertToTags"); root.close(); } },
-        DButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
-        DButton { visible: root.mode === "reorder"; variant: "filled"; text: root.idf.saving ? "Saving" : "Save"; enabled: !root.idf.saving; onClicked: Roon.muse("identifySave") }
+        LoomButton { visible: root.mode === "reorder" || root.searching; variant: "text"; text: "Back"; onClicked: { if (root.manual && root.mode === "autofind") root.manual = false; else Roon.muse("identifyBack"); } },
+        LoomButton { visible: root.mode !== "reorder"; variant: "text"; text: "Use basic File information"; onClicked: { Roon.muse("identifyRevertToTags"); root.close(); } },
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton { visible: root.mode === "reorder"; variant: "filled"; text: root.idf.saving ? "Saving" : "Save"; enabled: !root.idf.saving; onClicked: Roon.muse("identifySave") }
     ]
 }

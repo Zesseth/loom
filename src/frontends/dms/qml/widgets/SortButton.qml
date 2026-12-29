@@ -41,7 +41,7 @@ Row {
         }
     }
 
-    DButton {
+    LoomButton {
         id: btn
         variant: "tonal"
         text: root.selected.button || ""
@@ -58,13 +58,13 @@ Row {
             menu.open();
         }
     }
-    DIconButton {
+    LoomIconButton {
         visible: root.selected.key === "random"
-        icon: "casino"
+        iconName: "casino"
         variant: "tonal"
         buttonSize: Style.buttonHeightXS
         iconSize: Style.iconSizeSmall
-        tooltip: "Randomize again"
+        tooltipText: "Randomize again"
         onClicked: Roon.chooseSort(root.page, "random")
     }
 

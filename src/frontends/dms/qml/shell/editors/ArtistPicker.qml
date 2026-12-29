@@ -39,8 +39,8 @@ DDialog {
         }
     }
     buttons: [
-        DButton { variant: "text"; iconName: "person_add"; text: "Create artist"; onClicked: { createName.text = filter.text.trim(); createErr.text = ""; create.open(); } },
-        DButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
+        LoomButton { variant: "text"; iconName: "person_add"; text: "Create artist"; onClicked: { createName.text = filter.text.trim(); createErr.text = ""; create.open(); } },
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
     ]
     DDialog {
         id: create
@@ -49,8 +49,8 @@ DDialog {
         LineText { id: createErr; visible: text !== ""; color: Theme.error }
         function ok() { const n = createName.text.trim(); if (n === "") { createErr.text = "Invalid artist name"; return; } create.close(); root.close(); root.picked({ name: n }); }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: create.close() },
-            DButton { variant: "filled"; text: "Create"; onClicked: create.ok() }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: create.close() },
+            LoomButton { variant: "filled"; text: "Create"; onClicked: create.ok() }
         ]
     }
 }

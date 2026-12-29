@@ -47,12 +47,12 @@ DDialog {
             Flow {
                 width: parent.width
                 spacing: 2
-                DIconButton { icon: "format_list_numbered"; tooltip: "Re-number discs"; enabled: !!root.az.canRenumberDiscs; onClicked: renumberDiscs.open() }
-                DIconButton { icon: "sort"; tooltip: "Sort discs"; enabled: !!root.az.canSortDiscs; onClicked: Roon.muse("albumizerSortDiscs") }
-                DIconButton { icon: "call_merge"; tooltip: "Merge"; enabled: root.pickedDiscs.length > 0 && root.discs.length > 1; onClicked: merge.open() }
-                DIconButton { icon: "delete"; tooltip: "Delete"; enabled: root.pickedDiscs.length > 0; onClicked: removeDiscs.open() }
-                DIconButton { icon: "auto_fix_high"; tooltip: "Organize discs"; enabled: !!root.az.hasDuplicates; onClicked: Roon.muse("albumizerOrganize") }
-                DIconButton { visible: root.az.supportsFileSearch !== false; icon: "search"; tooltip: "Find missing tracks"; onClicked: findMissing.begin() }
+                LoomIconButton { iconName: "format_list_numbered"; tooltipText: "Re-number discs"; enabled: !!root.az.canRenumberDiscs; onClicked: renumberDiscs.open() }
+                LoomIconButton { iconName: "sort"; tooltipText: "Sort discs"; enabled: !!root.az.canSortDiscs; onClicked: Roon.muse("albumizerSortDiscs") }
+                LoomIconButton { iconName: "call_merge"; tooltipText: "Merge"; enabled: root.pickedDiscs.length > 0 && root.discs.length > 1; onClicked: merge.open() }
+                LoomIconButton { iconName: "delete"; tooltipText: "Delete"; enabled: root.pickedDiscs.length > 0; onClicked: removeDiscs.open() }
+                LoomIconButton { iconName: "auto_fix_high"; tooltipText: "Organize discs"; enabled: !!root.az.hasDuplicates; onClicked: Roon.muse("albumizerOrganize") }
+                LoomIconButton { visible: root.az.supportsFileSearch !== false; iconName: "search"; tooltipText: "Find missing tracks"; onClicked: findMissing.begin() }
             }
             Repeater {
                 model: root.discs
@@ -77,8 +77,8 @@ DDialog {
                     Column {
                         id: dUpDown
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        DIconButton { icon: "keyboard_arrow_up"; tooltip: "Move up"; buttonSize: 28; enabled: dr.index > 0; onClicked: Roon.muse("albumizerMoveDisc", { from: dr.index, to: dr.index - 1 }) }
-                        DIconButton { icon: "keyboard_arrow_down"; tooltip: "Move down"; buttonSize: 28; enabled: dr.index < root.discs.length - 1; onClicked: Roon.muse("albumizerMoveDisc", { from: dr.index, to: dr.index + 1 }) }
+                        LoomIconButton { iconName: "keyboard_arrow_up"; tooltipText: "Move up"; buttonSize: 28; enabled: dr.index > 0; onClicked: Roon.muse("albumizerMoveDisc", { from: dr.index, to: dr.index - 1 }) }
+                        LoomIconButton { iconName: "keyboard_arrow_down"; tooltipText: "Move down"; buttonSize: 28; enabled: dr.index < root.discs.length - 1; onClicked: Roon.muse("albumizerMoveDisc", { from: dr.index, to: dr.index + 1 }) }
                     }
                 }
             }
@@ -93,10 +93,10 @@ DDialog {
                 LineText { height: 40; text: root.cur.title || ""; font.weight: Style.fontWeightMedium; color: Theme.primary }
                 LineText { height: 40; text: "Disc number"; color: Theme.onSurfaceVariant }
                 DTextField { width: 60; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; text: String(root.cur.mediaNumber || ""); onAccepted: Roon.muse("albumizerSetDisc", { disc: root.cur.mediaNumber, mediaNumber: parseInt(text) }) }
-                DIconButton { icon: "format_list_numbered"; tooltip: "Re-number tracks"; enabled: !!root.cur.canRenumberTracks; onClicked: Roon.muse("albumizerRenumberTracks", { disc: root.cur.mediaNumber }) }
-                DIconButton { icon: "sort"; tooltip: "Sort tracks"; enabled: !!root.cur.canSortTracks; onClicked: Roon.muse("albumizerSortTracks", { disc: root.cur.mediaNumber }) }
-                DIconButton { icon: "drive_file_move"; tooltip: "Move"; enabled: root.pickedTracks.length > 0; onClicked: move.open() }
-                DIconButton { icon: "delete"; tooltip: "Delete"; enabled: root.pickedTracks.length > 0; onClicked: { Roon.muse("albumizerRemoveTracks", { tracks: root.pickedTracks }); root.pickedTracks = []; } }
+                LoomIconButton { iconName: "format_list_numbered"; tooltipText: "Re-number tracks"; enabled: !!root.cur.canRenumberTracks; onClicked: Roon.muse("albumizerRenumberTracks", { disc: root.cur.mediaNumber }) }
+                LoomIconButton { iconName: "sort"; tooltipText: "Sort tracks"; enabled: !!root.cur.canSortTracks; onClicked: Roon.muse("albumizerSortTracks", { disc: root.cur.mediaNumber }) }
+                LoomIconButton { iconName: "drive_file_move"; tooltipText: "Move"; enabled: root.pickedTracks.length > 0; onClicked: move.open() }
+                LoomIconButton { iconName: "delete"; tooltipText: "Delete"; enabled: root.pickedTracks.length > 0; onClicked: { Roon.muse("albumizerRemoveTracks", { tracks: root.pickedTracks }); root.pickedTracks = []; } }
             }
             Repeater {
                 model: root.cur.tracks || []
@@ -126,19 +126,19 @@ DDialog {
                     Row {
                         id: tBtns
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        DIconButton { icon: "info"; tooltip: "File tags"; buttonSize: 32; onClicked: fileTags.begin(tr.modelData.oid) }
-                        DIconButton { icon: "keyboard_arrow_up"; tooltip: "Move up"; buttonSize: 32; enabled: tr.index > 0; onClicked: Roon.muse("albumizerMoveTrack", { disc: root.cur.mediaNumber, from: tr.index, to: tr.index - 1 }) }
-                        DIconButton { icon: "keyboard_arrow_down"; tooltip: "Move down"; buttonSize: 32; enabled: tr.index < (root.cur.tracks || []).length - 1; onClicked: Roon.muse("albumizerMoveTrack", { disc: root.cur.mediaNumber, from: tr.index, to: tr.index + 1 }) }
+                        LoomIconButton { iconName: "info"; tooltipText: "File tags"; buttonSize: 32; onClicked: fileTags.begin(tr.modelData.oid) }
+                        LoomIconButton { iconName: "keyboard_arrow_up"; tooltipText: "Move up"; buttonSize: 32; enabled: tr.index > 0; onClicked: Roon.muse("albumizerMoveTrack", { disc: root.cur.mediaNumber, from: tr.index, to: tr.index - 1 }) }
+                        LoomIconButton { iconName: "keyboard_arrow_down"; tooltipText: "Move down"; buttonSize: 32; enabled: tr.index < (root.cur.tracks || []).length - 1; onClicked: Roon.muse("albumizerMoveTrack", { disc: root.cur.mediaNumber, from: tr.index, to: tr.index + 1 }) }
                     }
                 }
             }
         }
     }
     buttons: [
-        DButton { id: revBtn; variant: "text"; text: "Revert changes"; enabled: !!root.az.isEdited; onClicked: revertAll.open() },
+        LoomButton { id: revBtn; variant: "text"; text: "Revert changes"; enabled: !!root.az.isEdited; onClicked: revertAll.open() },
         Item { width: Math.max(0, root.availableWidth - revBtn.width - cBtn.width - sBtn.width - Style.spacingS * 3); height: 1 },
-        DButton { id: cBtn; variant: "text"; text: "Cancel"; onClicked: root.close() },
-        DButton { id: sBtn; variant: "filled"; text: root.az.saving ? "Saving" : (root.az.saveLabel || "Create album"); enabled: !root.az.saving && root.discs.length > 0; onClicked: Roon.muse("albumizerSave", {}) }
+        LoomButton { id: cBtn; variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton { id: sBtn; variant: "filled"; text: root.az.saving ? "Saving" : (root.az.saveLabel || "Create album"); enabled: !root.az.saving && root.discs.length > 0; onClicked: Roon.muse("albumizerSave", {}) }
     ]
 
     ConfirmDialog { id: revertAll; heading: "Revert changes?"; message: "This will revert all changes made on this screen."; confirmText: "Yes"; cancelText: "No"; onConfirmed: Roon.muse("albumizerRevert") }
@@ -152,14 +152,14 @@ DDialog {
     }
     ConfirmDialog { id: sure; heading: "Are you sure?"; message: root.az.confirmSave || ""; confirmText: "Yes"; cancelText: "No"; onConfirmed: Roon.muse("albumizerSave", { confirmDuplicates: true }) }
     DDialog { id: tooMany; heading: "Warning"; LineText { width: parent.width; text: "Please try this action with 150 or fewer albums at a time."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ DButton { variant: "text"; text: "OK"; onClicked: tooMany.close() } ] }
+        buttons: [ LoomButton { variant: "text"; text: "OK"; onClicked: tooMany.close() } ] }
     // dialog_albumizer_confirm_fix_duplicates
     DDialog {
         id: fixDup
         heading: "Organize discs"
         LineText { width: parent.width; text: "These tracks contain duplicate disc and track numbers, which Roon can try to fix automatically."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText { width: parent.width; text: "Don't worry, you can re-arrange or revert later."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ DButton { variant: "text"; text: "Skip"; onClicked: fixDup.close() }, DButton { variant: "filled"; text: "Organize discs"; onClicked: { fixDup.close(); Roon.muse("albumizerOrganize"); } } ]
+        buttons: [ LoomButton { variant: "text"; text: "Skip"; onClicked: fixDup.close() }, LoomButton { variant: "filled"; text: "Organize discs"; onClicked: { fixDup.close(); Roon.muse("albumizerOrganize"); } } ]
     }
     // dialog_albumizer_renumber_warning
     DDialog {
@@ -169,9 +169,9 @@ DDialog {
         LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
             text: "You've changed the order of " + (renumberWarn.what === "these" ? "these discs and tracks" : "these " + renumberWarn.what) + " without re-numbering them. If you save now, the current order will be lost. To save the current order, click \"Re-number and save\"" }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: renumberWarn.close() },
-            DButton { variant: "text"; text: "Save"; onClicked: { renumberWarn.close(); Roon.muse("albumizerSave", { renumber: false }); } },
-            DButton { variant: "filled"; text: "Re-number and save"; onClicked: { renumberWarn.close(); Roon.muse("albumizerSave", { renumber: true }); } }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: renumberWarn.close() },
+            LoomButton { variant: "text"; text: "Save"; onClicked: { renumberWarn.close(); Roon.muse("albumizerSave", { renumber: false }); } },
+            LoomButton { variant: "filled"; text: "Re-number and save"; onClicked: { renumberWarn.close(); Roon.muse("albumizerSave", { renumber: true }); } }
         ]
     }
     // dialog_albumizer_merge_discs
@@ -186,8 +186,8 @@ DDialog {
             model: root.discs
             delegate: DCheck { required property var modelData; width: parent.width; text: "Disc " + modelData.mediaNumber; checked: merge.to === modelData.mediaNumber; onToggled: merge.to = modelData.mediaNumber }
         }
-        buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: merge.close() },
-                   DButton { variant: "filled"; text: "Merge discs"; onClicked: { merge.close(); Roon.muse("albumizerMergeDiscs", { discs: root.pickedDiscs, to: merge.to }); root.pickedDiscs = []; } } ]
+        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: merge.close() },
+                   LoomButton { variant: "filled"; text: "Merge discs"; onClicked: { merge.close(); Roon.muse("albumizerMergeDiscs", { discs: root.pickedDiscs, to: merge.to }); root.pickedDiscs = []; } } ]
     }
     // dialog_albumizer_move_tracks
     DDialog {
@@ -202,8 +202,8 @@ DDialog {
             delegate: DCheck { required property var modelData; width: parent.width; text: "Move to disc " + modelData.mediaNumber; checked: move.to === modelData.mediaNumber; onToggled: move.to = modelData.mediaNumber }
         }
         DCheck { width: parent.width; text: "Move tracks to new disc"; checked: move.to === move.newDisc; onToggled: move.to = move.newDisc }
-        buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: move.close() },
-                   DButton { variant: "filled"; text: root.pickedTracks.length === 1 ? "Move 1 track" : "Move " + root.pickedTracks.length + " tracks"
+        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: move.close() },
+                   LoomButton { variant: "filled"; text: root.pickedTracks.length === 1 ? "Move 1 track" : "Move " + root.pickedTracks.length + " tracks"
                              onClicked: { move.close(); Roon.muse("albumizerMoveTracks", { tracks: root.pickedTracks, to: move.to }); root.pickedTracks = []; } } ]
     }
     // dialog_albumizer_find_missing_tracks
@@ -244,8 +244,8 @@ DDialog {
                 }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: findMissing.close() },
-                   DButton { variant: "filled"; enabled: findMissing.picked.length > 0; text: findMissing.picked.length === 1 ? "Add 1 track to album" : "Add " + findMissing.picked.length + " tracks to album"
+        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: findMissing.close() },
+                   LoomButton { variant: "filled"; enabled: findMissing.picked.length > 0; text: findMissing.picked.length === 1 ? "Add 1 track to album" : "Add " + findMissing.picked.length + " tracks to album"
                              onClicked: { addTracks.tracks = findMissing.picked; findMissing.close(); addTracks.open(); } } ]
     }
     // dialog_albumizer_add_tracks
@@ -262,8 +262,8 @@ DDialog {
             DCheck { width: 220; text: "Add tracks to new disc"; checked: addTracks.where === "new"; onToggled: addTracks.where = "new" }
             DTextField { id: newDiscNo; width: 64; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; text: String(move.newDisc) }
         }
-        buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: addTracks.close() },
-                   DButton { variant: "filled"; text: addTracks.tracks.length === 1 ? "Add 1 track" : "Add " + addTracks.tracks.length + " tracks"
+        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: addTracks.close() },
+                   LoomButton { variant: "filled"; text: addTracks.tracks.length === 1 ? "Add 1 track" : "Add " + addTracks.tracks.length + " tracks"
                              onClicked: {
                                  const a = { tracks: addTracks.tracks };
                                  if (addTracks.where === "new") a.mediaNumber = parseInt(newDiscNo.text) || move.newDisc;
@@ -290,7 +290,7 @@ DDialog {
                 LineText { width: parent.width * 0.65; text: modelData.value; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: fileTags.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: fileTags.close() } ]
     }
     function hook(h) {
         if (h === "find") findMissing.begin(); else if (h === "add") { addTracks.tracks = ["1", "2"]; addTracks.open(); }

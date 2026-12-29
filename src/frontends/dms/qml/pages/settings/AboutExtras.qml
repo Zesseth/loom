@@ -68,10 +68,10 @@ Column {
                 LinkText { visible: !!br.up.installVisible; text: "Click here to install"; color: Theme.primary; onActivated: Roon.muse("roonBridgeUpdate", { uniqueId: br.modelData.uniqueId, action: "install" }) }
                 LinkText { visible: !!br.up.relaunchVisible; text: "Click here to relaunch"; color: Theme.primary; onActivated: Roon.muse("roonBridgeUpdate", { uniqueId: br.modelData.uniqueId, action: "relaunch" }) }
             }
-            DIconButton {
+            LoomIconButton {
                 id: brInfo
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                icon: "info"; tooltip: "Device info"
+                iconName: "info"; tooltipText: "Device info"
                 onClicked: root.showInfo([["Unique ID", br.modelData.uniqueId || ""], ["IP address", br.modelData.ipAddress || ""], ["OS version", br.modelData.osVersion || ""], ["Machine name", br.modelData.machineName || ""]])
             }
         }
@@ -87,6 +87,6 @@ Column {
             model: info.rows
             delegate: LineText { required property var modelData; width: parent.width; text: modelData[0] + "  -  " + modelData[1]; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }
         }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: info.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: info.close() } ]
     }
 }

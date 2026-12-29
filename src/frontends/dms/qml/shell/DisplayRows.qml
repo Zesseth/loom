@@ -90,7 +90,7 @@ Column {
                 Flow {
                     width: parent.width
                     spacing: Style.spacingS
-                    DButton {
+                    LoomButton {
                         id: modeBtn
                         variant: dr.selected ? "outlined" : "tonal"   // a tonal pill vanishes into the active row's secondary container
                         buttonHeight: Style.buttonHeightXS
@@ -109,7 +109,7 @@ Column {
                             onTriggered: a => Roon.setDisplayMode(dr.d.oid, a)
                         }
                     }
-                    DButton {
+                    LoomButton {
                         variant: "text"
                         buttonHeight: Style.buttonHeightXS
                         iconName: "edit"
@@ -117,11 +117,11 @@ Column {
                         onClicked: { rename.oid = dr.d.oid; rename.ask(dr.d.name); }
                     }
                     // Roon's display settings menu (menu_display_settings): Disable / Enable display, Enable lyrics.
-                    DIconButton {
+                    LoomIconButton {
                         id: dispMore
                         visible: !!dr.d.supportsEnabled || !!dr.d.supportsLyrics
-                        icon: "settings"
-                        tooltip: "Display settings"
+                        iconName: "settings"
+                        tooltipText: "Display settings"
                         onClicked: dispMenu.open()
                         DMenu {
                             id: dispMenu

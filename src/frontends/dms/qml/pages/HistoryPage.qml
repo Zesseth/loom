@@ -62,7 +62,7 @@ LibraryListPage {
             barWidth: root.width - root.margin * 2
             Component.onCompleted: root.bar = historyBar
             tools: Component {
-                DButton {
+                LoomButton {
                     variant: root.selecting ? "filled" : "tonal"
                     iconName: "checklist"
                     text: "Select"
@@ -99,7 +99,7 @@ LibraryListPage {
         Column {
             width: parent.width
             spacing: Style.spacingS
-            DButton {
+            LoomButton {
                 variant: "tonal"; iconName: "drive_file_move"
                 text: root.editCount === 1 ? "Move 1 play" : "Move " + root.editCount + " plays"
                 enabled: root.editCount > 0 && root.otherProfiles.length > 0
@@ -115,7 +115,7 @@ LibraryListPage {
         Column {
             width: parent.width
             spacing: Style.spacingS
-            DButton {
+            LoomButton {
                 variant: "tonal"; iconName: "delete"; text: "Delete plays"
                 enabled: root.editCount > 0
                 onClicked: deleteDlg.open()
@@ -126,7 +126,7 @@ LibraryListPage {
                 color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: editDlg.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: editDlg.close() } ]
     }
     DDialog {
         id: moveDlg
@@ -152,7 +152,7 @@ LibraryListPage {
                 LineText { anchors.left: pav.right; anchors.leftMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""; font.pixelSize: Style.fontSizeLarge }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: { moveDlg.close(); editDlg.open(); } } ]
+        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: { moveDlg.close(); editDlg.open(); } } ]
     }
     ConfirmDialog {
         id: deleteDlg

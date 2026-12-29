@@ -82,7 +82,7 @@ DDialog {
     Row {
         visible: !!root.vendor
         spacing: Style.spacingS
-        DIconButton { icon: "arrow_back"; tooltip: "Back"; onClicked: { root.vendor = null; root.reload(); } }
+        LoomIconButton { iconName: "arrow_back"; tooltipText: "Back"; onClicked: { root.vendor = null; root.reload(); } }
         LineText { text: root.vendor ? root.vendor.name : ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
     }
     LineText {
@@ -96,7 +96,7 @@ DDialog {
         width: parent.width
         spacing: Style.spacingS
         EmptyState { compact: true; width: parent.width; icon: "search_off"; text: "No devices found that match \"" + root.filter + "\"" }
-        DButton { variant: "text"; text: "Reset filter"; onClicked: { filterField.text = ""; root.vendor = null; root.reload(); } }
+        LoomButton { variant: "text"; text: "Reset filter"; onClicked: { filterField.text = ""; root.vendor = null; root.reload(); } }
     }
     Flow {
         width: parent.width
@@ -164,5 +164,5 @@ DDialog {
             }
         }
     }
-    buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: root.close() } ]
+    buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() } ]
 }

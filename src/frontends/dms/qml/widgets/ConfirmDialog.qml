@@ -18,7 +18,7 @@ DDialog {
         elide: Text.ElideNone
     }
     buttons: [
-        DButton { variant: "text"; text: root.cancelText; onClicked: root.close() },
-        DButton { variant: "filled"; text: root.confirmText; onClicked: { root.close(); root.confirmed(); } }
+        LoomButton { variant: "text"; text: root.cancelText; onClicked: root.close() },
+        LoomButton { variant: "filled"; text: root.confirmText; onClicked: { root.close(); root.confirmed(); } }
     ]
 }

@@ -100,8 +100,8 @@ Popup {
         Row {
             anchors.right: parent.right
             spacing: Style.spacingS
-            DButton { variant: "tonal"; text: "Cancel"; onClicked: root.close() }
-            DButton { text: "Create"; enabled: nameField.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: root.create() }
+            LoomButton { variant: "tonal"; text: "Cancel"; onClicked: root.close() }
+            LoomButton { text: "Create"; enabled: nameField.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: root.create() }
         }
     }
 }

@@ -123,12 +123,12 @@ DDialog {
                         delegate: EndpointLines { required property var modelData; width: candCol.width; output: modelData }
                     }
                 }
-                DIconButton {
+                LoomIconButton {
                     id: candPlay
                     anchors.verticalCenter: parent.verticalCenter
-                    icon: cand.modelData.state === "playing" ? "pause" : "play_arrow"
+                    iconName: cand.modelData.state === "playing" ? "pause" : "play_arrow"
                     iconFilled: true
-                    tooltip: cand.modelData.state === "playing" ? "Pause" : "Play"
+                    tooltipText: cand.modelData.state === "playing" ? "Pause" : "Play"
                     onClicked: Roon.muse("playpause", { zone: cand.modelData.id })
                 }
             }
@@ -172,7 +172,7 @@ DDialog {
                 width: parent.width
                 spacing: Style.spacingS
                 LineText { width: parent.width - 40 - Style.spacingS; text: modelData.name || "Unnamed"; anchors.verticalCenter: parent.verticalCenter }
-                DIconButton { icon: "info"; tooltip: "Zone info"; anchors.verticalCenter: parent.verticalCenter; onClicked: zoneInfo.begin(modelData.id) }
+                LoomIconButton { iconName: "info"; tooltipText: "Zone info"; anchors.verticalCenter: parent.verticalCenter; onClicked: zoneInfo.begin(modelData.id) }
             }
         }
         LineText { width: parent.width; text: "It is only possible to group zones with other zones of the same type (e.g., AirPlay with AirPlay)"; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
@@ -187,14 +187,14 @@ DDialog {
             onLinkActivated: link => Ui.openWeb(link)
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
         }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: whyDlg.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: whyDlg.close() } ]
     }
     ZoneInfoDialog { id: zoneInfo }
 
     buttons: [
         BusyIndicator { visible: root.linking; running: visible; width: 32; height: 32 },
         LineText { visible: root.linking; text: "Linking..."; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent ? parent.verticalCenter : undefined },
-        DButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
-        DButton { variant: "filled"; text: "Save"; enabled: !root.linking && !!root.first.id; onClicked: root.save() }
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton { variant: "filled"; text: "Save"; enabled: !root.linking && !!root.first.id; onClicked: root.save() }
     ]
 }

@@ -9,7 +9,7 @@ ArcPage {
     id: page
     title: "Presets"
     readonly property var presets: ArcApi.muse.presets || []
-    actions: DButton { variant: "tonal"; iconName: "add"; text: "New preset"; onClicked: nameDialog.begin(null) }
+    actions: LoomButton { variant: "tonal"; iconName: "add"; text: "New preset"; onClicked: nameDialog.begin(null) }
 
     EmptyState {
         visible: page.presets.length === 0
@@ -33,10 +33,10 @@ ArcPage {
             title: modelData.name || ""
             onClicked: ArcApi.call("selectDspPreset", { dspPresetId: modelData.dspPresetId })
             trailing: [
-                DIconButton {
+                LoomIconButton {
                     id: more
-                    icon: "more_horiz"
-                    tooltip: "More"
+                    iconName: "more_horiz"
+                    tooltipText: "More"
                     onClicked: menu.open()
                     DMenu {
                         id: menu
@@ -100,17 +100,17 @@ ArcPage {
             spacing: Style.spacingS
             Repeater {
                 model: Object.keys(Fmt.PRESET_SYMBOLS)
-                delegate: DIconButton {
+                delegate: LoomIconButton {
                     required property string modelData
-                    icon: Fmt.presetSymbol(modelData)
+                    iconName: Fmt.presetSymbol(modelData)
                     buttonSize: 56
                     variant: icons.preset.icon === modelData ? "filled" : "tonal"
-                    tooltip: modelData
+                    tooltipText: modelData
                     onClicked: { ArcApi.call("updateDspPreset", { dspPresetId: icons.preset.dspPresetId, icon: modelData }); icons.close(); }
                 }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: icons.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Cancel"; onClicked: icons.close() } ]
     }
     ConfirmDialog {
         id: confirm

@@ -136,7 +136,7 @@ DDialog {
             text: root.folderPath !== "" ? root.folderPath : "Choose music storage folder"
             color: root.folderPath !== "" ? Theme.onSurface : Theme.onSurfaceVariant
         }
-        DButton {
+        LoomButton {
             id: browseBtn
             anchors.right: parent.right
             anchors.rightMargin: Style.spacingS
@@ -232,11 +232,11 @@ DDialog {
         width: parent.width
         spacing: Style.spacingS
         LineText { width: parent.width - closeBanner.width - Style.spacingS; text: root.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        DIconButton { id: closeBanner; icon: "close"; tooltip: "Close"; onClicked: root.problem = "" }
+        LoomIconButton { id: closeBanner; iconName: "close"; tooltipText: "Close"; onClicked: root.problem = "" }
     }
     buttons: [
-        DButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
-        DButton { variant: "filled"; text: root.mode === "add" ? "Add" : "Save"; onClicked: root.save() }
+        LoomButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton { variant: "filled"; text: root.mode === "add" ? "Add" : "Save"; onClicked: root.save() }
     ]
 
     // --- the folder picker: the Core's own filesystem -------------------------------------------
@@ -326,9 +326,9 @@ DDialog {
                 value: picker.drive
                 onChoose: v => picker.pickDrive(v)
             }
-            DIconButton { id: upBtn; icon: "arrow_upward"; tooltip: "Up"; enabled: !picker.isRoot && picker.trail.length > 0; anchors.verticalCenter: parent.verticalCenter; onClicked: picker.up() }
-            DIconButton { id: newBtn; icon: "create_new_folder"; tooltip: "New folder"; enabled: picker.entry !== ""; anchors.verticalCenter: parent.verticalCenter; onClicked: newFolder.ask("") }
-            DIconButton { id: shareBtn; icon: "lan"; tooltip: "Add network share"; anchors.verticalCenter: parent.verticalCenter; onClicked: share.begin() }
+            LoomIconButton { id: upBtn; iconName: "arrow_upward"; tooltipText: "Up"; enabled: !picker.isRoot && picker.trail.length > 0; anchors.verticalCenter: parent.verticalCenter; onClicked: picker.up() }
+            LoomIconButton { id: newBtn; iconName: "create_new_folder"; tooltipText: "New folder"; enabled: picker.entry !== ""; anchors.verticalCenter: parent.verticalCenter; onClicked: newFolder.ask("") }
+            LoomIconButton { id: shareBtn; iconName: "lan"; tooltipText: "Add network share"; anchors.verticalCenter: parent.verticalCenter; onClicked: share.begin() }
         }
         Column {
             width: parent.width
@@ -383,14 +383,14 @@ DDialog {
             }
         }
         buttons: [
-            DButton {
+            LoomButton {
                 visible: !!picker.driveInfo && picker.driveInfo.type === 1
                 variant: "text"
                 text: "Remove drive"
                 onClicked: removeShare.open()
             },
-            DButton { variant: "text"; text: "Cancel"; onClicked: picker.close() },
-            DButton { variant: "filled"; text: "Select this folder"; enabled: picker.entry !== ""; onClicked: { if (picker.restricted) restrictedConfirm.open(); else picker.choose(); } }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: picker.close() },
+            LoomButton { variant: "filled"; text: "Select this folder"; enabled: picker.entry !== ""; onClicked: { if (picker.restricted) restrictedConfirm.open(); else picker.choose(); } }
         ]
         TextPrompt {
             id: newFolder
@@ -435,7 +435,7 @@ DDialog {
                 width: parent.width
                 spacing: Style.spacingS
                 LineText { width: parent.width - shareClose.width - Style.spacingS; text: share.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                DIconButton { id: shareClose; icon: "close"; tooltip: "Close"; onClicked: share.problem = "" }
+                LoomIconButton { id: shareClose; iconName: "close"; tooltipText: "Close"; onClicked: share.problem = "" }
             }
             CallResultWatcher {
                 id: shareWatch
@@ -447,8 +447,8 @@ DDialog {
             DTextField { id: netPass; width: parent.width; label: "Password"; password: true }
             DTextField { id: netGroup; width: parent.width; label: "Workgroup"; placeholder: "only if required" }
             buttons: [
-                DButton { variant: "text"; text: "Cancel"; onClicked: share.close() },
-                DButton {
+                LoomButton { variant: "text"; text: "Cancel"; onClicked: share.close() },
+                LoomButton {
                     variant: "filled"
                     text: "Add"
                     enabled: netPath.text.trim() !== ""

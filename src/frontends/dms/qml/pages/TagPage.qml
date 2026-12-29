@@ -159,7 +159,7 @@ Item {
                                 onMenuTriggered: a => Roon.playTag(a)
                             }
                             // Roon's "View all" (menu_view_all_tag): the browsers with this tag as their Focus.
-                            DButton {
+                            LoomButton {
                                 id: viewAll
                                 readonly property var c: root.info.counts || ({})
                                 readonly property var entries: [["artists", "View all artists", c.artist], ["albums", "View all albums", c.album], ["tracks", "View all tracks", c.track],
@@ -183,20 +183,20 @@ Item {
                                     }
                                 }
                             }
-                            DIconButton {
+                            LoomIconButton {
                                 id: tagMore
                                 anchors.verticalCenter: parent.verticalCenter
-                                icon: "more_horiz"
+                                iconName: "more_horiz"
                                 variant: "tonal"
-                                tooltip: "More"
+                                tooltipText: "More"
                                 onClicked: root.itemMenu("tag", root.info.oid || root.info.id || "", tagMore, { title: root.info.name || "", play: false })
                             }
-                            DIconButton {
+                            LoomIconButton {
                                 visible: !root.info.smart && Roon.features.playlistTools
                                 anchors.verticalCenter: parent.verticalCenter
-                                icon: root.info.shared ? "person" : "group"
+                                iconName: root.info.shared ? "person" : "group"
                                 variant: "tonal"
-                                tooltip: root.info.shared ? "Assign to my profile" : "Make shared (all profiles)"
+                                tooltipText: root.info.shared ? "Assign to my profile" : "Make shared (all profiles)"
                                 onClicked: root.toggleShared()
                             }
                         }
@@ -227,7 +227,7 @@ Item {
                                     Keys.onEscapePressed: { root.filter = ""; root.filtering = false; }
                                 }
                             }
-                            DButton {
+                            LoomButton {
                                 variant: root.filtering ? "filled" : "tonal"
                                 text: "Filter"
                                 iconName: "search"
@@ -396,11 +396,11 @@ Item {
                                         color: Theme.onSurfaceVariant
                                         font.features: { "tnum": 1 }
                                     }
-                                    DIconButton {
+                                    LoomIconButton {
                                         id: moreButton
                                         visible: row.kind === "track"
-                                        icon: "more_horiz"
-                                        tooltip: "More"
+                                        iconName: "more_horiz"
+                                        tooltipText: "More"
                                         onClicked: root.trackMenu(row.modelData.oid, moreButton, root.rowHint())
                                     }
                                 }

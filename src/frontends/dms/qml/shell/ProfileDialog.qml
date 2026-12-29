@@ -87,8 +87,8 @@ DDialog {
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            DButton { variant: "text"; text: "Add image"; buttonHeight: Style.buttonHeightXS; onClicked: imageChooser.open() }
-            DButton { visible: root.imagePath !== "" || (!!root.profile && !!root.profile.image && !root.removeImage); variant: "text"; text: "Remove photo"; buttonHeight: Style.buttonHeightXS; onClicked: { root.imagePath = ""; root.removeImage = true; } }
+            LoomButton { variant: "text"; text: "Add image"; buttonHeight: Style.buttonHeightXS; onClicked: imageChooser.open() }
+            LoomButton { visible: root.imagePath !== "" || (!!root.profile && !!root.profile.image && !root.removeImage); variant: "text"; text: "Remove photo"; buttonHeight: Style.buttonHeightXS; onClicked: { root.imagePath = ""; root.removeImage = true; } }
         }
     }
     DTextField { id: nameField; width: parent.width; label: "Name"; onAccepted: root.save(); onEdited: root.errorText = "" }
@@ -138,11 +138,11 @@ DDialog {
     LineText { visible: root.errorText !== ""; width: parent.width; text: root.errorText; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
 
     buttons: [
-        DIconButton {
+        LoomIconButton {
             id: moreBtn
             visible: root.editing && (Roon.profiles || []).length > 1
-            icon: "more_vert"
-            tooltip: "More"
+            iconName: "more_vert"
+            tooltipText: "More"
             onClicked: profileMenu.open()
             DMenu {
                 id: profileMenu
@@ -152,8 +152,8 @@ DDialog {
             }
         },
         Item { width: moreBtn.visible ? Math.max(0, root.availableWidth - moreBtn.width - cancelBtn.width - saveBtn.width - Style.spacingS * 3) : 0; height: 1 },
-        DButton { id: cancelBtn; variant: "text"; text: "Cancel"; onClicked: root.close() },
-        DButton { id: saveBtn; variant: "filled"; text: root.editing ? "Save" : "Create"; onClicked: root.save() }
+        LoomButton { id: cancelBtn; variant: "text"; text: "Cancel"; onClicked: root.close() },
+        LoomButton { id: saveBtn; variant: "filled"; text: root.editing ? "Save" : "Create"; onClicked: root.save() }
     ]
 
     FileDialog {
@@ -170,8 +170,8 @@ DDialog {
         LineText { width: parent.width; text: "This can not be undone."; color: Theme.error; font.weight: Style.fontWeightMedium }
         LineText { width: parent.width; textFormat: Text.StyledText; text: 'Are you sure you want to <font color="' + Theme.error + '">delete</font> this profile?'; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
-            DButton { variant: "text"; text: "Cancel"; onClicked: deleteDialog.close() },
-            DButton { variant: "filled"; text: "Permanently Delete"; onClicked: { deleteDialog.close(); Roon.deleteProfile(String(root.profile.oid)); root.close(); } }
+            LoomButton { variant: "text"; text: "Cancel"; onClicked: deleteDialog.close() },
+            LoomButton { variant: "filled"; text: "Permanently Delete"; onClicked: { deleteDialog.close(); Roon.deleteProfile(String(root.profile.oid)); root.close(); } }
         ]
     }
 }

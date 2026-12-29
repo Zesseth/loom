@@ -36,10 +36,10 @@ Item {
                     LineText { width: parent.width; text: modelData.fileName || modelData.title || ""; font.weight: Style.fontWeightMedium }
                     LineText { width: parent.width; text: modelData.relativePath || modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
-                DButton { id: openBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "Open file"; onClicked: Ui.openExternal(modelData.url) }
+                LoomButton { id: openBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "Open file"; onClicked: Ui.openExternal(modelData.url) }
             }
         }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: picker.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: picker.close() } ]
     }
     function open() { picker.open(); }
 }

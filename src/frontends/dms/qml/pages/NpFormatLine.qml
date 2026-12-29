@@ -58,6 +58,6 @@ Column {
         heading: "Dynamic range"
         dialogWidth: 400
         LineText { width: parent.width; text: "Dynamic range measures the difference in volume between the softest and the loudest portions of a track or album. It is most useful when comparing different releases of the same material."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        buttons: [ DButton { variant: "text"; text: "Close"; onClicked: drInfo.close() } ]
+        buttons: [ LoomButton { variant: "text"; text: "Close"; onClicked: drInfo.close() } ]
     }
 }
