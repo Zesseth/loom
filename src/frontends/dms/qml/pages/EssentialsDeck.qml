@@ -34,8 +34,8 @@ LoomPopup {
     parent: Overlay.overlay
     width: sheet ? parent.width : Math.min(520, parent.width - Style.spacingXL * 2)
     height: Math.min(parent.height - (sheet ? Style.spacingXL : Style.spacingXL * 2), body.implicitHeight + Style.spacingXL * 2)
-    x: (parent.width - width) / 2
-    y: sheet ? parent.height - height : (parent.height - height) / 2
+    x: Math.round((parent.width - width) / 2)
+    y: sheet ? parent.height - height : Math.round((parent.height - height) / 2)
     padding: Style.spacingXL
     Shortcut { sequence: "Left"; enabled: root.opened; onActivated: root.step(-1) }
     Shortcut { sequence: "Right"; enabled: root.opened; onActivated: root.step(1) }

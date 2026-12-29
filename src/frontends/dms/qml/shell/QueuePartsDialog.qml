@@ -33,8 +33,8 @@ LoomPopup {
     width: sheet ? parent.width : Math.min(560, parent ? parent.width - Style.spacingXL * 2 : 560)
     readonly property real maxHeight: parent ? parent.height * (sheet ? 0.85 : 0.8) : 600
     height: Math.min(implicitHeight, maxHeight)
-    x: sheet ? 0 : (parent ? (parent.width - width) / 2 : 0)
-    y: sheet ? (parent ? parent.height - height : 0) : (parent ? (parent.height - height) / 2 : 0)
+    x: sheet ? 0 : (parent ? Math.round((parent.width - width) / 2) : 0)
+    y: sheet ? (parent ? parent.height - height : 0) : (parent ? Math.round((parent.height - height) / 2) : 0)
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     // Screenshot hook: the row menu of part `i`.

@@ -27,7 +27,13 @@ SettingsRow {
         sourceComponent: LineText { text: row.alertText; textFormat: Text.StyledText; color: Style.error; linkColor: Style.error; wrapMode: Text.WordWrap; elide: Text.ElideNone; onLinkActivated: l => row.alertLink(l) }
     }
     // Every control sits on the row's centre line, a button as much as a field.
-    readonly property Item slot: trailing.length ? trailing[0].parent : null
+    // A dialog or menu declared in the row is no control: its parent is the window's overlay, with every open popup in it.
+    readonly property Item slot: {
+        for (let i = 0; i < trailing.length; i++)
+            if (trailing[i] instanceof Item)
+                return trailing[i].parent;
+        return null;
+    }
     readonly property var controls: slot ? slot.children : []
     onControlsChanged: { for (let i = 0; i < controls.length; i++) controls[i].anchors.verticalCenter = slot.verticalCenter; }
 }

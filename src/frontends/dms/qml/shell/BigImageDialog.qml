@@ -10,7 +10,8 @@ Popup {
     property string imageKey: ""
     function show(key) { imageKey = key || ""; if (imageKey !== "") open(); }
     parent: Overlay.overlay
-    anchors.centerIn: Overlay.overlay
+    x: parent ? Math.round((parent.width - width) / 2) : 0
+    y: parent ? Math.round((parent.height - height) / 2) : 0
     modal: true
     dim: true
     padding: 0

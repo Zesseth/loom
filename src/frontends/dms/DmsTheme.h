@@ -30,6 +30,7 @@ class DmsTheme : public QObject {
     Q_PROPERTY(QColor primaryContainer READ primaryContainer NOTIFY paletteChanged)
     Q_PROPERTY(QColor onPrimaryContainer READ onPrimaryContainer NOTIFY paletteChanged)
     Q_PROPERTY(QColor secondary READ secondary NOTIFY paletteChanged)
+    Q_PROPERTY(QColor onSecondary READ onSecondary NOTIFY paletteChanged)
     Q_PROPERTY(QColor secondaryContainer READ secondaryContainer NOTIFY paletteChanged)
     Q_PROPERTY(QColor onSecondaryContainer READ onSecondaryContainer NOTIFY paletteChanged)
     Q_PROPERTY(QColor tertiary READ tertiary NOTIFY paletteChanged)
@@ -109,6 +110,7 @@ public:
     QColor primaryContainer() const { return color(QStringLiteral("primary_container")); }
     QColor onPrimaryContainer() const { return color(QStringLiteral("on_primary_container")); }
     QColor secondary() const { return color(QStringLiteral("secondary")); }
+    QColor onSecondary() const { return color(QStringLiteral("on_secondary")); }
     QColor secondaryContainer() const { return color(QStringLiteral("secondary_container")); }
     QColor onSecondaryContainer() const { return color(QStringLiteral("on_secondary_container")); }
     QColor tertiary() const { return color(QStringLiteral("tertiary")); }
