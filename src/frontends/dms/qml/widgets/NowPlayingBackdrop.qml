@@ -171,7 +171,7 @@ Item {
             source: img
             autoPaddingEnabled: false
             blurEnabled: true
-            blurMax: 32
+            blurMax: 64
             blur: 1.0
             saturation: 0.1
         }

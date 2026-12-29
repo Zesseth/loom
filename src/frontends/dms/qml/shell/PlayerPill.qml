@@ -5,8 +5,9 @@ import Loom
 
 // dux-music's floating player: the pill is its own progress bar, filled from the circle round the cover to its full
 // width. A click outside its buttons opens Now Playing, where the seek bar is. Beside dux-music's buttons it has Roon's
-// zone, volume, signal path, lyrics and queue. When the title runs short of room they move into the ⋮ menu one by one
-// (`order`); play, the zone and ⋮ always stay. `bar` is the PlayerBar it fills.
+// zone, volume, lyrics and queue. When the title runs short of room they move into the ⋮ menu one by one (`order`); play,
+// the zone and ⋮ always stay. Roon's signal path light stands beside the artist and never leaves: only its label does, on
+// a short line. `bar` is the PlayerBar it fills.
 Item {
     id: root
     property var bar
@@ -21,14 +22,14 @@ Item {
     readonly property Item art: cover
     readonly property Item zoneAnchor: zoneButton
     readonly property Item volumeAnchor: volumeButton.visible ? volumeButton : menuButton
-    readonly property Item signalAnchor: signalLight.visible ? signalLight : menuButton
+    readonly property Item signalAnchor: signalLight
 
     // ---- what fits ------------------------------------------------------------------------------------------------
     readonly property var applies: ({
         shuffle: bar.trackMode && hasTrack, heart: !!Roon.nowPlayingInfo.oid && bar.trackMode, lyrics: hasTrack && !!Roon.lyrics.available,
-        signal: bar.signalShown, volume: !!bar.output, queue: true, previous: !bar.stopShown || bar.zone.canPrevious === true, stop: bar.stopShown, next: true
+        volume: !!bar.output, queue: true, previous: !bar.stopShown || bar.zone.canPrevious === true, stop: bar.stopShown, next: true
     })
-    readonly property var order: ["shuffle", "heart", "lyrics", "signal", "volume", "queue", "previous", "next"]
+    readonly property var order: ["shuffle", "heart", "lyrics", "volume", "queue", "previous", "next"]
     readonly property var shown: {
         const step = Style.buttonHeightS + Style.spacingXS;
         const out = Object.assign({}, applies);
@@ -96,14 +97,31 @@ Item {
             font.weight: Style.fontWeightMedium
             color: root.ink
         }
-        TextSlide {
+        Row {
             width: parent.width
-            direction: root.bar.slide
-            visible: text !== ""
-            readonly property var people: Roon.nowPlayingInfo.performedBy || []
-            text: !root.hasTrack ? "" : root.bar.trackMode && people.length ? people.map(p => p.name).join(", ") : root.bar.np.artist || ""
-            font.pixelSize: Style.fontSizeSmall
-            color: root.ink
+            visible: people.text !== "" || signalLight.visible
+            spacing: Style.spacingS
+            TextSlide {
+                id: people
+                width: Math.min(implicitWidth, parent.width - (signalLight.visible ? signalLight.width + parent.spacing : 0))
+                anchors.verticalCenter: parent.verticalCenter
+                direction: root.bar.slide
+                visible: text !== ""
+                readonly property var names: Roon.nowPlayingInfo.performedBy || []
+                text: !root.hasTrack ? "" : root.bar.trackMode && names.length ? names.map(p => p.name).join(", ") : root.bar.np.artist || ""
+                font.pixelSize: Style.fontSizeSmall
+                color: root.ink
+            }
+            SignalChip {
+                id: signalLight
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.bar.signalShown
+                line: true
+                dotOnly: lines.width < 144
+                ink: root.ink
+                sp: Roon.signalPath || ({})
+                onClicked: root.bar.openSignalPath()
+            }
         }
     }
 
@@ -122,14 +140,6 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Style.spacingXS
 
-        SignalChip {
-            id: signalLight
-            visible: root.shown.signal
-            anchors.verticalCenter: parent.verticalCenter
-            dotOnly: true
-            sp: Roon.signalPath || ({})
-            onClicked: root.bar.openSignalPath()
-        }
         TrackHeart { id: heart; visible: root.shown.heart; anchors.verticalCenter: parent.verticalCenter; buttonSize: Style.buttonHeightS; restColor: root.ink }
         PillButton { visible: root.shown.shuffle; iconName: "shuffle"; iconFilled: !!root.bar.zone.shuffle; iconColor: iconFilled ? Style.primary : root.ink; tooltipText: "Shuffle"; onClicked: Roon.setShuffle(!root.bar.zone.shuffle) }
         Item { width: Style.spacingXS; height: 1; visible: !Ui.compact }
@@ -187,7 +197,7 @@ Item {
             root.hidden("queue") ? { text: "Queue", icon: "queue_music", action: "queue" } : null,
             root.hidden("lyrics") ? { text: "Lyrics", icon: "lyrics", action: "lyrics" } : null,
             root.hidden("volume") ? { text: "Volume", icon: root.bar.volumeIcon, action: "volume" } : null,
-            root.hidden("signal") ? { text: "Signal path", icon: "graphic_eq", action: "signal", enabled: !!(Roon.signalPath || {}).clickable } : null,
+            signalLight.visible && signalLight.dotOnly ? { text: "Signal path", icon: "graphic_eq", action: "signal", enabled: !!(Roon.signalPath || {}).clickable } : null,
             root.hidden("heart") ? { text: heart.tooltipText, icon: heart.iconName, action: "heart" } : null,
             root.hidden("shuffle") ? { text: "Shuffle", icon: "shuffle", action: "shuffle", toggle: true, checked: !!root.bar.zone.shuffle } : null,
             root.applies.shuffle ? { text: root.bar.zone.loop === "loop_one" ? "Loop one" : root.bar.zone.loop === "loop" ? "Loop" : "Loop off", icon: root.bar.zone.loop === "loop_one" ? "repeat_one" : "repeat", action: "loop", toggle: true, checked: !!root.bar.zone.loop && root.bar.zone.loop !== "disabled" } : null,

@@ -17,9 +17,11 @@ LoomPopup {
     // Endpoints folded shut by their header (only zones with several endpoints can fold).
     property var folded: ({})
     property Item anchorItem
+    property Item bar                   // what the light stands in: the popup clears all of it
 
-    function openFrom(item) {
+    function openFrom(item, inside) {
         anchorItem = item;
+        bar = inside || item;
         learn = "";
         folded = ({});
         open();
@@ -37,7 +39,10 @@ LoomPopup {
         }
         const p = anchorItem ? anchorItem.mapToItem(parent, 0, 0) : Qt.point(parent.width / 2, parent.height);
         x = Math.max(margins, Math.min(p.x - 16, parent.width - width - margins));
-        y = Math.max(margins, p.y - height - Style.spacingS);
+        const top = bar ? bar.mapToItem(parent, 0, 0).y : p.y;
+        const above = top - height - Style.spacingS, below = top + (bar ? bar.height : 0) + Style.spacingS;
+        // Above the light; under it when there is no room above and there is below.
+        y = above >= margins || below + height > parent.height - margins ? Math.max(margins, above) : below;
     }
     onAboutToShow: place()
     onHeightChanged: if (visible) place()

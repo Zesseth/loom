@@ -159,34 +159,47 @@ Item {
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
     readonly property real gutter: Ui.compact ? Style.spacingL : Style.spacingXL
     readonly property real gap: Style.spacingXL
-    readonly property real bodyTop: topInset
+    readonly property real bodyTop: topInset + (Ui.compact ? Style.spacingS : Style.spacingL)
     readonly property real avail: width - queueRoom - gutter * 2
-    readonly property real fullH: height - topInset - gutter
+    readonly property real fullH: height - bodyTop - gutter
     // Roon Radio's card sits beside the player where there is room, or gets a strip of its own under everything.
     readonly property real alertSide: width - queueRoom - Style.spacingXL - colX - colW - Style.spacingL
-    readonly property bool alertBeside: hero && !low && alertSide >= 300
+    readonly property bool alertBeside: !Ui.compact && hero && !low && alertSide >= 300
     readonly property real alertSlot: !alertBeside && npAlerts.implicitHeight > 0 ? npAlerts.implicitHeight + Style.spacingM : 0
     readonly property real bodyH: fullH - alertSlot
-    // A low window: no height for a cover over the track, so it stands beside it.
-    readonly property bool low: fullH < 560
-    readonly property real leastCol: 360
+    // No height for a cover of a good size over the track, and the width for it beside: it stands there.
+    readonly property bool low: fullH < 560 || (hero && fullH < 760 && avail >= 880)
+    readonly property real leastCol: Math.max(288, fullControls.leastWidth)
     // The page's card fits beside the player.
     readonly property bool split: !low && avail >= leastCol + gap + 360
     // The player's column shows: on its own, or beside the page.
     readonly property bool column: hero || split
-    readonly property real colW: Math.min(avail, clamp(Math.min(fullH - 344, width * 0.34), leastCol, 720))
+    // As wide as the cover gets with the track and the controls under it, so everything stands on the cover's edges.
+    // The track's height hangs on this width (a title in two lines): `infoH` only grows until the next `fit`, which ends it.
+    property real infoH: 0
+    function fit() { infoH = heroInfo.implicitHeight; Qt.callLater(refit); }
+    function refit() { infoH = heroInfo.implicitHeight; }
+    onWidthChanged: Qt.callLater(fit)
+    onHeightChanged: Qt.callLater(fit)
+    onNpChanged: Qt.callLater(fit)
+    onInfoChanged: Qt.callLater(fit)
+    onNpFileChanged: Qt.callLater(fit)
+    readonly property real coverMost: (Ui.compact ? bodyH : fullH) - infoH - fullControls.fullHeight - Style.spacingL * 2
+    readonly property real colW: Math.min(avail, clamp(Math.min(coverMost, Ui.compact ? avail : hero ? avail * 0.6 : width * 0.34), leastCol, 720))
     readonly property real artRoom: bodyH - heroInfo.implicitHeight - fullControls.implicitHeight - Style.spacingL * 2
     readonly property real colArt: clamp(Math.min(colW, artRoom), 72, 720)
-    readonly property real lowCover: clamp(Math.min(bodyH, avail * 0.4), 72, 400)
+    readonly property bool hasGallery: hero && !Ui.compact && playing && (gallery.length > 1 || (npAlbum.documents || []).length > 0)
+    readonly property real lowGap: Style.spacingXL + (hasGallery && lowCover >= 240 ? 48 : Style.spacingL)
+    readonly property real lowCover: clamp(Math.min(bodyH, avail * 0.4), 72, 560)
     readonly property real cardW: Math.min(960, avail - colW - gap)
-    readonly property real groupW: hero ? (low ? avail : colW) : colW + gap + cardW
+    readonly property real groupW: hero ? (low ? Math.min(avail, lowCover + lowGap + 760) : colW) : colW + gap + cardW
     readonly property real groupX: gutter + (avail - groupW) / 2
     // With the queue at the right the page goes left of the player, which stays in the middle.
     readonly property bool cardFirst: queueRoom > 0
     readonly property real colX: hero ? groupX : cardFirst ? groupX + cardW + gap : groupX
     readonly property real colH: colArt + Style.spacingL + heroInfo.implicitHeight + Style.spacingL + fullControls.implicitHeight
     readonly property real colY: bodyTop + Math.max(0, (bodyH - colH) / 2)
-    readonly property real heroInfoW: low ? avail - lowCover - Style.spacingXL : colW
+    readonly property real heroInfoW: low ? groupW - lowCover - lowGap : colW
     readonly property real lowH: heroInfo.implicitHeight + Style.spacingL + fullControls.implicitHeight
     readonly property real lowY: bodyTop + Math.max(0, (bodyH - lowH) / 2)
 
@@ -269,7 +282,7 @@ Item {
     Column {
         id: galleryStrip
         readonly property int fit: Math.max(1, Math.floor((cover.height - 2 * 36 - 40) / 56))
-        visible: root.hero && !root.low && !Ui.compact && root.playing && (root.gallery.length > 1 || (root.npAlbum.documents || []).length > 0)
+        visible: root.hasGallery && (!root.low || root.lowCover >= 240)
         x: cover.x + cover.width + Style.spacingS
         y: cover.y
         width: 48
@@ -314,7 +327,7 @@ Item {
         requestSize: 1000
         opacity: root.artHeld ? 0 : 1
         radius: root.column ? Style.cornerRadiusXL : Style.cornerRadiusL
-        x: !root.column ? root.gutter : root.hero && root.low ? root.gutter : root.colX + (root.colW - width) / 2
+        x: !root.column ? root.gutter : root.hero && root.low ? root.groupX : root.colX + (root.colW - width) / 2
         y: !root.column ? root.bodyTop : root.hero && root.low ? root.bodyTop + (root.bodyH - width) / 2 : root.colY
         width: !root.column ? 72 : root.hero && root.low ? root.lowCover : root.colArt
         height: width
@@ -326,11 +339,12 @@ Item {
     // --- Now playing: the info block ----------------------------------------------------------
     Column {
         id: heroInfo
+        onImplicitHeightChanged: if (implicitHeight > root.infoH) root.infoH = implicitHeight
         visible: root.playing && opacity > 0
         opacity: root.column ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
         width: root.heroInfoW
-        x: root.low ? root.gutter + root.lowCover + Style.spacingXL : root.colX
+        x: root.low ? root.groupX + root.lowCover + root.lowGap : root.colX
         y: root.low ? root.lowY : root.colY + root.colArt + Style.spacingL
         Behavior on x { enabled: root.moving; NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
         spacing: Style.spacingS
@@ -365,6 +379,7 @@ Item {
             LoomIconButton {
                 id: stationHeart
                 anchors.right: parent.right
+                anchors.rightMargin: (Style.iconSize - width) / 2
                 anchors.top: parent.top
                 visible: !!(root.channel.oid || root.channel.key)
                 iconName: "favorite"
@@ -411,7 +426,7 @@ Item {
                 text: root.channelMode ? (root.channel.trackTitle || root.channel.title || root.np.title || "") : (root.np.title || "")
                 font.family: Ui.displayFamily(text)
                 font.weight: Ui.displayWeight(text)
-                font.pixelSize: root.low || root.heroInfoW < 480 ? Style.fontSizeXXLarge * 1.15 : Style.fontSizeDisplay
+                font.pixelSize: root.fullH < 560 || root.heroInfoW < 480 ? Style.fontSizeXXLarge * 1.15 : Style.fontSizeDisplay
                 // Fixed line pitch: the CJK fallback's taller line box spread mixed titles apart.
                 lineHeightMode: Text.FixedHeight
                 lineHeight: Math.round(font.pixelSize * 1.18)
@@ -426,7 +441,7 @@ Item {
             TrackHeart {
                 id: heart
                 row: root.currentRow
-                x: title.width + Style.spacingS
+                x: root.low ? title.width + Style.spacingS : parent.width - width + (width - Style.iconSize) / 2
                 // centred on the first line
                 y: Math.max(0, title.font.pixelSize * 0.6 - height / 2)
             }
@@ -521,9 +536,13 @@ Item {
             color: root.npFile.albumInLibrary ? Style.onSurfaceVariant : Style.primary
             onActivated: Roon.itemAction("track", root.info.oid, "addLibrary")
         }
-        // The format line and dynamic range (Show track format).
+        // The signal path's light, the format line and dynamic range (Show track format).
         NpFormatLine {
-            visible: Roon.nowPlayingFormat && !root.inputMode && !root.channelMode
+            id: quality
+            visible: showFormat || signalShown
+            showFormat: Roon.nowPlayingFormat && !root.inputMode && !root.channelMode
+            signalShown: !!root.bar && root.bar.signalShown
+            onOpenSignalPath: root.bar.openSignalPath()
             width: parent.width
             file: root.npFile.file || ({})
             source: root.npFile.source || ""
@@ -565,6 +584,7 @@ Item {
         visible: root.playing
         bar: root.bar
         brief: !root.column
+        signalAnchor: root.column ? quality.signalLight : headerLight
         shown: root.visible && !root.artHeld
         lyricsOpen: root.current === "Lyrics"
         onToggleLyrics: root.toggleLyrics()
@@ -582,7 +602,7 @@ Item {
         Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
         x: root.gutter + 72 + Style.spacingL
         y: root.bodyTop + (72 - implicitHeight) / 2
-        width: root.avail - 72 - Style.spacingL
+        width: root.avail - 72 - Style.spacingL - (headerLight.visible ? headerLight.width : 0)
         spacing: Style.spacingXXS
         LinkText {
             width: Math.min(implicitWidth, parent.width)
@@ -612,6 +632,17 @@ Item {
             text: root.np.artist || ""
             color: Style.onSurfaceVariant
         }
+    }
+
+    SignalChip {
+        id: headerLight
+        visible: compact.visible && !!root.bar && root.bar.signalShown
+        opacity: compact.opacity
+        dotOnly: true
+        x: root.gutter + root.avail - width + (width - 20) / 2
+        y: root.bodyTop + (72 - height) / 2
+        sp: Roon.signalPath || ({})
+        onClicked: root.bar.openSignalPath()
     }
 
     // --- page contents: cross-fade + a 48 px slide in the direction of travel -----------------
@@ -803,13 +834,16 @@ Item {
         }
     }
 
-    // --- switcher in the top bar strip (Roon: top right) ---------------------------------------
+    // --- switcher in the top bar strip: over the player's middle where it fits, else beside the buttons ----------------
     Row {
         id: switcher
         anchors.right: parent.right
         anchors.rightMargin: Style.spacingM
         y: (root.topInset - height) / 2
         spacing: Style.spacingS
+        readonly property real middle: (root.width - root.queueRoom - strip.width) / 2
+        readonly property real actionsX: root.width - Style.spacingM - (gear.width + spacing) * (1 + (more.visible ? 1 : 0) + (mic.visible ? 1 : 0))
+        readonly property bool centred: middle >= Style.spacingL + Style.buttonHeightS + Style.spacingL && middle + strip.width <= actionsX - Style.spacingM
         // ⌄ sits at the left of the strip.
         readonly property real room: root.width - Style.spacingM * 2 - 2 * Style.buttonHeightS - 2 - Style.spacingL - (gear.width + spacing) * (1 + (more.visible ? 1 : 0) + (mic.visible ? 1 : 0))
         // Icons only when even the selected label doesn't fit; if the icons alone are still wider
@@ -818,6 +852,7 @@ Item {
             id: strip
             visible: root.pages.length > 1
             anchors.verticalCenter: parent.verticalCenter
+            transform: Translate { x: switcher.centred ? switcher.middle - switcher.x - strip.x : 0 }
             width: Math.min(group.implicitWidth, Math.max(0, switcher.room))
             height: group.height
             contentWidth: group.implicitWidth

@@ -62,7 +62,7 @@ Rectangle {
     // Screenshot hook: open MUSE on the first filter of this kind.
     function selectDspKind(k) { const it = (Roon.zoneDsp.items || []).find(i => i.kind === k); if (it) dspDialog.get().pick(it.oid); }
     function dspShot(kind, openAll, y) { dspDialog.get().peqOpenAll = openAll; selectDspKind(kind); Qt.callLater(() => dspDialog.get().scrollEditor(y)); }
-    function openSignalPath() { signalPopup.get().openFrom(root.buttons.signalAnchor); }
+    function openSignalPath() { signalPopup.get().openFrom(root.buttons.signalAnchor, stand ? null : root); }
     // Ctrl+Up / Ctrl+Down: Roon's + / - (volumeStep, the comfort limit first) on every endpoint, then the OSD.
     function nudgeVolume(dir) {
         for (const o of (zone.outputs || []))

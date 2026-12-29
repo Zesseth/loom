@@ -4,8 +4,9 @@ import qs.DCommon.Widgets
 import Loom
 
 // The full view's controls, after dux-music's side layout: the seek bar over its times, the transport between shuffle and
-// loop, then Roon's volume and zone on one side, signal path, lyrics and queue on the other. `bar` is the PlayerBar, which
-// has the popups. `brief`: the seek bar and the transport only.
+// loop, then Roon's volume and zone on one side, lyrics and queue on the other. The outer glyphs stand on the column's
+// edges, like the seek bar and the text. `bar` is the PlayerBar, which has the popups; `signalAnchor` is the page's signal
+// path light. `brief`: the seek bar and the transport only.
 Column {
     id: root
     property var bar
@@ -15,8 +16,13 @@ Column {
     signal toggleLyrics
     readonly property Item zoneAnchor: zoneButton
     readonly property Item volumeAnchor: volumeButton
-    readonly property Item signalAnchor: signalLight
+    property Item signalAnchor
+    readonly property real overhang: (Style.buttonHeightS - Style.iconSize) / 2
     spacing: Style.spacingM
+    // The transport (Stop is there for radio and some outputs) clear of shuffle and loop.
+    readonly property real leastWidth: transport.implicitWidth + (bar.trackMode ? (Style.buttonHeightS - overhang + Style.spacingS) * 2 : 0)
+    // With every row, whatever `brief` leaves out.
+    readonly property real fullHeight: implicitHeight + (brief ? Style.buttonHeightS + spacing : 0)
 
     component ToggleButton: LoomIconButton {
         property bool on: false
@@ -51,12 +57,14 @@ Column {
         ToggleButton {
             visible: root.bar.trackMode
             anchors.left: parent.left
+            anchors.leftMargin: -root.overhang
             on: !!parent.zone.shuffle
             iconName: "shuffle"
             tooltipText: "Shuffle"
             onClicked: Roon.setShuffle(!parent.zone.shuffle)
         }
         Row {
+            id: transport
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             spacing: Style.spacingS
@@ -75,6 +83,7 @@ Column {
         ToggleButton {
             visible: root.bar.trackMode
             anchors.right: parent.right
+            anchors.rightMargin: -root.overhang
             on: !!parent.zone.loop && parent.zone.loop !== "disabled"
             iconName: parent.zone.loop === "loop_one" ? "repeat_one" : "repeat"
             tooltipText: parent.zone.loop === "loop_one" ? "Loop one" : parent.zone.loop === "loop" ? "Loop" : "Loop off"
@@ -88,6 +97,7 @@ Column {
         ToggleButton {
             id: volumeButton
             anchors.left: parent.left
+            anchors.leftMargin: -root.overhang
             visible: !!root.bar.output
             iconName: root.bar.volumeIcon
             tooltipText: "Volume " + Ui.volumeText(root.bar.output)
@@ -110,9 +120,9 @@ Column {
         Row {
             id: ends
             anchors.right: parent.right
+            anchors.rightMargin: -root.overhang
             anchors.verticalCenter: parent.verticalCenter
             spacing: Style.spacingXS
-            SignalChip { id: signalLight; visible: root.bar.signalShown; dotOnly: root.width < 480; sp: Roon.signalPath || ({}); anchors.verticalCenter: parent.verticalCenter; onClicked: root.bar.openSignalPath() }
             ToggleButton { visible: !!root.bar.np.title && !!Roon.lyrics.available; on: root.lyricsOpen; iconName: "lyrics"; tooltipText: Roon.lyrics.synced ? "Lyrics (real-time)" : "Lyrics"; onClicked: root.toggleLyrics() }
             ToggleButton { on: root.bar.queueOpen; iconName: "queue_music"; tooltipText: "Queue (Ctrl+E)"; onClicked: root.bar.toggleQueue() }
         }
