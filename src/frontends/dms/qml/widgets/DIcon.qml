@@ -1,11 +1,12 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Material Symbols Rounded by ligature name, with the variable axes DMS's DIcon uses.
 Text {
     id: root
     property string name
-    property real size: Ui.iconSize
+    property real size: Style.iconSize
     property bool filled: false
     property int weight: filled ? 500 : 400
 

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
 import Loom
+import qs.DCommon.Common
 
 // Roon's dialog_export (sync.broo): three cards. "Folder" (local media; "Save to..." opens dialog_export_to_folder:
 // the count, "Streaming content will not be exported", "Choose folder", "Clean up duplicates", Export -> exportRun,
@@ -20,7 +21,7 @@ DDialog {
     signal toast(string text)
     dialogWidth: 640
     heading: "Export"
-    bodySpacing: Ui.spacingM
+    bodySpacing: Style.spacingM
     onClosed: if (!toFolder.visible && !exports.visible) Roon.clearExportInfo()
     property string itemTitle: ""
     // Roon's plural words for the cards and the count.
@@ -58,21 +59,21 @@ DDialog {
         property string action
         signal act
         width: parent ? parent.width : 0
-        height: cardCol.implicitHeight + Ui.spacingL * 2
+        height: cardCol.implicitHeight + Style.spacingL * 2
         first: true; last: true
         interactive: false
         Column {
             id: cardCol
-            anchors.left: parent.left; anchors.right: cardBtn.left; anchors.rightMargin: Ui.spacingL; anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left; anchors.right: cardBtn.left; anchors.rightMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter
             spacing: 2
-            LineText { width: parent.width; text: card.title; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+            LineText { width: parent.width; text: card.title; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
             LineText { width: parent.width; text: card.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            LinkText { visible: card.linkText !== ""; text: card.linkText; color: Theme.primary; font.pixelSize: Ui.fontSizeSmall; onActivated: Ui.openWebLink(card.link) }
+            LinkText { visible: card.linkText !== ""; text: card.linkText; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; onActivated: Ui.openWebLink(card.link) }
         }
-        DButton { id: cardBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; text: card.action; buttonHeight: Ui.buttonHeightXS; onClicked: card.act() }
+        DButton { id: cardBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; text: card.action; buttonHeight: Style.buttonHeightXS; onClicked: card.act() }
     }
 
-    LineText { visible: root.itemTitle !== ""; width: parent.width; text: root.itemTitle; font.weight: Ui.fontWeightMedium; font.pixelSize: Ui.fontSizeLarge }
+    LineText { visible: root.itemTitle !== ""; width: parent.width; text: root.itemTitle; font.weight: Style.fontWeightMedium; font.pixelSize: Style.fontSizeLarge }
     Card {
         // Local media only: the folder export copies files.
         visible: root.info.loading || (root.info.count || 0) > 0
@@ -116,12 +117,12 @@ DDialog {
         onClosed: if (!exports.visible) Roon.clearExportInfo()
         LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
             text: root.info.loading ? "Loading" : toFolder.n + " " + (toFolder.n === 1 ? root.word(root.kind).replace(/s$/, "") : root.word(root.kind)) + " will be exported" }
-        LineText { width: parent.width; text: "Streaming content will not be exported"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { width: parent.width; text: "Streaming content will not be exported"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         Row {
             width: parent.width
-            spacing: Ui.spacingS
-            LineText { width: parent.width - chooseBtn.width - Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; text: toFolder.dest || ""; elide: Text.ElideMiddle }
-            DButton { id: chooseBtn; variant: "tonal"; iconName: "folder_open"; text: "Choose folder"; buttonHeight: Ui.buttonHeightXS; onClicked: folderPick.open() }
+            spacing: Style.spacingS
+            LineText { width: parent.width - chooseBtn.width - Style.spacingS; anchors.verticalCenter: parent.verticalCenter; text: toFolder.dest || ""; elide: Text.ElideMiddle }
+            DButton { id: chooseBtn; variant: "tonal"; iconName: "folder_open"; text: "Choose folder"; buttonHeight: Style.buttonHeightXS; onClicked: folderPick.open() }
         }
         DCheck { width: parent.width; text: "Clean up duplicates"; checked: toFolder.cleanUp; onToggled: on => toFolder.cleanUp = on }
         buttons: [
@@ -164,31 +165,31 @@ DDialog {
                 required property var modelData
                 required property int index
                 width: exports.availableWidth
-                height: xrCol.implicitHeight + Ui.spacingM * 2
+                height: xrCol.implicitHeight + Style.spacingM * 2
                 interactive: false
                 first: index === 0
                 last: index === exports.rows.length - 1
                 Column {
                     id: xrCol
                     anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: xr.modelData.location || ""; elide: Text.ElideMiddle; font.weight: Ui.fontWeightMedium }
+                    LineText { width: parent.width; text: xr.modelData.location || ""; elide: Text.ElideMiddle; font.weight: Style.fontWeightMedium }
                     LineText { visible: !!xr.modelData.statusText; width: parent.width; text: xr.modelData.statusText || ""; color: String(xr.modelData.statusText).indexOf("Failed") === 0 ? Theme.error : Theme.onSurfaceVariant }
                     LineText { visible: !!xr.modelData.progressText; width: parent.width; text: xr.modelData.progressText || ""; color: Theme.onSurfaceVariant }
                     LineText { visible: !!xr.modelData.failedText; width: parent.width; text: xr.modelData.failedText || ""; color: Theme.error }
-                    LineText { visible: !!xr.modelData.started; width: parent.width; text: exports.startedText(xr.modelData.started); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { visible: !!xr.modelData.started; width: parent.width; text: exports.startedText(xr.modelData.started); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
             }
         }
         ListRow {
             visible: !exports.queue && (!!exports.r.status || !!exports.r.running)
             width: parent.width
-            height: exCol.implicitHeight + Ui.spacingM * 2
+            height: exCol.implicitHeight + Style.spacingM * 2
             interactive: false
             first: true; last: true
             Column {
                 id: exCol
                 anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                LineText { width: parent.width; text: exports.r.dest || ""; elide: Text.ElideMiddle; font.weight: Ui.fontWeightMedium }
+                LineText { width: parent.width; text: exports.r.dest || ""; elide: Text.ElideMiddle; font.weight: Style.fontWeightMedium }
                 LineText { width: parent.width; text: exports.stateText; color: String(exports.r.status).indexOf("Fail") >= 0 || exports.r.status === "NotAvailable" ? Theme.error : Theme.onSurfaceVariant }
                 LineText { width: parent.width; color: Theme.onSurfaceVariant
                     text: (exports.r.completedTrackCount || 0) + " of " + ((exports.r.trackCount || 0) === 1 ? "1 track" : (exports.r.trackCount || 0) + " tracks") }

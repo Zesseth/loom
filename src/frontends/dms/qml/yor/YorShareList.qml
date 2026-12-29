@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // The story's last page: "Now share the love.", and every page as a row that opens its share card.
 YorSplit {
@@ -24,7 +25,7 @@ YorSplit {
                 onClicked: root.share(index)
                 width: root.artW
                 height: words.height + root.k.s(root.k.pick(28, 22))
-                radius: Theme.radius("l")
+                radius: Style.cornerRadiusL
                 color: Theme.surface
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button

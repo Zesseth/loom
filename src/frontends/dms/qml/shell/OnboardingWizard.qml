@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's onboarding wizards (login.broo:2068-2349, 3582-3948) as one M3 dialog with three steps. loomd says when they are due
 // (prop `onboarding`: `guided`, the step follows it); opened by hand (Add Music > Setup wizard) the dialog steps by itself:
@@ -62,7 +63,7 @@ DDialog {
     Column {
         visible: root.step === "folders"
         width: parent.width
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         LineText {
             width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
             text: "If you keep your music on a USB drive or NAS, click \"Add folder\" below to import your collection."
@@ -75,7 +76,7 @@ DDialog {
                 required property int index
                 readonly property bool builtIn: modelData.type === "DefaultMusicFolder" || modelData.type === "ITunes" || modelData.type === "iTunes"
                 width: parent.width
-                height: Math.max(56, lrCol.implicitHeight + Ui.spacingM * 2)
+                height: Math.max(56, lrCol.implicitHeight + Style.spacingM * 2)
                 first: index === 0
                 last: index === root.locations.length - 1
                 restColor: Theme.surfaceContainerLow
@@ -83,11 +84,11 @@ DDialog {
                 DIcon { id: lrIcon; anchors.verticalCenter: parent.verticalCenter; name: lr.modelData.type === "CIFSShare" ? "lan" : "folder"; color: Theme.primary }
                 Column {
                     id: lrCol
-                    anchors.left: lrIcon.right; anchors.leftMargin: Ui.spacingM
-                    anchors.right: lrAction.left; anchors.rightMargin: Ui.spacingS
+                    anchors.left: lrIcon.right; anchors.leftMargin: Style.spacingM
+                    anchors.right: lrAction.left; anchors.rightMargin: Style.spacingS
                     anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: root.locName(lr.modelData); font.weight: Ui.fontWeightMedium }
-                    LineText { width: parent.width; visible: !!lr.modelData.path; text: lr.modelData.path || ""; elide: Text.ElideMiddle; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; text: root.locName(lr.modelData); font.weight: Style.fontWeightMedium }
+                    LineText { width: parent.width; visible: !!lr.modelData.path; text: lr.modelData.path || ""; elide: Text.ElideMiddle; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
                 Item {
                     id: lrAction
@@ -98,8 +99,8 @@ DDialog {
                         id: lrCheck
                         // the label's own width (a fixed 190 left the folder name a few pixels on a phone); measured apart,
                         // since the checkbox sizes its label from its own width
-                        width: 40 + Ui.spacingS + Math.ceil(watchTm.advanceWidth) + 2
-                        TextMetrics { id: watchTm; font.family: Theme.fontFamily; font.pixelSize: Ui.fontSizeMedium; text: lrCheck.text }
+                        width: 40 + Style.spacingS + Math.ceil(watchTm.advanceWidth) + 2
+                        TextMetrics { id: watchTm; font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium; text: lrCheck.text }
                         visible: lr.builtIn && lr.modelData.canEnableDisable !== false
                         text: "Watch for music"
                         checked: !!lr.modelData.isEnabled
@@ -115,11 +116,11 @@ DDialog {
             }
         }
         Row {
-            spacing: Ui.spacingL
+            spacing: Style.spacingL
             DButton { id: addBtn; variant: "tonal"; iconName: "create_new_folder"; text: "Add folder"; onClicked: root.addFolder() }
             LineText {
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.max(120, root.width - addBtn.width - Ui.spacingXL * 2 - Ui.spacingL)
+                width: Math.max(120, root.width - addBtn.width - Style.spacingXL * 2 - Style.spacingL)
                 wrapMode: Text.WordWrap; elide: Text.ElideNone
                 text: "Your files won't be moved or modified in any way"
                 color: Theme.onSurfaceVariant
@@ -132,7 +133,7 @@ DDialog {
     Column {
         visible: root.step === "services"
         width: parent.width
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         LineText {
             width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
             text: "Expand your library with millions of lossless albums from the artists you love. Discover new favorites, and add them to your library with a single click."
@@ -153,7 +154,7 @@ DDialog {
                     detail: modelData.signedIn ? modelData.username || "" : modelData.status === "NoAccountConfigured" ? "" : modelData.statusText || ""
                     trailing: [
                         DIcon { visible: !!svc.modelData.signedIn; anchors.verticalCenter: parent.verticalCenter; name: "check_circle"; color: Theme.primary },
-                        DButton { visible: !!svc.modelData.canSignIn; anchors.verticalCenter: parent.verticalCenter; buttonHeight: Ui.buttonHeightXS; variant: "tonal"; text: "Log in"; onClicked: root.signIn(svc.modelData.id) }
+                        DButton { visible: !!svc.modelData.canSignIn; anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; variant: "tonal"; text: "Log in"; onClicked: root.signIn(svc.modelData.id) }
                     ]
                 }
             }
@@ -165,7 +166,7 @@ DDialog {
     Column {
         visible: root.step === "audio"
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         LineText {
             width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
             text: "Connect any supported Audio device to your local network or your Roon Server and they’ll automatically appear below."
@@ -181,7 +182,7 @@ DDialog {
                 readonly property int cap: 3
                 width: parent.width
                 spacing: 2
-                LineText { width: parent.width; topPadding: Ui.spacingM; text: root.sectionTitle(grp.modelData); font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                LineText { width: parent.width; topPadding: Style.spacingM; text: root.sectionTitle(grp.modelData); font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
                 LineText {
                     visible: !!grp.modelData.isCore
                     width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone
@@ -201,7 +202,7 @@ DDialog {
                         restColor: Theme.surfaceContainerLow
                         interactive: false
                         LineText {
-                            anchors.left: parent.left; anchors.right: sw.left; anchors.rightMargin: Ui.spacingM
+                            anchors.left: parent.left; anchors.right: sw.left; anchors.rightMargin: Style.spacingM
                             anchors.verticalCenter: parent.verticalCenter
                             text: dr.modelData.zoneName || dr.modelData.name || ""
                         }
@@ -222,7 +223,7 @@ DDialog {
         }
         LineText {
             visible: !!(root.setup.squeezebox && root.setup.squeezebox.supported)
-            width: parent.width; topPadding: Ui.spacingM; text: "Squeezebox"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium
+            width: parent.width; topPadding: Style.spacingM; text: "Squeezebox"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium
         }
         ListRow {
             visible: !!(root.setup.squeezebox && root.setup.squeezebox.supported)
@@ -236,7 +237,7 @@ DDialog {
             }
         }
         LineText {
-            width: parent.width; topPadding: Ui.spacingM; wrapMode: Text.WordWrap; elide: Text.ElideNone
+            width: parent.width; topPadding: Style.spacingM; wrapMode: Text.WordWrap; elide: Text.ElideNone
             text: "Don't worry, you can add audio devices at any time."
             color: Theme.onSurfaceVariant
         }

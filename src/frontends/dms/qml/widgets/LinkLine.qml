@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // "On <album>", "Composed by A, B": a label and links in ONE text layout, so CJK and Latin
 // runs share a baseline (a label Text next to a link Text sat at different heights once the
@@ -13,7 +14,7 @@ LineText {
     property string label
     property var links: []
     property string separator: ", "
-    property real fontSize: Ui.fontSizeSmall
+    property real fontSize: Style.fontSizeSmall
     property color nameColor: Theme.onSurface
     property color labelColor: Theme.onSurfaceVariant
     signal activated(string key)

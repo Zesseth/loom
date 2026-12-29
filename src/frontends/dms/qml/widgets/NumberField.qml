@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // A number input with − and + steppers and a unit, clamped to from..to. `value` is what the
 // caller says (a binding to the Core's value); commit(v) asks for a change, a typed value goes
@@ -30,7 +31,7 @@ Rectangle {
 
     implicitWidth: 148
     implicitHeight: 40
-    radius: Theme.radius("xs")
+    radius: Style.cornerRadiusXS
     color: Theme.surfaceContainerHighest
     border.width: input.activeFocus ? 2 : 0
     border.color: Theme.primary
@@ -40,10 +41,10 @@ Rectangle {
         id: minus
         visible: root.steppers
         anchors.left: parent.left
-        anchors.leftMargin: Ui.spacingXS
+        anchors.leftMargin: Style.spacingXS
         anchors.verticalCenter: parent.verticalCenter
         name: "remove"
-        size: Ui.iconSizeMedium
+        size: Style.iconSizeMedium
         opacity: root.value > root.from ? 1 : 0.38
         MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: root.submit(root.value - root.step) }
     }
@@ -51,10 +52,10 @@ Rectangle {
         id: plus
         visible: root.steppers
         anchors.right: parent.right
-        anchors.rightMargin: Ui.spacingXS
+        anchors.rightMargin: Style.spacingXS
         anchors.verticalCenter: parent.verticalCenter
         name: "add"
-        size: Ui.iconSizeMedium
+        size: Style.iconSizeMedium
         opacity: root.value < root.to ? 1 : 0.38
         MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: root.submit(root.value + root.step) }
     }
@@ -67,7 +68,7 @@ Rectangle {
             text: root.fmt(root.value)
             horizontalAlignment: TextInput.AlignRight
             font.family: Theme.fontFamily
-            font.pixelSize: Ui.fontSizeMedium
+            font.pixelSize: Style.fontSizeMedium
             color: Theme.onSurface
             selectByMouse: true
             inputMethodHints: Qt.ImhFormattedNumbersOnly
@@ -79,7 +80,7 @@ Rectangle {
             visible: root.unit !== ""
             text: root.unit
             color: Theme.onSurfaceVariant
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
             anchors.verticalCenter: parent.verticalCenter
         }
     }

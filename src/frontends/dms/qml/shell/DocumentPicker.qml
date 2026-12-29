@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's album documents picker (popup_document_picker, albumdetails.broo:1481-1510), from the album's "1 PDF" /
 // "N PDFs": one row per document (file name over its relative path, or title over subtitle) with "Open file", which
@@ -28,13 +29,13 @@ Item {
                 interactive: false
                 DIcon { id: di; anchors.verticalCenter: parent.verticalCenter; name: "description"; color: Theme.primary }
                 Column {
-                    anchors.left: di.right; anchors.leftMargin: Ui.spacingM
-                    anchors.right: openBtn.left; anchors.rightMargin: Ui.spacingS
+                    anchors.left: di.right; anchors.leftMargin: Style.spacingM
+                    anchors.right: openBtn.left; anchors.rightMargin: Style.spacingS
                     anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: modelData.fileName || modelData.title || ""; font.weight: Ui.fontWeightMedium }
-                    LineText { width: parent.width; text: modelData.relativePath || modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; text: modelData.fileName || modelData.title || ""; font.weight: Style.fontWeightMedium }
+                    LineText { width: parent.width; text: modelData.relativePath || modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
-                DButton { id: openBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Ui.buttonHeightXS; text: "Open file"; onClicked: Ui.openExternal(modelData.url) }
+                DButton { id: openBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "Open file"; onClicked: Ui.openExternal(modelData.url) }
             }
         }
         buttons: [ DButton { variant: "text"; text: "Close"; onClicked: picker.close() } ]

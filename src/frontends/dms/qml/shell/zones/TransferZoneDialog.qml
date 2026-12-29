@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's "Transfer zone" (dialog_transfer_zone): the source zone (icon, name, its endpoints), then
 // "Transfer to" and every other zone with its now playing and a play / pause. A tap transfers
@@ -26,23 +27,23 @@ DDialog {
 
     Row {
         width: parent.width
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         Rectangle {
             width: 44; height: 44; radius: 22
             color: Theme.secondaryContainer
             DIcon { anchors.centerIn: parent; name: icons.symbol(root.zone.iconKey || "default"); color: Theme.onSecondaryContainer }
         }
         Column {
-            width: parent.width - 44 - Ui.spacingM
+            width: parent.width - 44 - Style.spacingM
             anchors.verticalCenter: parent.verticalCenter
-            LineText { width: parent.width; text: root.zone.name || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+            LineText { width: parent.width; text: root.zone.name || ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
             Repeater {
                 model: root.zone.outputs || []
                 delegate: EndpointLines { required property var modelData; width: parent.width; output: modelData }
             }
         }
     }
-    LineText { text: "Transfer to"; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+    LineText { text: "Transfer to"; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
     Repeater {
         model: root.others
         delegate: Rectangle {
@@ -50,8 +51,8 @@ DDialog {
             required property var modelData
             readonly property var np: modelData.nowPlaying || ({})
             width: parent.width
-            height: Math.max(56, tzCol.implicitHeight + Ui.spacingM * 2)
-            radius: Theme.radius("m")
+            height: Math.max(56, tzCol.implicitHeight + Style.spacingM * 2)
+            radius: Style.cornerRadiusM
             color: Theme.surfaceContainerHighest
             enabled: !root.transferring
             StateLayer { hovered: tm.containsMouse; pressed: tm.pressed }
@@ -64,16 +65,16 @@ DDialog {
             }
             Row {
                 anchors.fill: parent
-                anchors.margins: Ui.spacingM
-                spacing: Ui.spacingM
+                anchors.margins: Style.spacingM
+                spacing: Style.spacingM
                 DIcon { name: icons.symbol(tz.modelData.iconKey || "default"); color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                 Column {
                     id: tzCol
-                    width: parent.width - 24 - tzPlay.width - Ui.spacingM * 2
+                    width: parent.width - 24 - tzPlay.width - Style.spacingM * 2
                     anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: tz.modelData.name; font.weight: Ui.fontWeightMedium }
-                    LineText { width: parent.width; text: tz.np.title || "Nothing playing"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                    LineText { width: parent.width; visible: text !== ""; text: tz.np.title ? tz.np.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; text: tz.modelData.name; font.weight: Style.fontWeightMedium }
+                    LineText { width: parent.width; text: tz.np.title || "Nothing playing"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { width: parent.width; visible: text !== ""; text: tz.np.title ? tz.np.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
                 DIconButton {
                     id: tzPlay

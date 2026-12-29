@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Zone picker (Roon's popup_zone_picker): one row per zone with its icon, name (bold while it is the
 // selected zone), now playing and a line per endpoint (name or "Unnamed", device line, private
@@ -39,11 +40,11 @@ Popup {
         return ({ playing: "Playing", paused: "Paused", loading: "Loading…", stopped: "Stopped" })[state] || "Stopped";
     }
     width: sheet ? Overlay.overlay.width : 340
-    padding: Ui.spacingS
+    padding: Style.spacingS
     background: PopupSurface {}
     enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.mediumDuration }
-        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Ui.longDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel }
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects }
+        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Style.expressiveDurations.expressiveSlowEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
     }
 
     contentItem: Column {
@@ -51,20 +52,20 @@ Popup {
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         spacing: 2
         LineText {
-            leftPadding: Ui.spacingM
-            topPadding: Ui.spacingS
-            bottomPadding: Ui.spacingS
+            leftPadding: Style.spacingM
+            topPadding: Style.spacingS
+            bottomPadding: Style.spacingS
             text: "Zones"
-            font.pixelSize: Ui.fontSizeLarge
-            font.weight: Ui.fontWeightMedium
+            font.pixelSize: Style.fontSizeLarge
+            font.weight: Style.fontWeightMedium
         }
         // Roon's empty picker: the link goes to Settings > Audio.
         LineText {
             visible: (Roon.zones || []).length === 0
             width: root.availableWidth
-            leftPadding: Ui.spacingM
-            rightPadding: Ui.spacingM
-            bottomPadding: Ui.spacingM
+            leftPadding: Style.spacingM
+            rightPadding: Style.spacingM
+            bottomPadding: Style.spacingM
             textFormat: Text.StyledText
             text: "You don't have any zones! Go to <a href=\"audio\">Audio Setup</a> and configure your Audio devices."
             linkColor: Theme.primary
@@ -79,10 +80,10 @@ Popup {
                 id: zoneRow
                 required property var modelData
                 readonly property bool current: modelData.id === Roon.currentZoneId
-                readonly property real textWidth: root.availableWidth - Ui.spacingM * 3 - 24 - playPause.width - Ui.spacingS
+                readonly property real textWidth: root.availableWidth - Style.spacingM * 3 - 24 - playPause.width - Style.spacingS
                 width: root.availableWidth
-                height: Math.max(56, zoneCol.implicitHeight + Ui.spacingM * 2)
-                radius: Theme.radius("m")
+                height: Math.max(56, zoneCol.implicitHeight + Style.spacingM * 2)
+                radius: Style.cornerRadiusM
                 color: current ? Theme.secondaryContainer : "transparent"
                 StateLayer { hovered: zm.containsMouse; pressed: zm.pressed }
                 MouseArea {
@@ -94,9 +95,9 @@ Popup {
                 }
                 Row {
                     anchors.left: parent.left
-                    anchors.leftMargin: Ui.spacingM
+                    anchors.leftMargin: Style.spacingM
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: Ui.spacingM
+                    spacing: Style.spacingM
                     DIcon {
                         name: zoneIcons.symbol(zoneRow.modelData.iconKey || "default")
                         filled: zoneRow.modelData.state === "playing"
@@ -110,14 +111,14 @@ Popup {
                         LineText {
                             text: zoneRow.modelData.name
                             width: zoneRow.textWidth
-                            font.weight: zoneRow.current ? Ui.fontWeightBold : Ui.fontWeightMedium
+                            font.weight: zoneRow.current ? Style.fontWeightBold : Style.fontWeightMedium
                             color: zoneRow.current ? Theme.onSecondaryContainer : Theme.onSurface
                         }
                         LineText {
                             text: zoneRow.modelData.nowPlaying && zoneRow.modelData.nowPlaying.title ? zoneRow.modelData.nowPlaying.title + " · " + zoneRow.modelData.nowPlaying.artist
                                                                : root.stateText(zoneRow.modelData.state)
                             width: zoneRow.textWidth
-                            font.pixelSize: Ui.fontSizeSmall
+                            font.pixelSize: Style.fontSizeSmall
                             color: zoneRow.current ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
                         }
                         // One line per endpoint of the zone (a one-endpoint zone named after its endpoint shows its device line only).
@@ -138,7 +139,7 @@ Popup {
                 DIconButton {
                     id: playPause
                     anchors.right: parent.right
-                    anchors.rightMargin: Ui.spacingS
+                    anchors.rightMargin: Style.spacingS
                     anchors.verticalCenter: parent.verticalCenter
                     icon: zoneRow.modelData.state === "playing" || zoneRow.modelData.state === "loading" ? "pause" : "play_arrow"
                     iconFilled: true
@@ -147,7 +148,7 @@ Popup {
                 }
             }
         }
-        Item { width: 1; height: Ui.spacingXS }
+        Item { width: 1; height: Style.spacingXS }
         Rectangle {
             visible: !!Roon.raatEndpoint.compiled
             width: root.availableWidth
@@ -160,7 +161,7 @@ Popup {
             visible: !!Roon.raatEndpoint.compiled
             width: root.availableWidth
             height: 52
-            radius: Theme.radius("m")
+            radius: Style.cornerRadiusM
             color: "transparent"
             StateLayer { hovered: rm.containsMouse; pressed: rm.pressed }
             MouseArea {
@@ -172,28 +173,28 @@ Popup {
             }
             Row {
                 anchors.left: parent.left
-                anchors.leftMargin: Ui.spacingM
+                anchors.leftMargin: Style.spacingM
                 anchors.right: raatToggle.left
-                anchors.rightMargin: Ui.spacingS
+                anchors.rightMargin: Style.spacingS
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 DIcon {
                     name: "headphones"
                     color: Roon.raatEndpoint.running ? Theme.primary : Theme.onSurfaceVariant
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Column {
-                    width: parent.width - 24 - Ui.spacingM
+                    width: parent.width - 24 - Style.spacingM
                     anchors.verticalCenter: parent.verticalCenter
                     LineText {
                         width: parent.width
                         text: "This device (RAAT)"
-                        font.weight: Ui.fontWeightMedium
+                        font.weight: Style.fontWeightMedium
                     }
                     LineText {
                         width: parent.width
                         text: Roon.raatEndpoint.running ? "Active · " + (Roon.raatEndpoint.backend || "pipewire") : "Off"
-                        font.pixelSize: Ui.fontSizeSmall
+                        font.pixelSize: Style.fontSizeSmall
                         color: Theme.onSurfaceVariant
                     }
                 }
@@ -201,13 +202,13 @@ Popup {
             DToggle {
                 id: raatToggle
                 anchors.right: parent.right
-                anchors.rightMargin: Ui.spacingS
+                anchors.rightMargin: Style.spacingS
                 anchors.verticalCenter: parent.verticalCenter
                 checked: !!Roon.raatEndpoint.enabled
                 onToggled: on => Roon.setRaatEndpointConfig({ enabled: on })
             }
         }
-        Item { width: 1; height: Ui.spacingXS; visible: footerRow.visible }
+        Item { width: 1; height: Style.spacingXS; visible: footerRow.visible }
         // Roon's zone picker footer: Pause all (every zone that can pause; the daemon loops over them).
         Row {
             id: footerRow
@@ -215,7 +216,7 @@ Popup {
                      || (Roon.currentZone.outputs || []).length > 1
                      || !!Roon.currentZone.canGroup
             anchors.right: parent.right
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DButton {
                 visible: (Roon.zones || []).some(z => z.state === "playing")
                 variant: "text"

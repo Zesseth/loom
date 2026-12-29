@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtCore
 import Loom
+import qs.DCommon.Common
 
 // Roon's Live Radio category page (component_internetradio_category_details, radiobrowser.broo): the
 // category's name and description, then "Local stations" (Sort by, More), "Categories" (its child
@@ -14,8 +15,8 @@ Flickable {
     signal openCategory(var row)
     signal openAll(string list, string title, var args)
     readonly property var c: Roon.radioCategory || ({})
-    readonly property real margin: Ui.spacingXL
-    contentHeight: col.height + Ui.spacingXXL
+    readonly property real margin: Style.spacingXL
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: ScrollBar {}
@@ -39,7 +40,7 @@ Flickable {
         id: col
         x: root.margin
         width: root.width - root.margin * 2
-        spacing: Ui.spacingXL
+        spacing: Style.spacingXL
         PageHeader { title: root.c.name || "" }
         LoadingState { visible: !!root.c.loading && !root.c.failed; width: parent.width }
         LineText { visible: !!root.c.description; width: parent.width; text: root.c.description || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }

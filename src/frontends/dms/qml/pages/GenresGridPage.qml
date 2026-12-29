@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's genre browser (component_genre_browser, genrebrowser.broo:63): photo tiles, wide (16:7) on large windows and
 // square on small ones, the name in the display face at the bottom; a click opens the genre. The text filter (loomd
@@ -10,7 +11,7 @@ Item {
     id: root
     signal openGenre(string name)
     readonly property var rows: Roon.list("genres")
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
     property var bar: null
     // Roon's genre selection (GMS_select_all / GMS_select_none): the shared bar from loomd's `selectionBar` (surface genres, kind genre).
     SelectionState {
@@ -38,7 +39,7 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: root.margin - gap / 2
         anchors.rightMargin: root.margin - gap / 2
-        readonly property real gap: Ui.spacingM
+        readonly property real gap: Style.spacingM
         readonly property bool wide: width > 700
         readonly property int columns: wide ? Math.max(2, Math.floor(width / 360)) : 2
         cellWidth: width / columns
@@ -51,8 +52,8 @@ Item {
         header: Column {
             width: grid.width
             leftPadding: grid.gap / 2
-            bottomPadding: Ui.spacingL
-            spacing: Ui.spacingL
+            bottomPadding: Style.spacingL
+            spacing: Style.spacingL
             PageHeader { title: "Genres"; subtitle: root.rows.count > 0 ? Ui.countOf(root.rows.count, "genres") : "" }
             BrowserBar {
                 id: genresBar
@@ -63,10 +64,10 @@ Item {
                 Component.onCompleted: root.bar = genresBar
                 tools: Component {
                     Row {
-                        spacing: Ui.spacingS
+                        spacing: Style.spacingS
                         DButton {
                             variant: genSel.active ? "filled" : "tonal"
-                            iconName: "checklist"; text: "Select"; buttonHeight: Ui.buttonHeightXS
+                            iconName: "checklist"; text: "Select"; buttonHeight: Style.buttonHeightXS
                             onClicked: genSel.toggleMode()
                         }
                         SortButton { page: "genres" }
@@ -90,29 +91,29 @@ Item {
             Item {
                 anchors.fill: parent
                 anchors.margins: grid.gap / 2
-                CoverArt { anchors.fill: parent; imageKey: cell.model.image || ""; radius: Theme.radius("l"); placeholderIcon: "category"; requestSize: 640 }
+                CoverArt { anchors.fill: parent; imageKey: cell.model.image || ""; radius: Style.cornerRadiusL; placeholderIcon: "category"; requestSize: 640 }
                 Rectangle {
                     anchors.fill: parent
-                    radius: Theme.radius("l")
+                    radius: Style.cornerRadiusL
                     color: cell.model.image ? "transparent" : Theme.primaryContainer
                     gradient: cell.model.image ? scrim : null
                     Gradient { id: scrim; GradientStop { position: 0.35; color: "transparent" } GradientStop { position: 1.0; color: Theme.withAlpha("#000000", 0.6) } }
                 }
                 LineText {
-                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: Ui.spacingL
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: Style.spacingL
                     text: cell.model.title || ""
                     color: cell.model.image ? "#ffffff" : Theme.onPrimaryContainer
                     font.family: Ui.displayFamily(text); font.weight: Ui.displayWeight(text)
-                    font.pixelSize: grid.wide ? Ui.fontSizeXXLarge : Ui.fontSizeXLarge
+                    font.pixelSize: grid.wide ? Style.fontSizeXXLarge : Style.fontSizeXLarge
                     renderType: Text.QtRendering
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                 }
                 // A picked tile: a wash of the primary colour and a tick.
                 readonly property bool ticked: genSel.active && genSel.ticked(String(cell.model.oid || ""))
-                Rectangle { anchors.fill: parent; radius: Theme.radius("l"); visible: parent.ticked; color: Theme.withAlpha(Theme.primary, 0.45); border.width: 3; border.color: Theme.primary }
-                DIcon { visible: parent.ticked; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Ui.spacingM; name: "check_circle"; filled: true; color: "#ffffff" }
-                StateLayer { radius: Theme.radius("l"); stateColor: "#ffffff"; hovered: area.containsMouse; pressed: area.pressed }
+                Rectangle { anchors.fill: parent; radius: Style.cornerRadiusL; visible: parent.ticked; color: Theme.withAlpha(Theme.primary, 0.45); border.width: 3; border.color: Theme.primary }
+                DIcon { visible: parent.ticked; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM; name: "check_circle"; filled: true; color: "#ffffff" }
+                StateLayer { radius: Style.cornerRadiusL; stateColor: "#ffffff"; hovered: area.containsMouse; pressed: area.pressed }
                 MouseArea {
                     id: area
                     anchors.fill: parent

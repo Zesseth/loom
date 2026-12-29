@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // M3 Expressive connected button group (S): buttons 2 px apart, outer corners
 // full, inner corners 8 (4 while pressed), the selected button becomes a full pill.
@@ -9,7 +10,7 @@ Row {
     id: root
     property var options: []
     property var value
-    property real buttonHeight: Ui.buttonHeightS
+    property real buttonHeight: Style.buttonHeightS
     // "all": every button shows its text; "selected": only the selected one (the rest icon-only);
     // "none": icons only. Narrow places pick the first that fits instead of collapsing to a menu.
     property string labelMode: "all"
@@ -27,21 +28,21 @@ Row {
             readonly property bool isLast: index === root.options.length - 1
             readonly property bool isSelected: root.value === modelData.value
             readonly property real full: height / 2
-            readonly property real inner: isSelected ? full : mouse.pressed ? Theme.radius("xs") : Theme.radius("s")
+            readonly property real inner: isSelected ? full : mouse.pressed ? Style.cornerRadiusXS : Style.cornerRadiusS
 
             height: root.buttonHeight
             readonly property bool showText: !!modelData.text && (root.labelMode === "all" || (root.labelMode === "selected" && isSelected) || !modelData.icon)
-            width: Math.max(Ui.compact ? 40 : 48, content.implicitWidth + (showText ? (Ui.compact ? Ui.spacingM : Ui.spacingL) : Ui.spacingM) * 2)
-            Behavior on width { NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial } }
+            width: Math.max(Ui.compact ? 40 : 48, content.implicitWidth + (showText ? (Ui.compact ? Style.spacingM : Style.spacingL) : Style.spacingM) * 2)
+            Behavior on width { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
             color: isSelected ? Theme.secondary : Theme.secondaryContainer
             topLeftRadius: isFirst ? full : inner
             bottomLeftRadius: topLeftRadius
             topRightRadius: isLast ? full : inner
             bottomRightRadius: topRightRadius
-            Behavior on topLeftRadius { NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial } }
-            Behavior on topRightRadius { NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial } }
+            Behavior on topLeftRadius { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
+            Behavior on topRightRadius { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
             // Only the newly selected segment animates; the old one changes at once (no double highlight).
-            Behavior on color { enabled: isSelected; ColorAnimation { duration: Ui.defaultEffects } }
+            Behavior on color { enabled: isSelected; ColorAnimation { duration: Style.expressiveDurations.expressiveEffects } }
             Accessible.role: Accessible.RadioButton
             Accessible.checked: isSelected
             Accessible.name: modelData.name || modelData.text || modelData.icon
@@ -49,11 +50,11 @@ Row {
             Row {
                 id: content
                 anchors.centerIn: parent
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DIcon {
                     visible: !!seg.modelData.icon
                     name: seg.modelData.icon || ""
-                    size: Ui.iconSizeMedium
+                    size: Style.iconSizeMedium
                     filled: seg.isSelected
                     color: seg.isSelected ? Theme.onSecondary : Theme.onSecondaryContainer
                     anchors.verticalCenter: parent.verticalCenter
@@ -61,7 +62,7 @@ Row {
                 LineText {
                     visible: seg.showText
                     text: seg.modelData.text || ""
-                    font.weight: Ui.fontWeightMedium
+                    font.weight: Style.fontWeightMedium
                     color: seg.isSelected ? Theme.onSecondary : Theme.onSecondaryContainer
                     anchors.verticalCenter: parent.verticalCenter
                 }

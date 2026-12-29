@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // The toolbar every library browser shares with My Albums (docs: Browser views): Play now split, then one row of XS pills
 // (Focus, the heart, the applied Focus values, Create Smart Playlist | page tools, Filter) with the Focus panel under it.
@@ -82,7 +83,7 @@ Column {
         return !((f.column === "inspector") && (f.id === "duplicates" || f.id === "hidden"));
     }
 
-    spacing: Ui.spacingL
+    spacing: Style.spacingL
     DSplitButton {
         visible: root.hasPlay
         text: "Play now"
@@ -102,22 +103,22 @@ Column {
         id: toolbar
         width: root.barWidth
         visible: root.hasFocus || root.hasHeart || root.hasFilter || root.tools !== null
-        height: root.narrow ? chips.height + Ui.spacingS + tools.height + (root.filtering ? Ui.spacingS + Ui.buttonHeightXS : 0)
-                            : Math.max(Ui.buttonHeightXS, chips.height)
+        height: root.narrow ? chips.height + Style.spacingS + tools.height + (root.filtering ? Style.spacingS + Style.buttonHeightXS : 0)
+                            : Math.max(Style.buttonHeightXS, chips.height)
         Flow {
             id: chips
             anchors.left: parent.left
             anchors.right: root.narrow ? parent.right : tools.left
-            anchors.rightMargin: root.narrow ? 0 : Ui.spacingL
+            anchors.rightMargin: root.narrow ? 0 : Style.spacingL
             anchors.top: root.narrow ? parent.top : undefined
             anchors.verticalCenter: root.narrow ? undefined : parent.verticalCenter
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DButton {
                 visible: root.hasFocus
                 variant: root.focusOpen ? "filled" : "tonal"
                 text: "Focus"
                 iconName: root.focusOpen ? "expand_more" : "chevron_right"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 // Roon's small screens: Focus opens the page's mini-focus dialog.
                 onClicked: root.narrow ? miniFocus.open() : root.focusOpen = !root.focusOpen
             }
@@ -125,7 +126,7 @@ Column {
                 visible: root.hasHeart
                 variant: root.view.favorites ? "filled" : "tonal"
                 iconName: "favorite"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 Accessible.name: "Favorites"
                 onClicked: root.change({ favorites: !root.view.favorites })
             }
@@ -169,7 +170,7 @@ Column {
                 variant: "text"
                 text: "Create Smart Playlist"
                 iconName: "playlist_add"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 onClicked: smartDialog.open()
             }
                 DButton {
@@ -177,7 +178,7 @@ Column {
                     variant: "filled"
                     text: "Update smart playlist"
                     iconName: "save"
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     onClicked: {
                         Roon.muse("updateSmartPlaylist", { oid: Window.window.editingSmart.oid, page: root.page });
                         Window.window.editingSmart = null;
@@ -191,27 +192,27 @@ Column {
             anchors.right: root.narrow ? undefined : parent.right
             anchors.left: root.narrow ? parent.left : undefined
             anchors.top: root.narrow ? chips.bottom : parent.top
-            anchors.topMargin: root.narrow ? Ui.spacingS : 0
-            spacing: Ui.spacingS
+            anchors.topMargin: root.narrow ? Style.spacingS : 0
+            spacing: Style.spacingS
             Rectangle {
                 id: filterBox
                 parent: root.narrow ? toolbar : tools
                 x: 0
-                y: root.narrow ? chips.height + Ui.spacingS + tools.height + Ui.spacingS : 0
+                y: root.narrow ? chips.height + Style.spacingS + tools.height + Style.spacingS : 0
                 visible: root.filtering
                 onVisibleChanged: if (visible) filterInput.forceActiveFocus()
                 width: root.narrow ? toolbar.width : 220
-                height: Ui.buttonHeightXS
+                height: Style.buttonHeightXS
                 radius: height / 2
                 color: Theme.surfaceContainerHighest
                 TextInput {
                     id: filterInput
                     anchors.fill: parent
-                    anchors.leftMargin: Ui.spacingM
-                    anchors.rightMargin: Ui.spacingM
+                    anchors.leftMargin: Style.spacingM
+                    anchors.rightMargin: Style.spacingM
                     verticalAlignment: TextInput.AlignVCenter
                     font.family: Theme.fontFamily
-                    font.pixelSize: Ui.fontSizeMedium
+                    font.pixelSize: Style.fontSizeMedium
                     color: Theme.onSurface
                     clip: true
                     text: root.view.filter || ""
@@ -226,7 +227,7 @@ Column {
                 variant: root.filtering ? "filled" : "tonal"
                 text: "Filter"
                 iconName: "search"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 onClicked: {
                     root.filtering = !root.filtering;
                     if (root.filtering)
@@ -259,7 +260,7 @@ Column {
     LineText {
         visible: root.empty && !!root.view.filter
         text: root.noun !== "" ? "No " + root.noun + " match \"" + root.view.filter + "\"" : "No matches for \"" + root.view.filter + "\""
-        font.pixelSize: Ui.fontSizeLarge
+        font.pixelSize: Style.fontSizeLarge
     }
     LineText {
         visible: root.narrowed && root.emptyHint !== ""

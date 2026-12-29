@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's Manage Tags for the open album (or, target "genre", the open genre page): every tag
 // with a check for the ones it has (smart tags fill themselves, so they're read-only), plus
@@ -18,11 +19,11 @@ Popup {
     readonly property bool forQueue: kind === "queueAll"
     width: 320
     height: Math.min(480, content.implicitHeight + padding * 2)
-    padding: Ui.spacingS
-    margins: Ui.spacingS
+    padding: Style.spacingS
+    margins: Style.spacingS
     background: Rectangle {
         color: Theme.surfaceContainerLow
-        radius: Theme.radius("l")
+        radius: Style.cornerRadiusL
         border.width: 1
         border.color: Theme.withAlpha(Theme.outlineVariant, 0.5)
     }
@@ -32,8 +33,8 @@ Popup {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         id: content
-        spacing: Ui.spacingS
-        LineText { leftPadding: Ui.spacingS; topPadding: Ui.spacingXS; text: "Manage tags"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+        spacing: Style.spacingS
+        LineText { leftPadding: Style.spacingS; topPadding: Style.spacingXS; text: "Manage tags"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
         // popup_tag_picker's profile drop-down: your tags, "Shared Tags" and other profiles' tags (tag rows carry
         // profile, profileName, shared, mine).
         ChoiceField {
@@ -49,16 +50,16 @@ Popup {
             visible: !root.forQueue
             width: parent.width
             height: visible ? 44 : 0
-            radius: Theme.radius("s")
+            radius: Style.cornerRadiusS
             color: Theme.surfaceContainerHighest
             TextInput {
                 id: newTag
                 anchors.left: parent.left
                 anchors.right: addButton.left
-                anchors.leftMargin: Ui.spacingM
+                anchors.leftMargin: Style.spacingM
                 anchors.verticalCenter: parent.verticalCenter
                 font.family: Theme.fontFamily
-                font.pixelSize: Ui.fontSizeMedium
+                font.pixelSize: Style.fontSizeMedium
                 color: Theme.onSurface
                 clip: true
                 onAccepted: addButton.clicked()
@@ -111,7 +112,7 @@ Popup {
                 }
                 LineText {
                     anchors.left: check.right
-                    anchors.leftMargin: Ui.spacingM
+                    anchors.leftMargin: Style.spacingM
                     anchors.right: count.left
                     anchors.verticalCenter: parent.verticalCenter
                     text: tagRow.modelData.name + (tagRow.modelData.editable ? "" : " · smart")
@@ -128,9 +129,9 @@ Popup {
         EmptyState { compact: true; visible: Roon.tags.length === 0; width: parent.width; icon: "sell"; text: "You have no tags." }
         Row {
             anchors.right: parent.right
-            spacing: Ui.spacingS
-            DButton { variant: "text"; text: "Cancel"; buttonHeight: Ui.buttonHeightXS; onClicked: root.close() }
-            DButton { variant: "filled"; text: "Save"; buttonHeight: Ui.buttonHeightXS; enabled: Object.keys(root.pending).length > 0
+            spacing: Style.spacingS
+            DButton { variant: "text"; text: "Cancel"; buttonHeight: Style.buttonHeightXS; onClicked: root.close() }
+            DButton { variant: "filled"; text: "Save"; buttonHeight: Style.buttonHeightXS; enabled: Object.keys(root.pending).length > 0
                 onClicked: { for (const k of Object.keys(root.pending)) Roon.tagTarget(k, root.pending[k]); root.pending = ({}); root.close(); } }
         }
     }

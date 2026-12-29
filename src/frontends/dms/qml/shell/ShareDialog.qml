@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's dialog_share_link (socialshare.broo): "Share album" / "Share track" / "Share artist" with the item's
 // picture and names, "Copy link" and "Email", and Loom's own Mastodon and Bluesky; the link is fetched when it opens. A link that can't be
@@ -30,12 +31,12 @@ DDialog {
     Row {
         visible: (root.itemTitle !== "" || root.image !== "")
         width: parent.width
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         CoverArt { width: 64; height: 64; imageKey: root.image; visible: root.image !== ""; circle: root.kind === "artist" }
         Column {
-            width: parent.width - 64 - Ui.spacingM
+            width: parent.width - 64 - Style.spacingM
             anchors.verticalCenter: parent.verticalCenter
-            LineText { width: parent.width; text: root.itemTitle; font.weight: Ui.fontWeightMedium; font.pixelSize: Ui.fontSizeLarge }   // the dialogs' sans, as every other item line in a dialog
+            LineText { width: parent.width; text: root.itemTitle; font.weight: Style.fontWeightMedium; font.pixelSize: Style.fontSizeLarge }   // the dialogs' sans, as every other item line in a dialog
             LineText { visible: root.itemSubtitle !== ""; width: parent.width; text: root.itemSubtitle; color: Theme.onSurfaceVariant }
         }
     }
@@ -46,9 +47,9 @@ DDialog {
     Grid {
         id: ways
         width: parent.width
-        topPadding: Ui.spacingS
+        topPadding: Style.spacingS
         columns: 2
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         readonly property real cell: (width - spacing) / 2
         DButton {
             width: ways.cell

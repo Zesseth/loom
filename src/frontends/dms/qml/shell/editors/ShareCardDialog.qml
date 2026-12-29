@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's image share cards (socialshare.broo dialog_share_album / _track / _artist): page 1 the card's content ("Comment",
 // "Your name", the rating line, genres, artist, album or venue, credits, review, lyrics, albums, related artists), page 2 the
@@ -79,7 +80,7 @@ DDialog {
     Column {
         visible: root.page === 1
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         LoadingState { compact: true; visible: !!root.sc.loading; width: parent.width }
         LineText { visible: !!root.sc.error; width: parent.width; text: root.sc.error || ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         DTextField { width: parent.width; label: "Comment"; placeholder: "Say something about this " + (root.isShow ? "show" : root.kind) + "!"; text: root.comment; onEdited: root.comment = text }
@@ -87,7 +88,7 @@ DDialog {
         // share_rating_popup
         Row {
             visible: root.kind !== "artist"
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             LineText { text: "Share rating"; anchors.verticalCenter: parent.verticalCenter }
             ChoiceField {
                 fieldWidth: 220
@@ -114,19 +115,19 @@ DDialog {
             signal add(var x)
             signal remove(var x)
             width: parent ? parent.width : 0
-            spacing: Ui.spacingXS
+            spacing: Style.spacingXS
             visible: pool.length > 0
             Row {
-                spacing: Ui.spacingS
-                LineText { text: ps.title; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
-                DButton { variant: "text"; iconName: "add"; text: "Add"; buttonHeight: Ui.buttonHeightXS; onClicked: pickMenu.open()
+                spacing: Style.spacingS
+                LineText { text: ps.title; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+                DButton { variant: "text"; iconName: "add"; text: "Add"; buttonHeight: Style.buttonHeightXS; onClicked: pickMenu.open()
                     DMenu { id: pickMenu; y: parent.height + 2
                         items: (ps.pool || []).map((x, i) => ({ text: x[ps.nameKey] + (x.role ? " (" + x.role + ")" : ""), action: String(i) }))
                         onTriggered: a => ps.add(ps.pool[parseInt(a)]) } }
             }
             Flow {
                 width: parent.width
-                spacing: Ui.spacingXS
+                spacing: Style.spacingXS
                 Repeater { model: ps.items; delegate: DChip { required property var modelData; text: modelData[ps.nameKey] + (modelData.role ? " (" + modelData.role + ")" : ""); removable: true; onRemoved: ps.remove(modelData) } }
             }
         }
@@ -157,10 +158,10 @@ DDialog {
         // Track lyrics (dialog_share_track_lyrics).
         Row {
             visible: root.kind === "track"
-            spacing: Ui.spacingS
-            LineText { text: "Share lyrics"; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+            spacing: Style.spacingS
+            LineText { text: "Share lyrics"; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
             LineText { text: root.lyrics.length ? root.lyrics.length + " lines" : "No lyrics selected"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-            DButton { variant: "text"; text: "Choose lyrics"; buttonHeight: Ui.buttonHeightXS; onClicked: { Roon.muse("shareCardLyrics"); lyricsDlg.picked = root.lyrics.slice(); lyricsDlg.open(); } }
+            DButton { variant: "text"; text: "Choose lyrics"; buttonHeight: Style.buttonHeightXS; onClicked: { Roon.muse("shareCardLyrics"); lyricsDlg.picked = root.lyrics.slice(); lyricsDlg.open(); } }
         }
     }
 
@@ -168,32 +169,32 @@ DDialog {
     Column {
         visible: root.page === 2
         width: parent.width
-        spacing: Ui.spacingS
-        LineText { text: "Preview image"; font.weight: Ui.fontWeightMedium }
+        spacing: Style.spacingS
+        LineText { text: "Preview image"; font.weight: Style.fontWeightMedium }
         Rectangle {
             width: parent.width; height: 320
-            radius: Theme.radius("m"); color: Theme.surfaceContainerLow
-            Image { id: preview; anchors.fill: parent; anchors.margins: Ui.spacingS; fillMode: Image.PreserveAspectFit; source: root.sc.imageUrl || ""; asynchronous: true }
+            radius: Style.cornerRadiusM; color: Theme.surfaceContainerLow
+            Image { id: preview; anchors.fill: parent; anchors.margins: Style.spacingS; fillMode: Image.PreserveAspectFit; source: root.sc.imageUrl || ""; asynchronous: true }
             LineText { anchors.centerIn: parent; visible: preview.status !== Image.Ready; text: root.sc.generating ? "Generating" : root.sc.error ? "Failed to share image" : "Preview image"; color: Theme.onSurfaceVariant }
         }
-        LineText { text: "How to share on social media:"; font.weight: Ui.fontWeightMedium }
+        LineText { text: "How to share on social media:"; font.weight: Style.fontWeightMedium }
         Row {
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             LineText { text: "1."; anchors.verticalCenter: parent.verticalCenter }
-            DButton { variant: "tonal"; iconName: "download"; text: "Save image to desktop"; buttonHeight: Ui.buttonHeightXS; enabled: !!root.sc.imageUrl; onClicked: Tools.saveUrl(root.sc.imageUrl, root.sc.fileName || "RoonShareImage.png") }
+            DButton { variant: "tonal"; iconName: "download"; text: "Save image to desktop"; buttonHeight: Style.buttonHeightXS; enabled: !!root.sc.imageUrl; onClicked: Tools.saveUrl(root.sc.imageUrl, root.sc.fileName || "RoonShareImage.png") }
         }
-        LineText { id: savedText; visible: text !== ""; leftPadding: Ui.spacingL; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { id: savedText; visible: text !== ""; leftPadding: Style.spacingL; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         Flow {
             width: parent.width
-            spacing: Ui.spacingS
-            LineText { text: "2."; height: Ui.buttonHeightXS }
+            spacing: Style.spacingS
+            LineText { text: "2."; height: Style.buttonHeightXS }
             ShareSites {
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 enabled: !!root.sc.imageUrl
                 onShare: site => Ui.shareCard(site, root.postText, done => Tools.copyImageUrl(root.sc.imageUrl, done),
                                               () => { root.shared = true; Roon.muse("shareCardShared"); })
             }
-            LineText { text: "or any other site"; height: Ui.buttonHeightXS }
+            LineText { text: "or any other site"; height: Style.buttonHeightXS }
         }
         LineText { text: "3.  Share image" }
     }

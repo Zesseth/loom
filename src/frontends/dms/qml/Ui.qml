@@ -2,9 +2,10 @@ pragma Singleton
 import QtQuick
 import QtCore
 import Loom
+import qs.DCommon.Common
 
-// Design tokens, copied from Dux Modular Shell's DCommon/Common/Style.qml (MIT).
-// Colours, fonts and shape come from the live Theme singleton.
+// What the whole UI shares besides design tokens (those are the library's Style): client preferences, requests between
+// pages and the shell, and helpers for text, links and sharing.
 QtObject {
     // A row or cell asks for its ⋯ menu at the pointer (right-click, touch long-press):
     // Main.qml opens it (the item's own ⋯ button asks the same way).
@@ -48,66 +49,6 @@ QtObject {
     // Window size class (M3): compact is under 600 dp wide. The shell drops the permanent rail for a drawer,
     // stacks the player bar and shows the queue as a full-width sheet; pages read this to reflow.
     property bool compact: false
-    readonly property real spacingXXS: 2
-    readonly property real spacingXS: 4
-    readonly property real spacingS: 8
-    readonly property real spacingM: 12
-    readonly property real spacingL: 16
-    readonly property real spacingXL: 24
-    readonly property real spacingXXL: 32
-
-    readonly property real fontSizeSmall: 12 * Theme.fontScale * textScale
-    readonly property real fontSizeMedium: 14 * Theme.fontScale * textScale
-    readonly property real fontSizeLarge: 16 * Theme.fontScale * textScale
-    readonly property real fontSizeXLarge: 20 * Theme.fontScale * textScale
-    readonly property real fontSizeXXLarge: 28 * Theme.fontScale * textScale
-    readonly property real fontSizeDisplay: 36 * Theme.fontScale * textScale
-    readonly property real fontSizeDisplayMedium: 45 * Theme.fontScale * textScale   // M3 display-medium
-    readonly property real fontSizeDisplayLarge: 57 * Theme.fontScale * textScale
-    readonly property int fontWeightMedium: Math.min(1000, Theme.fontWeight + 100)
-    readonly property int fontWeightBold: Math.min(1000, Theme.fontWeight + 300)
-
-    readonly property real iconSizeSmall: 16
-    readonly property real iconSizeMedium: 20
-    readonly property real iconSize: 24
-    readonly property real iconSizeLarge: 32
-    readonly property real buttonHeightXS: 32
-    readonly property real buttonHeightS: 40
-    readonly property real buttonHeightM: 56
-
-    // Legacy durations (DMS Style.qml), for plain fades.
-    readonly property int shortDuration: 75
-    readonly property int mediumDuration: 150
-    readonly property int longDuration: 250
-    readonly property int extraLongDuration: 500
-    readonly property var curveStandard: [0.2, 0, 0, 1, 1, 1]
-    readonly property var curveEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
-
-    // M3 Expressive motion: the spring tokens as curves + durations
-    // (m3.material.io/styles/motion/overview/specs, "Web: Convert springs to curves";
-    // DMS uses the same values). Spatial = position/size/shape, effects = colour/opacity.
-    readonly property var curveFastSpatial: [0.42, 1.67, 0.21, 0.90, 1, 1]
-    readonly property int fastSpatial: 350
-    readonly property var curveDefaultSpatial: [0.38, 1.21, 0.22, 1.00, 1, 1]
-    readonly property int defaultSpatial: 500
-    readonly property var curveSlowSpatial: [0.39, 1.29, 0.35, 0.98, 1, 1]
-    readonly property int slowSpatial: 650
-    readonly property var curveFastEffects: [0.31, 0.94, 0.34, 1.00, 1, 1]
-    readonly property int fastEffects: 150
-    readonly property var curveDefaultEffects: [0.34, 0.80, 0.34, 1.00, 1, 1]
-    readonly property int defaultEffects: 200
-    readonly property var curveSlowEffects: [0.34, 0.88, 0.34, 1.00, 1, 1]
-    readonly property int slowEffects: 300
-    // Older names still used by a few widgets.
-    readonly property var curveExpressiveFastSpatial: curveFastSpatial
-    readonly property var curveExpressiveEffects: curveDefaultEffects
-
-    // State layers: DMS's values (Style.qml stateLayer*), which differ from M3's 0.10 press/focus.
-    readonly property real hoverOpacity: 0.08
-    readonly property real focusOpacity: 0.12
-    readonly property real pressOpacity: 0.12
-    readonly property real selectedOpacity: 0.12
-
     // Layout.
     readonly property real sidebarWidth: 248
     readonly property real footerHeight: 88
@@ -125,7 +66,7 @@ QtObject {
     }
     // The serif face is regular; sans at display sizes needs more weight to hold up.
     function displayWeight(text) {
-        return hasCjk(text) ? fontWeightBold : Font.Normal;
+        return hasCjk(text) ? Style.fontWeightBold : Font.Normal;
     }
 
     // Roon's artist placeholder, ported from the client (brooexposure_BROKERPerformerLite.initials and its

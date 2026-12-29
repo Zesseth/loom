@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Dialogs
 import Loom
+import qs.DCommon.Common
 
 // Roon's dialog_edit_image "Add an image": "Drag in an image", "or", "Browse for image", "or", "Paste URL from clipboard".
 // chosen({path}) for a file (loomd reads it and checks Roon's limits), chosen({data}) for an image fetched from a URL.
@@ -49,7 +50,7 @@ DDialog {
     Rectangle {
         width: parent.width
         height: 120
-        radius: Theme.radius("l")
+        radius: Style.cornerRadiusL
         color: drop.containsDrag ? Theme.secondaryContainer : Theme.surfaceContainerLow
         border.width: 1
         border.color: Theme.outlineVariant

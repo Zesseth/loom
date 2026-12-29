@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // The docked side pane (M3 standard side sheet: pushes content, max 400) with
 // the queue and the lyrics as two tabs of a connected button group.
@@ -117,7 +118,7 @@ Rectangle {
         return d === 1 ? "yesterday" : d + " days ago";
     }
 
-    radius: Theme.radius("xl")
+    radius: Style.cornerRadiusXL
     color: Theme.surface
     clip: true
     // The width the pane opens to (Main animates `width` between 0 and this). The content is always laid out at
@@ -129,8 +130,8 @@ Rectangle {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.left: parent.left
-        anchors.margins: Ui.spacingM
-        width: Math.max(0, root.openWidth - Ui.spacingM * 2)
+        anchors.margins: Style.spacingM
+        width: Math.max(0, root.openWidth - Style.spacingM * 2)
 
         // Tabs on the left, actions on the right. When the pane is too narrow for both, the
         // tabs drop their labels (icons + tooltipped names) instead of running under the actions.
@@ -138,7 +139,7 @@ Rectangle {
             id: head
             width: parent.width
             height: 48
-            readonly property bool compact: tabsFull.width + Ui.spacingS + actions.width > width
+            readonly property bool compact: tabsFull.width + Style.spacingS + actions.width > width
             ConnectedButtonGroup {
                 id: tabsFull
                 visible: false
@@ -184,18 +185,18 @@ Rectangle {
             id: lyricsHead
             visible: root.tab === "lyrics"
             anchors.top: head.bottom
-            anchors.topMargin: Ui.spacingS
+            anchors.topMargin: Style.spacingS
             width: parent.width
-            leftPadding: Ui.spacingS
+            leftPadding: Style.spacingS
             spacing: 2
             Row {
-                width: parent.width - Ui.spacingS
-                spacing: Ui.spacingS
+                width: parent.width - Style.spacingS
+                spacing: Style.spacingS
                 LineText {
                     width: parent.width - sizeChoice.width - parent.spacing
                     text: "Lyrics for " + (Roon.nowPlaying.title || "")
-                    font.pixelSize: Ui.fontSizeLarge
-                    font.weight: Ui.fontWeightMedium
+                    font.pixelSize: Style.fontSizeLarge
+                    font.weight: Style.fontWeightMedium
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 // The text size: a tonal dropdown button with its menu, like the pages' sort buttons (widgets/SortButton.qml).
@@ -203,7 +204,7 @@ Rectangle {
                     id: sizeChoice
                     readonly property var sizes: [{ value: "normal", label: "Normal text size" }, { value: "medium", label: "Large text size" }, { value: "big", label: "Extra-large text size" }]
                     variant: "tonal"
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     iconName: "arrow_drop_down"
                     iconTrailing: true
                     text: (sizes.find(o => o.value === lyricsHead.parent.lyricsSize) || sizes[0]).label
@@ -212,7 +213,7 @@ Rectangle {
                     DMenu {
                         id: sizeMenu
                         x: sizeChoice.width - width
-                        y: sizeChoice.height + Ui.spacingXS
+                        y: sizeChoice.height + Style.spacingXS
                         items: sizeChoice.sizes.map(o => ({ text: o.label, action: o.value, checked: o.value === lyricsHead.parent.lyricsSize }))
                         onTriggered: a => lyricsHead.parent.lyricsSize = a
                     }
@@ -230,39 +231,39 @@ Rectangle {
         LyricsView {
             visible: root.tab === "lyrics"
             anchors.top: lyricsHead.bottom
-            anchors.topMargin: Ui.spacingS
+            anchors.topMargin: Style.spacingS
             anchors.bottom: lyricsFoot.top
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.leftMargin: Ui.spacingS
-            anchors.rightMargin: Ui.spacingS
-            fontSize: parent.lyricsSize === "big" ? Ui.fontSizeXXLarge : parent.lyricsSize === "medium" ? Ui.fontSizeXLarge : Ui.fontSizeLarge
+            anchors.leftMargin: Style.spacingS
+            anchors.rightMargin: Style.spacingS
+            fontSize: parent.lyricsSize === "big" ? Style.fontSizeXXLarge : parent.lyricsSize === "medium" ? Style.fontSizeXLarge : Style.fontSizeLarge
         }
         Column {
             id: lyricsFoot
             visible: root.tab === "lyrics"
             anchors.bottom: parent.bottom
             width: parent.width
-            leftPadding: Ui.spacingS
+            leftPadding: Style.spacingS
             spacing: 2
             readonly property var credit: Roon.lyricsCredit || ({})
             LineText {
                 visible: !!lyricsFoot.credit.author
                 text: " - " + (lyricsFoot.credit.author || "") + (lyricsFoot.credit.publisher ? " (" + lyricsFoot.credit.publisher + ")" : "")
                 color: Theme.onSurfaceVariant
-                font.pixelSize: Ui.fontSizeSmall
+                font.pixelSize: Style.fontSizeSmall
             }
             LineText {
                 visible: !!lyricsFoot.credit.author || !!lyricsFoot.credit.trackOid
                 text: "Lyrics Licensed & Provided by LyricFind"
                 color: Theme.onSurfaceVariant
-                font.pixelSize: Ui.fontSizeSmall
+                font.pixelSize: Style.fontSizeSmall
             }
             LinkText {
                 visible: !!lyricsFoot.credit.author || !!lyricsFoot.credit.trackOid
                 text: "http://www.lyricfind.com"
                 color: Theme.primary
-                font.pixelSize: Ui.fontSizeSmall
+                font.pixelSize: Style.fontSizeSmall
                 onActivated: Ui.openWeb("http://www.lyricfind.com")
             }
         }
@@ -274,36 +275,36 @@ Rectangle {
             readonly property bool shown: root.tab === "queue" && root.pickedCount === 0
             visible: shown
             anchors.top: head.bottom
-            anchors.topMargin: Ui.spacingXS
+            anchors.topMargin: Style.spacingXS
             width: parent.width
             height: shown ? 40 : 0
             LineText {
                 anchors.left: parent.left
-                anchors.leftMargin: Ui.spacingS
+                anchors.leftMargin: Style.spacingS
                 anchors.right: root.qi.clearLabel ? clearLink.left : parent.right
-                anchors.rightMargin: Ui.spacingS
+                anchors.rightMargin: Style.spacingS
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.headerText
                 font.family: Theme.displayFontFamily
                 font.weight: Ui.displayWeight(text)
-                font.pixelSize: Ui.fontSizeXLarge
+                font.pixelSize: Style.fontSizeXLarge
             }
             // Click and long press both do what Roon's "auto" clear does; the Core decides what to drop.
             LineText {
                 id: clearLink
                 visible: !!root.qi.clearLabel
                 anchors.right: parent.right
-                anchors.rightMargin: Ui.spacingS
+                anchors.rightMargin: Style.spacingS
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.qi.clearLabel || ""
                 color: Theme.primary
                 font.underline: clearMouse.containsMouse
-                font.weight: Ui.fontWeightMedium
+                font.weight: Style.fontWeightMedium
                 property bool held: false
                 MouseArea {
                     id: clearMouse
                     anchors.fill: parent
-                    anchors.margins: -Ui.spacingS
+                    anchors.margins: -Style.spacingS
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: { if (clearLink.held) { clearLink.held = false; return; } Roon.muse("clearQueueAuto"); }
@@ -316,20 +317,20 @@ Rectangle {
             readonly property bool shown: root.tab === "queue" && root.pickedCount > 0
             visible: shown
             anchors.top: head.bottom
-            anchors.topMargin: Ui.spacingXS
+            anchors.topMargin: Style.spacingXS
             width: parent.width
-            height: shown ? selCol.implicitHeight + Ui.spacingS * 2 : 0
-            radius: Theme.radius("l")
+            height: shown ? selCol.implicitHeight + Style.spacingS * 2 : 0
+            radius: Style.cornerRadiusL
             color: Theme.tertiaryContainer
             Column {
                 id: selCol
                 anchors.fill: parent
-                anchors.margins: Ui.spacingS
-                spacing: Ui.spacingXS
+                anchors.margins: Style.spacingS
+                spacing: Style.spacingXS
                 Row {
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     DIconButton { icon: "close"; tooltip: "Clear selection"; buttonSize: 36; iconColor: Theme.onTertiaryContainer; anchors.verticalCenter: parent.verticalCenter; onClicked: root.clearPicks() }
-                    LineText { text: root.pickedCount + " selected"; color: Theme.onTertiaryContainer; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { text: root.pickedCount + " selected"; color: Theme.onTertiaryContainer; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
                     // Roon's queue_menu_selection.
                     DIconButton {
                         id: selMore
@@ -361,12 +362,12 @@ Rectangle {
                 }
                 Flow {
                     width: parent.width
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     DButton {
                         variant: "tonal"
                         iconName: "arrow_upward"
                         text: "Move to next"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         enabled: root.pickedIds(true).length > 0
                         onClicked: { Roon.muse("queueMoveTo", { ids: root.pickedIds(true), to: "next" }); root.clearPicks(); }
                     }
@@ -374,7 +375,7 @@ Rectangle {
                         variant: "tonal"
                         iconName: "arrow_downward"
                         text: "Move to end"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         enabled: root.pickedIds(true).length > 0
                         onClicked: { Roon.muse("queueMoveTo", { ids: root.pickedIds(true), to: "end" }); root.clearPicks(); }
                     }
@@ -382,7 +383,7 @@ Rectangle {
                         variant: "outlined"
                         iconName: "playlist_remove"
                         text: "Remove from queue"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         onClicked: { for (const id of root.pickedIds(false)) Roon.removeQueueItem(id); root.clearPicks(); }
                     }
                 }
@@ -395,17 +396,17 @@ Rectangle {
             visible: list.visible && list.userScrolled
             anchors.horizontalCenter: list.horizontalCenter
             anchors.bottom: list.bottom
-            anchors.bottomMargin: Ui.spacingM
+            anchors.bottomMargin: Style.spacingM
             variant: "tonal"
             iconName: "vertical_align_center"
             text: "Jump to now playing"
-            buttonHeight: Ui.buttonHeightXS
+            buttonHeight: Style.buttonHeightXS
             onClicked: { list.userScrolled = false; list.jumpToNow(); }
         }
         EmptyState {
             visible: root.tab === "queue" && list.count === 0
             anchors.top: summary.shown ? summary.bottom : selectionBar.bottom
-            anchors.topMargin: Ui.spacingS
+            anchors.topMargin: Style.spacingS
             width: parent.width
             icon: "queue_music"
             text: "Nothing queued"
@@ -415,9 +416,9 @@ Rectangle {
             id: list
             visible: root.tab === "queue" && count > 0
             anchors.top: summary.shown ? summary.bottom : selectionBar.bottom
-            anchors.topMargin: Ui.spacingS
+            anchors.topMargin: Style.spacingS
             anchors.bottom: radioPanel.top
-            anchors.bottomMargin: Ui.spacingS
+            anchors.bottomMargin: Style.spacingS
             width: parent.width
             clip: true
             model: Roon.queue
@@ -549,12 +550,12 @@ Rectangle {
                     width: parent.width
                     height: cell.blockFirst ? 36 : 0
                     text: list.groupTitle(cell.block)
-                    leftPadding: Ui.spacingS
+                    leftPadding: Style.spacingS
                     verticalAlignment: Text.AlignBottom
-                    bottomPadding: Ui.spacingXS
+                    bottomPadding: Style.spacingXS
                     color: Theme.onSurfaceVariant
-                    font.pixelSize: Ui.fontSizeSmall
-                    font.weight: Ui.fontWeightMedium
+                    font.pixelSize: Style.fontSizeSmall
+                    font.weight: Style.fontWeightMedium
                 }
 
                 // The fold: "N skipped items" with Expand / Collapse, above the first skipped row.
@@ -569,7 +570,7 @@ Rectangle {
                     DIcon { id: skIcon; anchors.verticalCenter: parent.verticalCenter; name: "skip_next" }
                     LineText {
                         anchors.left: skIcon.right
-                        anchors.leftMargin: Ui.spacingM
+                        anchors.leftMargin: Style.spacingM
                         anchors.right: skToggle.left
                         anchors.verticalCenter: parent.verticalCenter
                         text: cell.grp ? (cell.grp.count === 1 ? "1 skipped item" : cell.grp.count + " skipped items") : ""
@@ -581,7 +582,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         text: cell.folded ? "Expand" : "Collapse"
                         color: Theme.primary
-                        font.weight: Ui.fontWeightMedium
+                        font.weight: Style.fontWeightMedium
                     }
                 }
                 ListRow {
@@ -611,8 +612,8 @@ Rectangle {
                             isNow = now;
                             const r = list.model.get(cell.index);
                             hasParts = !!(r && r.viewParts);
-                            x = Math.max(Ui.spacingS, row.width - Ui.spacingL * 2 - implicitWidth);
-                            y = row.height - Ui.spacingS;
+                            x = Math.max(Style.spacingS, row.width - Style.spacingL * 2 - implicitWidth);
+                            y = row.height - Style.spacingS;
                             open();
                         }
                         items: {
@@ -641,12 +642,12 @@ Rectangle {
                         z: 3
                         anchors.right: parent.right
                         anchors.top: parent.top
-                        anchors.topMargin: -Ui.spacingXS
-                        width: pillText.implicitWidth + Ui.spacingM * 2
+                        anchors.topMargin: -Style.spacingXS
+                        width: pillText.implicitWidth + Style.spacingM * 2
                         height: 22
                         radius: 11
                         color: Theme.primary
-                        LineText { id: pillText; anchors.centerIn: parent; text: root.pickedCount + " selected"; color: Theme.onPrimary; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
+                        LineText { id: pillText; anchors.centerIn: parent; text: root.pickedCount + " selected"; color: Theme.onPrimary; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
                     }
                     DIcon {
                         id: pickMark
@@ -662,31 +663,31 @@ Rectangle {
                         width: 44
                         height: 44
                         anchors.left: row.picked ? pickMark.right : parent.left
-                        anchors.leftMargin: row.picked ? Ui.spacingS : 0
+                        anchors.leftMargin: row.picked ? Style.spacingS : 0
                         anchors.verticalCenter: parent.verticalCenter
                         imageKey: cell.image
                         requestSize: 100
-                        radius: Theme.radius("s")
-                        Rectangle { anchors.fill: parent; visible: cell.current; radius: Theme.radius("s"); color: Theme.withAlpha(Theme.secondaryContainer, 0.8) }
+                        radius: Style.cornerRadiusS
+                        Rectangle { anchors.fill: parent; visible: cell.current; radius: Style.cornerRadiusS; color: Theme.withAlpha(Theme.secondaryContainer, 0.8) }
                         NowPlayingBars { anchors.centerIn: parent; visible: cell.current; color: Theme.onSecondaryContainer }
                     }
                     Column {
                         anchors.left: thumb.right
-                        anchors.leftMargin: Ui.spacingM
+                        anchors.leftMargin: Style.spacingM
                         anchors.right: cell.lyricsShown ? lyricsBtn.left : cell.heartShown ? heart.left : cell.thumbs ? thumbDownBtn.left : len.left
-                        anchors.rightMargin: Ui.spacingS
+                        anchors.rightMargin: Style.spacingS
                         anchors.verticalCenter: parent.verticalCenter
                         // The title, then Roon's red "Unavailable" / "Corrupt" after it.
                         Row {
                             width: parent.width
-                            spacing: Ui.spacingXS
-                            LineText { width: Math.min(implicitWidth, parent.width - (flag.text !== "" ? flag.implicitWidth + Ui.spacingXS : 0)); text: cell.title; font.weight: Ui.fontWeightMedium; color: cell.current ? Theme.onSecondaryContainer : row.picked ? Theme.onTertiaryContainer : Theme.onSurface }
+                            spacing: Style.spacingXS
+                            LineText { width: Math.min(implicitWidth, parent.width - (flag.text !== "" ? flag.implicitWidth + Style.spacingXS : 0)); text: cell.title; font.weight: Style.fontWeightMedium; color: cell.current ? Theme.onSecondaryContainer : row.picked ? Theme.onTertiaryContainer : Theme.onSurface }
                             LineText {
                                 id: flag
                                 visible: text !== ""
                                 text: cell.rowData.available === false ? "Unavailable" : cell.rowData.corrupt ? "Corrupt" : ""
                                 color: Theme.error
-                                font.pixelSize: Ui.fontSizeSmall
+                                font.pixelSize: Style.fontSizeSmall
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                         }
@@ -695,7 +696,7 @@ Rectangle {
                             readonly property string who: cell.fromRadio ? "Roon Radio" : (cell.addedBy && cell.addedBy !== root.me ? "Added by " + cell.addedBy : "")
                             readonly property string baseSub: cell.current ? "Now playing · " + cell.artist : cell.artist
                             text: who ? baseSub + " · " + who : baseSub
-                            font.pixelSize: Ui.fontSizeSmall
+                            font.pixelSize: Style.fontSizeSmall
                             color: cell.current ? Theme.onSecondaryContainer : row.picked ? Theme.onTertiaryContainer : Theme.onSurfaceVariant
                         }
                         LineText {
@@ -703,7 +704,7 @@ Rectangle {
                             visible: text !== ""
                             text: (cell.rowData.playedPercent || 0) > 0 && cell.rowData.playedBy
                                   ? "Played " + Math.round(cell.rowData.playedPercent) + "% by " + cell.rowData.playedBy + (cell.rowData.lastPlayed ? " " + root.ago(cell.rowData.lastPlayed) : "") : ""
-                            font.pixelSize: Ui.fontSizeSmall
+                            font.pixelSize: Style.fontSizeSmall
                             color: Theme.onSurfaceVariant
                         }
                     }
@@ -715,7 +716,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         icon: "lyrics"
                         buttonSize: 32
-                        iconSize: Ui.iconSizeMedium
+                        iconSize: Style.iconSizeMedium
                         iconColor: Theme.onSurfaceVariant
                         tooltip: "View lyrics"
                         onClicked: Roon.trackAction(cell.trackOid, "lyrics")
@@ -729,7 +730,7 @@ Rectangle {
                         iconFilled: !!cell.rowData.favorite
                         iconColor: cell.rowData.favorite ? Theme.primary : Theme.onSurfaceVariant
                         buttonSize: 32
-                        iconSize: Ui.iconSizeMedium
+                        iconSize: Style.iconSizeMedium
                         tooltip: cell.rowData.favorite ? "Remove from favorites" : "Add to favorites"
                         onClicked: Roon.trackAction(cell.trackOid, cell.rowData.favorite ? "unfavorite" : "favorite")
                     }
@@ -742,7 +743,7 @@ Rectangle {
                         icon: "thumb_down"
                         iconColor: Theme.onSurfaceVariant
                         buttonSize: 32
-                        iconSize: Ui.iconSizeMedium
+                        iconSize: Style.iconSizeMedium
                         tooltip: "Thumbs down"
                         onClicked: { Roon.muse("radioThumbDown", { id: cell.id }); radioAlerts.thumbDown({ id: cell.id, title: cell.title }); }
                     }
@@ -755,17 +756,17 @@ Rectangle {
                         iconFilled: cell.thumbed
                         iconColor: cell.thumbed ? Theme.primary : Theme.onSurfaceVariant
                         buttonSize: 32
-                        iconSize: Ui.iconSizeMedium
+                        iconSize: Style.iconSizeMedium
                         tooltip: cell.thumbed ? "Remove thumbs up" : "Thumbs up"
                         onClicked: Roon.muse("radioThumb", { id: cell.id, up: !cell.thumbed })
                     }
                     LineText {
                         id: len
                         anchors.right: rowMore.left
-                        anchors.rightMargin: Ui.spacingXS
+                        anchors.rightMargin: Style.spacingXS
                         anchors.verticalCenter: parent.verticalCenter
                         text: Ui.formatTime(cell.length)
-                        font.pixelSize: Ui.fontSizeSmall
+                        font.pixelSize: Style.fontSizeSmall
                         color: Theme.onSurfaceVariant
                     }
                     DIconButton {
@@ -780,21 +781,21 @@ Rectangle {
                         id: handle
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Ui.iconSizeMedium
+                        width: Style.iconSizeMedium
                         height: parent.height
                         DIcon {
                             anchors.centerIn: parent
                             // The playing track stays where it is (Roon's planner refuses to move it).
                             visible: cell.fromRadio || !cell.current
                             name: cell.fromRadio ? "radio" : "drag_indicator"
-                            size: Ui.iconSizeMedium
+                            size: Style.iconSizeMedium
                             color: dragArea.pressed ? Theme.primary : Theme.onSurfaceVariant
                         }
                         // Its own press area: a press here never reaches the row (which would play from here).
                         MouseArea {
                             id: dragArea
                             anchors.fill: parent
-                            anchors.margins: -Ui.spacingXS
+                            anchors.margins: -Style.spacingXS
                             enabled: !cell.fromRadio && !cell.current
                             cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                             preventStealing: true
@@ -851,7 +852,7 @@ Rectangle {
             z: 20
             width: parent.width
             anchors.bottom: radioPanel.top
-            anchors.bottomMargin: Ui.spacingS
+            anchors.bottomMargin: Style.spacingS
             onOpenQueue: root.tabSelected("queue")
         }
         BeTheDjDialog { id: djDialog; onOpenAlbum: key => root.openAlbum(key) }
@@ -864,30 +865,30 @@ Rectangle {
             visible: root.tab === "queue"
             anchors.bottom: parent.bottom
             width: parent.width
-            height: root.tab === "queue" ? radioCol.implicitHeight + Ui.spacingM * 2 : 0
-            radius: Theme.radius("l")
+            height: root.tab === "queue" ? radioCol.implicitHeight + Style.spacingM * 2 : 0
+            radius: Style.cornerRadiusL
             color: Theme.surfaceContainer
             Column {
                 id: radioCol
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: Ui.spacingM
-                spacing: Ui.spacingS
+                anchors.margins: Style.spacingM
+                spacing: Style.spacingS
                 Item {
                     width: parent.width
                     height: 40
                     DIcon { id: radioIcon; anchors.verticalCenter: parent.verticalCenter; name: "radio" }
                     LineText {
                         anchors.left: radioIcon.right
-                        anchors.leftMargin: Ui.spacingM
+                        anchors.leftMargin: Style.spacingM
                         anchors.right: busy.loading ? busy.left : radioMore.left
-                        anchors.rightMargin: Ui.spacingS
+                        anchors.rightMargin: Style.spacingS
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.radio.running ? (root.radio.seed || "Roon Radio") : "Roon Radio"
                         font.family: Theme.displayFontFamily
                         font.weight: Ui.displayWeight(text)
-                        font.pixelSize: Ui.fontSizeLarge
+                        font.pixelSize: Style.fontSizeLarge
                     }
                     BusyIndicator {
                         id: busy
@@ -934,13 +935,13 @@ Rectangle {
                     width: parent.width
                     text: root.radio.paused ? "Paused when loop is on" : "Automatically pick music based on your queue"
                     color: Theme.onSurfaceVariant
-                    font.pixelSize: Ui.fontSizeSmall
+                    font.pixelSize: Style.fontSizeSmall
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
                 }
                 Row {
                     visible: !root.radio.running
-                    spacing: Ui.spacingM
+                    spacing: Style.spacingM
                     DToggle {
                         enabled: !root.radio.paused
                         opacity: enabled ? 1 : 0.5
@@ -954,12 +955,12 @@ Rectangle {
                     visible: !!root.radio.running && !!root.radio.supportsLibraryOnly
                     width: parent.width
                     height: 48
-                    LineText { anchors.left: parent.left; anchors.right: libSw.left; anchors.rightMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; text: "Limit Roon Radio to library"; elide: Text.ElideRight }
+                    LineText { anchors.left: parent.left; anchors.right: libSw.left; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; text: "Limit Roon Radio to library"; elide: Text.ElideRight }
                     Row {
                         id: libSw
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: Ui.spacingS
+                        spacing: Style.spacingS
                         LineText { anchors.verticalCenter: parent.verticalCenter; text: root.radio.libraryOnly ? "Yes" : "No" }
                         DToggle { checked: !!root.radio.libraryOnly; onToggled: on => Roon.muse("setRadioLibraryOnly", { on: on }) }
                     }
@@ -971,50 +972,50 @@ Rectangle {
                     visible: !!root.radio.running && !!it && !root.rec.loading
                     width: parent.width
                     height: 64
-                    radius: Theme.radius("m")
+                    radius: Style.cornerRadiusM
                     color: Theme.surfaceContainerHigh
                     CoverArt {
                         id: recCover
-                        x: Ui.spacingS
+                        x: Style.spacingS
                         width: 48; height: 48
                         anchors.verticalCenter: parent.verticalCenter
                         imageKey: parent.it ? parent.it.image || "" : ""
-                        radius: Theme.radius("s")
+                        radius: Style.cornerRadiusS
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; enabled: !!parent.parent.it && !!parent.parent.it.albumKey; onClicked: root.openAlbum(parent.parent.it.albumKey) }
                     }
                     Column {
                         anchors.left: recCover.right
-                        anchors.leftMargin: Ui.spacingM
+                        anchors.leftMargin: Style.spacingM
                         anchors.right: recUp.left
-                        anchors.rightMargin: Ui.spacingS
+                        anchors.rightMargin: Style.spacingS
                         anchors.verticalCenter: parent.verticalCenter
-                        LineText { width: parent.width; text: parent.parent.it ? (parent.parent.it.workTitle || parent.parent.it.title) : ""; font.weight: Ui.fontWeightBold }
-                        LineText { width: parent.width; text: parent.parent.it ? parent.parent.it.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                        LineText { width: parent.width; text: parent.parent.it ? (parent.parent.it.workTitle || parent.parent.it.title) : ""; font.weight: Style.fontWeightBold }
+                        LineText { width: parent.width; text: parent.parent.it ? parent.parent.it.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     }
                     DIconButton {
                         id: recUp
                         anchors.right: recDown.left
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "thumb_up"; buttonSize: 32; iconSize: Ui.iconSizeMedium; tooltip: "Add to queue"
+                        icon: "thumb_up"; buttonSize: 32; iconSize: Style.iconSizeMedium; tooltip: "Add to queue"
                         onClicked: { const it = parent.it; Roon.muse("radioAddToQueue", { id: it.id }); radioAlerts.addedToQueue(it.workTitle || it.title); }
                     }
                     DIconButton {
                         id: recDown
                         anchors.right: parent.right
-                        anchors.rightMargin: Ui.spacingXS
+                        anchors.rightMargin: Style.spacingXS
                         anchors.verticalCenter: parent.verticalCenter
-                        icon: "thumb_down"; buttonSize: 32; iconSize: Ui.iconSizeMedium; tooltip: "Pick another"
+                        icon: "thumb_down"; buttonSize: 32; iconSize: Style.iconSizeMedium; tooltip: "Pick another"
                         onClicked: { const it = parent.it; Roon.muse("radioPickAnother", { id: it.id }); radioAlerts.thumbDown(it); }
                     }
                 }
                 Row {
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     DButton {
                         visible: !!root.radio.running
                         variant: "tonal"
                         text: "End"
                         iconName: "stop"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         onClicked: Roon.muse("endRadio")
                     }
                     DButton {
@@ -1022,7 +1023,7 @@ Rectangle {
                         variant: "text"
                         text: "Be the DJ"
                         iconName: "compare_arrows"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         onClicked: djDialog.open()
                     }
                 }

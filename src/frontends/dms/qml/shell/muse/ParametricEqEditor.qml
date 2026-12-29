@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's parametric EQ editor: the frequency response with a draggable dot per band, pre-gain,
 // the band list and the selected band's type / frequency / gain / Q / slope, Add band, and the
@@ -29,7 +30,7 @@ Column {
         { value: "band_stop", label: "Band stop", description: "Severely attenuate part of the frequency range, without affecting higher or lower frequencies. Steep band-stop filters are sometimes referred to as \"notch\" filters." }
     ]
     readonly property var slopeOptions: [1, 2, 3, 4, 5, 6].map(n => ({ value: n, label: (n * 6) + " dB/Octave" }))
-    spacing: Ui.spacingM
+    spacing: Style.spacingM
 
     function clone(o) { return JSON.parse(JSON.stringify(o)); }
     function has(v) { return v !== null && v !== undefined; }
@@ -137,13 +138,13 @@ Column {
     // --- toolbar ----------------------------------------------------------------------------
     Row {
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         LineText {
-            width: parent.width - presetBtn.width - Ui.spacingS
+            width: parent.width - presetBtn.width - Style.spacingS
             anchors.verticalCenter: parent.verticalCenter
             text: "Frequency response"
-            font.pixelSize: Ui.fontSizeMedium
-            font.weight: Ui.fontWeightMedium
+            font.pixelSize: Style.fontSizeMedium
+            font.weight: Style.fontWeightMedium
             color: Theme.primary
         }
         // Roon's "Save/load EQ" link and menu_parametric_equalizer: a row loads (no confirm), its ⋮ renames or
@@ -155,7 +156,7 @@ Column {
             iconName: "arrow_drop_down"
             iconTrailing: true
             text: "Save/load EQ"
-            buttonHeight: Ui.buttonHeightXS
+            buttonHeight: Style.buttonHeightXS
             anchors.verticalCenter: parent.verticalCenter
             onClicked: presetMenuPopup.open()
             PresetMenu {
@@ -176,7 +177,7 @@ Column {
         id: graph
         width: parent.width
         height: 240
-        radius: Theme.radius("l")
+        radius: Style.cornerRadiusL
         color: Theme.surfaceContainerLow
         readonly property real padL: 44
         readonly property real padR: 14
@@ -297,7 +298,7 @@ Column {
         Row {
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: Ui.spacingXS
+            anchors.margins: Style.spacingXS
             DIconButton {
                 icon: "zoom_in"
                 tooltip: "Zoom in"
@@ -321,12 +322,12 @@ Column {
     Item {
         width: parent.width
         height: 44
-        LineText { id: pgLabel; anchors.verticalCenter: parent.verticalCenter; text: "Pre-gain"; font.weight: Ui.fontWeightMedium }
+        LineText { id: pgLabel; anchors.verticalCenter: parent.verticalCenter; text: "Pre-gain"; font.weight: Style.fontWeightMedium }
         DSlider {
             anchors.left: pgLabel.right
-            anchors.leftMargin: Ui.spacingL
+            anchors.leftMargin: Style.spacingL
             anchors.right: pgField.left
-            anchors.rightMargin: Ui.spacingM
+            anchors.rightMargin: Style.spacingM
             anchors.verticalCenter: parent.verticalCenter
             from: -12
             to: 12
@@ -358,14 +359,14 @@ Column {
         iconName: "arrow_drop_down"
         iconTrailing: true
         text: root.band ? "Band " + (root.sel + 1) : "Add band"
-        buttonHeight: Ui.buttonHeightXS
+        buttonHeight: Style.buttonHeightXS
         onClicked: root.bands.length ? bandMenu.open() : root.openTypePicker(true)
         Popup {
             id: bandMenu
             y: parent.height + 2
-            padding: Ui.spacingXS
+            padding: Style.spacingXS
             width: Math.min(380, root.width)
-            background: Rectangle { color: Theme.surfaceContainerLow; radius: Theme.radius("l"); border.width: 1; border.color: Theme.withAlpha(Theme.outlineVariant, 0.5) }
+            background: Rectangle { color: Theme.surfaceContainerLow; radius: Style.cornerRadiusL; border.width: 1; border.color: Theme.withAlpha(Theme.outlineVariant, 0.5) }
             contentItem: Column {
                 spacing: 2
                 Repeater {
@@ -376,35 +377,35 @@ Column {
                         readonly property var b: root.bands[index] || ({})
                         width: bandMenu.availableWidth
                         height: 52
-                        radius: root.sel === index ? height / 2 : Theme.radius("xs")
+                        radius: root.sel === index ? height / 2 : Style.cornerRadiusXS
                         color: root.sel === index ? Theme.tertiaryContainer : "transparent"
                         StateLayer { stateColor: Theme.onSurface; hovered: bmMouse.containsMouse; pressed: bmMouse.pressed }
                         MouseArea { id: bmMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { bandMenu.close(); root.sel = bm.index; } }
-                        Rectangle { id: bmDot; x: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5; color: root.bandColors[bm.index % root.bandColors.length]; opacity: bm.b.enabled ? 1 : 0.35 }
+                        Rectangle { id: bmDot; x: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5; color: root.bandColors[bm.index % root.bandColors.length]; opacity: bm.b.enabled ? 1 : 0.35 }
                         Column {
                             anchors.left: bmDot.right
-                            anchors.leftMargin: Ui.spacingM
+                            anchors.leftMargin: Style.spacingM
                             anchors.right: parent.right
-                            anchors.rightMargin: Ui.spacingM
+                            anchors.rightMargin: Style.spacingM
                             anchors.verticalCenter: parent.verticalCenter
-                            LineText { width: parent.width; text: "Band " + (bm.index + 1); font.weight: Ui.fontWeightMedium; color: root.sel === bm.index ? Theme.onTertiaryContainer : Theme.onSurface }
-                            LineText { width: parent.width; text: root.bandSummary(bm.b); font.pixelSize: Ui.fontSizeSmall; color: root.sel === bm.index ? Theme.onTertiaryContainer : Theme.onSurfaceVariant }
+                            LineText { width: parent.width; text: "Band " + (bm.index + 1); font.weight: Style.fontWeightMedium; color: root.sel === bm.index ? Theme.onTertiaryContainer : Theme.onSurface }
+                            LineText { width: parent.width; text: root.bandSummary(bm.b); font.pixelSize: Style.fontSizeSmall; color: root.sel === bm.index ? Theme.onTertiaryContainer : Theme.onSurfaceVariant }
                         }
                     }
                 }
-                Rectangle { width: bandMenu.availableWidth; height: 9; color: "transparent"; Rectangle { anchors.centerIn: parent; width: parent.width - Ui.spacingS * 2; height: 1; color: Theme.outlineVariant } }
+                Rectangle { width: bandMenu.availableWidth; height: 9; color: "transparent"; Rectangle { anchors.centerIn: parent; width: parent.width - Style.spacingS * 2; height: 1; color: Theme.outlineVariant } }
                 Rectangle {
                     width: bandMenu.availableWidth
                     height: 44
-                    radius: Theme.radius("xs")
+                    radius: Style.cornerRadiusXS
                     color: "transparent"
                     StateLayer { stateColor: Theme.onSurface; hovered: addMouse.containsMouse; pressed: addMouse.pressed }
                     Row {
-                        x: Ui.spacingM
+                        x: Style.spacingM
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: Ui.spacingM
-                        DIcon { name: "add"; size: Ui.iconSizeMedium; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-                        LineText { text: "Add band"; color: Theme.primary; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+                        spacing: Style.spacingM
+                        DIcon { name: "add"; size: Style.iconSizeMedium; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+                        LineText { text: "Add band"; color: Theme.primary; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
                     }
                     MouseArea { id: addMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { bandMenu.close(); root.openTypePicker(true); } }
                 }
@@ -414,7 +415,7 @@ Column {
     LineText {
         visible: root.bands.length === 0
         width: parent.width
-        leftPadding: Ui.spacingS
+        leftPadding: Style.spacingS
         text: "Tap above to add a band."
         color: Theme.onSurfaceVariant
     }
@@ -436,7 +437,7 @@ Column {
             first: isFirst
             last: isLast
             restColor: Theme.surfaceContainerLow
-            LineText { id: lab; anchors.verticalCenter: parent.verticalCenter; width: Ui.compact ? 80 : 96; font.pixelSize: Ui.fontSizeMedium }
+            LineText { id: lab; anchors.verticalCenter: parent.verticalCenter; width: Ui.compact ? 80 : 96; font.pixelSize: Style.fontSizeMedium }
             Item { id: slot; anchors.left: lab.right; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; height: 48 }
         }
         BandRow {
@@ -445,7 +446,7 @@ Column {
             controlItem: [
                 ChoiceField {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(260, parent.width - 52 - Ui.spacingM)   // up to the switch (52), so a phone shows the type whole
+                    width: Math.min(260, parent.width - 52 - Style.spacingM)   // up to the switch (52), so a phone shows the type whole
                     options: root.typeOptions
                     value: root.band ? root.band.type : ""
                     // The field opens Roon's type picker (pictures and descriptions) instead of a bare list.
@@ -466,7 +467,7 @@ Column {
                     id: fSlider
                     anchors.left: parent.left
                     anchors.right: fNum.left
-                    anchors.rightMargin: Ui.spacingM
+                    anchors.rightMargin: Style.spacingM
                     anchors.verticalCenter: parent.verticalCenter
                     from: Math.log(20)
                     to: Math.log(22000)
@@ -539,7 +540,7 @@ Column {
                     variant: "outlined"
                     iconName: "delete"
                     text: "Remove band"
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     onClicked: removeBand.open()
                 }
             ]
@@ -584,7 +585,7 @@ Column {
                 required property var modelData
                 required property int index
                 width: typePicker.availableWidth
-                height: Math.max(72, trText.implicitHeight + Ui.spacingM * 2)
+                height: Math.max(72, trText.implicitHeight + Style.spacingM * 2)
                 first: index === 0
                 last: index === root.typeOptions.length - 1
                 selected: !typePicker.adding && !!root.band && root.band.type === modelData.value
@@ -614,11 +615,11 @@ Column {
                 Column {
                     id: trText
                     anchors.left: pic.right
-                    anchors.leftMargin: Ui.spacingL
+                    anchors.leftMargin: Style.spacingL
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: tr.modelData.label; font.pixelSize: Ui.fontSizeLarge; color: tr.selected ? Theme.onSecondaryContainer : Theme.onSurface }
-                    LineText { width: parent.width; text: tr.modelData.description; color: tr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; text: tr.modelData.label; font.pixelSize: Style.fontSizeLarge; color: tr.selected ? Theme.onSecondaryContainer : Theme.onSurface }
+                    LineText { width: parent.width; text: tr.modelData.description; color: tr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
             }
         }

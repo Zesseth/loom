@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // M3 switch as DMS draws it: 52 x 32 track, handle 16 off / 24 on / 28 pressed,
 // moving on the fast-spatial curve; 40 px state layer around the handle, 48 px target.
@@ -36,7 +37,7 @@ Item {
         color: root.checked ? Theme.primary : Theme.surfaceContainerHighest
         border.width: root.checked ? 0 : 2
         border.color: Theme.outline
-        Behavior on color { ColorAnimation { duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultEffects } }
+        Behavior on color { ColorAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
 
         Item {
             id: handleSlot
@@ -44,7 +45,7 @@ Item {
             height: 28
             anchors.verticalCenter: parent.verticalCenter
             x: root.checked ? parent.width - width - 2 : 2
-            Behavior on x { NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial } }
+            Behavior on x { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
 
             Rectangle {
                 // state layer
@@ -53,8 +54,8 @@ Item {
                 height: 40
                 radius: 20
                 color: root.checked ? Theme.primary : Theme.onSurface
-                opacity: mouse.pressed ? Ui.pressOpacity : mouse.containsMouse ? Ui.hoverOpacity : 0
-                Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects } }
+                opacity: mouse.pressed ? Style.stateLayerPressed : mouse.containsMouse ? Style.stateLayerHover : 0
+                Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
             }
             Rectangle {
                 anchors.centerIn: parent
@@ -62,7 +63,7 @@ Item {
                 height: width
                 radius: width / 2
                 color: root.checked ? Theme.onPrimary : Theme.outline
-                Behavior on width { NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial } }
+                Behavior on width { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
                 DIcon {
                     anchors.centerIn: parent
                     visible: root.checked

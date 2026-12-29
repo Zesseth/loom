@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Full-pane screens for a Core that can't show its library yet (Roon's login.broo windows):
 // - libraryStatus (win_apploading, win_database_is_corrupt, win_database_storage_unavailable): database
@@ -39,15 +40,15 @@ Rectangle {
 
     Flickable {
         anchors.fill: parent
-        contentHeight: Math.max(height, col.height + Ui.spacingXXL * 2)
+        contentHeight: Math.max(height, col.height + (Style.spacingXL + Style.spacingS) * 2)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         Column {
             id: col
-            width: Math.min(parent.width - Ui.spacingXL * 2, 640)
+            width: Math.min(parent.width - Style.spacingXL * 2, 640)
             x: (parent.width - width) / 2
-            y: Math.max(Ui.spacingXXL, (parent.height - height) / 2)
-            spacing: Ui.spacingL
+            y: Math.max((Style.spacingXL + Style.spacingS), (parent.height - height) / 2)
+            spacing: Style.spacingL
 
             // --- Library loading and database states --------------------------------------------
             BusyIndicator {
@@ -69,7 +70,7 @@ Rectangle {
                 text: root.ls.title || ""
                 font.family: Ui.displayFamily(text)
                 font.weight: Ui.displayWeight(text)
-                font.pixelSize: Ui.compact ? Ui.fontSizeXXLarge : Ui.fontSizeDisplay
+                font.pixelSize: Ui.compact ? Style.fontSizeXXLarge : Style.fontSizeDisplay
                 renderType: Text.QtRendering
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
@@ -84,7 +85,7 @@ Rectangle {
                     textFormat: Text.RichText
                     text: root.linked(modelData)
                     font.family: Theme.fontFamily
-                    font.pixelSize: index === 0 && !root.ls.title ? Ui.fontSizeXLarge : Ui.fontSizeLarge
+                    font.pixelSize: index === 0 && !root.ls.title ? Style.fontSizeXLarge : Style.fontSizeLarge
                     color: index === 0 && !root.ls.title ? Theme.onSurface : Theme.onSurfaceVariant
                     wrapMode: Text.WordWrap
                     onLinkActivated: link => root.follow(link)
@@ -108,7 +109,7 @@ Rectangle {
                 text: ({ softwareUpdateNeeded: "Software update needed", incompatibleVersions: "Incompatible versions",
                          legacy: "One of your devices is running Roon Legacy", upgrade: "Time for an upgrade" })[root.vm.screen] || "Waiting for your Roon Server"
                 font.family: Ui.displayFamily(text)
-                font.pixelSize: Ui.compact ? Ui.fontSizeXXLarge : Ui.fontSizeDisplay
+                font.pixelSize: Ui.compact ? Style.fontSizeXXLarge : Style.fontSizeDisplay
                 renderType: Text.QtRendering
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
@@ -118,7 +119,7 @@ Rectangle {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 color: Theme.onSurfaceVariant
-                font.pixelSize: Ui.fontSizeLarge
+                font.pixelSize: Style.fontSizeLarge
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
                 text: ({ softwareUpdateNeeded: "Loom is trying to connect, but it looks like one or more devices on your network need a software update.",
@@ -129,7 +130,7 @@ Rectangle {
             Flow {
                 visible: root.mismatch
                 width: parent.width
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 Repeater {
                     model: root.mismatch ? [
                         { icon: "dns", name: root.vm.coreName || "Roon Server", version: ((root.vm.serverUpdates || {}).currentVersion || {}).displayValue || "",
@@ -139,34 +140,34 @@ Rectangle {
                     delegate: Rectangle {
                         id: dev
                         required property var modelData
-                        width: Ui.compact ? col.width : (col.width - Ui.spacingM) / 2
-                        height: devCol.height + Ui.spacingL * 2
-                        radius: Theme.radius("l")
+                        width: Ui.compact ? col.width : (col.width - Style.spacingM) / 2
+                        height: devCol.height + Style.spacingL * 2
+                        radius: Style.cornerRadiusL
                         color: Theme.surfaceContainerLow
                         Column {
                             id: devCol
-                            x: Ui.spacingL; y: Ui.spacingL
-                            width: parent.width - Ui.spacingL * 2
-                            spacing: Ui.spacingXS
+                            x: Style.spacingL; y: Style.spacingL
+                            width: parent.width - Style.spacingL * 2
+                            spacing: Style.spacingXS
                             DIcon { name: dev.modelData.icon; color: Theme.primary }
-                            LineText { width: parent.width; text: dev.modelData.name; font.weight: Ui.fontWeightMedium }
+                            LineText { width: parent.width; text: dev.modelData.name; font.weight: Style.fontWeightMedium }
                             LineText { width: parent.width; visible: text !== ""; text: dev.modelData.version; color: Theme.onSurfaceVariant }
                             LineText { width: parent.width; visible: text !== ""; text: dev.modelData.branch; color: Theme.onSurfaceVariant }
                             LineText { width: parent.width; visible: text !== ""; text: dev.modelData.status; color: Theme.primary; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                             Row {
                                 visible: dev.modelData.server
-                                spacing: Ui.spacingS
-                                topPadding: Ui.spacingS
+                                spacing: Style.spacingS
+                                topPadding: Style.spacingS
                                 DButton {
                                     visible: !!root.vm.updateNowVisible
-                                    variant: "filled"; buttonHeight: Ui.buttonHeightXS
+                                    variant: "filled"; buttonHeight: Style.buttonHeightXS
                                     text: ((root.vm.serverUpdates || {}).status === "pending") ? "Relaunch" : "Update now"
                                     enabled: !(root.vm.serverUpdates || {}).updateWorking
                                     onClicked: Roon.muse("coreVersionUpdate", {})
                                 }
                                 DButton {
                                     visible: !!root.vm.retryNowVisible
-                                    variant: "tonal"; buttonHeight: Ui.buttonHeightXS
+                                    variant: "tonal"; buttonHeight: Style.buttonHeightXS
                                     text: "Retry now"
                                     onClicked: Roon.muse("coreVersionCheck", {})
                                 }
@@ -181,7 +182,7 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
                 textFormat: Text.RichText
                 font.family: Theme.fontFamily
-                font.pixelSize: Ui.fontSizeMedium
+                font.pixelSize: Style.fontSizeMedium
                 color: Theme.onSurfaceVariant
                 wrapMode: Text.WordWrap
                 text: "In order to connect, first click \"Update now\" above."

@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's box-set disc dialogs: dialog_edit_discs ("Discs": the list with "#", "Disc title", "Tracks", "Year" / "Length",
 // "Linked album"), dialog_edit_disc ("Disc N": identified or not, "Or edit manually", title, year, artwork, Revert edits) and
@@ -21,15 +22,15 @@ DDialog {
     function len(s) { s = Math.round(s || 0); const m = Math.floor(s / 60); return m + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
     function year(d) { const e = root.edits[d.mediaNumber]; const v = e && e.releaseDate !== undefined ? e.releaseDate : d.releaseDate; return v ? String(v).slice(0, 4) : "—"; }
     function title(d) { const e = root.edits[d.mediaNumber]; return e && e.title !== undefined ? e.title : (d.displayTitle || "Disc " + d.mediaNumber); }
-    LineText { width: parent.width; text: ((root.info.header || {}).title || "") + " · " + ((root.info.header || {}).performedBy || ""); font.weight: Ui.fontWeightMedium }
-    LineText { width: parent.width; text: root.info.discStatus || ""; color: Theme.onSurfaceVariant; bottomPadding: Ui.spacingS }
-    LineText { visible: root.noDetails; width: parent.width; text: "Loom has no per-disc details for this set yet. Open a disc to add a title, year or artwork, or to identify it."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Ui.spacingS }
+    LineText { width: parent.width; text: ((root.info.header || {}).title || "") + " · " + ((root.info.header || {}).performedBy || ""); font.weight: Style.fontWeightMedium }
+    LineText { width: parent.width; text: root.info.discStatus || ""; color: Theme.onSurfaceVariant; bottomPadding: Style.spacingS }
+    LineText { visible: root.noDetails; width: parent.width; text: "Loom has no per-disc details for this set yet. Open a disc to add a title, year or artwork, or to identify it."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Style.spacingS }
     DTextField { width: parent.width; placeholder: "Filter"; onEdited: root.filter = text.trim() }
     Row {
         width: parent.width
-        topPadding: Ui.spacingS
+        topPadding: Style.spacingS
         readonly property var cols: [["#", 0.07], ["Disc title", 0.37], ["Tracks", 0.1], [root.discs.some(d => d.identified) ? "Year" : "Length", 0.1], ["Linked album", 0.3]]
-        Repeater { model: parent.cols; delegate: LineText { required property var modelData; width: (root.availableWidth - 40) * modelData[1]; text: modelData[0]; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant } }
+        Repeater { model: parent.cols; delegate: LineText { required property var modelData; width: (root.availableWidth - 40) * modelData[1]; text: modelData[0]; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant } }
     }
     LineText { visible: root.shown.length === 0 && root.filter !== ""; text: "No discs match \"" + root.filter + "\""; color: Theme.onSurfaceVariant }
     Repeater {
@@ -47,7 +48,7 @@ DDialog {
             Row {
                 anchors.verticalCenter: parent.verticalCenter
                 LineText { width: dr.w * 0.07; text: dr.modelData.mediaNumber; anchors.verticalCenter: parent.verticalCenter }
-                Row { width: dr.w * 0.37; spacing: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter
+                Row { width: dr.w * 0.37; spacing: Style.spacingS; anchors.verticalCenter: parent.verticalCenter
                     CoverArt { width: 36; height: 36; imageKey: dr.modelData.image ? dr.modelData.image.key || "" : ""; requestSize: 72 }
                     LineText { width: parent.width - 44; text: root.title(dr.modelData); anchors.verticalCenter: parent.verticalCenter } }
                 LineText { width: dr.w * 0.1; text: dr.modelData.trackCount; anchors.verticalCenter: parent.verticalCenter }
@@ -58,7 +59,7 @@ DDialog {
             DIconButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; icon: "edit"; tooltip: "Edit"; buttonSize: 32; onClicked: disc.begin(dr.modelData) }
         }
     }
-    LineText { topPadding: Ui.spacingS; text: root.lastAction !== "" ? root.lastAction : root.shown.length + " of " + root.discs.length + " discs"; color: Theme.onSurfaceVariant }
+    LineText { topPadding: Style.spacingS; text: root.lastAction !== "" ? root.lastAction : root.shown.length + " of " + root.discs.length + " discs"; color: Theme.onSurfaceVariant }
     buttons: [ DButton { variant: "filled"; text: "Done"; onClicked: root.close() } ]
 
     // --- dialog_edit_disc ------------------------------------------------------------------------
@@ -70,16 +71,16 @@ DDialog {
         dialogWidth: 520
         function begin(x) { d = x; e = Object.assign({ mediaNumber: x.mediaNumber }, root.edits[x.mediaNumber] || {}); open(); }
         function put(k, v) { const n = Object.assign({}, e); if (v === undefined) delete n[k]; else n[k] = v; e = n; }
-        LineText { visible: !!disc.d.identified; width: parent.width; text: "Identified as " + (disc.d.memberAlbumTitle || "An album in your library"); font.weight: Ui.fontWeightMedium }
+        LineText { visible: !!disc.d.identified; width: parent.width; text: "Identified as " + (disc.d.memberAlbumTitle || "An album in your library"); font.weight: Style.fontWeightMedium }
         Column {
             visible: !disc.d.identified
             width: parent.width
-            spacing: Ui.spacingXS
-            LineText { text: "Not identified"; font.weight: Ui.fontWeightMedium }
+            spacing: Style.spacingXS
+            LineText { text: "Not identified"; font.weight: Style.fontWeightMedium }
             LineText { width: parent.width; text: "Match this disc to an album to fill in title, year and artwork."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            DButton { variant: "tonal"; iconName: "manage_search"; text: "Identify disc"; buttonHeight: Ui.buttonHeightXS; onClicked: ident.begin(disc.d) }
+            DButton { variant: "tonal"; iconName: "manage_search"; text: "Identify disc"; buttonHeight: Style.buttonHeightXS; onClicked: ident.begin(disc.d) }
         }
-        LineText { text: "Or edit manually"; color: Theme.onSurfaceVariant; topPadding: Ui.spacingS }
+        LineText { text: "Or edit manually"; color: Theme.onSurfaceVariant; topPadding: Style.spacingS }
         DTextField { width: parent.width; label: "Disc title"; text: disc.e.title !== undefined ? disc.e.title : (disc.d.title || ""); onEdited: disc.put("title", text) }
         DTextField { width: 120; label: "Release date"; placeholder: "YYYY"; inputMethodHints: Qt.ImhDigitsOnly; text: disc.e.releaseDate !== undefined ? disc.e.releaseDate : String(disc.d.releaseDate || "").slice(0, 4); onEdited: disc.put("releaseDate", text.trim()) }
         LayeredField {
@@ -92,7 +93,7 @@ DDialog {
         }
         buttons: [
             DButton { id: dRev; variant: "text"; text: "Revert edits..."; onClicked: discRevert.begin([{ key: "title", label: "Title" }, { key: "year", label: "Year" }, { key: "artwork", label: "Artwork" }]) },
-            Item { width: Math.max(0, disc.availableWidth - dRev.width - dCancel.width - dSave.width - Ui.spacingS * 3); height: 1 },
+            Item { width: Math.max(0, disc.availableWidth - dRev.width - dCancel.width - dSave.width - Style.spacingS * 3); height: 1 },
             DButton { id: dCancel; variant: "text"; text: "Cancel"; onClicked: disc.close() },
             DButton { id: dSave; variant: "filled"; text: "Save"; onClicked: { root.edited(disc.d.mediaNumber, disc.e); root.lastAction = ""; disc.close(); } }
         ]
@@ -120,7 +121,7 @@ DDialog {
         readonly property var rows: mine ? (idf.showingResults ? idf.results || [] : idf.suggestions || []) : []
         heading: mine && idf.title ? idf.title : "Identify disc " + (d.mediaNumber || "") + " of " + root.discs.length
         dialogWidth: 640
-        bodySpacing: Ui.spacingS
+        bodySpacing: Style.spacingS
         function begin(x) { d = x; Roon.muse("discIdentifyStart", { mediaNumber: x.mediaNumber }); open(); }
         function pick(r) {
             if (r.isSet) { root.edited(d.mediaNumber, { mediaNumber: d.mediaNumber, link: "deny" }); root.lastAction = "Disc " + d.mediaNumber + " left as it is"; }
@@ -131,20 +132,20 @@ DDialog {
         LineText { width: parent.width; text: ident.idf.text || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         Row {
             width: parent.width
-            spacing: Ui.spacingS
-            DTextField { id: dArtist; width: (parent.width - dGo.width - Ui.spacingS * 2) / 2; label: "Artist"; text: ident.idf.artistHint || ""; onAccepted: dGo.clicked() }
-            DTextField { id: dAlbum; width: (parent.width - dGo.width - Ui.spacingS * 2) / 2; label: "Album"; text: ident.idf.albumHint || ""; onAccepted: dGo.clicked() }
+            spacing: Style.spacingS
+            DTextField { id: dArtist; width: (parent.width - dGo.width - Style.spacingS * 2) / 2; label: "Artist"; text: ident.idf.artistHint || ""; onAccepted: dGo.clicked() }
+            DTextField { id: dAlbum; width: (parent.width - dGo.width - Style.spacingS * 2) / 2; label: "Album"; text: ident.idf.albumHint || ""; onAccepted: dGo.clicked() }
             DIconButton { id: dGo; anchors.verticalCenter: parent.verticalCenter; icon: "search"; tooltip: "Search"; onClicked: Roon.muse("discIdentifySearch", { album: dAlbum.text, artist: dArtist.text }) }
         }
         Row {
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             LineText { text: "Use file tag info"; anchors.verticalCenter: parent.verticalCenter }
             DToggle { checked: !!ident.idf.useFileTags; onToggled: on => Roon.muse("discIdentifyUseFileTags", { on: on }) }
             LineText { text: ident.idf.useFileTags ? "Yes" : "No"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
         }
         Row {
-            spacing: Ui.spacingS
-            LineText { text: ident.idf.showingResults ? "Search results" : ident.idf.noSuggestions ? "No albums match this disc's track layout" : "Suggested from this disc's track layout"; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+            spacing: Style.spacingS
+            LineText { text: ident.idf.showingResults ? "Search results" : ident.idf.noSuggestions ? "No albums match this disc's track layout" : "Suggested from this disc's track layout"; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
             LinkText { visible: !!ident.idf.showingResults; text: "Back to suggestions"; color: Theme.primary; onActivated: Roon.muse("discIdentifyBack") }
         }
         LineText { visible: !!ident.idf.error; text: ident.idf.error === "search" ? "The search failed." : "Couldn't look up suggestions"; color: Theme.error }
@@ -156,7 +157,7 @@ DDialog {
                 required property var modelData
                 required property int index
                 width: ident.availableWidth
-                height: srCol.implicitHeight + Ui.spacingM * 2
+                height: srCol.implicitHeight + Style.spacingM * 2
                 first: index === 0
                 last: index === ident.rows.length - 1
                 interactive: !sr.modelData.linkedElsewhere
@@ -165,10 +166,10 @@ DDialog {
                 CoverArt { id: sc; visible: !sr.modelData.isSet; width: 40; height: 40; imageKey: sr.modelData.image || ""; requestSize: 80; anchors.verticalCenter: parent.verticalCenter }
                 Column {
                     id: srCol
-                    anchors.left: sr.modelData.isSet ? parent.left : sc.right; anchors.leftMargin: sr.modelData.isSet ? 0 : Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: sr.modelData.isSet ? parent.left : sc.right; anchors.leftMargin: sr.modelData.isSet ? 0 : Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: sr.modelData.isSet ? "This is the set you are editing. Choosing it leaves the disc as \"Disc " + ident.d.mediaNumber + "\"." : (sr.modelData.title || ""); wrapMode: Text.WordWrap; elide: Text.ElideNone }
-                    LineText { visible: !sr.modelData.isSet; width: parent.width; text: [sr.modelData.performedBy, sr.modelData.year].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                    LineText { visible: !!sr.modelData.linkedElsewhere; text: "Already linked to another disc in this set."; color: Theme.error; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { visible: !sr.modelData.isSet; width: parent.width; text: [sr.modelData.performedBy, sr.modelData.year].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                    LineText { visible: !!sr.modelData.linkedElsewhere; text: "Already linked to another disc in this set."; color: Theme.error; font.pixelSize: Style.fontSizeSmall }
                 }
             }
         }

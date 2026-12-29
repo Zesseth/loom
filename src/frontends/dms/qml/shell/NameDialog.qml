@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // A small M3 basic dialog for the ⋯ menus: name something (Rename…, Copy…) or confirm a delete.
 Popup {
@@ -79,15 +80,15 @@ Popup {
     modal: true
     anchors.centerIn: Overlay.overlay
     width: Math.min(440, parent ? parent.width - 48 : 440)
-    padding: Ui.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+    padding: Style.spacingXL
+    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
     Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
 
     contentItem: Column {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        spacing: Ui.spacingL
-        LineText { text: root.heading; font.pixelSize: Ui.fontSizeXXLarge }
+        spacing: Style.spacingL
+        LineText { text: root.heading; font.pixelSize: Style.fontSizeXXLarge }
         LineText {
             visible: !root.asksName
             width: parent.width
@@ -100,18 +101,18 @@ Popup {
             visible: root.asksName
             width: parent.width
             height: 48
-            radius: Theme.radius("xs")
+            radius: Style.cornerRadiusXS
             color: Theme.surfaceContainerHighest
             border.width: field.activeFocus ? 2 : 0
             border.color: Theme.primary
             TextInput {
                 id: field
                 anchors.fill: parent
-                anchors.leftMargin: Ui.spacingL
-                anchors.rightMargin: Ui.spacingL
+                anchors.leftMargin: Style.spacingL
+                anchors.rightMargin: Style.spacingL
                 verticalAlignment: TextInput.AlignVCenter
                 font.family: Theme.fontFamily
-                font.pixelSize: Ui.fontSizeLarge
+                font.pixelSize: Style.fontSizeLarge
                 color: Theme.onSurface
                 clip: true
                 selectByMouse: true
@@ -122,7 +123,7 @@ Popup {
         }
         Row {
             anchors.right: parent.right
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
             DButton {
                 variant: "filled"

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's "Zone grouping" (dialog_group_zones): the selected zone's own endpoints under "Currently in
 // zone" (its first endpoint stays and is not listed), the link candidates of that first endpoint
@@ -66,7 +67,7 @@ DDialog {
         color: on ? Theme.primary : Theme.onSurfaceVariant
     }
 
-    LineText { visible: root.current.length > 0; text: "Currently in zone"; color: Theme.primary; font.weight: Ui.fontWeightMedium }
+    LineText { visible: root.current.length > 0; text: "Currently in zone"; color: Theme.primary; font.weight: Style.fontWeightMedium }
     Repeater {
         model: root.current
         delegate: Rectangle {
@@ -74,23 +75,23 @@ DDialog {
             required property var modelData
             readonly property bool on: root.picked.indexOf(modelData.id) >= 0
             width: parent.width
-            height: Math.max(52, curLines.implicitHeight + Ui.spacingM * 2)
-            radius: Theme.radius("m")
+            height: Math.max(52, curLines.implicitHeight + Style.spacingM * 2)
+            radius: Style.cornerRadiusM
             color: on ? Theme.secondaryContainer : Theme.surfaceContainerHighest
             StateLayer { hovered: cm.containsMouse; pressed: cm.pressed }
             MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.toggle([cur.modelData.id]) }
             Row {
                 anchors.fill: parent
-                anchors.leftMargin: Ui.spacingM
-                anchors.rightMargin: Ui.spacingM
-                spacing: Ui.spacingM
+                anchors.leftMargin: Style.spacingM
+                anchors.rightMargin: Style.spacingM
+                spacing: Style.spacingM
                 Tick { on: cur.on; anchors.verticalCenter: parent.verticalCenter }
                 EndpointLines { id: curLines; width: parent.width - 40; output: cur.modelData; renamable: true; anchors.verticalCenter: parent.verticalCenter }
             }
         }
     }
 
-    LineText { visible: root.candidateZones.length > 0; text: "Add to zone"; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+    LineText { visible: root.candidateZones.length > 0; text: "Add to zone"; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
     Repeater {
         model: root.candidateZones
         delegate: Rectangle {
@@ -100,23 +101,23 @@ DDialog {
             readonly property bool on: ids.length > 0 && ids.every(i => root.picked.indexOf(i) >= 0)
             readonly property var np: modelData.nowPlaying || ({})
             width: parent.width
-            height: candCol.implicitHeight + Ui.spacingM * 2
-            radius: Theme.radius("m")
+            height: candCol.implicitHeight + Style.spacingM * 2
+            radius: Style.cornerRadiusM
             color: on ? Theme.secondaryContainer : Theme.surfaceContainerHighest
             StateLayer { hovered: am.containsMouse; pressed: am.pressed }
             MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.toggle(cand.ids) }
             Row {
                 anchors.fill: parent
-                anchors.margins: Ui.spacingM
-                spacing: Ui.spacingM
+                anchors.margins: Style.spacingM
+                spacing: Style.spacingM
                 Tick { on: cand.on; anchors.verticalCenter: parent.verticalCenter }
                 Column {
                     id: candCol
-                    width: parent.width - 40 - candPlay.width - Ui.spacingM * 2
+                    width: parent.width - 40 - candPlay.width - Style.spacingM * 2
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
-                    LineText { width: parent.width; text: cand.np.title || "Nothing playing"; font.weight: Ui.fontWeightMedium }
-                    LineText { width: parent.width; visible: text !== ""; text: cand.np.title ? cand.np.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; text: cand.np.title || "Nothing playing"; font.weight: Style.fontWeightMedium }
+                    LineText { width: parent.width; visible: text !== ""; text: cand.np.title ? cand.np.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     Repeater {
                         model: cand.modelData.outputs || []
                         delegate: EndpointLines { required property var modelData; width: candCol.width; output: modelData }
@@ -136,8 +137,8 @@ DDialog {
 
     Row {
         visible: root.incompatible.length > 0
-        spacing: Ui.spacingS
-        topPadding: Ui.spacingS
+        spacing: Style.spacingS
+        topPadding: Style.spacingS
         LineText {
             text: root.incompatible.length === 1 ? "1 zone can't be grouped here." : root.incompatible.length + " zones can't be grouped here."
             color: Theme.onSurfaceVariant
@@ -169,8 +170,8 @@ DDialog {
             delegate: Row {
                 required property var modelData
                 width: parent.width
-                spacing: Ui.spacingS
-                LineText { width: parent.width - 40 - Ui.spacingS; text: modelData.name || "Unnamed"; anchors.verticalCenter: parent.verticalCenter }
+                spacing: Style.spacingS
+                LineText { width: parent.width - 40 - Style.spacingS; text: modelData.name || "Unnamed"; anchors.verticalCenter: parent.verticalCenter }
                 DIconButton { icon: "info"; tooltip: "Zone info"; anchors.verticalCenter: parent.verticalCenter; onClicked: zoneInfo.begin(modelData.id) }
             }
         }

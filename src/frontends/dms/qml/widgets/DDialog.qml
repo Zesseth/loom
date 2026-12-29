@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // M3 basic dialog, the shape DMS's other dialogs use: surfaceContainerHigh, corner XL, a
 // heading, scrim. Put the body in as children and the buttons in `buttons`. A body taller than
@@ -9,7 +10,7 @@ Popup {
     id: root
     property string heading
     property real dialogWidth: 440
-    property real bodySpacing: Ui.spacingM
+    property real bodySpacing: Style.spacingM
     default property alias body: bodyCol.data
     property alias buttons: buttonRow.data
     property bool showButtons: true
@@ -24,22 +25,22 @@ Popup {
     focus: true
     parent: Overlay.overlay
     anchors.centerIn: Overlay.overlay
-    width: Math.min(dialogWidth, parent ? parent.width - Ui.spacingXL * 2 : dialogWidth)
-    padding: Ui.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+    width: Math.min(dialogWidth, parent ? parent.width - Style.spacingXL * 2 : dialogWidth)
+    padding: Style.spacingXL
+    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
     Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
     enter: Transition {
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultEffects }
-            NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
+            NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
         }
     }
     exit: Transition {
-        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Ui.fastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastEffects }
+        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
     }
 
     contentItem: Column {
-        spacing: Ui.spacingL
+        spacing: Style.spacingL
     // A popup swallows Tab, so it walks its own focus chain (the chain stops at the popup's edge).
     Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
     Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
@@ -48,7 +49,7 @@ Popup {
             visible: root.heading !== ""
             width: parent.width
             text: root.heading
-            font.pixelSize: Ui.fontSizeXXLarge
+            font.pixelSize: Style.fontSizeXXLarge
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
         }
@@ -64,7 +65,7 @@ Popup {
             SmoothWheel {}
             Column {
                 id: bodyCol
-                width: flick.width - (flick.interactive ? Ui.spacingM : 0)
+                width: flick.width - (flick.interactive ? Style.spacingM : 0)
                 spacing: root.bodySpacing
             }
         }
@@ -72,7 +73,7 @@ Popup {
             id: buttonRow
             visible: root.showButtons
             anchors.right: parent.right
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
         }
     }
 }

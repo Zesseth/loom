@@ -1,6 +1,7 @@
 import QtQuick
 import Loom
 import "ArcFmt.js" as Fmt
+import qs.DCommon.Common
 
 // One MUSE block of ARC's (block: eq, hpeq, crossfeed, leveling, balance, src, dsd, headroom): what it does, its switch and its
 // controls. Every change applies to what plays at once.
@@ -29,8 +30,8 @@ ArcPage {
         checked: !!page.s.is_enabled
         onToggled: on => page.set({ is_enabled: on })
     }
-    SettingsNote { visible: text !== ""; topPadding: Ui.spacingS; bottomPadding: Ui.spacingL; text: Fmt.BLOCK_HELP[page.block] || "" }
-    Item { visible: page.block === "eq"; width: 1; height: Ui.spacingM }
+    SettingsNote { visible: text !== ""; topPadding: Style.spacingS; bottomPadding: Style.spacingL; text: Fmt.BLOCK_HELP[page.block] || "" }
+    Item { visible: page.block === "eq"; width: 1; height: Style.spacingM }
     Loader {
         width: parent.width
         sourceComponent: ({ eq: eqComp, hpeq: hpeqComp, crossfeed: crossfeedComp, leveling: levelingComp, balance: balanceComp, src: srcComp, dsd: dsdComp, headroom: headroomComp })[page.block]
@@ -52,7 +53,7 @@ ArcPage {
 
             ArcEqGraph {
                 width: parent.width
-                radius: Theme.radius("l")
+                radius: Style.cornerRadiusL
                 bands: Fmt.graphBands(eq.preview || eq.bands)
                 preGain: Number(page.s.gain_db) || 0
                 selected: eq.sel
@@ -69,7 +70,7 @@ ArcPage {
             }
             Item {
                 width: parent.width
-                height: bandButtons.height + Ui.spacingM * 2
+                height: bandButtons.height + Style.spacingM * 2
                 ConnectedButtonGroup {
                     id: bandButtons
                     anchors.centerIn: parent
@@ -127,7 +128,7 @@ ArcPage {
                 last: true
                 title: "Reset"
                 detail: "Every band back to 0 dB."
-                trailing: DButton { variant: "tonal"; buttonHeight: Ui.buttonHeightXS; iconName: "undo"; text: "Reset"; onClicked: page.set({ gain_db: 0, bands: Fmt.flatBands() }) }
+                trailing: DButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "undo"; text: "Reset"; onClicked: page.set({ gain_db: 0, bands: Fmt.flatBands() }) }
             }
             SettingsSection { text: "Saved EQs" }
             Repeater {
@@ -187,14 +188,14 @@ ArcPage {
             ArcEqGraph {
                 visible: !!hp.line
                 width: parent.width
-                radius: Theme.radius("l")
+                radius: Style.cornerRadiusL
                 editable: false          // OPRA's curve isn't edited here
                 bands: Fmt.graphBands(hp.params.bands)
                 preGain: Number(hp.params.gain_db) || 0
                 range: 12
                 opacity: page.s.is_enabled ? 1 : 0.6
             }
-            Item { visible: !!hp.line; width: 1; height: Ui.spacingM }
+            Item { visible: !!hp.line; width: 1; height: Style.spacingM }
             SettingRow {
                 first: true
                 last: true
@@ -205,7 +206,7 @@ ArcPage {
                       : hp.line ? "Preset by " + ((hp.line.data || {}).author || "") + "." : "Search by manufacturer or model."
                 onClicked: picker.open()
                 trailing: [
-                    DButton { visible: !!hp.line; variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Remove"; onClicked: ArcApi.call("clearHeadphoneEq") },
+                    DButton { visible: !!hp.line; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove"; onClicked: ArcApi.call("clearHeadphoneEq") },
                     DIcon { name: "chevron_right"; color: Theme.onSurfaceVariant }
                 ]
             }

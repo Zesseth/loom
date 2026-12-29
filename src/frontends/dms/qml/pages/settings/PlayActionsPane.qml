@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's Settings > Play actions (settings_play_actions_pane, menu_customize_play_buttons): one row per
 // kind with "Customize"; the popup has a switch per action the kind allows, a drag handle to reorder,
@@ -15,8 +16,8 @@ Column {
     function save(id, items) { Roon.muse("setSetting", { key: "playActions", value: { id: id, items: items } }); }
     function open(id) { custom.catId = id; custom.open(); }
 
-    LineText { width: parent.width; topPadding: Ui.spacingL; bottomPadding: Ui.spacingS; text: "Play actions"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium; color: Theme.primary }
-    LineText { width: parent.width; bottomPadding: Ui.spacingS; text: "Customize which options are displayed when playing different kinds of content."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    LineText { width: parent.width; topPadding: Style.spacingL; bottomPadding: Style.spacingS; text: "Play actions"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; color: Theme.primary }
+    LineText { width: parent.width; bottomPadding: Style.spacingS; text: "Customize which options are displayed when playing different kinds of content."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     Repeater {
         model: root.cats
         delegate: ListRow {
@@ -24,7 +25,7 @@ Column {
             required property var modelData
             required property int index
             width: root.width
-            height: Math.max(72, rowText.implicitHeight + Ui.spacingM * 2)
+            height: Math.max(72, rowText.implicitHeight + Style.spacingM * 2)
             first: index === 0
             last: index === root.cats.length - 1
             onClicked: root.open(modelData.id)
@@ -32,12 +33,12 @@ Column {
                 id: rowText
                 anchors.left: parent.left
                 anchors.right: custBtn.left
-                anchors.rightMargin: Ui.spacingL
+                anchors.rightMargin: Style.spacingL
                 anchors.verticalCenter: parent.verticalCenter
-                LineText { width: parent.width; text: row.modelData.name; font.pixelSize: Ui.fontSizeLarge }
+                LineText { width: parent.width; text: row.modelData.name; font.pixelSize: Style.fontSizeLarge }
                 LineText { width: parent.width; text: (row.modelData.items || []).map(h => root.label(h)).join(", "); color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             }
-            DButton { id: custBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; text: "Customize"; buttonHeight: Ui.buttonHeightXS; onClicked: root.open(row.modelData.id) }
+            DButton { id: custBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; text: "Customize"; buttonHeight: Style.buttonHeightXS; onClicked: root.open(row.modelData.id) }
         }
     }
 
@@ -72,7 +73,7 @@ Column {
                     id: handle
                     anchors.verticalCenter: parent.verticalCenter
                     name: "drag_indicator"
-                    size: Ui.iconSizeMedium
+                    size: Style.iconSizeMedium
                     color: Theme.onSurfaceVariant
                     opacity: ar.enabledAction ? 1 : 0.38
                     MouseArea {
@@ -100,12 +101,12 @@ Column {
                 }
                 Column {
                     anchors.left: handle.right
-                    anchors.leftMargin: Ui.spacingM
+                    anchors.leftMargin: Style.spacingM
                     anchors.right: sw.left
-                    anchors.rightMargin: Ui.spacingM
+                    anchors.rightMargin: Style.spacingM
                     anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: root.label(ar.modelData); font.pixelSize: Ui.fontSizeLarge }
-                    LineText { visible: ar.index === 0 && ar.enabledAction; text: "One click action"; color: Theme.primary; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; text: root.label(ar.modelData); font.pixelSize: Style.fontSizeLarge }
+                    LineText { visible: ar.index === 0 && ar.enabledAction; text: "One click action"; color: Theme.primary; font.pixelSize: Style.fontSizeSmall }
                 }
                 DToggle { id: sw; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; checked: ar.enabledAction; onToggled: v => ar.toggle(v) }
             }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's profile popup: every profile on the Core (the current one first and in
 // primary), click another to switch; then Settings. M3E menu container.
@@ -24,20 +25,20 @@ Popup {
     signal openSettings
     signal manageProfiles
 
-    padding: Ui.spacingXS
-    margins: sheet ? 0 : Ui.spacingS   // the phone sheet is full width: window margins pushed it past the edge
+    padding: Style.spacingXS
+    margins: sheet ? 0 : Style.spacingS   // the phone sheet is full width: window margins pushed it past the edge
     width: sheet ? Overlay.overlay.width : 280
     background: Rectangle {
         color: Theme.surfaceContainerLow
-        radius: Theme.radius("l")
+        radius: Style.cornerRadiusL
         border.width: 1
         border.color: Theme.withAlpha(Theme.outlineVariant, 0.5)
     }
     enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.fastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastEffects }
-        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial }
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
+        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial }
     }
-    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Ui.fastEffects } }
+    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Style.expressiveDurations.expressiveFastEffects } }
 
     component MenuRow: Rectangle {
         id: row
@@ -46,9 +47,9 @@ Popup {
         property bool current: false
         signal clicked
         width: parent ? parent.width : 0
-        topLeftRadius: first ? Theme.radius("m") : Theme.radius("xs")
+        topLeftRadius: first ? Style.cornerRadiusM : Style.cornerRadiusXS
         topRightRadius: topLeftRadius
-        bottomLeftRadius: last ? Theme.radius("m") : Theme.radius("xs")
+        bottomLeftRadius: last ? Style.cornerRadiusM : Style.cornerRadiusXS
         bottomRightRadius: bottomLeftRadius
         color: current ? Theme.secondaryContainer : "transparent"
         StateLayer {
@@ -81,9 +82,9 @@ Popup {
                 }
                 Row {
                     anchors.left: parent.left
-                    anchors.leftMargin: Ui.spacingM
+                    anchors.leftMargin: Style.spacingM
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: Ui.spacingM
+                    spacing: Style.spacingM
                     CoverArt {
                         width: 40; height: 40
                         anchors.verticalCenter: parent.verticalCenter
@@ -94,10 +95,10 @@ Popup {
                     }
                     LineText {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: root.width - 40 - Ui.spacingM * 3 - root.padding * 2
+                        width: root.width - 40 - Style.spacingM * 3 - root.padding * 2
                         text: prow.modelData ? prow.modelData.name : ""
-                        font.pixelSize: Ui.fontSizeLarge
-                        font.weight: prow.current ? Ui.fontWeightBold : Font.Normal
+                        font.pixelSize: Style.fontSizeLarge
+                        font.weight: prow.current ? Style.fontWeightBold : Font.Normal
                         color: prow.current ? Theme.onSecondaryContainer : Theme.onSurface
                     }
                 }
@@ -112,15 +113,15 @@ Popup {
             onClicked: { root.close(); root.manageProfiles(); }
             Row {
                 anchors.left: parent.left
-                anchors.leftMargin: Ui.spacingM
+                anchors.leftMargin: Style.spacingM
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 Item {
                     width: 40; height: 24
                     anchors.verticalCenter: parent.verticalCenter
                     DIcon { anchors.centerIn: parent; name: "manage_accounts"; color: Theme.onSurfaceVariant }
                 }
-                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Manage profiles"; font.pixelSize: Ui.fontSizeLarge }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Manage profiles"; font.pixelSize: Style.fontSizeLarge }
             }
         }
         MenuRow {
@@ -130,15 +131,15 @@ Popup {
             onClicked: { root.close(); root.openSettings(); }
             Row {
                 anchors.left: parent.left
-                anchors.leftMargin: Ui.spacingM
+                anchors.leftMargin: Style.spacingM
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 Item {
                     width: 40; height: 24
                     anchors.verticalCenter: parent.verticalCenter
                     DIcon { anchors.centerIn: parent; name: "settings"; color: Theme.onSurfaceVariant }
                 }
-                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Settings"; font.pixelSize: Ui.fontSizeLarge }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Settings"; font.pixelSize: Style.fontSizeLarge }
             }
         }
     }

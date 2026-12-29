@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // M3 checkbox with its label: 18 px box with a 40 px state layer, corner 2. `checked` is the
 // caller's state; toggled(on) asks for the change.
@@ -10,8 +11,8 @@ Item {
     property string detail
     property bool tristate: false
     signal toggled(bool on)
-    implicitHeight: Math.max(40, labels.implicitHeight + Ui.spacingS)
-    implicitWidth: 40 + labels.implicitWidth + Ui.spacingS
+    implicitHeight: Math.max(40, labels.implicitHeight + Style.spacingS)
+    implicitWidth: 40 + labels.implicitWidth + Style.spacingS
     opacity: enabled ? 1 : 0.38
     Accessible.role: Accessible.CheckBox
     Accessible.checked: checked
@@ -22,7 +23,7 @@ Item {
         width: 40; height: 40; radius: 20
         anchors.verticalCenter: parent.verticalCenter
         color: root.checked ? Theme.primary : Theme.onSurface
-        opacity: mouse.pressed ? Ui.pressOpacity : mouse.containsMouse ? Ui.hoverOpacity : 0
+        opacity: mouse.pressed ? Style.stateLayerPressed : mouse.containsMouse ? Style.stateLayerHover : 0
     }
     Rectangle {
         anchors.centerIn: layer
@@ -38,7 +39,7 @@ Item {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         LineText { width: parent.width; text: root.text; visible: text !== "" }
-        LineText { width: parent.width; text: root.detail; visible: text !== ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { width: parent.width; text: root.detail; visible: text !== ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
     }
     MouseArea {
         id: mouse

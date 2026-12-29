@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's listening details (dialog_profile_listening_details, home.broo:1142): a span of the Recent
 // listening calendar (a day, a week, or since a date). Header by its time span ("Since ..." / the date /
@@ -32,7 +33,7 @@ DDialog {
 
     LineText { visible: !!root.d.range; text: root.d.range || ""; color: Theme.onSurfaceVariant }
     ConnectedButtonGroup {
-        buttonHeight: Ui.buttonHeightXS
+        buttonHeight: Style.buttonHeightXS
         value: root.tab
         options: [{ text: "Genres", value: "Genres" }, { text: "Performers", value: "Performers" }, { text: "Albums", value: "Albums" }]
         onSelected: v => root.tab = v
@@ -67,19 +68,19 @@ DDialog {
                 anchors.verticalCenter: parent.verticalCenter
                 imageKey: r.modelData.image || ""
                 circle: r.person
-                radius: Theme.radius("s")
+                radius: Style.cornerRadiusS
                 placeholderText: r.person ? Ui.initials(r.modelData.title) : ""
                 requestSize: 96
             }
             Column {
-                anchors.left: cov.right; anchors.leftMargin: r.genre ? 0 : Ui.spacingM
+                anchors.left: cov.right; anchors.leftMargin: r.genre ? 0 : Style.spacingM
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
                 Item {
                     width: parent.width; height: nm.height
-                    LineText { id: nm; width: parent.width - tm.width - Ui.spacingS; text: r.modelData.title || ""; font.weight: Ui.fontWeightMedium }
-                    LineText { id: tm; anchors.right: parent.right; text: root.hm(r.modelData.minutes); font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { id: nm; width: parent.width - tm.width - Style.spacingS; text: r.modelData.title || ""; font.weight: Style.fontWeightMedium }
+                    LineText { id: tm; anchors.right: parent.right; text: root.hm(r.modelData.minutes); font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                 }
                 Rectangle {
                     width: parent.width; height: 6; radius: 3; color: Theme.secondaryContainer

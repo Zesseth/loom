@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // An applied Focus value, as Roon shows it next to the heart: "+ 25 Most played ✕".
 // The sign toggles between keeping (+) and leaving out (−) those albums; ✕ removes it.
@@ -12,8 +13,8 @@ Rectangle {
     signal toggled
     signal removed
 
-    implicitHeight: Ui.buttonHeightXS
-    implicitWidth: row.implicitWidth + Ui.spacingXS * 2
+    implicitHeight: Style.buttonHeightXS
+    implicitWidth: row.implicitWidth + Style.spacingXS * 2
     radius: height / 2
     color: root.exclude ? Theme.errorContainer : Theme.secondaryContainer
     readonly property color contentColor: root.exclude ? Theme.onErrorContainer : Theme.onSecondaryContainer
@@ -21,15 +22,15 @@ Rectangle {
     Row {
         id: row
         anchors.verticalCenter: parent.verticalCenter
-        x: Ui.spacingXS
-        spacing: Ui.spacingXS
+        x: Style.spacingXS
+        spacing: Style.spacingXS
         Rectangle {
             id: sign
             width: 24; height: 24
             radius: 12
             anchors.verticalCenter: parent.verticalCenter
-            color: signMouse.containsMouse && root.canExclude ? Theme.withAlpha(root.contentColor, Ui.hoverOpacity) : "transparent"
-            DIcon { anchors.centerIn: parent; name: root.exclude ? "remove" : "add"; size: Ui.iconSizeSmall; color: root.contentColor }
+            color: signMouse.containsMouse && root.canExclude ? Theme.withAlpha(root.contentColor, Style.stateLayerHover) : "transparent"
+            DIcon { anchors.centerIn: parent; name: root.exclude ? "remove" : "add"; size: Style.iconSizeSmall; color: root.contentColor }
             MouseArea {
                 id: signMouse
                 anchors.fill: parent
@@ -43,14 +44,14 @@ Rectangle {
             text: root.text
             anchors.verticalCenter: parent.verticalCenter
             color: root.contentColor
-            font.weight: Ui.fontWeightMedium
+            font.weight: Style.fontWeightMedium
         }
         Rectangle {
             width: 24; height: 24
             radius: 12
             anchors.verticalCenter: parent.verticalCenter
-            color: closeMouse.containsMouse ? Theme.withAlpha(root.contentColor, Ui.hoverOpacity) : "transparent"
-            DIcon { anchors.centerIn: parent; name: "close"; size: Ui.iconSizeSmall; color: root.contentColor }
+            color: closeMouse.containsMouse ? Theme.withAlpha(root.contentColor, Style.stateLayerHover) : "transparent"
+            DIcon { anchors.centerIn: parent; name: "close"; size: Style.iconSizeSmall; color: root.contentColor }
             MouseArea {
                 id: closeMouse
                 anchors.fill: parent

@@ -1,6 +1,7 @@
 import QtQuick
 import Loom
 import "ArcFmt.js" as Fmt
+import qs.DCommon.Common
 
 // ARC's Smart Downloads: the switch, how much storage they may take (with how long that music lasts) and the quality.
 ArcPage {
@@ -49,15 +50,15 @@ ArcPage {
         first: true
         last: true
         width: parent.width
-        height: storage.implicitHeight + Ui.spacingL * 2
+        height: storage.implicitHeight + Style.spacingL * 2
         Column {
             id: storage
             width: parent.width
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Row {
                 width: parent.width
-                LineText { width: parent.width - free.width; text: page.seconds > 0 ? Fmt.durationOfMusic(page.seconds) : Fmt.bytes(page.budget); font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
+                LineText { width: parent.width - free.width; text: page.seconds > 0 ? Fmt.durationOfMusic(page.seconds) : Fmt.bytes(page.budget); font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium }
                 LineText { id: free; anchors.verticalCenter: parent.verticalCenter; text: Fmt.bytes((page.dl.storage || ({})).freeBytes) + " free"; color: Theme.onSurfaceVariant }
             }
             DSlider {

@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Now Playing's format line (Roon, settings.nowplaying_format): the service mark for a streaming
 // track, then small caps labels for the format, sample rate, bit depth (lossless), channels, MQA
@@ -10,7 +11,7 @@ Column {
     property var file: ({})
     property string source: ""
     property string fallback: ""
-    spacing: Ui.spacingXS
+    spacing: Style.spacingXS
     function rate(hz) {
         if (!hz) return "";
         const k = hz / 1000;
@@ -30,25 +31,25 @@ Column {
     }
     Flow {
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         TidalMark { visible: root.source === "tidal" }
         Repeater {
             model: root.labels
             delegate: Rectangle {
                 required property var modelData
-                width: lbl.implicitWidth + Ui.spacingM * 2
+                width: lbl.implicitWidth + Style.spacingM * 2
                 height: 24
-                radius: Theme.radius("s")
+                radius: Style.cornerRadiusS
                 color: Theme.withAlpha(Theme.secondaryContainer, 0.85)
-                LineText { id: lbl; anchors.centerIn: parent; text: String(modelData).toUpperCase(); font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
+                LineText { id: lbl; anchors.centerIn: parent; text: String(modelData).toUpperCase(); font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.onSecondaryContainer }
             }
         }
-        LineText { visible: !!(root.file || {}).corrupt; text: "CORRUPT"; color: Theme.error; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightBold }
+        LineText { visible: !!(root.file || {}).corrupt; text: "CORRUPT"; color: Theme.error; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightBold }
     }
     LinkText {
         visible: (root.file || {}).loudnessRange !== undefined && (root.file || {}).loudnessRange !== null
         text: "Dynamic range " + (Math.round(((root.file || {}).loudnessRange || 0) * 10) / 10).toFixed(1) + " LU"
-        font.pixelSize: Ui.fontSizeSmall
+        font.pixelSize: Style.fontSizeSmall
         color: Theme.onSurfaceVariant
         onActivated: drInfo.open()
     }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Loom
+import qs.DCommon.Common
 
 // Now Playing's background: the cover, blurred, over the whole page, laid out like DMS's
 // Widgets/MediaArtBackdrop.qml: an explicitly sized square of side max(w, h) * 1.1 centred on
@@ -21,7 +22,7 @@ Item {
     property bool textPage: false
     property bool channel: false
     property bool clean: false
-    property real radius: Theme.radius("xl")
+    property real radius: Style.cornerRadiusXL
 
     readonly property real extent: Math.max(width, height) * 1.1
     readonly property int decodeSize: Math.min(384, Math.max(128, Math.ceil(extent / 128) * 128))
@@ -104,7 +105,7 @@ Item {
         maskThresholdMin: 0.5
         maskSpreadAtMin: 1.0
         opacity: photo.status === Image.Ready ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Ui.slowEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveSlowEffects } }
+        Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveSlowEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveSlowEffects } }
     }
 
     // Scrim: a flat surface tint keeps text readable over any cover, darker toward the bottom
@@ -145,9 +146,9 @@ Item {
             property: "opacity"
             from: 0
             to: 1
-            duration: Ui.slowEffects
+            duration: Style.expressiveDurations.expressiveSlowEffects
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Ui.curveSlowEffects
+            easing.bezierCurve: Style.expressiveCurves.expressiveSlowEffects
         }
         Image {
             id: img

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // The connection strip under the top bar while no Core answers (Roon's windows, as an M3 banner):
 // - never connected yet: "Looking for your Roon Server" (win_choosebroker's searching block) with
@@ -20,36 +21,36 @@ Rectangle {
     Timer { id: resumeTimer; interval: 30000; running: root.visible && root.wasConnected; onTriggered: root.timedOut = true }
     onVisibleChanged: if (!visible) timedOut = false
     visible: show && Roon.internalLink !== "connected" && !Roon.coreVersionMismatch.active
-    height: visible ? content.height + Ui.spacingM * 2 : 0
-    radius: Theme.radius("l")
+    height: visible ? content.height + Style.spacingM * 2 : 0
+    radius: Style.cornerRadiusL
     color: Theme.surfaceContainerHigh
 
     DIcon {
         id: icon
-        x: Ui.spacingL
-        y: Ui.spacingM + 2
+        x: Style.spacingL
+        y: Style.spacingM + 2
         name: root.timedOut ? "sentiment_dissatisfied" : "wifi_find"
         color: root.timedOut ? Theme.error : Theme.primary
     }
     Flow {
         id: content
-        x: icon.x + icon.width + Ui.spacingM
-        y: Ui.spacingM
-        width: root.width - x - Ui.spacingL
-        spacing: Ui.spacingM
+        x: icon.x + icon.width + Style.spacingM
+        y: Style.spacingM
+        width: root.width - x - Style.spacingL
+        spacing: Style.spacingM
         Column {
-            width: Math.min(content.width, Math.max(260, content.width - buttons.width - Ui.spacingM))
+            width: Math.min(content.width, Math.max(260, content.width - buttons.width - Style.spacingM))
             LineText {
                 width: parent.width
                 text: !root.wasConnected ? "Looking for your Roon Server"
                     : root.timedOut ? "Uh oh, something’s not right" : "Waiting for your Roon Server"
-                font.weight: Ui.fontWeightMedium
+                font.weight: Style.fontWeightMedium
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
             }
             LineText {
                 width: parent.width
-                font.pixelSize: Ui.fontSizeSmall
+                font.pixelSize: Style.fontSizeSmall
                 color: Theme.onSurfaceVariant
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
@@ -60,33 +61,33 @@ Rectangle {
         }
         Row {
             id: buttons
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DButton {
                 visible: !root.wasConnected
-                variant: "tonal"; buttonHeight: Ui.buttonHeightXS; iconName: "help"
+                variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "help"
                 text: "Need help finding your Roon Server?"
                 onClicked: root.needHelpFinding()
             }
             DButton {
                 visible: root.wasConnected
-                variant: "text"; buttonHeight: Ui.buttonHeightXS
+                variant: "text"; buttonHeight: Style.buttonHeightXS
                 text: "Select a different Roon Server"
                 onClicked: root.chooseCore()
             }
             DIconButton {
                 id: infoBtn
                 visible: root.wasConnected
-                buttonSize: Ui.buttonHeightXS
+                buttonSize: Style.buttonHeightXS
                 icon: "info"
                 tooltip: "Loom will resume automatically as soon as your Roon Server is available."
                 onClicked: infoPop.open()
                 Popup {
                     id: infoPop
-                    y: infoBtn.height + Ui.spacingXS
+                    y: infoBtn.height + Style.spacingXS
                     x: infoBtn.width - width
                     width: 280
-                    padding: Ui.spacingM
-                    background: Rectangle { color: Theme.inverseSurface; radius: Theme.radius("s") }
+                    padding: Style.spacingM
+                    background: Rectangle { color: Theme.inverseSurface; radius: Style.cornerRadiusS }
                     contentItem: LineText {
                         text: "Loom will resume automatically as soon as your Roon Server is available."
                         color: Theme.inverseOnSurface

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's merge dialog (dialog_merge_performers / dialog_merge_works, docs/ipc-protocol.md "Merge"): the artists, composers or
 // compositions picked in the browser, "Select a primary ...", and a click on a row is the choice (mergeCommit {primary}); the
@@ -36,8 +37,8 @@ DDialog {
     LineText {
         width: parent.width
         text: root.info.prompt || ""
-        font.pixelSize: Ui.fontSizeLarge
-        font.weight: Ui.fontWeightMedium
+        font.pixelSize: Style.fontSizeLarge
+        font.weight: Style.fontWeightMedium
         visible: text !== ""
     }
     LineText {
@@ -74,23 +75,23 @@ DDialog {
                     width: root.works ? 56 : 48; height: width
                     imageKey: row.modelData.image || ""
                     circle: !root.works
-                    radius: Theme.radius("s")
+                    radius: Style.cornerRadiusS
                     requestSize: 112
                     placeholderIcon: root.works ? "library_music" : "person"
                 }
                 Column {
                     anchors.left: art.right
-                    anchors.leftMargin: Ui.spacingL
+                    anchors.leftMargin: Style.spacingL
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: row.modelData.name || row.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                    LineText { width: parent.width; text: row.modelData.name || row.modelData.title || ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
                     // Artists and composers: their albums and compositions. Compositions: recordings, then Roon's labelled facts.
                     LineText { width: parent.width; visible: text !== ""; text: row.modelData.albums || row.modelData.recordings || ""; color: Theme.onSurfaceVariant }
                     LineText { width: parent.width; visible: text !== ""; text: row.modelData.compositions || ""; color: Theme.onSurfaceVariant }
                     LineText {
                         width: parent.width
                         visible: root.works && text !== ""
-                        font.pixelSize: Ui.fontSizeSmall
+                        font.pixelSize: Style.fontSizeSmall
                         color: Theme.onSurfaceVariant
                         text: [["Period", row.modelData.period], ["Date", row.modelData.dates], ["Form", row.modelData.form], ["For", row.modelData.instrumentation]]
                               .filter(p => !!p[1]).map(p => p[0] + ": " + p[1]).join(" · ")

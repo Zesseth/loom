@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's small-screen Focus (dialog_albumbrowser_minifocus, dialog_artistbrowser_minifocus, dialog_composerbrowser_minifocus,
 // dialog_trackfocus, dialog_workfocus): every column of the page's Focus in one dialog, as wrap panels of "name (count)"
@@ -31,7 +32,7 @@ DDialog {
 
     Row {
         visible: root.sortable
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         LineText { anchors.verticalCenter: parent.verticalCenter; text: "Sort by"; color: Theme.onSurfaceVariant }
         SortButton { page: root.page }
     }
@@ -42,13 +43,13 @@ DDialog {
             required property var modelData
             readonly property bool isInspector: modelData.id === "inspector"
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Row {
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 LineText {
                     text: col.modelData.title.toUpperCase()
-                    font.pixelSize: Ui.fontSizeSmall
-                    font.weight: Ui.fontWeightBold
+                    font.pixelSize: Style.fontSizeSmall
+                    font.weight: Style.fontWeightBold
                     font.letterSpacing: 0.8
                     color: Theme.onSurfaceVariant
                     anchors.verticalCenter: parent.verticalCenter
@@ -64,7 +65,7 @@ DDialog {
             DButton {
                 visible: col.isInspector
                 variant: "tonal"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 text: "Inspector"
                 iconName: "tune"
                 onClicked: root.inspector = col.modelData
@@ -72,7 +73,7 @@ DDialog {
             Flow {
                 visible: !col.isInspector
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 Repeater {
                     model: col.isInspector ? [] : col.modelData.values
                     delegate: DChip {
@@ -112,7 +113,7 @@ DDialog {
         onClosed: root.inspector = null
         Flow {
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Repeater {
                 model: root.inspector ? root.inspector.values : []
                 delegate: DChip {

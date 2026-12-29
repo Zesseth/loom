@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Top of the content pane: back/forward (Roon's history arrows) on the left,
 // bookmarks and the profile on the right. Search lives on the rail's FAB.
@@ -40,7 +41,7 @@ Item {
         m.parent = item;
         const h = m.height > 0 ? m.height : m.implicitHeight;
         m.x = which === "profile" ? 0 : -(m.width > 0 ? m.width : m.implicitWidth) / 2;
-        m.y = -h - Ui.spacingS;
+        m.y = -h - Style.spacingS;
         m.open();
     }
     function openProfileMenu() { profileMenu.open(); }
@@ -64,9 +65,9 @@ Item {
 
     Row {
         anchors.left: parent.left
-        anchors.leftMargin: Ui.spacingM
+        anchors.leftMargin: Style.spacingM
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         // The drawer's button; a dot while Roon's hamburger has one (alerts, work, unread messages).
         Item {
             visible: root.compact && !root.closeMode
@@ -100,9 +101,9 @@ Item {
     }
     Row {
         anchors.right: parent.right
-        anchors.rightMargin: Ui.spacingM
+        anchors.rightMargin: Style.spacingM
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Ui.spacingXS
+        spacing: Style.spacingXS
         visible: !root.closeMode
         // Roon's share button on album and artist pages (opens the share dialog).
         DIconButton {
@@ -123,8 +124,8 @@ Item {
         Item {
             id: bell
             visible: !!Roon.coreMessages.hasMessages && !root.bottomBarShown
-            width: visible ? Ui.buttonHeightS : 0
-            height: Ui.buttonHeightS
+            width: visible ? Style.buttonHeightS : 0
+            height: Style.buttonHeightS
             anchors.verticalCenter: parent.verticalCenter
             DIconButton { anchors.centerIn: parent; icon: "notifications"; tooltip: "Notifications"; onClicked: notifications.opened ? notifications.close() : notifications.open() }
             Rectangle { visible: root.unreadMessages; x: parent.width - 12; y: 6; width: 8; height: 8; radius: 4; color: Theme.error }
@@ -135,8 +136,8 @@ Item {
         Item {
             id: alertButton
             visible: ((Roon.alerts.total || 0) > 0 || root.working || root.completed) && !root.bottomBarShown
-            width: visible ? Ui.buttonHeightS : 0
-            height: Ui.buttonHeightS
+            width: visible ? Style.buttonHeightS : 0
+            height: Style.buttonHeightS
             anchors.verticalCenter: parent.verticalCenter
             readonly property int attention: Roon.alerts.count || 0
             DIconButton {
@@ -161,7 +162,7 @@ Item {
                 height: 18
                 radius: 9
                 color: Theme.error
-                LineText { id: badgeText; anchors.centerIn: parent; text: alertButton.attention; font.pixelSize: Ui.fontSizeSmall - 1; font.weight: Ui.fontWeightBold; color: Theme.onError }
+                LineText { id: badgeText; anchors.centerIn: parent; text: alertButton.attention; font.pixelSize: Style.fontSizeSmall - 1; font.weight: Style.fontWeightBold; color: Theme.onError }
             }
         }
         // Roon's ⋯: About, Keyboard shortcuts, Enter / Exit full screen.
@@ -175,7 +176,7 @@ Item {
             DMenu {
                 id: moreMenu
                 x: moreButton.width - width
-                y: moreButton.height + Ui.spacingS
+                y: moreButton.height + Style.spacingS
                 items: (root.yearOnRecord && root.compact ? [{ text: "Your Year On Record", icon: "featured_seasonal_and_gifts", action: "yearOnRecord" }] : []).concat([
                     // Roon's app menu entries (init.broo:338-348).
                     { text: "About", icon: "info", action: "about" },
@@ -201,7 +202,7 @@ Item {
             DMenu {
                 id: bookmarkMenu
                 x: bookmarkButton.width - width
-                y: bookmarkButton.height + Ui.spacingS
+                y: bookmarkButton.height + Style.spacingS
                 items: [{ text: "Add bookmark…", icon: "bookmark_add", action: "add" }]
                     .concat(root.bookmarks.length ? [{ separator: true }] : [])
                     .concat(root.bookmarks.map((b, i) => ({ text: b.name, icon: "bookmark", action: "open:" + i })))
@@ -226,7 +227,7 @@ Item {
             ProfileMenu {
                 id: profileMenu
                 x: avatar.width - width
-                y: avatar.height + Ui.spacingS
+                y: avatar.height + Style.spacingS
                 onOpenSettings: root.openSettings()
                 onManageProfiles: root.openSettingsTab("profiles")
             }

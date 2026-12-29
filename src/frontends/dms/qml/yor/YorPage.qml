@@ -1,6 +1,7 @@
 import QtQuick
 import Loom
 import "Yor.js" as Y
+import qs.DCommon.Common
 
 // One page of Year On Record drawn from loomd's data (docs/ipc-protocol.md "Year On Record"): the story's page and, with
 // `card`, the picture that is shared. Everything is sized by `u`, so a card is the phone page drawn bigger.
@@ -260,7 +261,7 @@ Item {
                         readonly property real pic: pg.s(pg.pick(170, pg.feed ? 72 : 92))
                         width: sp.artW
                         height: Math.max(pic, gt.height) + pg.s(pg.pick(32, 24))
-                        radius: Theme.radius("xl") * pg.u
+                        radius: Style.cornerRadiusXL * pg.u
                         // Each of the three in the colours of another kind of page.
                         readonly property var own: Y.scheme(["opening", "topArtist", "yourComposer"][index], Theme)
                         color: own.bg
@@ -343,7 +344,7 @@ Item {
                 width: Math.min(sp.artW, pg.card ? pg.roomW * (pg.feed ? 0.62 : 0.86) : pg.s(560))
                 anchors.horizontalCenter: parent.horizontalCenter
                 height: calCol.height + pg.s(pg.pick(28, 18)) * 2
-                radius: Theme.radius("xl") * pg.u
+                radius: Style.cornerRadiusXL * pg.u
                 color: pg.c.fill
                 Column {
                     id: calCol
@@ -533,7 +534,7 @@ Item {
             Flow {
                 visible: !pg.card
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DButton {
                     variant: "filled"; fill: pg.c.accent; ink: pg.c.onAccent; iconName: "play_arrow"; text: "Play"
                     enabled: sp.play.state !== "busy" && !!pg.page.canSave

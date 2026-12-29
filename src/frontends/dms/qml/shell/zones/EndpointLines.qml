@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // One endpoint (zone output) as Roon lists it in the zone picker, the grouping and transfer dialogs:
 // its name ("Unnamed" when it has none; with `renamable` an unnamed one is a field, Enter names it:
@@ -15,21 +16,21 @@ Column {
     readonly property string epName: output.endpointName !== undefined ? output.endpointName : (output.name || "")
     spacing: 0
     Row {
-        spacing: Ui.spacingXS
+        spacing: Style.spacingXS
         width: parent.width
         LineText {
             visible: !(root.renamable && root.epName === "")
-            width: Math.min(implicitWidth, root.width - badges.width - Ui.spacingXS)
+            width: Math.min(implicitWidth, root.width - badges.width - Style.spacingXS)
             text: root.epName !== "" ? root.epName : "Unnamed"
             color: root.nameColor
-            font.weight: root.bold ? Ui.fontWeightMedium : Theme.fontWeight
+            font.weight: root.bold ? Style.fontWeightMedium : Theme.fontWeight
             anchors.verticalCenter: parent.verticalCenter
         }
         Rectangle {
             visible: root.renamable && root.epName === ""
-            width: Math.min(220, root.width - badges.width - Ui.spacingXS)
+            width: Math.min(220, root.width - badges.width - Style.spacingXS)
             height: 28
-            radius: Theme.radius("xs")
+            radius: Style.cornerRadiusXS
             color: Theme.surfaceContainerHighest
             border.width: field.activeFocus ? 2 : 0
             border.color: Theme.primary
@@ -37,12 +38,12 @@ Column {
             TextInput {
                 id: field
                 anchors.fill: parent
-                anchors.leftMargin: Ui.spacingS
-                anchors.rightMargin: Ui.spacingS
+                anchors.leftMargin: Style.spacingS
+                anchors.rightMargin: Style.spacingS
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 font.family: Theme.fontFamily
-                font.pixelSize: Ui.fontSizeMedium
+                font.pixelSize: Style.fontSizeMedium
                 color: Theme.onSurface
                 onAccepted: { if (text.trim() !== "") Roon.muse("outputRename", { output: root.output.id, name: text.trim() }); focus = false; }
                 LineText { visible: field.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "Unnamed"; color: Theme.onSurfaceVariant }
@@ -50,7 +51,7 @@ Column {
         }
         Row {
             id: badges
-            spacing: Ui.spacingXS
+            spacing: Style.spacingXS
             anchors.verticalCenter: parent.verticalCenter
             TipIcon { visible: !!root.output.isPrivate; name: "lock"; tip: "Private audio output" }
             TipIcon { visible: root.output.available === false; name: "error"; color: Theme.error; tip: "Zone is not available" }
@@ -61,6 +62,6 @@ Column {
         width: parent.width
         text: root.output.device || ""
         color: root.lineColor
-        font.pixelSize: Ui.fontSizeSmall
+        font.pixelSize: Style.fontSizeSmall
     }
 }

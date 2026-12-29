@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // M3 state layer: hover/press tint over a control, in its shape. Per-corner radii are
 // copied too (split buttons, connected groups, segmented rows set corners one by one;
@@ -20,8 +21,8 @@ Rectangle {
     bottomLeftRadius: parent.bottomLeftRadius !== undefined ? parent.bottomLeftRadius : radius
     bottomRightRadius: parent.bottomRightRadius !== undefined ? parent.bottomRightRadius : radius
     color: stateColor
-    opacity: pressed ? Ui.pressOpacity : focused ? Ui.focusOpacity : selected ? Ui.selectedOpacity : hovered ? Ui.hoverOpacity : 0
+    opacity: pressed ? Style.stateLayerPressed : focused ? Style.stateLayerFocus : selected ? Style.stateLayerFocus : hovered ? Style.stateLayerHover : 0
     Behavior on opacity {
-        NumberAnimation { duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultEffects }
+        NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
     }
 }

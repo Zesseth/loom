@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // M3 Expressive vertical menu: surfaceContainerLow container, corner L (16),
 // items with corner XS (4) and M (12) on the first/last, 4 px inset.
@@ -28,7 +29,7 @@ Popup {
     readonly property bool anyIcon: (items || []).some(i => !!i && !!i.icon)
     signal triggered(string action)
 
-    padding: Ui.spacingXS
+    padding: Style.spacingXS
     focus: true
     onOpened: {
         for (let i = 0; i < rep.count; i++) { const r = rep.itemAt(i); if (r && r.clickable) { r.forceActiveFocus(); break; } }
@@ -40,21 +41,21 @@ Popup {
     onClosed: { const w = root.contentItem ? root.contentItem.Window.window : null; if (w && w.popupClosed) w.popupClosed(root); }
     // Stay inside the window; the phone sheet is the window's full width, so it has none (with them Qt pushed the
     // full-width sheet 8 px right, past the window's edge).
-    margins: sheet ? 0 : Ui.spacingS
+    margins: sheet ? 0 : Style.spacingS
     implicitWidth: Math.max(200, column.implicitWidth + padding * 2)
     width: sheet ? Overlay.overlay.width : implicitWidth
     background: Rectangle {
         color: Theme.surfaceContainerLow
-        radius: Theme.radius("l")
+        radius: Style.cornerRadiusL
         border.width: 1
         border.color: Theme.withAlpha(Theme.outlineVariant, 0.5)
     }
     enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.fastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastEffects }
-        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial }
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
+        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial }
     }
     exit: Transition {
-        NumberAnimation { property: "opacity"; to: 0; duration: Ui.fastEffects }
+        NumberAnimation { property: "opacity"; to: 0; duration: Style.expressiveDurations.expressiveFastEffects }
     }
 
     // A menu taller than the window (a box set's discs) scrolls inside it instead of running off the edge.
@@ -99,7 +100,7 @@ Popup {
                 readonly property bool isChecked: !!modelData.checked && !isToggle
                 readonly property bool isEnabled: modelData.enabled !== false
                 readonly property bool clickable: !modelData.separator && !isHeader && isEnabled
-                width: Math.max(column.width, rowContent.implicitWidth + Ui.spacingL * 2 + (trailing.visible ? trailing.width + Ui.spacingM : 0) + (isToggle ? switchItem.width + Ui.spacingL : 0))
+                width: Math.max(column.width, rowContent.implicitWidth + Style.spacingL * 2 + (trailing.visible ? trailing.width + Style.spacingM : 0) + (isToggle ? switchItem.width + Style.spacingL : 0))
                 height: modelData.separator ? 9 : isHeader ? 32 : 44
                 // Keyboard: Tab / Shift+Tab (or the arrows) move through the entries, Enter or Space picks one.
                 activeFocusOnTab: clickable
@@ -114,14 +115,14 @@ Popup {
                     else if (ev.key === Qt.Key_Up) { row.nextItemInFocusChain(false).forceActiveFocus(); ev.accepted = true; }
                 }
                 color: isChecked ? Theme.tertiaryContainer : "transparent"
-                topLeftRadius: isChecked ? height / 2 : first ? Theme.radius("m") : Theme.radius("xs")
+                topLeftRadius: isChecked ? height / 2 : first ? Style.cornerRadiusM : Style.cornerRadiusXS
                 topRightRadius: topLeftRadius
-                bottomLeftRadius: isChecked ? height / 2 : last ? Theme.radius("m") : Theme.radius("xs")
+                bottomLeftRadius: isChecked ? height / 2 : last ? Style.cornerRadiusM : Style.cornerRadiusXS
                 bottomRightRadius: bottomLeftRadius
                 Rectangle {
                     visible: !!row.modelData.separator
                     anchors.centerIn: parent
-                    width: parent.width - Ui.spacingS * 2
+                    width: parent.width - Style.spacingS * 2
                     height: 1
                     color: Theme.outlineVariant
                 }
@@ -130,20 +131,20 @@ Popup {
                     visible: !row.modelData.separator
                     opacity: row.isEnabled ? 1 : 0.38
                     anchors.verticalCenter: parent.verticalCenter
-                    x: Ui.spacingM
-                    spacing: Ui.spacingM
+                    x: Style.spacingM
+                    spacing: Style.spacingM
                     DIcon {
                         visible: root.anyIcon && !row.isHeader
                         name: row.modelData.icon || ""
-                        size: Ui.iconSizeMedium
+                        size: Style.iconSizeMedium
                         color: row.isChecked ? Theme.onTertiaryContainer : Theme.onSurfaceVariant
                         anchors.verticalCenter: parent.verticalCenter
                     }
                     LineText {
                         text: row.modelData.text || ""
                         anchors.verticalCenter: parent.verticalCenter
-                        font.pixelSize: row.isHeader ? Ui.fontSizeSmall : Ui.fontSizeMedium
-                        font.weight: row.isHeader || row.isChecked ? Ui.fontWeightMedium : Theme.fontWeight
+                        font.pixelSize: row.isHeader ? Style.fontSizeSmall : Style.fontSizeMedium
+                        font.weight: row.isHeader || row.isChecked ? Style.fontWeightMedium : Theme.fontWeight
                         color: row.isHeader ? Theme.onSurfaceVariant : row.isChecked ? Theme.onTertiaryContainer : Theme.onSurface
                     }
                 }
@@ -151,7 +152,7 @@ Popup {
                     id: switchItem
                     visible: row.isToggle && !row.modelData.separator
                     anchors.right: parent.right
-                    anchors.rightMargin: Ui.spacingS
+                    anchors.rightMargin: Style.spacingS
                     anchors.verticalCenter: parent.verticalCenter
                     checked: !!row.modelData.checked
                     enabled: false   // the whole row is the target
@@ -160,10 +161,10 @@ Popup {
                     id: trailing
                     visible: !!row.modelData.trailingIcon && !row.modelData.separator && !row.isToggle
                     name: row.modelData.trailingIcon || ""
-                    size: Ui.iconSizeMedium
+                    size: Style.iconSizeMedium
                     color: row.isChecked ? Theme.onTertiaryContainer : Theme.onSurfaceVariant
                     anchors.right: parent.right
-                    anchors.rightMargin: Ui.spacingM
+                    anchors.rightMargin: Style.spacingM
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Rectangle {
@@ -175,8 +176,8 @@ Popup {
                     bottomLeftRadius: parent.bottomLeftRadius
                     bottomRightRadius: parent.bottomRightRadius
                     color: Theme.onSurface
-                    opacity: itemMouse.pressed ? Ui.pressOpacity : row.activeFocus ? Ui.focusOpacity : itemMouse.containsMouse ? Ui.hoverOpacity : 0
-                    Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects } }
+                    opacity: itemMouse.pressed ? Style.stateLayerPressed : row.activeFocus ? Style.stateLayerFocus : itemMouse.containsMouse ? Style.stateLayerHover : 0
+                    Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
                 }
                 MouseArea {
                     id: itemMouse

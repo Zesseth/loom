@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's delete flow for tracks and albums, in ONE dialog that changes step (closing one popup
 // to open the next would clear the pending list):
@@ -99,13 +100,13 @@ DDialog {
         width: parent.width
         text: root.p.title || ""
         color: Theme.onSurfaceVariant
-        font.pixelSize: Ui.fontSizeLarge
+        font.pixelSize: Style.fontSizeLarge
         elide: Text.ElideRight
     }
     Column {
         visible: root.step === "summary"
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         Repeater {
             model: root.step === "summary" ? root.lines : []
             delegate: LineText {
@@ -115,7 +116,7 @@ DDialog {
                 text: root.redDeleted(modelData)
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
-                font.pixelSize: Ui.fontSizeLarge
+                font.pixelSize: Style.fontSizeLarge
             }
         }
         LineText {
@@ -131,7 +132,7 @@ DDialog {
             variant: "text"
             text: "View items"
             iconName: "checklist"
-            buttonHeight: Ui.buttonHeightXS
+            buttonHeight: Style.buttonHeightXS
             onClicked: root.step = "items"
         }
     }
@@ -140,11 +141,11 @@ DDialog {
     Row {
         visible: root.step === "items"
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         // The count is the dialog title (Roon: "N items selected"); this row only carries the two selection buttons.
-        Item { width: parent.width - allBtn.width - noneBtn.width - Ui.spacingS * 2; height: 1 }
-        DButton { id: allBtn; variant: "text"; text: "Select all"; buttonHeight: Ui.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setSelection(root.selectable.map(i => i.index)) }
-        DButton { id: noneBtn; variant: "text"; text: "Deselect all"; buttonHeight: Ui.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setSelection([]) }
+        Item { width: parent.width - allBtn.width - noneBtn.width - Style.spacingS * 2; height: 1 }
+        DButton { id: allBtn; variant: "text"; text: "Select all"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setSelection(root.selectable.map(i => i.index)) }
+        DButton { id: noneBtn; variant: "text"; text: "Deselect all"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setSelection([]) }
     }
     // win_delete_view_items columns: Title, Artist, Source. The header uses the rows' column geometry
     // (check box 40, text columns, file button 40, source 70 + 8 margin), so the labels sit over their values.
@@ -152,10 +153,10 @@ DDialog {
         visible: root.step === "items"
         width: parent.width
         height: hdrTitle.implicitHeight
-        readonly property real cw: width - Ui.spacingL * 2 - 40 - 40 - Ui.spacingS - 70
-        LineText { id: hdrTitle; x: Ui.spacingL + 40; width: (parent.cw - Ui.spacingS) * 0.55; text: "Title"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-        LineText { x: Ui.spacingL + 40 + (parent.cw - Ui.spacingS) * 0.55 + Ui.spacingS; width: (parent.cw - Ui.spacingS) * 0.45; text: "Artist"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-        LineText { x: parent.width - Ui.spacingL - Ui.spacingS - 70; width: 70; text: "Source"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+        readonly property real cw: width - Style.spacingL * 2 - 40 - 40 - Style.spacingS - 70
+        LineText { id: hdrTitle; x: Style.spacingL + 40; width: (parent.cw - Style.spacingS) * 0.55; text: "Title"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+        LineText { x: Style.spacingL + 40 + (parent.cw - Style.spacingS) * 0.55 + Style.spacingS; width: (parent.cw - Style.spacingS) * 0.45; text: "Artist"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+        LineText { x: parent.width - Style.spacingL - Style.spacingS - 70; width: 70; text: "Source"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
     }
     Column {
         visible: root.step === "items"
@@ -195,7 +196,7 @@ DDialog {
                 LineText {
                     id: srcText
                     anchors.right: parent.right
-                    anchors.rightMargin: Ui.spacingS
+                    anchors.rightMargin: Style.spacingS
                     anchors.verticalCenter: parent.verticalCenter
                     width: 70
                     text: ir.modelData.source || ""
@@ -209,16 +210,16 @@ DDialog {
                     opacity: ir.modelData.selectable ? 1 : 0.5
                     Row {
                         width: parent.width
-                        spacing: Ui.spacingS
-                        LineText { width: (parent.width - Ui.spacingS) * 0.55; text: ir.modelData.title || "" }
-                        LineText { width: (parent.width - Ui.spacingS) * 0.45; text: ir.modelData.artist || ""; color: Theme.onSurfaceVariant }
+                        spacing: Style.spacingS
+                        LineText { width: (parent.width - Style.spacingS) * 0.55; text: ir.modelData.title || "" }
+                        LineText { width: (parent.width - Style.spacingS) * 0.45; text: ir.modelData.artist || ""; color: Theme.onSurfaceVariant }
                     }
-                    LineText { width: parent.width; visible: !!ir.modelData.kindLabel; text: ir.modelData.kindLabel || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { width: parent.width; visible: !!ir.modelData.kindLabel; text: ir.modelData.kindLabel || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                     LineText {
                         width: parent.width
                         text: ir.modelData.selectable ? (ir.modelData.album || "") : [ir.modelData.reason, ir.modelData.album].filter(x => !!x).join(" · ")
                         color: ir.modelData.selectable ? Theme.onSurfaceVariant : Theme.error
-                        font.pixelSize: Ui.fontSizeSmall
+                        font.pixelSize: Style.fontSizeSmall
                     }
                 }
             }
@@ -229,7 +230,7 @@ DDialog {
     Column {
         visible: root.step === "confirm"
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         Repeater {
             model: root.step === "confirm" ? [
                 { k: "local", n: root.counts.local || 0, one: "1 local file", many: "local files", tail: "These files will be Permanently deleted from your hard drive." },
@@ -273,15 +274,15 @@ DDialog {
         width: parent.width
         spacing: 2
         // Roon's win_delete_results: iTunes-only tracks first, then the sentence and the table.
-        LineText { visible: !!root.result.itunes; width: parent.width; text: root.result.itunes ? root.result.itunes.text || "" : ""; font.weight: Ui.fontWeightMedium; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        LineText { visible: !!root.result.itunes; width: parent.width; text: root.result.itunes ? root.result.itunes.hint || "" : ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Ui.spacingS }
-        LineText { visible: root.failed.length > 0 && !!root.result.text; width: parent.width; text: root.result.text || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Ui.spacingS }
+        LineText { visible: !!root.result.itunes; width: parent.width; text: root.result.itunes ? root.result.itunes.text || "" : ""; font.weight: Style.fontWeightMedium; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: !!root.result.itunes; width: parent.width; text: root.result.itunes ? root.result.itunes.hint || "" : ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Style.spacingS }
+        LineText { visible: root.failed.length > 0 && !!root.result.text; width: parent.width; text: root.result.text || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; bottomPadding: Style.spacingS }
         Row {
             visible: root.failed.length > 0
             width: parent.width
             Repeater {
                 model: root.result.columns || ["Track name", "Artist", "Error"]
-                delegate: LineText { required property string modelData; width: parent.width / 3; text: modelData; font.weight: Ui.fontWeightMedium; leftPadding: Ui.spacingL }
+                delegate: LineText { required property string modelData; width: parent.width / 3; text: modelData; font.weight: Style.fontWeightMedium; leftPadding: Style.spacingL }
             }
         }
         Repeater {

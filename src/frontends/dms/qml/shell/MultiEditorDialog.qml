@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's multi editor (dialog_edit_tracks / dialog_edit_albums, docs/ipc-protocol.md "The multi editor"): the tracks or albums
 // ⋯ > "Edit..." names. 2 to 999 items open the three tabs (Metadata: every field shows its value or "Mixed"; Preferences: which
@@ -218,7 +219,7 @@ DDialog {
     Flow {
         width: parent.width
         visible: root.ready
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         Repeater {
             model: [{ text: root.isAlbum ? "Album options" : "Track options", value: "options" }, { text: "Metadata preference", value: "preferences" }].concat(root.many ? [] : [{ text: root.isAlbum ? "Edit albums" : "Edit tracks", value: "metadata" }])
             delegate: DChip { required property var modelData; text: modelData.text; selected: root.tab === modelData.value; onClicked: root.tab = modelData.value }
@@ -229,7 +230,7 @@ DDialog {
     Column {
         visible: root.ready && root.tab === "metadata" && !root.many
         width: parent.width
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         Repeater {
             model: root.ready ? root.allFields : []
             delegate: Column {
@@ -240,7 +241,7 @@ DDialog {
                 readonly property bool mixedNow: !root.touched(modelData.key) && !!u.mixed
                 width: parent.width
                 spacing: 2
-                LineText { text: fld.modelData.label; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { text: fld.modelData.label; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                 ChoiceField {
                     visible: fld.modelData.type === "choice"
                     width: parent.width
@@ -261,10 +262,10 @@ DDialog {
                 }
                 Row {
                     visible: fld.modelData.type === "bool"
-                    spacing: Ui.spacingM
+                    spacing: Style.spacingM
                     ConnectedButtonGroup {
                         anchors.verticalCenter: parent.verticalCenter
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         options: [{ text: "Yes", value: true }, { text: "No", value: false }]
                         value: fld.v
                         onSelected: val => root.setEdit(fld.modelData.key, val)
@@ -280,11 +281,11 @@ DDialog {
                 id: lst
                 required property var modelData
                 width: parent.width
-                spacing: Ui.spacingXS
-                LineText { text: lst.modelData.label; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                spacing: Style.spacingXS
+                LineText { text: lst.modelData.label; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                 Flow {
                     width: parent.width
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     Repeater {
                         model: root.listValues(lst.modelData.key)
                         delegate: DChip {
@@ -300,9 +301,9 @@ DDialog {
                 }
                 Row {
                     width: parent.width
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     DTextField {
-                        width: parent.width - addBtn.width - Ui.spacingS
+                        width: parent.width - addBtn.width - Style.spacingS
                         placeholder: lst.modelData.hint
                         text: root.listText[lst.modelData.key] || ""
                         onEdited: { const lt = Object.assign({}, root.listText); lt[lst.modelData.key] = inputItem.text; root.listText = lt; }
@@ -312,7 +313,7 @@ DDialog {
                 }
                 Flow {
                     width: parent.width
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     Repeater {
                         model: root.listSuggestions(lst.modelData.key)
                         delegate: DChip { required property string modelData; text: modelData; onClicked: root.listAdd(lst.modelData.key, modelData) }
@@ -329,12 +330,12 @@ DDialog {
                 readonly property bool cred: modelData === "credits"
                 readonly property var ed: root.objEdits[modelData]
                 width: parent.width
-                spacing: Ui.spacingXS
-                LineText { text: obj.cred ? "Credits" : "Primary artist links"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                spacing: Style.spacingXS
+                LineText { text: obj.cred ? "Credits" : "Primary artist links"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                 LineText { text: (root.fields[obj.modelData].values || []).length + (obj.cred ? " credits" : " primary artist links"); color: Theme.onSurfaceVariant }
                 Flow {
                     width: parent.width
-                    spacing: Ui.spacingXS
+                    spacing: Style.spacingXS
                     Repeater {
                         model: obj.ed.adds
                         delegate: DChip { required property var modelData; required property int index; text: obj.cred ? modelData.performer.name + " (" + modelData.role + ")" : modelData.name; selected: true; removable: true
@@ -347,9 +348,9 @@ DDialog {
                     }
                 }
                 Row {
-                    spacing: Ui.spacingS
-                    DButton { variant: "tonal"; iconName: "add"; text: "Add"; buttonHeight: Ui.buttonHeightXS; onClicked: { multiPick.forKey = obj.modelData; multiPick.begin(); } }
-                    DButton { variant: "text"; iconName: "remove"; text: obj.cred ? "Remove credits" : "Remove primary artist links"; buttonHeight: Ui.buttonHeightXS
+                    spacing: Style.spacingS
+                    DButton { variant: "tonal"; iconName: "add"; text: "Add"; buttonHeight: Style.buttonHeightXS; onClicked: { multiPick.forKey = obj.modelData; multiPick.begin(); } }
+                    DButton { variant: "text"; iconName: "remove"; text: obj.cred ? "Remove credits" : "Remove primary artist links"; buttonHeight: Style.buttonHeightXS
                         onClicked: { removePick.forKey = obj.modelData; removePick.begin(obj.cred ? "Remove credits" : "Remove primary artist links",
                             (root.fields[obj.modelData].values || []).map((v, i) => ({ key: String(i), image: obj.cred ? v.performer.image : v.image, title: obj.cred ? v.performer.name : v.name, subtitle: obj.cred ? v.role : "", value: v })), []); }
                     }
@@ -360,11 +361,11 @@ DDialog {
         Column {
             visible: !root.isAlbum && !!root.info.importDate
             width: parent.width
-            spacing: Ui.spacingXS
-            LineText { text: "Import date"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+            spacing: Style.spacingXS
+            LineText { text: "Import date"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
             Flow {
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DChip {
                     text: "Set from file creation date"
                     selected: root.importDraft === "creation"
@@ -387,16 +388,16 @@ DDialog {
     Column {
         visible: root.ready && root.tab === "preferences"
         width: parent.width
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         LineText {
             width: parent.width
             text: "Roon uses data from its own metadata databases and your files to present you with the data you see. If you prefer some fields to come from files vs Roon, you can set that up here."
             color: Theme.onSurfaceVariant
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
         }
-        LineText { text: "Set preference for " + (root.info.count || root.editOids.length) + " " + root.noun + ":"; font.weight: Ui.fontWeightMedium }
+        LineText { text: "Set preference for " + (root.info.count || root.editOids.length) + " " + root.noun + ":"; font.weight: Style.fontWeightMedium }
         // Roon's two links per field ("Prefer Roon" / "Prefer file") and the checkmark that clears the choice.
         Repeater {
             model: root.ready ? root.prefFields : []
@@ -411,9 +412,9 @@ DDialog {
                 Row {
                     id: prefBtns
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    spacing: Ui.spacingXS
-                    DButton { variant: pref.cur === "meta" ? "tonal" : "text"; text: "Prefer Roon"; buttonHeight: Ui.buttonHeightXS; onClicked: pref.pick("meta") }
-                    DButton { variant: pref.cur === "file" ? "tonal" : "text"; text: "Prefer file"; buttonHeight: Ui.buttonHeightXS; onClicked: pref.pick("file") }
+                    spacing: Style.spacingXS
+                    DButton { variant: pref.cur === "meta" ? "tonal" : "text"; text: "Prefer Roon"; buttonHeight: Style.buttonHeightXS; onClicked: pref.pick("meta") }
+                    DButton { variant: pref.cur === "file" ? "tonal" : "text"; text: "Prefer file"; buttonHeight: Style.buttonHeightXS; onClicked: pref.pick("file") }
                     DIconButton { visible: pref.cur !== ""; icon: "check"; tooltip: "Clear"; buttonSize: 32; onClicked: pref.pick("") }
                 }
             }
@@ -425,7 +426,7 @@ DDialog {
         id: optionsTab
         visible: root.ready && root.tab === "options"
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         readonly property var ops: [
             { op: "libReScan", icon: "refresh", track: "Rescan tracks", album: "Rescan albums",
               text: "Checks for updated information in your file tags. This will also scan for updated cover art embedded in your files or saved in the same folder.",
@@ -441,30 +442,30 @@ DDialog {
         Column {
             width: parent.width
             spacing: 2
-            LineText { text: root.isAlbum ? "Merge albums" : "Group tracks"; font.weight: Ui.fontWeightMedium }
-            LineText { width: parent.width; text: root.isAlbum ? "Merges the selected albums into one new album." : "Opens the track grouping editor, where you can confirm the track list and create a new album."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            DButton { variant: "tonal"; buttonHeight: Ui.buttonHeightXS; iconName: "call_merge"; text: root.isAlbum ? "Merge albums" : "Group tracks"
+            LineText { text: root.isAlbum ? "Merge albums" : "Group tracks"; font.weight: Style.fontWeightMedium }
+            LineText { width: parent.width; text: root.isAlbum ? "Merges the selected albums into one new album." : "Opens the track grouping editor, where you can confirm the track list and create a new album."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            DButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "call_merge"; text: root.isAlbum ? "Merge albums" : "Group tracks"
                 onClicked: { const o = root.editOids, a = root.isAlbum; root.close(); multiAlbumizer.begin(a ? { albums: o } : { tracks: o }); } }
         }
         Column {
             visible: root.isAlbum
             width: parent.width
             spacing: 2
-            LineText { text: "Group alternate versions"; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
-            LineText { width: parent.width; text: "Groups multiple versions of the same album so they appear as a single cover in Loom. You can still access every version of the album by clicking “Other versions of this album”."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            DButton { variant: "tonal"; buttonHeight: Ui.buttonHeightXS; iconName: "library_books"; text: "Group alternate versions"; onClicked: { Roon.muse("versionsGroup", { oids: root.editOids }); root.close(); } }
+            LineText { text: "Group alternate versions"; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
+            LineText { width: parent.width; text: "Groups multiple versions of the same album so they appear as a single cover in Loom. You can still access every version of the album by clicking “Other versions of this album”."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            DButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "library_books"; text: "Group alternate versions"; onClicked: { Roon.muse("versionsGroup", { oids: root.editOids }); root.close(); } }
         }
         // Roon's "Visibility in Loom": Hide and Unhide, each with its text; they act at once and close the editor.
         Column {
             width: parent.width
             spacing: 2
-            LineText { text: "Visibility in Loom"; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
-            DButton { variant: "tonal"; buttonHeight: Ui.buttonHeightXS; iconName: "visibility_off"; text: "Hide " + root.noun; onClicked: { Roon.muse("libHide", { kind: root.kind, oids: root.editOids, hide: true }); root.close(); } }
-            LineText { width: parent.width; text: root.isAlbum ? "Sets these albums as hidden. By default, hidden albums are not shown in Loom, although this can be changed from Settings." : "Sets these tracks as hidden. Hidden tracks are not shown in Loom by default, although this can be changed from Settings."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            DButton { variant: "tonal"; buttonHeight: Ui.buttonHeightXS; iconName: "visibility"; text: "Unhide " + root.noun; onClicked: { Roon.muse("libHide", { kind: root.kind, oids: root.editOids, hide: false }); root.close(); } }
-            LineText { width: parent.width; text: root.isAlbum ? "Unhides albums you’ve previously hidden in Loom. To see all hidden albums, visit Settings." : "Unhides tracks you’ve previously hidden in Loom. To see all hidden tracks, visit Settings."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { text: "Visibility in Loom"; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
+            DButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "visibility_off"; text: "Hide " + root.noun; onClicked: { Roon.muse("libHide", { kind: root.kind, oids: root.editOids, hide: true }); root.close(); } }
+            LineText { width: parent.width; text: root.isAlbum ? "Sets these albums as hidden. By default, hidden albums are not shown in Loom, although this can be changed from Settings." : "Sets these tracks as hidden. Hidden tracks are not shown in Loom by default, although this can be changed from Settings."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            DButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "visibility"; text: "Unhide " + root.noun; onClicked: { Roon.muse("libHide", { kind: root.kind, oids: root.editOids, hide: false }); root.close(); } }
+            LineText { width: parent.width; text: root.isAlbum ? "Unhides albums you’ve previously hidden in Loom. To see all hidden albums, visit Settings." : "Unhides tracks you’ve previously hidden in Loom. To see all hidden tracks, visit Settings."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
-        LineText { text: "Your file"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant; topPadding: Ui.spacingS }
+        LineText { text: "Your file"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant; topPadding: Style.spacingS }
         Repeater {
             id: opsRep
             model: optionsTab.ops
@@ -474,7 +475,7 @@ DDialog {
                 width: optionsTab.width
                 spacing: 2
                 DButton {
-                    variant: "tonal"; buttonHeight: Ui.buttonHeightS
+                    variant: "tonal"; buttonHeight: Style.buttonHeightS
                     iconName: opItem.modelData.icon
                     text: root.isAlbum ? opItem.modelData.album : opItem.modelData.track
                     onClicked: Roon.muse(opItem.modelData.op, { kind: root.kind, oids: root.editOids })
@@ -482,7 +483,7 @@ DDialog {
                 LineText {
                     width: parent.width
                     text: root.isAlbum ? opItem.modelData.albumText : opItem.modelData.text
-                    color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall
+                    color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
                     wrapMode: Text.WordWrap; elide: Text.ElideNone
                 }
             }
@@ -493,7 +494,7 @@ DDialog {
             spacing: 2
             DButton {
                 id: deleteBtn
-                variant: "text"; buttonHeight: Ui.buttonHeightS
+                variant: "text"; buttonHeight: Style.buttonHeightS
                 iconName: "delete_forever"
                 text: "Delete " + root.noun
                 onClicked: { const k = root.kind, o = root.editOids; root.close(); Roon.muse("previewDelete", { kind: k, oids: o }); }
@@ -501,7 +502,7 @@ DDialog {
             LineText {
                 width: parent.width
                 text: "Permanently deletes files from your hard drive. Tracks from streaming services will be removed from your favorites on the streaming service, and will no longer appear in your Loom library."
-                color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall
+                color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
                 wrapMode: Text.WordWrap; elide: Text.ElideNone
             }
         }

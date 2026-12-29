@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's device popups, all one setup transaction on the Core (docs: Zone settings): Auto standby,
 // Volume limits (popup_audio_device_volume_limits) and Device setup (dialog_audio_device_setup).
@@ -59,8 +60,8 @@ DDialog {
     function listOf(v) { return v && typeof v === "object" && v.length !== undefined ? Array.prototype.slice.call(v) : []; }
     function setField(key, value) { Roon.muse("zoneSetupSet", { field: key, value: value }); }
     function setLimits(min, max, soft) { Roon.muse("zoneSetupVolumeLimits", { hardMin: min, hardMax: max, soft: soft }); }
-    component Head: LineText { font.weight: Ui.fontWeightMedium }
-    component Help: LineText { width: parent ? parent.width : 0; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+    component Head: LineText { font.weight: Style.fontWeightMedium }
+    component Help: LineText { width: parent ? parent.width : 0; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
 
     DevicePickerDialog { id: picker }
 
@@ -69,7 +70,7 @@ DDialog {
         width: parent.width
         visible: root.kind !== "device" && root.kind !== "volumeLimits" && root.ep.name !== undefined
         text: root.ep.name || ""
-        font.weight: Ui.fontWeightMedium
+        font.weight: Style.fontWeightMedium
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
@@ -86,12 +87,12 @@ DDialog {
     // ---- Auto standby ----------------------------------------------------------------------------
     Column {
         width: parent.width
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         visible: root.kind === "autoStandby" && root.ready
-        Help { text: "Roon will automatically set your device to standby if you haven't played anything recently."; font.pixelSize: Ui.fontSizeMedium }
+        Help { text: "Roon will automatically set your device to standby if you haven't played anything recently."; font.pixelSize: Style.fontSizeMedium }
         Flow {
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Repeater {
                 model: [-1].concat((root.setup.autoStandby || {}).values || [])
                 delegate: DChip {
@@ -108,13 +109,13 @@ DDialog {
     // ---- Volume limits ---------------------------------------------------------------------------
     Column {
         width: parent.width
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         visible: root.kind === "volumeLimits" && root.ready
         Row {
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             LineText {
-                width: parent.width - resetLink.width - Ui.spacingS
+                width: parent.width - resetLink.width - Style.spacingS
                 textFormat: Text.StyledText
                 text: "Set volume limits for safe and comfortable listening."
                 linkColor: Theme.primary
@@ -125,12 +126,12 @@ DDialog {
                 MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
             }
             // Roon's title link "Reset": the device's own range, the comfort limit at the top.
-            DButton { id: resetLink; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Reset"; enabled: !!root.limits.canReset; onClicked: Roon.muse("zoneSetupVolumeLimitsReset") }
+            DButton { id: resetLink; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Reset"; enabled: !!root.limits.canReset; onClicked: Roon.muse("zoneSetupVolumeLimitsReset") }
         }
         Row {
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             DIcon { name: "speaker"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-            LineText { text: root.ep.name || ""; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+            LineText { text: root.ep.name || ""; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
         }
         Head { text: "Comfort limit" }
         Help { text: "Set a limit here to ensure the volume slider can't be raised above a comfortable level. Only the + and - buttons can be used above this limit." }
@@ -165,17 +166,17 @@ DDialog {
         }
         Row {
             width: parent.width
-            LineText { width: parent.width / 3; text: root.limitText(limitSlider.lo); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            LineText { width: parent.width / 3; horizontalAlignment: Text.AlignHCenter; text: root.limitText(limitSlider.shown); font.weight: Ui.fontWeightMedium }
-            LineText { width: parent.width / 3; horizontalAlignment: Text.AlignRight; text: root.limitText(limitSlider.hi); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { width: parent.width / 3; text: root.limitText(limitSlider.lo); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { width: parent.width / 3; horizontalAlignment: Text.AlignHCenter; text: root.limitText(limitSlider.shown); font.weight: Style.fontWeightMedium }
+            LineText { width: parent.width / 3; horizontalAlignment: Text.AlignRight; text: root.limitText(limitSlider.hi); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         }
-        Head { text: "Safety limits"; topPadding: Ui.spacingS }
+        Head { text: "Safety limits"; topPadding: Style.spacingS }
         Help { text: "Set limits for minimum and maximum volume that reflect the usable volume range for this device." }
         Row {
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             Column {
-                spacing: Ui.spacingXS
-                LineText { text: "Min"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                spacing: Style.spacingXS
+                LineText { text: "Min"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 NumberField {
                     from: root.ep.minVolume !== undefined ? root.ep.minVolume : 0
                     to: root.limits.hardMax !== undefined ? root.limits.hardMax : 100
@@ -185,8 +186,8 @@ DDialog {
                 }
             }
             Column {
-                spacing: Ui.spacingXS
-                LineText { text: "Max"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                spacing: Style.spacingXS
+                LineText { text: "Max"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 NumberField {
                     from: root.limits.hardMin !== undefined ? root.limits.hardMin : 0
                     to: root.ep.maxVolume !== undefined ? root.ep.maxVolume : 100
@@ -196,17 +197,17 @@ DDialog {
                 }
             }
         }
-        Head { text: "Device limits"; topPadding: Ui.spacingS }
+        Head { text: "Device limits"; topPadding: Style.spacingS }
         Help { text: "These are the minimum and maximum Volume limits as reported by your device." }
         Row {
-            spacing: Ui.spacingXXL
+            spacing: (Style.spacingXL + Style.spacingS)
             Column {
-                LineText { text: "Min"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                LineText { text: root.limitText(root.ep.minVolume || 0); font.pixelSize: Ui.fontSizeXLarge }
+                LineText { text: "Min"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { text: root.limitText(root.ep.minVolume || 0); font.pixelSize: Style.fontSizeXLarge }
             }
             Column {
-                LineText { text: "Max"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                LineText { text: root.limitText(root.ep.maxVolume || 0); font.pixelSize: Ui.fontSizeXLarge }
+                LineText { text: "Max"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { text: root.limitText(root.ep.maxVolume || 0); font.pixelSize: Style.fontSizeXLarge }
             }
         }
     }
@@ -214,7 +215,7 @@ DDialog {
     // ---- Device setup ---------------------------------------------------------------------------
     Column {
         width: parent.width
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         visible: root.kind === "device" && root.ready
         // Product header(s): "Audio device" (or "Bridge device"), the product, the device name, Identify.
         Repeater {
@@ -226,26 +227,26 @@ DDialog {
                 readonly property var product: (isBridged ? root.device.bridgedProduct : root.device.product) || ({})
                 readonly property bool canIdentify: isBridged ? !!root.device.supportsBridgedProduct : !!root.device.supportsProduct
                 width: parent.width
-                height: prodRow.implicitHeight + Ui.spacingL * 2
-                radius: Theme.radius("l")
+                height: prodRow.implicitHeight + Style.spacingL * 2
+                radius: Style.cornerRadiusL
                 color: Theme.surfaceContainerHighest
                 Row {
                     id: prodRow
                     anchors.fill: parent
-                    anchors.margins: Ui.spacingL
-                    spacing: Ui.spacingM
+                    anchors.margins: Style.spacingL
+                    spacing: Style.spacingM
                     CoverArt { width: 56; height: 56; imageKey: prod.product.lineArt || ""; placeholderIcon: "speaker"; anchors.verticalCenter: parent.verticalCenter }
                     Column {
-                        width: parent.width - 56 - Ui.spacingM
+                        width: parent.width - 56 - Style.spacingM
                         anchors.verticalCenter: parent.verticalCenter
-                        LineText { text: prod.isBridged || (!prod.isBridged && root.device.supportsBridgedProduct) ? (prod.isBridged ? "Audio device" : "Bridge device") : "Audio device"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                        LineText { width: parent.width; text: prod.product.name || "Unidentified device"; font.weight: Ui.fontWeightMedium }
-                        LineText { width: parent.width; visible: text !== ""; text: (prod.isBridged ? root.device.bridgedDeviceName : root.device.deviceName) || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                        LineText { text: prod.isBridged || (!prod.isBridged && root.device.supportsBridgedProduct) ? (prod.isBridged ? "Audio device" : "Bridge device") : "Audio device"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                        LineText { width: parent.width; text: prod.product.name || "Unidentified device"; font.weight: Style.fontWeightMedium }
+                        LineText { width: parent.width; visible: text !== ""; text: (prod.isBridged ? root.device.bridgedDeviceName : root.device.deviceName) || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         LinkText {
                             visible: prod.canIdentify
                             text: prod.product.name ? "Not your device?" : "Identify this device"
                             color: Theme.primary
-                            font.pixelSize: Ui.fontSizeSmall
+                            font.pixelSize: Style.fontSizeSmall
                             onActivated: root.openPicker(prod.isBridged)
                         }
                     }
@@ -275,12 +276,12 @@ DDialog {
     component FieldRow: Column {
         id: fr
         property var field: ({})
-        spacing: Ui.spacingXS
+        spacing: Style.spacingXS
         Row {
             width: parent.width
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             LineText {
-                width: parent.width - ctrl.width - Ui.spacingM
+                width: parent.width - ctrl.width - Style.spacingM
                 text: fr.field.label || ""
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
@@ -322,7 +323,7 @@ DDialog {
         Column {
             visible: fr.field.kind === "sources"
             width: parent.width
-            spacing: Ui.spacingXS
+            spacing: Style.spacingXS
             readonly property var set: root.listOf(fr.field.value)
             readonly property var opts: fr.field.options || []
             Repeater {
@@ -330,9 +331,9 @@ DDialog {
                 delegate: Row {
                     required property var modelData
                     width: parent.width
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     readonly property var opt: (fr.field.options || []).find(o => o.value === modelData) || ({ label: String(modelData) })
-                    LineText { width: parent.width - 40 - Ui.spacingS; text: opt.label; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { width: parent.width - 40 - Style.spacingS; text: opt.label; anchors.verticalCenter: parent.verticalCenter }
                     DIconButton { icon: "close"; tooltip: "Remove"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setField(fr.field.key, root.listOf(fr.field.value).filter(v => v !== modelData)) }
                 }
             }

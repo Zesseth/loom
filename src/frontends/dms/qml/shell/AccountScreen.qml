@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // What Roon asks before anything else when the server has no account or no license (login.broo win_login, win_nolicense), as one
 // full-window layer over prop `onboarding`. The browser does the sign-in; loomd gets its answer and the screen leaves by itself.
@@ -49,15 +50,15 @@ Popup {
         property string text
         visible: text !== ""
         width: parent ? parent.width : 0
-        height: errorText.implicitHeight + Ui.spacingM * 2
-        radius: Theme.radius("l")
+        height: errorText.implicitHeight + Style.spacingM * 2
+        radius: Style.cornerRadiusL
         color: Theme.errorContainer
-        LineText { id: errorText; text: parent.text; x: Ui.spacingL; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { id: errorText; text: parent.text; x: Style.spacingL; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     }
 
     contentItem: Flickable {
         id: flick
-        contentHeight: Math.max(height, body.height + Ui.spacingXXL * 2)
+        contentHeight: Math.max(height, body.height + (Style.spacingXL + Style.spacingS) * 2)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar {}
@@ -65,10 +66,10 @@ Popup {
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Column {
             id: body
-            width: Math.min(520, flick.width - Ui.spacingXL * 2)
+            width: Math.min(520, flick.width - Style.spacingXL * 2)
             x: (flick.width - width) / 2
-            y: Math.max(Ui.spacingXXL, (flick.height - height) / 2)
-            spacing: Ui.spacingXL
+            y: Math.max((Style.spacingXL + Style.spacingS), (flick.height - height) / 2)
+            spacing: Style.spacingXL
 
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -81,7 +82,7 @@ Popup {
                 color: Theme.onSurface
                 font.family: Ui.displayFamily(text)
                 font.weight: Ui.displayWeight(text)
-                font.pixelSize: Ui.compact ? Ui.fontSizeXXLarge : Ui.fontSizeDisplay
+                font.pixelSize: Ui.compact ? Style.fontSizeXXLarge : Style.fontSizeDisplay
                 renderType: Text.QtRendering
             }
 
@@ -95,7 +96,7 @@ Popup {
                 visible: scr.step === "login" && !scr.waiting && !scr.busy
                 enabled: scr.login.supported !== false
                 anchors.horizontalCenter: parent.horizontalCenter
-                buttonHeight: Ui.buttonHeightM
+                buttonHeight: Style.buttonHeightM
                 iconName: "login"
                 text: "Log in"
                 onClicked: { scr.asked = true; Roon.muse("accountSignIn", {}); }
@@ -103,11 +104,11 @@ Popup {
             Column {
                 visible: scr.step === "login" && scr.waiting
                 width: parent.width
-                spacing: Ui.spacingL
+                spacing: Style.spacingL
                 Para { text: "Finish logging in in your browser. Loom continues by itself."; color: Theme.onSurface }
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     DButton { variant: "text"; text: "Cancel"; onClicked: Roon.muse("accountSignInCancel", {}) }
                     DButton { variant: "tonal"; iconName: "open_in_new"; text: "Open browser again"; onClicked: Ui.openExternal(scr.login.url) }
                 }
@@ -115,7 +116,7 @@ Popup {
                 Column {
                     visible: scr.pasteOpen
                     width: parent.width
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     Para { text: "Copy the address the browser stopped at (it starts with roon://login) and paste it here." }
                     DTextField { id: pasteField; width: parent.width; label: "roon://login?code=…"; onAccepted: pasteButton.clicked() }
                     DButton { id: pasteButton; anchors.right: parent.right; variant: "tonal"; text: "Continue"; enabled: pasteField.text.trim() !== ""; onClicked: { Roon.muse("accountSignInCode", { url: pasteField.text.trim() }); pasteField.text = ""; } }
@@ -146,14 +147,14 @@ Popup {
                         trailing: DIcon { visible: machine.chosen; name: "check"; color: Theme.onSecondaryContainer }
                     }
                 }
-                Item { width: 1; height: Ui.spacingL }
+                Item { width: 1; height: Style.spacingL }
                 Para { text: "Your new server:" }
                 SettingRow { first: true; last: true; iconName: "dns"; title: scr.license.server || "Roon Server"; detail: "Ready to connect" }
             }
             Row {
                 visible: scr.step === "license"
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DButton { variant: "text"; text: "Not right now"; onClicked: Roon.muse("accountLater", {}) }
                 DButton { variant: scr.license.kind === "move" ? "tonal" : "filled"; iconName: "refresh"; text: "Retry"; enabled: !scr.license.busy; onClicked: Roon.muse("accountRetry", {}) }
                 DButton { visible: scr.license.kind === "move"; variant: "filled"; text: "Switch"; enabled: scr.bump !== "" && !scr.license.busy; onClicked: Roon.muse("accountUseMachine", { id: scr.bump }) }
@@ -161,7 +162,7 @@ Popup {
 
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DButton { visible: scr.step === "login"; variant: "text"; text: "Restore a backup"; onClicked: scr.openBackups() }
                 DButton { visible: scr.step === "license"; variant: "text"; text: "Log out"; onClicked: Roon.muse("accountSignOut", {}) }
                 DButton { variant: "text"; text: "Select a different Roon Server"; onClicked: scr.chooseCore() }

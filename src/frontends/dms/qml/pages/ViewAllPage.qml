@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's one-box view-all pages of the artist page (component_all_albums, component_view_all_*): the
 // list its opener passed, a "Filter" box ("/" focuses it) and, when the rows are of several kinds,
@@ -24,13 +25,13 @@ Item {
         onOpenArtist: key => root.openArtist(key)
         onOpenPlaylist: oid => root.openPlaylist(oid)
         tools: Row {
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             Shortcut { sequence: "/"; enabled: root.visible; onActivated: filter.focusAndSelect() }
-            DTextField { id: filter; toolbar: true; toolbarHeight: Ui.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; width: 240; placeholder: "Filter"; onEdited: root.query = text.trim().toLowerCase() }
+            DTextField { id: filter; toolbar: true; toolbarHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; width: 240; placeholder: "Filter"; onEdited: root.query = text.trim().toLowerCase() }
             ConnectedButtonGroup {
                 visible: root.kinds.length > 1
                 anchors.verticalCenter: parent.verticalCenter
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 value: root.kindTab
                 options: [{ text: "All", value: "" }].concat(root.kinds.map(k => ({ text: ({ album: "Albums", artist: "Artists", track: "Tracks" })[k] || k, value: k })))
                 onSelected: v => root.kindTab = v

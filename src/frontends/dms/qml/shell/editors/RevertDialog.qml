@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's dialog_revert_*_edits: "Revert edits", "Select all" and a checkbox per field (the editor's `revert` rows, in
 // Roon's order), "Revert" asks Roon's confirm, then reverted(keys).
@@ -28,7 +29,7 @@ DDialog {
             onToggled: on => root.picked = on ? root.picked.concat([modelData.key]) : root.picked.filter(k => k !== modelData.key)
         }
     }
-    LineText { visible: root.warning !== ""; width: parent.width; text: root.warning; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone; topPadding: Ui.spacingS }
+    LineText { visible: root.warning !== ""; width: parent.width; text: root.warning; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone; topPadding: Style.spacingS }
     buttons: [
         DButton { variant: "text"; text: "Cancel"; onClicked: root.close() },
         DButton { variant: "filled"; text: "Revert"; enabled: root.picked.length > 0; onClicked: confirm.open() }

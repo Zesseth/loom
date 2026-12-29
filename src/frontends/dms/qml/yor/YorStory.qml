@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import "Yor.js" as Y
+import qs.DCommon.Common
 
 // Year On Record: Roon's yearly recap as a full-window story, one page at a time, then the list of cards to share.
 // loomd keeps the data while it is open (yearOnRecordOpen / yearOnRecordClose, prop yearOnRecord). A modal popup, so the
@@ -34,11 +35,11 @@ Popup {
     closePolicy: Popup.CloseOnEscape
     background: Rectangle {
         color: root.c.bg
-        Behavior on color { enabled: root.motion && root.opened; ColorAnimation { duration: Ui.slowEffects } }
+        Behavior on color { enabled: root.motion && root.opened; ColorAnimation { duration: Style.expressiveDurations.expressiveSlowEffects } }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: ev => ev.accepted = true }
     }
-    enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: root.motion ? Ui.slowEffects : 0 } }
-    exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: root.motion ? Ui.defaultEffects : 0 } }
+    enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: root.motion ? Style.expressiveDurations.expressiveSlowEffects : 0 } }
+    exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: root.motion ? Style.expressiveDurations.expressiveEffects : 0 } }
 
     function begin() { index = 0; pages = []; Roon.muse("yearOnRecordOpen"); open(); }
     function step(by) {
@@ -121,18 +122,18 @@ Popup {
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.leftMargin: root.tall ? Ui.spacingL : Ui.spacingXXL
-            anchors.rightMargin: root.tall ? Ui.spacingS : Ui.spacingXL
+            anchors.leftMargin: root.tall ? Style.spacingL : (Style.spacingXL + Style.spacingS)
+            anchors.rightMargin: root.tall ? Style.spacingS : Style.spacingXL
             height: 64
             Accessible.role: Accessible.StaticText
-            LineText { id: where; visible: root.ok; anchors.verticalCenter: parent.verticalCenter; text: (root.index + 1) + " / " + root.count; font.weight: Ui.fontWeightMedium; color: root.c.fg }
+            LineText { id: where; visible: root.ok; anchors.verticalCenter: parent.verticalCenter; text: (root.index + 1) + " / " + root.count; font.weight: Style.fontWeightMedium; color: root.c.fg }
             Row {
                 id: bits
                 visible: root.ok
                 anchors.left: where.right
-                anchors.leftMargin: Ui.spacingL
+                anchors.leftMargin: Style.spacingL
                 anchors.right: music.there ? music.left : exit_.left
-                anchors.rightMargin: Ui.spacingL
+                anchors.rightMargin: Style.spacingL
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
                 Repeater {
@@ -140,7 +141,7 @@ Popup {
                     delegate: Rectangle { required property int index; width: (bits.width - bits.spacing * (root.count - 1)) / root.count; height: 4; radius: 2; color: index <= root.index ? root.c.accent : Theme.withAlpha(root.c.accent, 0.25) }
                 }
             }
-            YorMusic { id: music; c: root.c; narrow: root.tall; anchors.right: exit_.left; anchors.rightMargin: Ui.spacingXS; anchors.verticalCenter: parent.verticalCenter }
+            YorMusic { id: music; c: root.c; narrow: root.tall; anchors.right: exit_.left; anchors.rightMargin: Style.spacingXS; anchors.verticalCenter: parent.verticalCenter }
             DIconButton { id: exit_; focusColor: root.c.accent; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; icon: "close"; iconColor: root.c.fg; tooltip: "Close\tEsc"; onClicked: root.close() }
         }
 
@@ -153,7 +154,7 @@ Popup {
             anchors.left: parent.left
             anchors.right: parent.right
             contentHeight: Math.max(height, (root.last ? cards.implicitHeight : pg.implicitHeight) + pad * 2)
-            readonly property real pad: root.tall ? Ui.spacingS : Ui.spacingL
+            readonly property real pad: root.tall ? Style.spacingS : Style.spacingL
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             interactive: contentHeight > height
@@ -195,16 +196,16 @@ Popup {
         // One turn of the page: it slides in from the side it comes from, once.
         ParallelAnimation {
             id: turn
-            NumberAnimation { target: slide; property: "x"; from: root.forward ? 72 : -72; to: 0; duration: Ui.defaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel }
-            NumberAnimation { target: sheet; property: "opacity"; from: 0; to: 1; duration: Ui.slowEffects }
+            NumberAnimation { target: slide; property: "x"; from: root.forward ? 72 : -72; to: 0; duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
+            NumberAnimation { target: sheet; property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveSlowEffects }
         }
 
         // --- loading, not yet, nothing to show, failed ---
         Column {
             visible: !root.ok
             anchors.centerIn: parent
-            width: Math.min(parent.width - Ui.spacingXL * 2, 620)
-            spacing: Ui.spacingL
+            width: Math.min(parent.width - Style.spacingXL * 2, 620)
+            spacing: Style.spacingL
             Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 160; height: 160
@@ -214,7 +215,7 @@ Popup {
             }
             YorText { k: pg; width: parent.width; horizontalAlignment: Text.AlignHCenter; px: root.tall ? 34 : 48; display: true; tint: root.c.fg; value: root.status === "loading" || root.status === "" ? "Getting your Year On Record…" : root.data_.title || "" }
             YorText { k: pg; width: parent.width; horizontalAlignment: Text.AlignHCenter; px: root.tall ? 16 : 20; tint: root.c.soft; value: root.data_.text || "" }
-            DButton { anchors.horizontalCenter: parent.horizontalCenter; visible: !!root.data_.canRetry; variant: "filled"; buttonHeight: Ui.buttonHeightM; iconName: "refresh"; text: "Try again"; onClicked: Roon.muse("yearOnRecordOpen") }
+            DButton { anchors.horizontalCenter: parent.horizontalCenter; visible: !!root.data_.canRetry; variant: "filled"; buttonHeight: Style.buttonHeightM; iconName: "refresh"; text: "Try again"; onClicked: Roon.muse("yearOnRecordOpen") }
         }
 
         // --- the way on ---
@@ -223,15 +224,15 @@ Popup {
             anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.leftMargin: root.tall ? Ui.spacingL : Ui.spacingXXL
+            anchors.leftMargin: root.tall ? Style.spacingL : (Style.spacingXL + Style.spacingS)
             anchors.rightMargin: anchors.leftMargin
             height: root.ok ? 88 : 0
             visible: root.ok
-            DButton { anchors.verticalCenter: parent.verticalCenter; visible: root.index > 0; variant: "text"; buttonHeight: Ui.buttonHeightM; iconName: "arrow_back"; text: "Back"; ink: root.c.fg; onClicked: root.step(-1) }
+            DButton { anchors.verticalCenter: parent.verticalCenter; visible: root.index > 0; variant: "text"; buttonHeight: Style.buttonHeightM; iconName: "arrow_back"; text: "Back"; ink: root.c.fg; onClicked: root.step(-1) }
             DButton {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                buttonHeight: Ui.buttonHeightM
+                buttonHeight: Style.buttonHeightM
                 iconName: root.last ? "check" : "arrow_forward"
                 iconTrailing: !root.last
                 fill: root.c.accent

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's duplicate files dialog (win_import_dups, import.broo:295-410), from importStatus.duplicates:
 // the files that already have a track in the library, a check box each (all ticked), the new file,
@@ -30,9 +31,9 @@ DDialog {
         width: parent.width
         readonly property var cols: root.st.duplicatesColumns || ["New file name", "Existing track", "Source"]
         Item { width: 40; height: 1 }
-        LineText { width: (parent.width - 40) * 0.42; text: parent.cols[0]; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant; visible: !Ui.compact }
-        LineText { width: (parent.width - 40) * 0.38; text: parent.cols[1]; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant; visible: !Ui.compact }
-        LineText { width: (parent.width - 40) * 0.2; text: parent.cols[2]; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant; visible: !Ui.compact }
+        LineText { width: (parent.width - 40) * 0.42; text: parent.cols[0]; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant; visible: !Ui.compact }
+        LineText { width: (parent.width - 40) * 0.38; text: parent.cols[1]; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant; visible: !Ui.compact }
+        LineText { width: (parent.width - 40) * 0.2; text: parent.cols[2]; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant; visible: !Ui.compact }
     }
     Column {
         width: parent.width
@@ -52,19 +53,19 @@ DDialog {
                 onClicked: { const t = Object.assign({}, root.ticked); t[modelData.path] = !dr.on; root.ticked = t; }
                 DIcon { id: box; anchors.verticalCenter: parent.verticalCenter; name: dr.on ? "check_box" : "check_box_outline_blank"; filled: dr.on; color: dr.on ? Theme.primary : Theme.onSurfaceVariant }
                 Flow {
-                    anchors.left: box.right; anchors.leftMargin: Ui.spacingM
+                    anchors.left: box.right; anchors.leftMargin: Style.spacingM
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     readonly property real w: width
                     Column {
                         width: Ui.compact ? parent.w : parent.w * 0.42
-                        LineText { width: parent.width; text: dr.modelData.fileName || ""; font.weight: Ui.fontWeightMedium }
-                        LineText { width: parent.width; text: dr.modelData.directory || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                        LineText { width: parent.width; text: dr.modelData.fileName || ""; font.weight: Style.fontWeightMedium }
+                        LineText { width: parent.width; text: dr.modelData.directory || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                     }
                     Column {
                         width: Ui.compact ? parent.w * 0.7 : parent.w * 0.38
                         LineText { width: parent.width; text: dr.t.title || ""; }
-                        LineText { width: parent.width; text: dr.t.artist || dr.t.subtitle || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                        LineText { width: parent.width; text: dr.t.artist || dr.t.subtitle || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                     }
                     LineText { width: Ui.compact ? parent.w * 0.3 : parent.w * 0.2; text: dr.t.contentSource || ""; color: Theme.onSurfaceVariant }
                 }

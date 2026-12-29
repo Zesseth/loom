@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // A filled text field (M3 filled, corner XS, 48 high), the one the DMS dialogs use.
 // `text` is the current value; accepted() on Enter, edited() while typing.
@@ -16,7 +17,7 @@ Rectangle {
     property alias inputMethodHints: input.inputMethodHints
     property int horizontalAlignment: TextInput.AlignLeft
     property bool toolbar: false
-    property real toolbarHeight: Ui.buttonHeightS   // the row's button height
+    property real toolbarHeight: Style.buttonHeightS   // the row's button height
     signal accepted
     signal edited
 
@@ -24,7 +25,7 @@ Rectangle {
 
     implicitWidth: 240
     implicitHeight: toolbar ? toolbarHeight : 48
-    radius: toolbar ? height / 2 : Theme.radius("xs")
+    radius: toolbar ? height / 2 : Style.cornerRadiusXS
     color: Theme.surfaceContainerHighest
     border.width: input.activeFocus || root.error ? 2 : 0
     border.color: root.error ? Theme.error : Theme.primary
@@ -36,34 +37,34 @@ Rectangle {
         anchors.fill: input
         text: root.label || root.placeholder
         color: Theme.onSurfaceVariant
-        font.pixelSize: Ui.fontSizeLarge
+        font.pixelSize: Style.fontSizeLarge
     }
     LineText {
         visible: root.label === "" && root.placeholder !== "" && input.text === ""
         anchors.fill: input
         text: root.placeholder
         color: Theme.withAlpha(Theme.onSurfaceVariant, 0.7)
-        font.pixelSize: root.toolbar ? Ui.fontSizeMedium : Ui.fontSizeLarge
+        font.pixelSize: root.toolbar ? Style.fontSizeMedium : Style.fontSizeLarge
     }
     DIcon {
         id: searchIcon
         visible: root.toolbar
-        x: Ui.spacingM
+        x: Style.spacingM
         anchors.verticalCenter: parent.verticalCenter
         name: "search"
-        size: root.toolbarHeight < Ui.buttonHeightS ? Ui.iconSizeSmall : Ui.iconSize
+        size: root.toolbarHeight < Style.buttonHeightS ? Style.iconSizeSmall : Style.iconSize
         color: Theme.onSurfaceVariant
     }
     TextInput {
         id: input
         anchors.fill: parent
-        anchors.leftMargin: root.toolbar ? Ui.spacingM + searchIcon.size + Ui.spacingS : Ui.spacingL
-        anchors.rightMargin: Ui.spacingL
+        anchors.leftMargin: root.toolbar ? Style.spacingM + searchIcon.size + Style.spacingS : Style.spacingL
+        anchors.rightMargin: Style.spacingL
         verticalAlignment: TextInput.AlignVCenter
         horizontalAlignment: root.horizontalAlignment
         echoMode: root.password ? TextInput.Password : TextInput.Normal
         font.family: Theme.fontFamily
-        font.pixelSize: root.toolbar ? Ui.fontSizeMedium : Ui.fontSizeLarge
+        font.pixelSize: root.toolbar ? Style.fontSizeMedium : Style.fontSizeLarge
         color: Theme.onSurface
         clip: true
         selectByMouse: true

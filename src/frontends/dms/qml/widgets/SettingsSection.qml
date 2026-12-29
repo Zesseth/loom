@@ -1,11 +1,12 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // A settings page's section title: it starts on the cards' left edge.
 LineText {
-    topPadding: Ui.spacingL
-    bottomPadding: Ui.spacingS
-    font.pixelSize: Ui.fontSizeLarge
-    font.weight: Ui.fontWeightMedium
+    topPadding: Style.spacingL
+    bottomPadding: Style.spacingS
+    font.pixelSize: Style.fontSizeLarge
+    font.weight: Style.fontWeightMedium
     color: Theme.primary
 }

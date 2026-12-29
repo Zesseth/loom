@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // An album grid over any paged album model (a genre, a tag...), header + cells.
 Item {
@@ -9,14 +10,14 @@ Item {
     property string title
     property string emptyText: ""
     signal openAlbum(string key)
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
 
     GridView {
         id: grid
         anchors.fill: parent
         anchors.leftMargin: root.margin - gap / 2
         anchors.rightMargin: root.margin - gap / 2
-        readonly property real gap: Ui.spacingXL
+        readonly property real gap: Style.spacingXL
         readonly property int columns: Math.max(2, Math.floor(width / (Ui.coverCell + gap)))
         cellWidth: width / columns
         cellHeight: cellWidth - gap + 72
@@ -28,8 +29,8 @@ Item {
         header: Column {
             width: grid.width
             leftPadding: grid.gap / 2
-            bottomPadding: Ui.spacingXL
-            spacing: Ui.spacingXL
+            bottomPadding: Style.spacingXL
+            spacing: Style.spacingXL
             PageHeader {
                 title: root.title
                 subtitle: !root.albums ? "" : root.albums.count > 0 ? Ui.countOf(root.albums.count, "albums")

@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // A composition as a card (Roon's work cards: title, "Composed 1904"; the COMPOSITIONS list adds
 // the form and Roon's blurb). work: { key, title, form, composed, description }.
@@ -19,21 +20,21 @@ Rectangle {
     Keys.onPressed: ev => { if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_Space) { root.clicked(); ev.accepted = true; } }
     Rectangle { visible: root.activeFocus; z: 5; anchors.fill: parent; anchors.margins: -3; radius: 12; color: "transparent"; border.width: 2; border.color: Theme.primary }
 
-    implicitHeight: col.implicitHeight + Ui.spacingL * 2
-    radius: Theme.radius("l")
+    implicitHeight: col.implicitHeight + Style.spacingL * 2
+    radius: Style.cornerRadiusL
     color: Theme.surfaceContainerLow
     StateLayer { radius: root.radius; hovered: area.containsMouse; pressed: area.pressed }
     Column {
         id: col
-        x: Ui.spacingL
-        y: Ui.spacingL
-        width: parent.width - Ui.spacingL * 2
-        spacing: Ui.spacingXS
+        x: Style.spacingL
+        y: Style.spacingL
+        width: parent.width - Style.spacingL * 2
+        spacing: Style.spacingXS
         LineText {
             width: parent.width
             text: root.work.title || ""
-            font.pixelSize: Ui.fontSizeLarge
-            font.weight: Ui.fontWeightMedium
+            font.pixelSize: Style.fontSizeLarge
+            font.weight: Style.fontWeightMedium
             wrapMode: Text.WordWrap
             maximumLineCount: 2
             elide: Text.ElideRight
@@ -49,12 +50,12 @@ Rectangle {
             visible: text !== ""
             text: root.work.composed || ""
             color: Theme.onSurfaceVariant
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
         }
         LineText {
             width: parent.width
             visible: root.detailed && text !== ""
-            topPadding: Ui.spacingXS
+            topPadding: Style.spacingXS
             text: root.work.description || ""
             wrapMode: Text.WordWrap
             maximumLineCount: 2

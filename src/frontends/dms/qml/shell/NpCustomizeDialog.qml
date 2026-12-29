@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's Now Playing "Customize": the pages in order (drag the handle to reorder), each with a
 // switch; the Now playing page's background (album art / artist photo); "Show track format".
@@ -13,8 +14,8 @@ Popup {
     width: Math.min(440, parent ? parent.width - 48 : 440)
     // A short window scrolls the list instead of pushing Done off screen.
     height: Math.min(implicitHeight, Overlay.overlay ? Overlay.overlay.height - 48 : implicitHeight)
-    padding: Ui.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+    padding: Style.spacingXL
+    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
     Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
 
     readonly property var names: ({
@@ -54,8 +55,8 @@ Popup {
         Column {
             id: body
             width: parent.width
-            spacing: Ui.spacingL
-            LineText { text: "Customize"; font.pixelSize: Ui.fontSizeXXLarge }
+            spacing: Style.spacingL
+            LineText { text: "Customize"; font.pixelSize: Style.fontSizeXXLarge }
             LineText {
                 width: parent.width
                 text: "Pages to show, in this order."
@@ -69,7 +70,7 @@ Popup {
                 height: contentHeight
                 interactive: false
                 model: pages
-                moveDisplaced: Transition { NumberAnimation { property: "y"; duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial } }
+                moveDisplaced: Transition { NumberAnimation { property: "y"; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
                 delegate: DropArea {
                     id: slot
                     required property int index
@@ -78,7 +79,7 @@ Popup {
                     required property bool checked
                     readonly property bool shown: !!root.names[type]
                     width: list.width
-                    height: shown ? root.rowH + (type === "Nowplaying" && checked ? bgGroup.height + Ui.spacingS : 0) : 0
+                    height: shown ? root.rowH + (type === "Nowplaying" && checked ? bgGroup.height + Style.spacingS : 0) : 0
                     visible: shown
                     onEntered: drag => {
                         const from = drag.source.from;
@@ -93,7 +94,7 @@ Popup {
                         readonly property int from: slot.index
                         width: slot.width
                         height: slot.height
-                        radius: Theme.radius("m")
+                        radius: Style.cornerRadiusM
                         color: handle.drag.active ? Theme.surfaceContainerHighest : "transparent"
                         Drag.active: handle.drag.active
                         Drag.source: row
@@ -108,7 +109,7 @@ Popup {
                         Row {
                             x: 0
                             height: root.rowH
-                            spacing: Ui.spacingS
+                            spacing: Style.spacingS
                             DIcon {
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: "drag_indicator"
@@ -131,16 +132,16 @@ Popup {
                             LineText {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: root.names[slot.type] || slot.type
-                                font.pixelSize: Ui.fontSizeLarge
+                                font.pixelSize: Style.fontSizeLarge
                             }
                         }
                         // Roon's "Now playing" page: album art behind it, or the artist's photo.
                         ConnectedButtonGroup {
                             id: bgGroup
                             visible: slot.type === "Nowplaying" && slot.checked
-                            x: 24 + Ui.spacingS
+                            x: 24 + Style.spacingS
                             y: root.rowH
-                            buttonHeight: Ui.buttonHeightXS
+                            buttonHeight: Style.buttonHeightXS
                             value: slot.bg === "Artist" ? "Artist" : "Album"
                             options: [{ text: "Album art", value: "Album" }, { text: "Artist photo", value: "Artist" }]
                             onSelected: v => { pages.setProperty(slot.index, "bg", v); root.save(); }
@@ -151,22 +152,22 @@ Popup {
 
             Rectangle { width: parent.width; height: 1; color: Theme.outlineVariant }
             Row {
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DToggle {
                     anchors.verticalCenter: parent.verticalCenter
                     checked: Roon.nowPlayingFormat
                     onToggled: on => Roon.nowPlayingFormat = on
                 }
-                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Show track format"; font.pixelSize: Ui.fontSizeLarge }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Show track format"; font.pixelSize: Style.fontSizeLarge }
             }
             Row {
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DToggle {
                     anchors.verticalCenter: parent.verticalCenter
                     checked: !!Roon.prefs.nowPlayingRotateArt
                     onToggled: on => Roon.setPref("nowPlayingRotateArt", on)
                 }
-                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Album art: Cycle through gallery"; font.pixelSize: Ui.fontSizeLarge }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Album art: Cycle through gallery"; font.pixelSize: Style.fontSizeLarge }
             }
 
             DButton {

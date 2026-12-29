@@ -1,6 +1,7 @@
 import QtQuick
 import Loom
 import "../shell/muse/EqMath.js" as EqMath
+import qs.DCommon.Common
 
 // The response of ARC's equalizer: a log frequency axis, a dB grid, the summed curve and a dot per band. A drag only previews
 // (bandDragged); bandReleased is where the page sends the bands.
@@ -95,7 +96,7 @@ Rectangle {
             color: b.enabled ? tint : Theme.surfaceContainerLow
             border.width: sel ? 3 : 2
             border.color: sel ? Theme.onSurface : tint
-            LineText { anchors.centerIn: parent; text: dot.index + 1; font.pixelSize: 11; font.weight: Ui.fontWeightBold; color: dot.b.enabled ? "white" : Theme.onSurface }
+            LineText { anchors.centerIn: parent; text: dot.index + 1; font.pixelSize: 11; font.weight: Style.fontWeightBold; color: dot.b.enabled ? "white" : Theme.onSurface }
         }
     }
     MouseArea {

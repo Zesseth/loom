@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's tag details: the tag's icon, name and what it holds ("4 albums, 2 tracks"), Play
 // (Roon's play_tags: the tag's music, Shuffle, Start radio) and Filter; then one section per
@@ -21,7 +22,7 @@ Item {
     // Roon's tag page rows open their menu with the tag, which adds "Remove from tag".
     function rowHint() { return { context: "tagItem", tagOid: root.info.oid || root.info.id || "" }; }
     readonly property var items: Roon.list("tagItems")
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
     property bool filtering: false
     // The shell's "/" shortcut: show the Filter field (it takes the focus when it appears).
     function focusFilter() { filtering = true; }
@@ -84,7 +85,7 @@ Item {
     Flickable {
         id: flick
         anchors.fill: parent
-        contentHeight: body.height + Ui.spacingXXL
+        contentHeight: body.height + (Style.spacingXL + Style.spacingS)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar {}
@@ -94,17 +95,17 @@ Item {
             id: body
             x: root.margin
             width: flick.width - root.margin * 2
-            spacing: Ui.spacingXL
+            spacing: Style.spacingXL
 
             // Hero: big tag icon, name, what it holds, Play + Filter.
             // Compact windows stack the hero: the tag icon, then the name and the buttons.
             Flow {
                 width: parent.width
-                spacing: Ui.spacingXL
+                spacing: Style.spacingXL
                 Rectangle {
                     id: badge
                     width: Ui.compact ? 96 : 160; height: width
-                    radius: Theme.radius("xl")
+                    radius: Style.cornerRadiusXL
                     color: Theme.secondaryContainer
                     clip: true
                     readonly property var samples: root.info.sampleImages || []
@@ -121,9 +122,9 @@ Item {
                     }
                 }
                 Column {
-                    width: Ui.compact ? parent.width : parent.width - badge.width - Ui.spacingXL
+                    width: Ui.compact ? parent.width : parent.width - badge.width - Style.spacingXL
                     topPadding: Ui.compact ? 0 : Math.max(0, (badge.height - childrenRect.height) / 2)
-                    spacing: Ui.spacingL
+                    spacing: Style.spacingL
                     PageHeader {
                         width: parent.width
                         title: root.current && root.info.name ? root.info.name : root.info.state === "notfound" ? "Tag" : ""
@@ -143,7 +144,7 @@ Item {
                         visible: root.current && root.info.state === "ready"
                         Row {
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: Ui.spacingS
+                            spacing: Style.spacingS
                             DSplitButton {
                                 // Settings > Play actions, "Tags".
                                 readonly property var spec: Ui.playButton("tags")
@@ -201,24 +202,24 @@ Item {
                         Row {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: Ui.spacingXS
+                            spacing: Style.spacingXS
                             visible: (root.info.count || 0) > 0
                             Rectangle {
                                 visible: root.filtering
                                 onVisibleChanged: if (visible) filterInput.forceActiveFocus()
                                 width: 220
-                                height: Ui.buttonHeightXS
+                                height: Style.buttonHeightXS
                                 radius: height / 2
                                 color: Theme.surfaceContainerHighest
                                 anchors.verticalCenter: parent.verticalCenter
                                 TextInput {
                                     id: filterInput
                                     anchors.fill: parent
-                                    anchors.leftMargin: Ui.spacingM
-                                    anchors.rightMargin: Ui.spacingM
+                                    anchors.leftMargin: Style.spacingM
+                                    anchors.rightMargin: Style.spacingM
                                     verticalAlignment: TextInput.AlignVCenter
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: Ui.fontSizeMedium
+                                    font.pixelSize: Style.fontSizeMedium
                                     color: Theme.onSurface
                                     clip: true
                                     onTextEdited: root.filter = text
@@ -229,7 +230,7 @@ Item {
                                 variant: root.filtering ? "filled" : "tonal"
                                 text: "Filter"
                                 iconName: "search"
-                                buttonHeight: Ui.buttonHeightXS
+                                buttonHeight: Style.buttonHeightXS
                                 onClicked: {
                                     root.filtering = !root.filtering;
                                     if (root.filtering)
@@ -264,7 +265,7 @@ Item {
                     id: section
                     required property var modelData
                     width: body.width
-                    spacing: Ui.spacingM
+                    spacing: Style.spacingM
                     readonly property bool grid: modelData.kind === "album" || modelData.kind === "artist" || modelData.kind === "composer"
                     Item {
                         width: parent.width
@@ -272,8 +273,8 @@ Item {
                         LineText {
                             anchors.verticalCenter: parent.verticalCenter
                             text: section.modelData.title
-                            font.pixelSize: Ui.fontSizeXLarge
-                            font.weight: Ui.fontWeightMedium
+                            font.pixelSize: Style.fontSizeXLarge
+                            font.weight: Style.fontWeightMedium
                         }
                         LineText {
                             anchors.right: parent.right
@@ -287,9 +288,9 @@ Item {
                     Flow {
                         visible: section.grid
                         width: parent.width
-                        readonly property int columns: Math.max(2, Math.floor((width + Ui.spacingXL) / (Ui.coverCell + Ui.spacingXL)))
-                        readonly property real cell: (width - (columns - 1) * Ui.spacingXL) / columns
-                        spacing: Ui.spacingXL
+                        readonly property int columns: Math.max(2, Math.floor((width + Style.spacingXL) / (Ui.coverCell + Style.spacingXL)))
+                        readonly property real cell: (width - (columns - 1) * Style.spacingXL) / columns
+                        spacing: Style.spacingXL
                         Repeater {
                             model: section.grid ? section.modelData.rows : []
                             delegate: AlbumCell {
@@ -346,14 +347,14 @@ Item {
                                 Row {
                                     anchors.left: parent.left
                                     anchors.right: rowTrail.left
-                                    anchors.rightMargin: Ui.spacingL
+                                    anchors.rightMargin: Style.spacingL
                                     anchors.verticalCenter: parent.verticalCenter
-                                    spacing: Ui.spacingL
+                                    spacing: Style.spacingL
                                     CoverArt {
                                         visible: row.kind === "track" || row.kind === "playlist"
                                         width: 44; height: 44
                                         anchors.verticalCenter: parent.verticalCenter
-                                        radius: Theme.radius("s")
+                                        radius: Style.cornerRadiusS
                                         requestSize: 88
                                         imageKey: row.modelData.image || ""
                                         placeholderIcon: row.kind === "playlist" ? "queue_music" : "music_note"
@@ -361,7 +362,7 @@ Item {
                                     Rectangle {
                                         visible: !(row.kind === "track" || row.kind === "playlist")
                                         width: 44; height: 44
-                                        radius: Theme.radius("s")
+                                        radius: Style.cornerRadiusS
                                         color: Theme.secondaryContainer
                                         anchors.verticalCenter: parent.verticalCenter
                                         DIcon {
@@ -372,8 +373,8 @@ Item {
                                     }
                                     Column {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        width: parent.width - 44 - Ui.spacingL
-                                        LineText { width: parent.width; text: row.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge }
+                                        width: parent.width - 44 - Style.spacingL
+                                        LineText { width: parent.width; text: row.modelData.title || ""; font.pixelSize: Style.fontSizeLarge }
                                         LineText {
                                             width: parent.width
                                             visible: text !== ""
@@ -386,7 +387,7 @@ Item {
                                     id: rowTrail
                                     anchors.right: parent.right
                                     anchors.verticalCenter: parent.verticalCenter
-                                    spacing: Ui.spacingS
+                                    spacing: Style.spacingS
                                     LineText {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: row.modelData.trailing || ""

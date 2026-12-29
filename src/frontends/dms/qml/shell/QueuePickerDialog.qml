@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's queue picker (dialog_queue_picker): the queue's ⋮ asks which items before it adds them to a playlist, adds them to a
 // tag or exports them. Rows are "N previously queued items" and "N upcoming items"; Continue hands the choice on as one of
@@ -60,7 +61,7 @@ DDialog {
         width: parent.width
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
-        font.pixelSize: Ui.fontSizeSmall
+        font.pixelSize: Style.fontSizeSmall
         color: Theme.onSurfaceVariant
         text: "To select individual queue items, right-click or long press them in the queue."
     }

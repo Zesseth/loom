@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's About tab beyond the server card: the "Device info" popup (popup_version_device_info), one card per Roon
 // Bridge (roonBridges, with its update status). Roon's link tiles to its sites and its legal footer are Roon identity: not shown.
@@ -28,7 +29,7 @@ Column {
         height: 56
         first: true; last: true
         onClicked: root.showInfo(root.coreRows())
-        LineText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Device info"; font.pixelSize: Ui.fontSizeLarge }
+        LineText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Device info"; font.pixelSize: Style.fontSizeLarge }
         DIcon { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "info"; color: Theme.onSurfaceVariant }
     }
     function coreRows() {
@@ -52,14 +53,14 @@ Column {
             required property int index
             readonly property var up: modelData.updates || ({})
             width: root.width
-            height: brCol.implicitHeight + Ui.spacingM * 2
+            height: brCol.implicitHeight + Style.spacingM * 2
             interactive: false
             first: index === 0
             last: index === root.bridges.length - 1
             Column {
                 id: brCol
-                anchors.left: parent.left; anchors.right: brInfo.left; anchors.rightMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter
-                LineText { width: parent.width; text: "Roon Bridge"; font.pixelSize: Ui.fontSizeLarge }
+                anchors.left: parent.left; anchors.right: brInfo.left; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter
+                LineText { width: parent.width; text: "Roon Bridge"; font.pixelSize: Style.fontSizeLarge }
                 LineText { width: parent.width; text: (br.modelData.machineName || "") + (br.modelData.ipAddress ? " (" + br.modelData.ipAddress + ")" : ""); color: Theme.onSurfaceVariant }
                 LineText { width: parent.width; text: "Version " + ((br.up.currentVersion || ({})).displayValue || ""); color: Theme.onSurfaceVariant }
                 LineText { width: parent.width; visible: text !== ""; text: root.statusText(br.up); color: br.up.status === "error" ? Theme.error : Theme.onSurfaceVariant }
@@ -80,7 +81,7 @@ Column {
         id: info
         property var rows: []
         heading: "Device info"
-        bodySpacing: Ui.spacingXS
+        bodySpacing: Style.spacingXS
         Repeater {
             model: info.rows
             delegate: LineText { required property var modelData; width: parent.width; text: modelData[0] + "  -  " + modelData[1]; wrapMode: Text.WrapAnywhere; elide: Text.ElideNone }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's Settings > Storage dialogs: "Add storage location" / "Edit storage location" (the
 // folder, the playlist imports, ignored paths, the rescan interval), the folder picker that
@@ -123,13 +124,13 @@ DDialog {
     Rectangle {
         width: parent.width
         height: 56
-        radius: Theme.radius("xs")
+        radius: Style.cornerRadiusXS
         color: Theme.surfaceContainerHighest
         LineText {
             anchors.left: parent.left
-            anchors.leftMargin: Ui.spacingL
+            anchors.leftMargin: Style.spacingL
             anchors.right: browseBtn.left
-            anchors.rightMargin: Ui.spacingS
+            anchors.rightMargin: Style.spacingS
             anchors.verticalCenter: parent.verticalCenter
             text: root.folderPath !== "" ? root.folderPath : "Choose music storage folder"
             color: root.folderPath !== "" ? Theme.onSurface : Theme.onSurfaceVariant
@@ -137,17 +138,17 @@ DDialog {
         DButton {
             id: browseBtn
             anchors.right: parent.right
-            anchors.rightMargin: Ui.spacingS
+            anchors.rightMargin: Style.spacingS
             anchors.verticalCenter: parent.verticalCenter
             variant: "tonal"
             iconName: "folder_open"
             text: "Browse"
-            buttonHeight: Ui.buttonHeightXS
+            buttonHeight: Style.buttonHeightXS
             enabled: root.canLocation
             onClicked: root.openPicker()
         }
     }
-    LineText { text: "Options"; font.weight: Ui.fontWeightMedium; color: Theme.primary; visible: root.canOptions }
+    LineText { text: "Options"; font.weight: Style.fontWeightMedium; color: Theme.primary; visible: root.canOptions }
     DCheck {
         visible: root.canOptions
         width: parent.width
@@ -167,12 +168,12 @@ DDialog {
     Column {
         visible: root.canOptions
         width: parent.width
-        spacing: Ui.spacingS
-        LineText { text: "Ignored paths"; font.weight: Ui.fontWeightMedium }
-        LineText { width: parent.width; text: "Folders matching any of these patterns will be skipped when Roon scans."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        spacing: Style.spacingS
+        LineText { text: "Ignored paths"; font.weight: Style.fontWeightMedium }
+        LineText { width: parent.width; text: "Folders matching any of these patterns will be skipped when Roon scans."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         Flow {
             width: parent.width
-            spacing: Ui.spacingXS
+            spacing: Style.spacingXS
             Repeater {
                 model: root.patterns
                 delegate: DChip {
@@ -196,7 +197,7 @@ DDialog {
             width: parent.width
             text: pending > 1 ? "Enter adds " + pending + " patterns." : "Press Enter to add. Separate several with a semi-colon ( ; )"
             color: Theme.onSurfaceVariant
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
         }
@@ -205,13 +206,13 @@ DDialog {
     Column {
         visible: root.canOptions && root.isShare
         width: parent.width
-        spacing: Ui.spacingXS
-        LineText { text: "Automatic rescan interval"; font.weight: Ui.fontWeightMedium }
+        spacing: Style.spacingXS
+        LineText { text: "Automatic rescan interval"; font.weight: Style.fontWeightMedium }
         LineText {
             width: parent.width
             text: "Any changes reported by this folder will automatically be reflected in Loom. This setting will determine how often the folder will also be rescanned for changes."
             color: Theme.onSurfaceVariant
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
         }
@@ -228,8 +229,8 @@ DDialog {
     Row {
         visible: root.problem !== ""
         width: parent.width
-        spacing: Ui.spacingS
-        LineText { width: parent.width - closeBanner.width - Ui.spacingS; text: root.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        spacing: Style.spacingS
+        LineText { width: parent.width - closeBanner.width - Style.spacingS; text: root.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         DIconButton { id: closeBanner; icon: "close"; tooltip: "Close"; onClicked: root.problem = "" }
     }
     buttons: [
@@ -317,9 +318,9 @@ DDialog {
         dialogWidth: 640
         Row {
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             ChoiceField {
-                width: parent.width - upBtn.width - newBtn.width - shareBtn.width - Ui.spacingS * 3
+                width: parent.width - upBtn.width - newBtn.width - shareBtn.width - Style.spacingS * 3
                 options: picker.driveOptions
                 value: picker.drive
                 onChoose: v => picker.pickDrive(v)
@@ -331,8 +332,8 @@ DDialog {
         Column {
             width: parent.width
             spacing: 2
-            LineText { text: "Selected folder"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            LineText { width: parent.width; text: picker.path !== "" ? picker.path : "/"; font.pixelSize: Ui.fontSizeLarge }
+            LineText { text: "Selected folder"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { width: parent.width; text: picker.path !== "" ? picker.path : "/"; font.pixelSize: Style.fontSizeLarge }
         }
         LineText {
             visible: picker.drive !== "" && picker.entries.length === 0 && picker.files.length === 0
@@ -355,7 +356,7 @@ DDialog {
                     last: index === picker.entries.length - 1
                     onClicked: picker.openFolder(er.modelData)
                     DIcon { id: fi; anchors.verticalCenter: parent.verticalCenter; name: "folder"; filled: true; color: Theme.primary }
-                    LineText { anchors.left: fi.right; anchors.leftMargin: Ui.spacingM; anchors.right: warn.left; anchors.verticalCenter: parent.verticalCenter; text: er.modelData.name }
+                    LineText { anchors.left: fi.right; anchors.leftMargin: Style.spacingM; anchors.right: warn.left; anchors.verticalCenter: parent.verticalCenter; text: er.modelData.name }
                     DIcon { id: warn; visible: !!er.modelData.restricted; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: "warning"; color: Theme.error }
                 }
             }
@@ -375,8 +376,8 @@ DDialog {
                     first: index === 0
                     last: index === picker.files.length - 1
                     DIcon { id: fli; anchors.verticalCenter: parent.verticalCenter; name: "description"; color: Theme.onSurfaceVariant }
-                    LineText { anchors.left: fli.right; anchors.leftMargin: Ui.spacingM; anchors.right: fsz.left; anchors.rightMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.name; color: Theme.onSurfaceVariant }
-                    LineText { id: fsz; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.sizeText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { anchors.left: fli.right; anchors.leftMargin: Style.spacingM; anchors.right: fsz.left; anchors.rightMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.name; color: Theme.onSurfaceVariant }
+                    LineText { id: fsz; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: fr.modelData.sizeText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
             }
         }
@@ -427,12 +428,12 @@ DDialog {
             function begin() { problem = ""; shareWatch.disarm(); netPath.text = ""; netUser.text = ""; netPass.text = ""; netGroup.text = ""; open(); netPath.focusAndSelect(); }
             heading: "Add network share"
             LineText { width: parent.width; text: "Please enter the location of network share."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            LineText { width: parent.width; text: "You can specify a directory in the share location as well, but it will be ignored."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "You can specify a directory in the share location as well, but it will be ignored."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             Row {
                 visible: share.problem !== ""
                 width: parent.width
-                spacing: Ui.spacingS
-                LineText { width: parent.width - shareClose.width - Ui.spacingS; text: share.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                spacing: Style.spacingS
+                LineText { width: parent.width - shareClose.width - Style.spacingS; text: share.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 DIconButton { id: shareClose; icon: "close"; tooltip: "Close"; onClicked: share.problem = "" }
             }
             CallResultWatcher {

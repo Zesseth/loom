@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's Discover (docs: Discover): shelves loomd builds from Library::GetDiscoverData, in the order the Core's data has them.
 // Titles beyond the ones the docs quote ("Blast from your past", "Featured Artist", "Featured Performer", "Featured Composition") are plain descriptions of what each shelf holds.
@@ -15,7 +16,7 @@ Flickable {
     signal openViewAll(string header, string title, var albums)
     readonly property var d: Roon.discover || ({})
     readonly property var shelves: d.shelves || ({})
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
     // Discover boxes are selectable (HM-51): the same multi-select as Home's cells (surface home).
     MixedSelection { id: boxSel }
     readonly property alias sel: boxSel.state
@@ -23,7 +24,7 @@ Flickable {
     function closeSelection() { boxSel.close(); }
     Keys.onEscapePressed: if (selecting) closeSelection()
     SelectionBar { parent: root.parent; sel: boxSel.state; visible: boxSel.active }
-    contentHeight: col.height + Ui.spacingXXL
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: ScrollBar {}
@@ -82,7 +83,7 @@ Flickable {
         id: col
         x: root.margin
         width: root.width - root.margin * 2
-        spacing: Ui.spacingXL
+        spacing: Style.spacingXL
         PageHeader {
             title: "Discover"
         }
@@ -148,8 +149,8 @@ Flickable {
         // Roon's empty explore page: its sentence and the Add Music button (explore.add_music, to the Storage settings).
         Column {
             visible: !root.d.loading && Object.keys(root.shelves).length === 0
-            spacing: Ui.spacingM
-            LineText { text: "There isn't enough music in your library."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge }
+            spacing: Style.spacingM
+            LineText { text: "There isn't enough music in your library."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge }
             DButton { variant: "tonal"; text: "Add Music"; onClicked: root.addMusic() }
         }
     }

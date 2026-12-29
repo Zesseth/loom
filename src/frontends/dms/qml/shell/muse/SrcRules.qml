@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Sample rate conversion's per-input-rate table (Roon: only with SupportsSampleRateConversionRules):
 // "<input rate> -> dropdown", the dropdown's first entry "Default" (no change, null).
@@ -45,9 +46,9 @@ Column {
             restColor: Theme.surfaceContainerLow
             Row {
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingS
-                LineText { text: root.rate(row.modelData.input); font.pixelSize: Ui.fontSizeMedium; anchors.verticalCenter: parent.verticalCenter }
-                DIcon { name: "arrow_forward"; size: Ui.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                spacing: Style.spacingS
+                LineText { text: root.rate(row.modelData.input); font.pixelSize: Style.fontSizeMedium; anchors.verticalCenter: parent.verticalCenter }
+                DIcon { name: "arrow_forward"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             }
             ChoiceField {
                 anchors.right: parent.right

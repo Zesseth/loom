@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // The signal path quality as an M3 assist chip: Roon's light (SignalDot, coloured by the path's
 // quality) and its label ("Lossless", "Enhanced", ...). Click opens the stage chain; the
@@ -22,7 +23,7 @@ Item {
 
     Rectangle {
         id: chip
-        width: root.dotOnly ? 40 : Ui.spacingS + 20 + (label.visible ? Ui.spacingXS + label.implicitWidth : 0) + Ui.spacingM
+        width: root.dotOnly ? 40 : Style.spacingS + 20 + (label.visible ? Style.spacingXS + label.implicitWidth : 0) + Style.spacingM
         height: root.dotOnly ? 40 : 32
         radius: height / 2
         color: "transparent"
@@ -31,7 +32,7 @@ Item {
         StateLayer { hovered: mouse.containsMouse && root.live; pressed: mouse.pressed && root.live }
         SignalDot {
             id: dot
-            x: root.dotOnly ? (parent.width - width) / 2 : Ui.spacingS
+            x: root.dotOnly ? (parent.width - width) / 2 : Style.spacingS
             anchors.verticalCenter: parent.verticalCenter
             tone: root.tone
             size: 20
@@ -40,11 +41,11 @@ Item {
             id: label
             visible: !root.dotOnly && root.caption !== ""
             anchors.left: dot.right
-            anchors.leftMargin: Ui.spacingXS
+            anchors.leftMargin: Style.spacingXS
             anchors.verticalCenter: parent.verticalCenter
             text: root.caption
-            font.pixelSize: Ui.fontSizeSmall
-            font.weight: Ui.fontWeightMedium
+            font.pixelSize: Style.fontSizeSmall
+            font.weight: Style.fontWeightMedium
             color: root.live ? Theme.onSurface : Theme.onSurfaceVariant
         }
     }

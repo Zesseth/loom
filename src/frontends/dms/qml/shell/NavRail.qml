@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // M3 Expressive navigation rail, standing in for Roon's sidebar. Same
 // destinations and sections as Roon (docs/roon-app-reference.md); expanded
@@ -32,7 +33,7 @@ Item {
     readonly property real layoutWidth: expanded ? 248 : 96
     width: layoutWidth
     clip: true
-    Behavior on width { NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel } }
+    Behavior on width { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
 
     // The active destination is scrolled into view when the page changes (or the rail
     // switches mode), e.g. My Live Radio below the fold.
@@ -42,9 +43,9 @@ Item {
             if (it.active === true && it.visible) {
                 const top = it.y + col.y, bottom = top + it.height;
                 if (top < flick.contentY)
-                    flick.contentY = Math.max(0, top - Ui.spacingS);
+                    flick.contentY = Math.max(0, top - Style.spacingS);
                 else if (bottom > flick.contentY + flick.height)
-                    flick.contentY = Math.min(flick.contentHeight - flick.height, bottom - flick.height + Ui.spacingS);
+                    flick.contentY = Math.min(flick.contentHeight - flick.height, bottom - flick.height + Style.spacingS);
                 return;
             }
         }
@@ -55,11 +56,11 @@ Item {
     component SectionLabel: LineText {
         visible: root.expanded
         height: visible ? implicitHeight : 0
-        leftPadding: Ui.spacingL
-        topPadding: Ui.spacingL
-        bottomPadding: Ui.spacingXS
-        font.pixelSize: Ui.fontSizeSmall
-        font.weight: Ui.fontWeightMedium
+        leftPadding: Style.spacingL
+        topPadding: Style.spacingL
+        bottomPadding: Style.spacingXS
+        font.pixelSize: Style.fontSizeSmall
+        font.weight: Style.fontWeightMedium
         color: Theme.onSurfaceVariant
     }
     component Divider: Rectangle {
@@ -73,17 +74,17 @@ Item {
     Rectangle {
         visible: root.modal
         anchors.fill: parent
-        anchors.topMargin: Ui.spacingM
-        anchors.bottomMargin: Ui.spacingM
-        anchors.rightMargin: Ui.spacingM
-        radius: Theme.radius("xl")
+        anchors.topMargin: Style.spacingM
+        anchors.bottomMargin: Style.spacingM
+        anchors.rightMargin: Style.spacingM
+        radius: Style.cornerRadiusXL
         color: Theme.surfaceContainerLow
     }
     Column {
         id: top
         width: root.layoutWidth
-        topPadding: Ui.spacingM
-        spacing: Ui.spacingM
+        topPadding: Style.spacingM
+        spacing: Style.spacingM
 
         Item {
             width: parent.width
@@ -91,7 +92,7 @@ Item {
             DIconButton {
                 id: menuButton
                 // Expanded: centred on the item icons' column (x 40), like the FAB's icon.
-                x: root.expanded ? Ui.spacingM + 16 + Ui.iconSize / 2 - width / 2 : (parent.width - width) / 2
+                x: root.expanded ? Style.spacingM + 16 + Style.iconSize / 2 - width / 2 : (parent.width - width) / 2
                 anchors.verticalCenter: parent.verticalCenter
                 icon: root.expanded ? "menu_open" : "menu"
                 tooltip: "Navigation\tCtrl+\\"
@@ -100,7 +101,7 @@ Item {
             LineText {
                 visible: root.expanded
                 anchors.left: menuButton.right
-                anchors.leftMargin: Ui.spacingXS
+                anchors.leftMargin: Style.spacingXS
                 anchors.verticalCenter: parent.verticalCenter
                 text: Roon.arcMode ? "Loom ARC" : "Loom"
                 font.family: Theme.displayFontFamily
@@ -114,24 +115,24 @@ Item {
         // Extended FAB (tonal) for search; collapses to a plain 56 FAB.
         Rectangle {
             id: fab
-            x: root.expanded ? Ui.spacingM : (parent.width - width) / 2
-            width: root.expanded ? fabRow.implicitWidth + Ui.spacingL * 2 : 56
+            x: root.expanded ? Style.spacingM : (parent.width - width) / 2
+            width: root.expanded ? fabRow.implicitWidth + Style.spacingL * 2 : 56
             height: 56
-            radius: Theme.radius("l")
+            radius: Style.cornerRadiusL
             color: Theme.primaryContainer
             activeFocusOnTab: true
             Keys.onPressed: ev => { if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_Space) { root.search(); ev.accepted = true; } }
-            Rectangle { visible: fab.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: Theme.radius("l") + 3; color: "transparent"; border.width: 2; border.color: Theme.primary }
+            Rectangle { visible: fab.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: Style.cornerRadiusL + 3; color: "transparent"; border.width: 2; border.color: Theme.primary }
             // Icon at 16, label 8 after it: the same columns as the rail items below.
             Row {
                 id: fabRow
                 anchors.centerIn: parent
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DIcon { name: "search"; color: Theme.onPrimaryContainer; anchors.verticalCenter: parent.verticalCenter }
                 LineText {
                     visible: root.expanded
                     text: "Search"
-                    font.weight: Ui.fontWeightMedium
+                    font.weight: Style.fontWeightMedium
                     color: Theme.onPrimaryContainer
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -145,10 +146,10 @@ Item {
     Flickable {
         id: flick
         anchors.top: top.bottom
-        anchors.topMargin: Ui.spacingS
+        anchors.topMargin: Style.spacingS
         anchors.bottom: bottomBar.visible ? bottomBar.top : parent.bottom
         width: root.layoutWidth
-        contentHeight: col.height + Ui.spacingL
+        contentHeight: col.height + Style.spacingL
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
@@ -156,7 +157,7 @@ Item {
 
         Column {
             id: col
-            x: root.expanded ? Ui.spacingM : 0
+            x: root.expanded ? Style.spacingM : 0
             width: parent.width - x * 2
             spacing: root.expanded ? 0 : 4
 
@@ -213,20 +214,20 @@ Item {
                         Row {
                             id: plLinkRow
                             height: parent.height
-                            leftPadding: Ui.spacingL
+                            leftPadding: Style.spacingL
                             LineText {
                                 id: plLabel
                                 height: parent.height
                                 verticalAlignment: Text.AlignVCenter
                                 text: "Playlists"
-                                font.pixelSize: Ui.fontSizeSmall
-                                font.weight: Ui.fontWeightMedium
+                                font.pixelSize: Style.fontSizeSmall
+                                font.weight: Style.fontWeightMedium
                                 color: plLink.tint
                             }
                             DIcon {
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: "chevron_right"
-                                size: Ui.iconSizeSmall
+                                size: Style.iconSizeSmall
                                 color: plLink.tint
                             }
                         }
@@ -243,13 +244,13 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         DIconButton {
                             id: plAdd
-                            icon: "add"; iconSize: Ui.iconSizeMedium; buttonSize: 32
+                            icon: "add"; iconSize: Style.iconSizeMedium; buttonSize: 32
                             tooltip: "New"
                             onClicked: root.openMenu(plAddMenu, plAdd)
                         }
                         DIconButton {
                             id: plMoreButton
-                            icon: "more_horiz"; iconSize: Ui.iconSizeMedium; buttonSize: 32
+                            icon: "more_horiz"; iconSize: Style.iconSizeMedium; buttonSize: 32
                             tooltip: "Sort"
                             onClicked: root.openMenu(plSortMenu, plMoreButton)
                         }
@@ -292,31 +293,31 @@ Item {
         width: root.layoutWidth
         height: 52
         color: "transparent"
-        Rectangle { anchors.top: parent.top; width: parent.width - Ui.spacingXL; x: Ui.spacingM; height: 1; color: Theme.outlineVariant }
+        Rectangle { anchors.top: parent.top; width: parent.width - Style.spacingXL; x: Style.spacingM; height: 1; color: Theme.outlineVariant }
         Row {
             anchors.centerIn: parent
             spacing: 0
-            DIconButton { icon: "arrow_forward"; tooltip: "Forward"; buttonSize: 36; iconSize: Ui.iconSizeMedium; enabled: root.canForward; onClicked: root.forward() }
+            DIconButton { icon: "arrow_forward"; tooltip: "Forward"; buttonSize: 36; iconSize: Style.iconSizeMedium; enabled: root.canForward; onClicked: root.forward() }
             DIconButton {
                 visible: (Roon.alerts.total || 0) > 0 || root.working
                 icon: (Roon.alerts.count || 0) > 0 ? "warning" : "sync"
                 iconColor: (Roon.alerts.count || 0) > 0 ? Theme.error : Theme.onSurfaceVariant
                 tooltip: (Roon.alerts.count || 0) > 0 ? "Alerts" : "Background work"
-                buttonSize: 36; iconSize: Ui.iconSizeMedium
+                buttonSize: 36; iconSize: Style.iconSizeMedium
                 onClicked: root.openAlerts()
             }
-            DIconButton { visible: !!Roon.coreMessages.hasMessages; icon: "notifications"; tooltip: "Notifications"; buttonSize: 36; iconSize: Ui.iconSizeMedium; onClicked: root.openNotifications() }
-            DIconButton { id: bbBookmarks; visible: Roon.features.bookmarks; icon: "bookmark"; tooltip: "Bookmarks"; buttonSize: 36; iconSize: Ui.iconSizeMedium; onClicked: root.showMenu("bookmarks", bbBookmarks) }
-            DIconButton { icon: "settings"; tooltip: "Settings"; buttonSize: 36; iconSize: Ui.iconSizeMedium; onClicked: root.openSettings() }
+            DIconButton { visible: !!Roon.coreMessages.hasMessages; icon: "notifications"; tooltip: "Notifications"; buttonSize: 36; iconSize: Style.iconSizeMedium; onClicked: root.openNotifications() }
+            DIconButton { id: bbBookmarks; visible: Roon.features.bookmarks; icon: "bookmark"; tooltip: "Bookmarks"; buttonSize: 36; iconSize: Style.iconSizeMedium; onClicked: root.showMenu("bookmarks", bbBookmarks) }
+            DIconButton { icon: "settings"; tooltip: "Settings"; buttonSize: 36; iconSize: Style.iconSizeMedium; onClicked: root.openSettings() }
             // The profile's picture (Roon's sidebar avatar), in the same box as the buttons beside it.
             DIconButton {
                 id: bbProfile
                 readonly property var me: (Roon.profiles || []).find(p => p.id === Roon.profileId) || null
                 icon: "account_circle"; imageKey: me ? me.image || "" : ""; tooltip: me ? me.name : "Profile"
-                buttonSize: 36; iconSize: Ui.iconSizeMedium
+                buttonSize: 36; iconSize: Style.iconSizeMedium
                 onClicked: root.showMenu("profile", bbProfile)
             }
-            DIconButton { id: bbMore; icon: "more_horiz"; tooltip: "More"; buttonSize: 36; iconSize: Ui.iconSizeMedium; onClicked: root.showMenu("more", bbMore) }
+            DIconButton { id: bbMore; icon: "more_horiz"; tooltip: "More"; buttonSize: 36; iconSize: Style.iconSizeMedium; onClicked: root.showMenu("more", bbMore) }
         }
     }
     property bool fullScreen: false
@@ -330,8 +331,8 @@ Item {
     }
     function openMenu(menu, button) {
         // Right edge under the button's right edge; the popup's margins keep it in the window.
-        const p = button.mapToItem(root, button.width, button.height + Ui.spacingXS);
-        menu.x = Math.max(Ui.spacingS, p.x - menu.width);
+        const p = button.mapToItem(root, button.width, button.height + Style.spacingXS);
+        menu.x = Math.max(Style.spacingS, p.x - menu.width);
         menu.y = p.y;
         menu.open();
     }

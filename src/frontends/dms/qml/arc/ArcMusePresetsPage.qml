@@ -1,6 +1,7 @@
 import QtQuick
 import Loom
 import "ArcFmt.js" as Fmt
+import qs.DCommon.Common
 
 // ARC's Presets: drag to reorder, and a menu to rename, change the icon or delete. Changes sync with the account.
 ArcPage {
@@ -94,7 +95,7 @@ ArcPage {
         heading: "Icon"
         Flow {
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Repeater {
                 model: Object.keys(Fmt.PRESET_SYMBOLS)
                 delegate: DIconButton {

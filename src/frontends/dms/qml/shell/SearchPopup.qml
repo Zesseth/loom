@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's popup_search (topbar.broo:705): the autocomplete popup under the top bar. Empty text lists the recent
 // searches, typing lists the suggestions (a spinner line while they load, "No results found" when there are none),
@@ -57,20 +58,20 @@ Popup {
     modal: false
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    padding: Ui.spacingS
-    width: Math.min(640, (parent ? parent.width : 640) - Ui.spacingXL * 2)
+    padding: Style.spacingS
+    width: Math.min(640, (parent ? parent.width : 640) - Style.spacingXL * 2)
     x: parent ? (parent.width - width) / 2 : 0
-    y: Ui.compact ? Ui.spacingM : 72
-    height: Math.min(col.implicitHeight + padding * 2, (parent ? parent.height : 600) - y - Ui.spacingL)
-    background: Rectangle { radius: Theme.radius("xl"); color: Theme.surfaceContainerHigh; border.width: 1; border.color: Theme.outlineVariant }
-    enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.fastEffects } }
-    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Ui.fastEffects } }
+    y: Ui.compact ? Style.spacingM : 72
+    height: Math.min(col.implicitHeight + padding * 2, (parent ? parent.height : 600) - y - Style.spacingL)
+    background: Rectangle { radius: Style.cornerRadiusXL; color: Theme.surfaceContainerHigh; border.width: 1; border.color: Theme.outlineVariant }
+    enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects } }
+    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Style.expressiveDurations.expressiveFastEffects } }
     onClosed: { debounce.stop(); Roon.muse("searchSuggestClear"); }
     Timer { id: debounce; interval: 250; onTriggered: if (root.typed !== "") Roon.muse("searchSuggest", { terms: root.typed }) }
 
     contentItem: Column {
         id: col
-        spacing: Ui.spacingXS
+        spacing: Style.spacingXS
         DTextField {
             id: field
             width: parent.width
@@ -81,22 +82,22 @@ Popup {
             Keys.onUpPressed: root.moveBy(-1)
             DIconButton {
                 visible: field.text !== ""
-                anchors.right: parent.right; anchors.rightMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter
+                anchors.right: parent.right; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter
                 icon: "close"; tooltip: "Clear"
                 onClicked: { field.text = ""; list.currentIndex = -1; Roon.muse("searchSuggestClear"); field.focusAndSelect(); }
             }
         }
         LineText {
             visible: root.typed !== "" && !!root.sug.notice
-            width: parent.width; padding: Ui.spacingM
+            width: parent.width; padding: Style.spacingM
             text: root.sug.notice || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
         }
         LoadingState { compact: true; visible: root.typed !== "" && root.rows.length === 0 && (!!root.sug.loading || root.sug.terms !== root.typed); width: parent.width; text: "Searching…" }
         EmptyState { compact: true; visible: root.typed !== "" && root.rows.length === 0 && !root.sug.loading && root.sug.terms === root.typed; width: parent.width; icon: "search_off"; text: "No results found" }
         LineText {
             visible: root.typed === "" && root.rows.length > 0
-            width: parent.width; leftPadding: Ui.spacingM; topPadding: Ui.spacingXS
-            text: "Recent searches"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall
+            width: parent.width; leftPadding: Style.spacingM; topPadding: Style.spacingXS
+            text: "Recent searches"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
         }
         ListView {
             id: list
@@ -113,11 +114,11 @@ Popup {
                 required property int index
                 width: list.width
                 height: 52
-                Rectangle { anchors.fill: parent; radius: Theme.radius("m"); color: list.currentIndex === sr.index ? Theme.secondaryContainer : "transparent" }
-                StateLayer { radius: Theme.radius("m"); hovered: rowMouse.containsMouse; pressed: rowMouse.pressed }
+                Rectangle { anchors.fill: parent; radius: Style.cornerRadiusM; color: list.currentIndex === sr.index ? Theme.secondaryContainer : "transparent" }
+                StateLayer { radius: Style.cornerRadiusM; hovered: rowMouse.containsMouse; pressed: rowMouse.pressed }
                 Item {
                     id: lead
-                    x: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter
+                    x: Style.spacingM; anchors.verticalCenter: parent.verticalCenter
                     width: 36; height: 36
                     DIcon { visible: !sr.modelData.image; anchors.centerIn: parent; name: root.iconFor(sr.modelData) }
                     CoverArt {
@@ -125,17 +126,17 @@ Popup {
                         anchors.fill: parent
                         requestSize: 72
                         circle: (sr.modelData.kind || sr.modelData.suggestKind) === "artist"
-                        radius: Theme.radius("xs")
+                        radius: Style.cornerRadiusXS
                         imageKey: sr.modelData.image || ""
                         placeholderIcon: root.iconFor(sr.modelData)
                     }
                 }
                 Column {
-                    anchors.left: lead.right; anchors.leftMargin: Ui.spacingM
-                    anchors.right: parent.right; anchors.rightMargin: Ui.spacingM
+                    anchors.left: lead.right; anchors.leftMargin: Style.spacingM
+                    anchors.right: parent.right; anchors.rightMargin: Style.spacingM
                     anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: sr.modelData.title || "" }
-                    LineText { width: parent.width; visible: text !== ""; text: sr.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; visible: text !== ""; text: sr.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
                 MouseArea { id: rowMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.pick(sr.modelData) }
             }
@@ -143,8 +144,8 @@ Popup {
         Item {
             visible: root.typed !== ""
             width: parent.width; height: 48
-            StateLayer { radius: Theme.radius("m"); hovered: allMouse.containsMouse; pressed: allMouse.pressed }
-            LineText { anchors.centerIn: parent; text: "See all results"; color: Theme.primary; font.weight: Ui.fontWeightMedium }
+            StateLayer { radius: Style.cornerRadiusM; hovered: allMouse.containsMouse; pressed: allMouse.pressed }
+            LineText { anchors.centerIn: parent; text: "See all results"; color: Theme.primary; font.weight: Style.fontWeightMedium }
             MouseArea { id: allMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.submit() }
         }
     }

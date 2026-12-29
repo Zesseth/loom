@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Navigation rail item (M3E). Expanded: horizontal, 56 high, full-width pill
 // indicator, icon + label 8 apart. Collapsed: vertical, 56 x 32 pill indicator
@@ -43,42 +44,42 @@ Item {
             property real pill: root.active ? 1 : 0.4
             Behavior on pill {
                 enabled: root.active
-                NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial }
+                NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial }
             }
         }
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
             color: Theme.onSecondaryContainer
-            opacity: mouse.pressed ? Ui.pressOpacity : root.activeFocus ? Ui.focusOpacity : mouse.containsMouse ? Ui.hoverOpacity : 0
-            Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects } }
+            opacity: mouse.pressed ? Style.stateLayerPressed : root.activeFocus ? Style.stateLayerFocus : mouse.containsMouse ? Style.stateLayerHover : 0
+            Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
         }
         DIcon {
             x: root.expanded ? 16 : (parent.width - width) / 2
             anchors.verticalCenter: parent.verticalCenter
             name: root.icon
-            size: Ui.iconSize
+            size: Style.iconSize
             filled: root.active
             color: root.fg
         }
     }
     LineText {
         visible: root.expanded
-        x: 16 + Ui.iconSize + Ui.spacingS
-        width: root.width - x - Ui.spacingL - (root.smart ? 20 : 0)
+        x: 16 + Style.iconSize + Style.spacingS
+        width: root.width - x - Style.spacingL - (root.smart ? 20 : 0)
         anchors.verticalCenter: indicator.verticalCenter
         text: root.text
-        font.pixelSize: Ui.fontSizeMedium
-        font.weight: Ui.fontWeightMedium
+        font.pixelSize: Style.fontSizeMedium
+        font.weight: Style.fontWeightMedium
         color: root.fg
     }
     DIcon {
         visible: root.expanded && root.smart
         anchors.right: parent.right
-        anchors.rightMargin: Ui.spacingL
+        anchors.rightMargin: Style.spacingL
         anchors.verticalCenter: indicator.verticalCenter
         name: "auto_awesome"
-        size: Ui.iconSizeSmall
+        size: Style.iconSizeSmall
     }
     LineText {
         visible: !root.expanded
@@ -87,8 +88,8 @@ Item {
         width: root.width
         horizontalAlignment: Text.AlignHCenter
         text: root.text
-        font.pixelSize: Ui.fontSizeSmall
-        font.weight: root.active ? Ui.fontWeightBold : Ui.fontWeightMedium
+        font.pixelSize: Style.fontSizeSmall
+        font.weight: root.active ? Style.fontWeightBold : Style.fontWeightMedium
         color: root.active ? Theme.secondary : Theme.onSurfaceVariant
     }
     MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }

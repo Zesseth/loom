@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's speaker setup: per speaker its distance (cm), gain (dB), invert phase and the delay
 // Roon computes from the distance ("<n> ms delay"). The footer switch inverts every speaker.
@@ -17,35 +18,35 @@ Column {
             required property int index
             width: root.width
             // as tall as its fields: on a phone they wrap onto more lines (a fixed 124 cut them off)
-            height: Ui.spacingM + nm.height + Ui.spacingS + spkFlow.height + Ui.spacingM
+            height: Style.spacingM + nm.height + Style.spacingS + spkFlow.height + Style.spacingM
             interactive: false
             first: index === 0
             restColor: Theme.surfaceContainerLow
             LineText {
                 id: nm
                 anchors.top: parent.top
-                anchors.topMargin: Ui.spacingM
+                anchors.topMargin: Style.spacingM
                 text: row.modelData.name || "Speaker"
-                font.pixelSize: Ui.fontSizeLarge
-                font.weight: Ui.fontWeightMedium
+                font.pixelSize: Style.fontSizeLarge
+                font.weight: Style.fontWeightMedium
             }
             LineText {
                 anchors.right: parent.right
                 anchors.verticalCenter: nm.verticalCenter
                 text: root.num(row.modelData.delayMs).toFixed(2) + " ms delay"
                 color: Theme.onSurfaceVariant
-                font.pixelSize: Ui.fontSizeSmall
+                font.pixelSize: Style.fontSizeSmall
             }
             Flow {
                 id: spkFlow
                 anchors.top: nm.bottom
-                anchors.topMargin: Ui.spacingS
+                anchors.topMargin: Style.spacingS
                 anchors.left: parent.left
                 anchors.right: parent.right
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 Column {
                     spacing: 2
-                    LineText { text: "Distance (cm)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { text: "Distance (cm)"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     NumberField {
                         from: 0; to: 3000; step: 1; decimals: 0
                         value: root.num(row.modelData.distanceCm)
@@ -54,7 +55,7 @@ Column {
                 }
                 Column {
                     spacing: 2
-                    LineText { text: "Gain (dB)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { text: "Gain (dB)"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     NumberField {
                         from: -30; to: 12; step: 0.5; decimals: 1
                         value: root.num(row.modelData.gainDb)

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // An album's images (Roon's image gallery, popup_image_info): every image the Core has for the album, one big, the rest as
 // thumbnails. "Set as album cover" asks Roon's own question first, then albumSetMainImage; the gallery reloads and the album
@@ -41,12 +42,12 @@ DDialog {
         visible: !!root.current
         width: parent.width
         height: Math.min(parent.width * 0.62, 320)
-        radius: Theme.radius("m")
+        radius: Style.cornerRadiusM
         color: Theme.surfaceContainerHighest
         clip: true
         Image {
             anchors.fill: parent
-            anchors.margins: Ui.spacingS
+            anchors.margins: Style.spacingS
             source: root.current ? root.current.url : ""
             fillMode: Image.PreserveAspectFit
             asynchronous: true
@@ -58,7 +59,7 @@ DDialog {
     }
     Row {
         visible: !!root.current
-        spacing: Ui.spacingL
+        spacing: Style.spacingL
         LineText { text: root.images.length === 1 ? "1 of 1 image" : (root.picked + 1) + " of " + root.images.length + " images"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
         LinkText { text: "Image info"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter; onActivated: imageInfo.open() }
     }
@@ -70,19 +71,19 @@ DDialog {
         LineText {
             width: parent.width
             text: root.current ? (root.current.title || "Image") : ""
-            font.weight: Ui.fontWeightMedium
+            font.weight: Style.fontWeightMedium
         }
         LineText {
             width: parent.width
             visible: text !== ""
             text: root.current ? [root.current.subtitle, root.current.width && root.current.height ? root.current.width + " × " + root.current.height : ""].filter(x => !!x).join(" · ") : ""
             color: Theme.onSurfaceVariant
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
         }
     }
     Row {
         visible: root.pages > 1
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         DIconButton { icon: "chevron_left"; tooltip: "Previous page"; enabled: root.page > 0; onClicked: root.page-- }
         LineText { text: (root.page + 1) + " / " + root.pages; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
         DIconButton { icon: "chevron_right"; tooltip: "Next page"; enabled: root.page < root.pages - 1; onClicked: root.page++ }
@@ -90,7 +91,7 @@ DDialog {
     Flow {
         visible: root.images.length > 1
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         Repeater {
             model: root.images.slice(root.page * root.perPage, (root.page + 1) * root.perPage)
             delegate: Rectangle {
@@ -100,7 +101,7 @@ DDialog {
                 readonly property int abs: root.page * root.perPage + index
                 width: 72
                 height: 72
-                radius: Theme.radius("s")
+                radius: Style.cornerRadiusS
                 color: Theme.surfaceContainerHighest
                 border.width: abs === root.picked ? 2 : 0
                 border.color: Theme.primary
@@ -158,9 +159,9 @@ DDialog {
         modal: true
         padding: 0
         background: Rectangle { color: "black" }
-        Image { anchors.fill: parent; anchors.margins: Ui.spacingXL; source: root.current ? root.current.url : ""; fillMode: Image.PreserveAspectFit; asynchronous: true }
+        Image { anchors.fill: parent; anchors.margins: Style.spacingXL; source: root.current ? root.current.url : ""; fillMode: Image.PreserveAspectFit; asynchronous: true }
         BusyIndicator { anchors.centerIn: parent; running: fullView.visible && !!root.current && parent.children[0].status === Image.Loading }
-        DIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Ui.spacingL; icon: "close"; iconColor: "white"; tooltip: "Close"; onClicked: fullView.close() }
+        DIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; icon: "close"; iconColor: "white"; tooltip: "Close"; onClicked: fullView.close() }
     }
     ConfirmDialog {
         id: coverConfirm

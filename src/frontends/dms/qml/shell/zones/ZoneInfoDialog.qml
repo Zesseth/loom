@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's "Zone info" (win_endpoint_description): a grouped zone's name field (placeholder: the
 // name made from its endpoints; Enter renames, empty goes back to it), then under "Zones" each
@@ -25,7 +26,7 @@ DDialog {
         signal submitted(string text)
         width: parent ? parent.width : 0
         height: 44
-        radius: Theme.radius("xs")
+        radius: Style.cornerRadiusXS
         color: Theme.surfaceContainerHighest
         border.width: input.activeFocus ? 2 : 0
         border.color: Theme.primary
@@ -34,12 +35,12 @@ DDialog {
         TextInput {
             id: input
             anchors.fill: parent
-            anchors.leftMargin: Ui.spacingM
-            anchors.rightMargin: Ui.spacingM
+            anchors.leftMargin: Style.spacingM
+            anchors.rightMargin: Style.spacingM
             verticalAlignment: TextInput.AlignVCenter
             clip: true
             font.family: Theme.fontFamily
-            font.pixelSize: Ui.fontSizeLarge
+            font.pixelSize: Style.fontSizeLarge
             color: Theme.onSurface
             onAccepted: { nf.submitted(text.trim()); focus = false; }
             LineText { visible: input.text === ""; anchors.verticalCenter: parent.verticalCenter; text: nf.placeholder; color: Theme.onSurfaceVariant }
@@ -49,34 +50,34 @@ DDialog {
     Column {
         visible: root.outs.length > 1
         width: parent.width
-        spacing: Ui.spacingXS
-        LineText { text: "Grouped zone name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        spacing: Style.spacingXS
+        LineText { text: "Grouped zone name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         NameField {
             placeholder: root.defaultName()
             initial: root.zone.name !== root.defaultName() ? (root.zone.name || "") : ""
             onSubmitted: t => Roon.renameAudioZone(root.zone.zoneOid || "", t)
         }
     }
-    LineText { text: "Zones"; color: Theme.primary; font.weight: Ui.fontWeightMedium }
+    LineText { text: "Zones"; color: Theme.primary; font.weight: Style.fontWeightMedium }
     Repeater {
         model: root.outs
         delegate: Rectangle {
             id: epCard
             required property var modelData
             width: parent.width
-            height: epCol.implicitHeight + Ui.spacingL * 2
-            radius: Theme.radius("l")
+            height: epCol.implicitHeight + Style.spacingL * 2
+            radius: Style.cornerRadiusL
             color: Theme.surfaceContainerHighest
             opacity: modelData.available === false ? 0.5 : 1
             Column {
                 id: epCol
                 anchors.fill: parent
-                anchors.margins: Ui.spacingL
-                spacing: Ui.spacingXS
-                LineText { width: parent.width; text: epCard.modelData.typeText || "Networked Audio device"; font.weight: Ui.fontWeightMedium }
+                anchors.margins: Style.spacingL
+                spacing: Style.spacingXS
+                LineText { width: parent.width; text: epCard.modelData.typeText || "Networked Audio device"; font.weight: Style.fontWeightMedium }
                 LineText { width: parent.width; visible: text !== ""; text: epCard.modelData.device || ""; color: Theme.onSurfaceVariant }
-                LineText { width: parent.width; visible: text !== ""; text: epCard.modelData.deviceInfo || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                LineText { text: "Zone name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; topPadding: Ui.spacingXS }
+                LineText { width: parent.width; visible: text !== ""; text: epCard.modelData.deviceInfo || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                LineText { text: "Zone name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; topPadding: Style.spacingXS }
                 NameField {
                     placeholder: "Unnamed"
                     initial: epCard.modelData.endpointName !== undefined ? epCard.modelData.endpointName : (epCard.modelData.name || "")

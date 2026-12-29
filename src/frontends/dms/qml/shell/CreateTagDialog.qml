@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's "Create tag" popup: a Name field, Create and Cancel. M3 basic dialog, like Add bookmark.
 Popup {
@@ -9,8 +10,8 @@ Popup {
     modal: true
     anchors.centerIn: Overlay.overlay
     width: Math.min(440, parent ? parent.width - 48 : 440)
-    padding: Ui.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+    padding: Style.spacingXL
+    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
     Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
     onAboutToShow: { nameField.text = ""; nameField.forceActiveFocus(); }
 
@@ -24,24 +25,24 @@ Popup {
     contentItem: Column {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        spacing: Ui.spacingL
-        LineText { text: "Create tag"; font.pixelSize: Ui.fontSizeXXLarge }
+        spacing: Style.spacingL
+        LineText { text: "Create tag"; font.pixelSize: Style.fontSizeXXLarge }
         Column {
             width: parent.width
-            spacing: Ui.spacingXS
-            LineText { text: "Name"; color: nameField.activeFocus ? Theme.primary : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            spacing: Style.spacingXS
+            LineText { text: "Name"; color: nameField.activeFocus ? Theme.primary : Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             Rectangle {
                 width: parent.width; height: 48
-                radius: Theme.radius("xs")
+                radius: Style.cornerRadiusXS
                 color: Theme.surfaceContainerHighest
                 border.width: nameField.activeFocus ? 2 : 0
                 border.color: Theme.primary
                 TextInput {
                     id: nameField
                     anchors.fill: parent
-                    anchors.leftMargin: Ui.spacingL; anchors.rightMargin: Ui.spacingL
+                    anchors.leftMargin: Style.spacingL; anchors.rightMargin: Style.spacingL
                     verticalAlignment: TextInput.AlignVCenter
-                    font.family: Theme.fontFamily; font.pixelSize: Ui.fontSizeLarge
+                    font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeLarge
                     color: Theme.onSurface
                     selectByMouse: true
                     clip: true
@@ -52,7 +53,7 @@ Popup {
         }
         Row {
             anchors.right: parent.right
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
             DButton { variant: "filled"; text: "Create"; enabled: nameField.text.trim() !== ""; onClicked: root.create() }
         }

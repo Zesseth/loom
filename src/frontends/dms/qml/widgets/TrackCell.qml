@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // One track in a streaming shelf's three-column block (Roon: title and length, "on <album>",
 // "by <artist>", the source marks). Click plays it; ⋯ is the track menu.
@@ -43,38 +44,38 @@ Item {
     }
     Rectangle {
         anchors.fill: parent
-        radius: Theme.radius("m")
+        radius: Style.cornerRadiusM
         color: Theme.onSurface
-        opacity: hover.hovered ? Ui.hoverOpacity : 0
-        Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects } }
+        opacity: hover.hovered ? Style.stateLayerHover : 0
+        Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
     }
     HoverHandler { id: hover }
     CoverArt {
         id: art
-        x: Ui.spacingXS
+        x: Style.spacingXS
         width: 52
         height: 52
         anchors.verticalCenter: parent.verticalCenter
         imageKey: root.imageKey
         requestSize: 104
-        radius: Theme.radius("s")
+        radius: Style.cornerRadiusS
         placeholderIcon: "music_note"
     }
     Column {
         id: texts
         anchors.left: art.right
-        anchors.leftMargin: Ui.spacingM
+        anchors.leftMargin: Style.spacingM
         anchors.right: side.left
-        anchors.rightMargin: Ui.spacingM
+        anchors.rightMargin: Style.spacingM
         anchors.verticalCenter: parent.verticalCenter
         Row {
             width: parent.width
-            spacing: Ui.spacingXS
+            spacing: Style.spacingXS
             LineText {
                 id: titleText
                 width: Math.min(implicitWidth, parent.width - (badge.visible ? badge.width + parent.spacing : 0))
                 text: root.title
-                font.weight: Ui.fontWeightMedium
+                font.weight: Style.fontWeightMedium
             }
             ExplicitBadge { id: badge; visible: root.explicitContent; anchors.verticalCenter: titleText.verticalCenter }
         }
@@ -83,7 +84,7 @@ Item {
             visible: root.album !== ""
             text: "on " + root.album
             color: Theme.onSurfaceVariant
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
             onActivated: root.openAlbum()
         }
         LinkText {
@@ -91,7 +92,7 @@ Item {
             visible: root.artist !== ""
             text: "by " + root.artist
             color: Theme.onSurfaceVariant
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
             onActivated: root.openArtist()
         }
     }
@@ -100,20 +101,20 @@ Item {
         id: side
         anchors.right: more.left
         anchors.top: texts.top
-        spacing: Ui.spacingXS
+        spacing: Style.spacingXS
         LineText {
             anchors.right: parent.right
             height: titleText.height
             text: root.length
             color: Theme.onSurfaceVariant
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
             font.features: { "tnum": 1 }
         }
         Row {
             anchors.right: parent.right
-            spacing: Ui.spacingXS
+            spacing: Style.spacingXS
             TidalMark { visible: root.tidal; size: 13; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-            DIcon { visible: root.inLibrary; name: "library_music"; size: Ui.iconSizeSmall; color: Theme.onSurfaceVariant }
+            DIcon { visible: root.inLibrary; name: "library_music"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant }
         }
     }
     DIconButton {

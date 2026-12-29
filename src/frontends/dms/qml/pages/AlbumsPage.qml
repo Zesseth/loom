@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's album browser: serif title + count, Play now, then one toolbar of XS pills (Focus,
 // the heart, the applied Focus values, Create Smart Playlist | sort, Filter), the Focus panel
@@ -8,7 +9,7 @@ import Loom
 Item {
     id: root
     signal openAlbum(string key)
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
     readonly property var view: Roon.albumsView
     readonly property var applied: view.focus || []
     readonly property bool narrowed: applied.length > 0 || !!view.favorites || !!(view.filter || "").trim()
@@ -110,7 +111,7 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: root.margin - gap / 2
         anchors.rightMargin: root.margin - gap / 2
-        readonly property real gap: Ui.spacingXL
+        readonly property real gap: Style.spacingXL
         readonly property int columns: Math.max(2, Math.floor((width + 0) / (Ui.coverCell + gap)))
         cellWidth: width / columns
         cellHeight: cellWidth - gap + 72
@@ -152,8 +153,8 @@ Item {
         header: Column {
             width: grid.width
             leftPadding: grid.gap / 2
-            spacing: Ui.spacingL
-            bottomPadding: Ui.spacingL
+            spacing: Style.spacingL
+            bottomPadding: Style.spacingL
             PageHeader {
                 title: "My Albums"
                 subtitle: root.narrowed && root.albumsTotal > 0 ? Ui.countOf(Roon.albums.total, "albums").replace(/ albums?$/, "") + " of " + Ui.countOf(root.albumsTotal, "albums")
@@ -178,29 +179,29 @@ Item {
                 // Under 700 px the chips take a line and the sort and filter buttons the next (the browsers' bar does the same).
                 readonly property bool narrow: width < 700
                 width: grid.width - grid.gap
-                height: narrow ? chips.height + Ui.spacingS + tools.height + (root.filtering ? Ui.spacingS + Ui.buttonHeightXS : 0)
-                               : Math.max(Ui.buttonHeightXS, chips.height)
+                height: narrow ? chips.height + Style.spacingS + tools.height + (root.filtering ? Style.spacingS + Style.buttonHeightXS : 0)
+                               : Math.max(Style.buttonHeightXS, chips.height)
                 Flow {
                     id: chips
                     anchors.left: parent.left
                     anchors.right: toolbar.narrow ? parent.right : tools.left
-                    anchors.rightMargin: toolbar.narrow ? 0 : Ui.spacingL
+                    anchors.rightMargin: toolbar.narrow ? 0 : Style.spacingL
                     anchors.top: toolbar.narrow ? parent.top : undefined
                     anchors.verticalCenter: toolbar.narrow ? undefined : parent.verticalCenter
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     DButton {
                         id: focusButton
                         variant: root.focusOpen ? "filled" : "tonal"
                         text: "Focus"
                         iconName: root.focusOpen ? "expand_more" : "chevron_right"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         // Roon's small screens: Focus opens the mini-focus dialog (every column in one dialog).
                         onClicked: toolbar.narrow ? miniFocus.open() : root.focusOpen = !root.focusOpen
                     }
                     DButton {
                         variant: root.view.favorites ? "filled" : "tonal"
                         iconName: "favorite"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         Accessible.name: "Favorites"
                         onClicked: root.change({ favorites: !root.view.favorites })
                     }
@@ -229,7 +230,7 @@ Item {
                         variant: "text"
                         text: "Create Smart Playlist"
                         iconName: "playlist_add"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         onClicked: smartDialog.open()
                     }
                     DButton {
@@ -237,7 +238,7 @@ Item {
                         variant: "filled"
                         text: "Update smart playlist"
                         iconName: "save"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         onClicked: {
                             Roon.muse("updateSmartPlaylist", { oid: Window.window.editingSmart.oid, page: "albums" });
                             Window.window.editingSmart = null;
@@ -249,26 +250,26 @@ Item {
                     anchors.right: toolbar.narrow ? undefined : parent.right
                     anchors.left: toolbar.narrow ? parent.left : undefined
                     anchors.top: toolbar.narrow ? chips.bottom : parent.top
-                    anchors.topMargin: toolbar.narrow ? Ui.spacingS : 0
-                    spacing: Ui.spacingS
+                    anchors.topMargin: toolbar.narrow ? Style.spacingS : 0
+                    spacing: Style.spacingS
                     Rectangle {
                         parent: toolbar.narrow ? toolbar : tools
                         x: 0
-                        y: toolbar.narrow ? chips.height + Ui.spacingS + tools.height + Ui.spacingS : 0
+                        y: toolbar.narrow ? chips.height + Style.spacingS + tools.height + Style.spacingS : 0
                         visible: root.filtering
                         onVisibleChanged: if (visible) filterInput.forceActiveFocus()
                         width: toolbar.narrow ? toolbar.width : 220
-                        height: Ui.buttonHeightXS
+                        height: Style.buttonHeightXS
                         radius: height / 2
                         color: Theme.surfaceContainerHighest
                         TextInput {
                             id: filterInput
                             anchors.fill: parent
-                            anchors.leftMargin: Ui.spacingM
-                            anchors.rightMargin: Ui.spacingM
+                            anchors.leftMargin: Style.spacingM
+                            anchors.rightMargin: Style.spacingM
                             verticalAlignment: TextInput.AlignVCenter
                             font.family: Theme.fontFamily
-                            font.pixelSize: Ui.fontSizeMedium
+                            font.pixelSize: Style.fontSizeMedium
                             color: Theme.onSurface
                             clip: true
                             onTextEdited: filterDelay.restart()
@@ -281,14 +282,14 @@ Item {
                         variant: root.selecting ? "filled" : "tonal"
                         text: "Select"
                         iconName: "checklist"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         onClicked: albumSel.toggleMode()
                     }
                     DButton {
                         variant: root.filtering ? "filled" : "tonal"
                         text: "Filter"
                         iconName: "search"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         onClicked: {
                             root.filtering = !root.filtering;
                             if (root.filtering)

@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's procedural EQ: a list of operations (parametric EQ, generic IIR filter, mute channels,
 // volume, delay, mix, invert phase), each with enable, move and remove, and per kind its own
@@ -22,7 +23,7 @@ Column {
     property bool openAll: false
     function isOpen(f, i) { return opened[f.oid] === undefined ? (openAll || i === 0) : opened[f.oid]; }
     function chName(c) { return c.name || ("Channel " + (c.channel + 1)); }
-    spacing: Ui.spacingS
+    spacing: Style.spacingS
 
     // Roon's "Show all channels" switch in the Procedural EQ header (channels and rules the Core marks hidden).
     ListRow {
@@ -44,13 +45,13 @@ Column {
     }
     Row {
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         LineText {
-            width: parent.width - addBtn.width - Ui.spacingS
+            width: parent.width - addBtn.width - Style.spacingS
             anchors.verticalCenter: parent.verticalCenter
             text: "Operations"
-            font.pixelSize: Ui.fontSizeMedium
-            font.weight: Ui.fontWeightMedium
+            font.pixelSize: Style.fontSizeMedium
+            font.weight: Style.fontWeightMedium
             color: Theme.primary
         }
         DButton {
@@ -58,7 +59,7 @@ Column {
             variant: "tonal"
             iconName: "add"
             text: "Add operation"
-            buttonHeight: Ui.buttonHeightXS
+            buttonHeight: Style.buttonHeightXS
             anchors.verticalCenter: parent.verticalCenter
             onClicked: addMenu.open()
             DMenu {
@@ -82,7 +83,7 @@ Column {
             readonly property bool open: root.isOpen(f, index)
             width: root.width
             height: cardCol.implicitHeight
-            radius: Theme.radius("l")
+            radius: Style.cornerRadiusL
             color: Theme.surfaceContainerLow
             Column {
                 id: cardCol
@@ -102,12 +103,12 @@ Column {
                     DIcon {
                         id: grip
                         visible: root.filters.length > 1
-                        width: visible ? Ui.iconSizeMedium : 0
+                        width: visible ? Style.iconSizeMedium : 0
                         anchors.left: parent.left
-                        anchors.leftMargin: visible ? Ui.spacingS : 0
+                        anchors.leftMargin: visible ? Style.spacingS : 0
                         anchors.verticalCenter: parent.verticalCenter
                         name: "drag_indicator"
-                        size: Ui.iconSizeMedium
+                        size: Style.iconSizeMedium
                         color: Theme.onSurfaceVariant
                         MouseArea {
                             anchors.fill: parent
@@ -128,21 +129,21 @@ Column {
                             }
                         }
                     }
-                    DIcon { id: chev; anchors.left: grip.right; anchors.leftMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; name: card.open ? "expand_less" : "expand_more" }
+                    DIcon { id: chev; anchors.left: grip.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: card.open ? "expand_less" : "expand_more" }
                     LineText {
                         anchors.left: chev.right
-                        anchors.leftMargin: Ui.spacingS
+                        anchors.leftMargin: Style.spacingS
                         anchors.right: ctrls.left
-                        anchors.rightMargin: Ui.spacingS
+                        anchors.rightMargin: Style.spacingS
                         anchors.verticalCenter: parent.verticalCenter
                         text: card.f.title || card.f.kind
-                        font.pixelSize: Ui.fontSizeLarge
+                        font.pixelSize: Style.fontSizeLarge
                         opacity: card.f.enabled ? 1 : 0.55
                     }
                     Row {
                         id: ctrls
                         anchors.right: parent.right
-                        anchors.rightMargin: Ui.spacingXS
+                        anchors.rightMargin: Style.spacingXS
                         anchors.verticalCenter: parent.verticalCenter
                         DToggle {
                             anchors.verticalCenter: parent.verticalCenter
@@ -193,32 +194,32 @@ Column {
                 id: eqComp
                 Column {
                     width: card.width
-                    padding: Ui.spacingL
-                    spacing: Ui.spacingM
+                    padding: Style.spacingL
+                    spacing: Style.spacingM
                     ParametricEqEditor {
-                        width: parent.width - Ui.spacingL * 2
+                        width: parent.width - Style.spacingL * 2
                         spec: card.f.spec
                         eqOid: card.f.subOid
                         presetMenu: false
                     }
-                    ChannelPicker { width: parent.width - Ui.spacingL * 2; channels: card.f.channels; showAll: root.showAll }
+                    ChannelPicker { width: parent.width - Style.spacingL * 2; channels: card.f.channels; showAll: root.showAll }
                 }
             }
             Component {
                 id: sosComp
                 Column {
                     width: card.width
-                    padding: Ui.spacingL
-                    spacing: Ui.spacingS
+                    padding: Style.spacingL
+                    spacing: Style.spacingS
                     Flow {
-                        width: parent.width - Ui.spacingL * 2
-                        spacing: Ui.spacingM
+                        width: parent.width - Style.spacingL * 2
+                        spacing: Style.spacingM
                         Repeater {
                             model: ["A1", "A2", "B0", "B1", "B2"]
                             delegate: Column {
                                 required property string modelData
                                 spacing: 2
-                                LineText { text: modelData; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { text: modelData; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                                 NumberField {
                                     steppers: false
                                     width: 132
@@ -229,17 +230,17 @@ Column {
                             }
                         }
                     }
-                    ChannelPicker { width: parent.width - Ui.spacingL * 2; channels: card.f.channels; showAll: root.showAll }
+                    ChannelPicker { width: parent.width - Style.spacingL * 2; channels: card.f.channels; showAll: root.showAll }
                 }
             }
             Component {
                 id: gainComp
                 Column {
                     width: card.width
-                    padding: Ui.spacingL
-                    spacing: Ui.spacingM
+                    padding: Style.spacingL
+                    spacing: Style.spacingM
                     Row {
-                        spacing: Ui.spacingM
+                        spacing: Style.spacingM
                         LineText { text: "Volume"; anchors.verticalCenter: parent.verticalCenter }
                         NumberField {
                             from: -60; to: 24; step: 0.5; decimals: 1; unit: "dB"
@@ -247,32 +248,32 @@ Column {
                             onCommit: v => Roon.muse("dspSet", { oid: card.f.subOid, prop: "GainDb", value: v })
                         }
                     }
-                    ChannelPicker { width: parent.width - Ui.spacingL * 2; channels: card.f.channels; showAll: root.showAll }
+                    ChannelPicker { width: parent.width - Style.spacingL * 2; channels: card.f.channels; showAll: root.showAll }
                 }
             }
             Component {
                 id: chOnlyComp
                 Column {
                     width: card.width
-                    padding: Ui.spacingL
-                    spacing: Ui.spacingS
-                    ChannelPicker { width: parent.width - Ui.spacingL * 2; channels: card.f.channels; showAll: root.showAll }
+                    padding: Style.spacingL
+                    spacing: Style.spacingS
+                    ChannelPicker { width: parent.width - Style.spacingL * 2; channels: card.f.channels; showAll: root.showAll }
                 }
             }
             Component {
                 id: delayComp
                 Column {
                     width: card.width
-                    padding: Ui.spacingL
-                    spacing: Ui.spacingS
+                    padding: Style.spacingL
+                    spacing: Style.spacingS
                     Repeater {
                         model: (card.f.rules || []).filter(r => root.showAll || !r.hidden)
                         delegate: Row {
                             required property var modelData
                             required property int index
-                            width: parent.width - Ui.spacingL * 2
-                            spacing: Ui.spacingM
-                            LineText { width: parent.width - 148 - Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ("Channel " + (index + 1)) }
+                            width: parent.width - Style.spacingL * 2
+                            spacing: Style.spacingM
+                            LineText { width: parent.width - 148 - Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ("Channel " + (index + 1)) }
                             NumberField {
                                 from: 0; to: 10000; step: 0.1; decimals: 2; unit: "ms"
                                 value: modelData.delayMs === null || modelData.delayMs === undefined ? 0 : modelData.delayMs
@@ -287,9 +288,9 @@ Column {
                 Column {
                     id: remix
                     width: card.width
-                    padding: Ui.spacingL
-                    spacing: Ui.spacingS
-                    LineText { text: "Mixing rules"; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+                    padding: Style.spacingL
+                    spacing: Style.spacingS
+                    LineText { text: "Mixing rules"; font.weight: Style.fontWeightMedium; color: Theme.primary }
                     // Roon's rule row: Input channel, Output channel ("<n>: <name>"), Gain (dB), Invert phase, ⋮ Remove.
                     Repeater {
                         model: (card.f.rules || []).filter(r => root.showAll || !r.hidden)
@@ -299,11 +300,11 @@ Column {
                             readonly property var chans: card.f.allChannels || []
                             readonly property var chanOptions: chans.map((c, i) => ({ value: i, label: root.chLabel(c) }))
                             function idxOf(c) { return c ? chans.findIndex(x => x.channel === c.channel) : -1; }
-                            width: remix.width - Ui.spacingL * 2
-                            spacing: Ui.spacingM
+                            width: remix.width - Style.spacingL * 2
+                            spacing: Style.spacingM
                             Column {
                                 spacing: 2
-                                LineText { text: "Input channel"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { text: "Input channel"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                                 ChoiceField {
                                     fieldWidth: 170
                                     options: rule.chanOptions
@@ -314,7 +315,7 @@ Column {
                             }
                             Column {
                                 spacing: 2
-                                LineText { text: "Output channel"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { text: "Output channel"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                                 ChoiceField {
                                     fieldWidth: 170
                                     options: rule.chanOptions
@@ -325,7 +326,7 @@ Column {
                             }
                             Column {
                                 spacing: 2
-                                LineText { text: "Gain (dB)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { text: "Gain (dB)"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                                 NumberField {
                                     from: -60; to: 24; step: 0.5; decimals: 1; unit: "dB"
                                     value: rule.modelData.gainDb === null || rule.modelData.gainDb === undefined ? 0 : rule.modelData.gainDb
@@ -334,7 +335,7 @@ Column {
                             }
                             Column {
                                 spacing: 2
-                                LineText { text: "Invert phase"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { text: "Invert phase"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                                 DToggle {
                                     checked: !!rule.modelData.invertPhase
                                     onToggled: on => Roon.muse("dspSet", { oid: rule.modelData.oid, prop: "InvertPhase", value: on })
@@ -358,7 +359,7 @@ Column {
                         variant: "tonal"
                         iconName: "add"
                         text: "Add mixing rule"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         onClicked: { ruleDialog.filter = card.f; ruleDialog.open(); }
                     }
                 }
@@ -377,11 +378,11 @@ Column {
         readonly property var chanOptions: chans.map((c, i) => ({ value: i, label: root.chLabel(c) }))
         heading: "Add mixing rule"
         onAboutToShow: { inIdx = 0; outIdx = 0; gain = 0; }
-        LineText { text: "Input channel"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { text: "Input channel"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         ChoiceField { width: parent.width; options: ruleDialog.chanOptions; value: ruleDialog.inIdx; onChoose: v => ruleDialog.inIdx = v }
-        LineText { text: "Output channel"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { text: "Output channel"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         ChoiceField { width: parent.width; options: ruleDialog.chanOptions; value: ruleDialog.outIdx; onChoose: v => ruleDialog.outIdx = v }
-        LineText { text: "Gain (dB)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { text: "Gain (dB)"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         NumberField { from: -60; to: 24; step: 0.5; decimals: 1; value: ruleDialog.gain; onCommit: v => ruleDialog.gain = v }
         buttons: [
             DButton { variant: "text"; text: "Cancel"; onClicked: ruleDialog.close() },

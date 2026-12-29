@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's popup_artist_picker ("Choose artist": Library::GetPerformersByKeyNameMatchRequest for the filter text, call
 // artistPicker {filter} into the artistPicker prop) and popup_create_artist ("Create artist", "Name", "Invalid artist name"). picked({id, name, image})
@@ -31,9 +32,9 @@ DDialog {
             onClicked: { root.close(); root.picked({ id: ar.modelData.key, name: ar.modelData.name, image: ar.modelData.image }); }
             CoverArt { id: av; width: 36; height: 36; circle: true; anchors.verticalCenter: parent.verticalCenter; imageKey: ar.modelData.image || ""; placeholderIcon: "person"; requestSize: 72 }
             Column {
-                anchors.left: av.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                anchors.left: av.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                 LineText { width: parent.width; text: ar.modelData.name || "" }
-                LineText { width: parent.width; visible: !!ar.modelData.subtitle; text: ar.modelData.subtitle || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; visible: !!ar.modelData.subtitle; text: ar.modelData.subtitle || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
             }
         }
     }

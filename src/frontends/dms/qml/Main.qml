@@ -2,6 +2,7 @@ import QtQuick
 import QtCore
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Layout: M3 Expressive navigation rail on a tonal background, the page in a
 // rounded content pane, the queue as a docked side pane that pushes the page,
@@ -19,7 +20,7 @@ ApplicationWindow {
     title: Roon.nowPlaying.title ? Roon.nowPlaying.title + " · " + appName : appName
     color: Theme.surfaceContainer
 
-    readonly property real inset: Ui.spacingM   // DMS windowInset
+    readonly property real inset: Style.spacingM   // DMS windowInset
 
     // Back/forward history (Roon's arrows, Ctrl+Left / Ctrl+Right).
     property var history: [{ page: "home", args: {} }]
@@ -1330,7 +1331,7 @@ ApplicationWindow {
         modal: win.compact
         z: win.compact ? 20 : 0
         anchors.leftMargin: win.compact && !win.drawerOpen ? -width : 0
-        Behavior on anchors.leftMargin { NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel } }
+        Behavior on anchors.leftMargin { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
         visible: !win.compact || anchors.leftMargin > -width
         expanded: win.railExpanded
         currentPage: win.current.page
@@ -1357,7 +1358,7 @@ ApplicationWindow {
         color: Theme.withAlpha(Theme.scrim, 0.32)
         opacity: win.compact && win.drawerOpen ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: Ui.fastEffects } }
+        Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveFastEffects } }
         MouseArea { anchors.fill: parent; onClicked: win.drawerOpen = false }
     }
 
@@ -1371,7 +1372,7 @@ ApplicationWindow {
         anchors.topMargin: win.inset
         anchors.bottom: player.top
         anchors.bottomMargin: win.inset
-        radius: Theme.radius("xl")
+        radius: Style.cornerRadiusXL
         color: Theme.surface
         clip: true
         // Keys nothing on the page took: Roon's type to jump on the browsers (shell/ShellA.qml).
@@ -1442,8 +1443,8 @@ ApplicationWindow {
             anchors.top: topBar.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.leftMargin: Ui.spacingXL
-            anchors.rightMargin: Ui.spacingXL
+            anchors.leftMargin: Style.spacingXL
+            anchors.rightMargin: Style.spacingXL
             onNeedHelpFinding: { globalManualCoreInput.text = Roon.manualCoreHost; globalManualCoreDialog.open(); }
             onChooseCore: shellA.chooseCore()
         }
@@ -1451,11 +1452,11 @@ ApplicationWindow {
         DaemonOutdatedBanner {
             id: daemonOutdatedBanner
             anchors.top: coreFallbackBanner.visible ? coreFallbackBanner.bottom : topBar.bottom
-            anchors.topMargin: visible && coreFallbackBanner.visible ? Ui.spacingS : 0
+            anchors.topMargin: visible && coreFallbackBanner.visible ? Style.spacingS : 0
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.leftMargin: Ui.spacingXL
-            anchors.rightMargin: Ui.spacingXL
+            anchors.leftMargin: Style.spacingXL
+            anchors.rightMargin: Style.spacingXL
         }
         Loader {
             id: pageLoader
@@ -1468,7 +1469,7 @@ ApplicationWindow {
             anchors.bottom: parent.bottom
             sourceComponent: win.pageComponent()
             opacity: status === Loader.Ready ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultEffects } }
+            Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
             // The page it showed before: dropped with its context cleared, deleted later (DmsTools.releaseViews).
             property Item shown: null
             onItemChanged: {
@@ -1485,7 +1486,7 @@ ApplicationWindow {
             property: "contentY"
             duration: 320
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Ui.curveEmphasizedDecel
+            easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial
         }
         DIconButton {
             id: scrollTopBtn
@@ -1496,13 +1497,13 @@ ApplicationWindow {
                 && (pane.activeFlickable.contentY - pane.activeFlickable.originY) > 360
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.margins: Ui.spacingXL
+            anchors.margins: Style.spacingXL
             z: 5
             visible: opacity > 0.01
             opacity: shown ? 1 : 0
             scale: shown ? 1 : 0.85
-            Behavior on opacity { NumberAnimation { duration: Ui.fastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastEffects } }
-            Behavior on scale { NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel } }
+            Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects } }
+            Behavior on scale { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
             buttonSize: 48
             icon: "arrow_upward"
             variant: "tonal"
@@ -1532,7 +1533,7 @@ ApplicationWindow {
         width: win.queueOpen ? openWidth : 0
         z: win.compact ? 10 : 0
         visible: width > 0
-        Behavior on width { NumberAnimation { duration: Ui.defaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultSpatial } }
+        Behavior on width { NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
         tab: win.sideTab
         onTabSelected: t => win.sideTab = t
         onClose: win.queueOpen = false
@@ -1640,8 +1641,8 @@ ApplicationWindow {
             emptyActionText: "Browse Live Radio"; onEmptyAction: win.navigate("liveradio", {})
             headerExtra: Component {
                 Row {
-                    spacing: Ui.spacingS
-                    DButton { variant: "tonal"; iconName: "add"; text: "Add station"; buttonHeight: Ui.buttonHeightS; onClicked: addOrBrowse.open() }
+                    spacing: Style.spacingS
+                    DButton { variant: "tonal"; iconName: "add"; text: "Add station"; buttonHeight: Style.buttonHeightS; onClicked: addOrBrowse.open() }
                     AddOrBrowseDialog { id: addOrBrowse; onBrowse: win.navigate("liveradio", {}); onManual: myStationActions.add() }
                     FilterField {
                         id: myRadioFilterField
@@ -1721,7 +1722,7 @@ ApplicationWindow {
             title: classicalOnly ? "My Classical Compositions" : "My Compositions"
             titleExtra: Component {
                 DButton {
-                    variant: "text"; buttonHeight: Ui.buttonHeightXS
+                    variant: "text"; buttonHeight: Style.buttonHeightXS
                     text: Roon.browserViews.works && Roon.browserViews.works.classical ? "Show all compositions" : "Show Only classical compositions"
                     onClicked: Roon.setBrowserView("works", Object.assign({}, Roon.browserViews.works || {}, { classical: !(Roon.browserViews.works && Roon.browserViews.works.classical) }))
                 }
@@ -2054,8 +2055,8 @@ ApplicationWindow {
             menuTags.kind = kind;
             menuTags.oid = "";
             menuTags.oids = oids;
-            menuTags.x = Math.max(Ui.spacingS, Math.min(trackMenu.x, win.width - menuTags.width - Ui.spacingS));
-            menuTags.y = Math.max(Ui.spacingS, Math.min(trackMenu.y, win.height - menuTags.height - Ui.spacingS));
+            menuTags.x = Math.max(Style.spacingS, Math.min(trackMenu.x, win.width - menuTags.width - Style.spacingS));
+            menuTags.y = Math.max(Style.spacingS, Math.min(trackMenu.y, win.height - menuTags.height - Style.spacingS));
             menuTags.open();
         }
         onSelectionExport: (kind, title, call) => exportDlg.openForCall(kind, title, call)
@@ -2065,8 +2066,8 @@ ApplicationWindow {
             menuTags.kind = kind;
             menuTags.oid = oid;
             menuTags.oids = [];
-            menuTags.x = Math.max(Ui.spacingS, Math.min(trackMenu.x, win.width - menuTags.width - Ui.spacingS));
-            menuTags.y = Math.max(Ui.spacingS, Math.min(trackMenu.y, win.height - menuTags.height - Ui.spacingS));
+            menuTags.x = Math.max(Style.spacingS, Math.min(trackMenu.x, win.width - menuTags.width - Style.spacingS));
+            menuTags.y = Math.max(Style.spacingS, Math.min(trackMenu.y, win.height - menuTags.height - Style.spacingS));
             menuTags.open();
         }
         onAskName: (kind, oid, action, title, name) => nameDialog.ask(kind, oid, action, title, name)
@@ -2118,8 +2119,8 @@ ApplicationWindow {
                 menuTags.kind = "queueAll";
                 menuTags.scope = scope;
                 menuTags.oid = "";
-                menuTags.x = Math.max(Ui.spacingS, (win.width - menuTags.width) / 2);
-                menuTags.y = Math.max(Ui.spacingS, (win.height - menuTags.height) / 3);
+                menuTags.x = Math.max(Style.spacingS, (win.width - menuTags.width) / 2);
+                menuTags.y = Math.max(Style.spacingS, (win.height - menuTags.height) / 3);
                 menuTags.open();
             } else {
                 exportDlg.openFor(scope);
@@ -2171,17 +2172,17 @@ ApplicationWindow {
         focus: true
         modal: true; dim: true; parent: Overlay.overlay; anchors.centerIn: Overlay.overlay
         width: Math.min(480, parent ? parent.width - 48 : 480)
-        padding: Ui.spacingXL
-        background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+        padding: Style.spacingXL
+        background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
         Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
         enter: Transition {
             ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultEffects }
-                NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel }
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
+                NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
             }
         }
         exit: Transition {
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Ui.fastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastEffects }
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
         }
         onOpened: { globalManualCoreInput.forceActiveFocus(); globalManualCoreInput.selectAll(); }
         property bool invalid: false
@@ -2192,37 +2193,37 @@ ApplicationWindow {
             close();
         }
         contentItem: Column {
-            spacing: Ui.spacingL
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Need help finding your Roon Server?"; font.pixelSize: Ui.fontSizeXXLarge }
+            spacing: Style.spacingL
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Need help finding your Roon Server?"; font.pixelSize: Style.fontSizeXXLarge }
             Text {
                 width: parent.width; wrapMode: Text.WordWrap; color: Theme.onSurfaceVariant; textFormat: Text.RichText
-                font.family: Theme.fontFamily; font.pixelSize: Ui.fontSizeMedium
+                font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium
                 text: "To connect to a Roon Server on another device, please check that:<br><br>&bull; This Loom is connected to your network.<br>&bull; The other device is powered on and connected to your network.<br>&bull; Roon Server is running on the other device.<br>&bull; Roon Server on the other device is configured to accept "
                       + "Remote connections."
                       + "<br><br>If you're sure everything else is working properly, you can also suggest an IP address or hostname for us to scan."
                 onLinkActivated: link => Ui.openExternal(link)
             }
             Rectangle {
-                width: parent.width; height: 48; radius: Theme.radius("xs"); color: Theme.surfaceContainerHighest
+                width: parent.width; height: 48; radius: Style.cornerRadiusXS; color: Theme.surfaceContainerHighest
                 border.width: globalManualCoreInput.activeFocus ? 2 : 0; border.color: Theme.primary
                 TextInput {
                     id: globalManualCoreInput
-                    anchors.fill: parent; anchors.leftMargin: Ui.spacingL; anchors.rightMargin: Ui.spacingL
-                    verticalAlignment: TextInput.AlignVCenter; font.family: Theme.fontFamily; font.pixelSize: Ui.fontSizeLarge; color: Theme.onSurface; clip: true
+                    anchors.fill: parent; anchors.leftMargin: Style.spacingL; anchors.rightMargin: Style.spacingL
+                    verticalAlignment: TextInput.AlignVCenter; font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeLarge; color: Theme.onSurface; clip: true
                     onAccepted: globalManualCoreDialog.submit()
                     Text { visible: parent.text === ""; anchors.fill: parent; verticalAlignment: Text.AlignVCenter; text: "IP address or hostname   (ex. 1.2.3.4)"; font: parent.font; color: Theme.onSurfaceVariant }
                 }
             }
             LineText { visible: globalManualCoreDialog.invalid; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Please enter a valid IP address or hostname to scan"; color: Theme.error }
             Item {
-                width: parent.width; height: Ui.buttonHeightS
+                width: parent.width; height: Style.buttonHeightS
                 DButton {
                     visible: Roon.manualCoreHost !== ""
-                    variant: "text"; text: "Clear"; anchors.left: parent.left; anchors.leftMargin: -Ui.spacingL
+                    variant: "text"; text: "Clear"; anchors.left: parent.left; anchors.leftMargin: -Style.spacingL
                     onClicked: { Roon.connectManualCore(""); globalManualCoreDialog.close(); }
                 }
                 Row {
-                    anchors.right: parent.right; spacing: Ui.spacingS
+                    anchors.right: parent.right; spacing: Style.spacingS
                     DButton { variant: "text"; text: "Cancel"; onClicked: globalManualCoreDialog.close() }
                     DButton { variant: "filled"; text: "Scan"; onClicked: globalManualCoreDialog.submit() }
                 }
@@ -2250,7 +2251,7 @@ ApplicationWindow {
         id: snackbar
         parent: Overlay.overlay
         x: pane.x + (pane.width - width) / 2
-        y: player.y - height - Ui.spacingM
+        y: player.y - height - Style.spacingM
         z: 1000
     }
     Connections {

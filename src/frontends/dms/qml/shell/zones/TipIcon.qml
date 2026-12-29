@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // A small status icon with a hover tooltip (Roon's private badge and not-available marker).
 Item {
@@ -7,7 +8,7 @@ Item {
     property string name
     property string tip
     property color color: Theme.onSurfaceVariant
-    property real size: Ui.iconSizeSmall
+    property real size: Style.iconSizeSmall
     width: size
     height: size
     DIcon { anchors.centerIn: parent; name: root.name; size: root.size; color: root.color; filled: true }

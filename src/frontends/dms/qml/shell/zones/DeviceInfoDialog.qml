@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's device info popup (menu_audiodevice_info), from Settings > Audio's "Device info" and Zone
 // settings' "DEVICE INFO": the device name, "Serial number" (Songcast Direct), "Version", "RAAT SDK
@@ -22,7 +23,7 @@ DDialog {
         delegate: Column {
             required property var modelData
             width: parent.width
-            LineText { text: modelData[0]; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { text: modelData[0]; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             LineText { width: parent.width; text: String(modelData[1]) }
         }
     }
@@ -37,7 +38,7 @@ DDialog {
     Column {
         visible: !!root.info.networkText
         width: parent.width
-        LineText { text: "Network info"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { text: "Network info"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         LineText { width: parent.width; text: root.info.networkText || "" }
         LineText { width: parent.width; visible: text !== ""; text: root.info.signalText || ""; color: Theme.onSurfaceVariant }
     }

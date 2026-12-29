@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Genre page, Roon's sections (genre_browser): 16:7 genre photo with the name, "Subgenre of"
 // link and Play; the description (expandable); Albums / Artists in your library (MORE opens the
@@ -17,7 +18,7 @@ Flickable {
     signal openWork(string key)
     signal openMore(string title, var rows)
     readonly property var genre: Roon.genre.name === name ? Roon.genre : ({ name: name, loading: true })
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
     property bool descriptionOpen: false
     readonly property var subOrder: Roon.subgenreOrder
     readonly property var sortedSubgenres: (genre.subgenres || []).slice().sort((a, b) => {
@@ -42,7 +43,7 @@ Flickable {
     readonly property bool linked: Roon.internalLink === "connected"
     onLinkedChanged: if (shown && linked) load()
 
-    contentHeight: col.height + Ui.spacingXXL
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: ScrollBar {}
@@ -52,14 +53,14 @@ Flickable {
         id: col
         x: root.margin
         width: root.width - root.margin * 2
-        spacing: Ui.spacingXL
+        spacing: Style.spacingXL
 
         Rectangle {
             id: hero
             width: parent.width
             readonly property bool photo: !!root.genre.image
-            height: photo ? Math.min(width * 7 / 16, 440) : heroText.height + Ui.spacingL * 2
-            radius: Theme.radius("xl")
+            height: photo ? Math.min(width * 7 / 16, 440) : heroText.height + Style.spacingL * 2
+            radius: Style.cornerRadiusXL
             color: Theme.surfaceContainerLow
             clip: true
 
@@ -85,18 +86,18 @@ Flickable {
                 id: heroText
                 readonly property color fg: hero.photo ? "#ffffff" : Theme.onSurface
                 readonly property color fgDim: hero.photo ? Theme.withAlpha("#ffffff", 0.82) : Theme.onSurfaceVariant
-                x: Ui.spacingXL
-                width: parent.width - Ui.spacingXL * 2
-                y: hero.photo ? hero.height - height - Ui.spacingL : Ui.spacingL
-                spacing: Ui.spacingS
+                x: Style.spacingXL
+                width: parent.width - Style.spacingXL * 2
+                y: hero.photo ? hero.height - height - Style.spacingL : Style.spacingL
+                spacing: Style.spacingS
                 // Roon: "Subgenre of <parent>" above the name, a link to the parent genre.
                 Row {
                     visible: !!root.genre.parent
-                    spacing: Ui.spacingXS
+                    spacing: Style.spacingXS
                     LineText { text: "Subgenre of"; color: heroText.fgDim }
                     LinkText {
                         text: root.genre.parent || ""
-                        font.weight: Ui.fontWeightMedium
+                        font.weight: Style.fontWeightMedium
                         color: heroText.fg
                         onActivated: root.openGenre(root.genre.parent)
                     }
@@ -106,7 +107,7 @@ Flickable {
                     text: root.name
                     font.family: Ui.displayFamily(text)
                     font.weight: Ui.displayWeight(text)
-                    font.pixelSize: Ui.fontSizeDisplayLarge
+                    font.pixelSize: Style.fontSizeDisplayLarge
                     color: heroText.fg
                     renderType: Text.QtRendering
                     wrapMode: Text.WordWrap
@@ -126,7 +127,7 @@ Flickable {
                 // Shown once the Core has answered for this genre: nothing to play before that.
                 Row {
                     visible: root.linked && !root.genre.loading && !root.genre.missing
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     DSplitButton {
                         objectName: "genrePlay"
                         text: "Play now"
@@ -155,14 +156,14 @@ Flickable {
         Rectangle {
             visible: !!root.genre.description
             width: parent.width
-            height: descCol.height + Ui.spacingL * 2
-            radius: Theme.radius("xl")
+            height: descCol.height + Style.spacingL * 2
+            radius: Style.cornerRadiusXL
             color: Theme.surfaceContainerLow
             Column {
                 id: descCol
-                x: Ui.spacingL; y: Ui.spacingL
-                width: parent.width - Ui.spacingL * 2
-                spacing: Ui.spacingXS
+                x: Style.spacingL; y: Style.spacingL
+                width: parent.width - Style.spacingL * 2
+                spacing: Style.spacingXS
                 LineText {
                     id: desc
                     width: parent.width
@@ -171,7 +172,7 @@ Flickable {
                     wrapMode: Text.WordWrap
                     maximumLineCount: root.descriptionOpen ? 1000 : 3
                     elide: Text.ElideRight
-                    font.pixelSize: Ui.fontSizeLarge
+                    font.pixelSize: Style.fontSizeLarge
                     lineHeight: 1.35
                 }
                 DIconButton {
@@ -188,7 +189,7 @@ Flickable {
             text: "More"
             iconName: "chevron_right"
             iconTrailing: true
-            buttonHeight: Ui.buttonHeightXS
+            buttonHeight: Style.buttonHeightXS
         }
         component PeopleShelf: Carousel {
             property var rows: []
@@ -224,32 +225,32 @@ Flickable {
                 required property var modelData
                 width: 360
                 height: 168
-                radius: Theme.radius("l")
+                radius: Style.cornerRadiusL
                 color: Theme.surfaceContainerLow
                 StateLayer { radius: card.radius; hovered: ca.containsMouse; pressed: ca.pressed }
                 CoverArt {
                     id: cardCover
                     anchors.right: parent.right
-                    anchors.rightMargin: Ui.spacingL
+                    anchors.rightMargin: Style.spacingL
                     anchors.verticalCenter: parent.verticalCenter
                     width: 128; height: 128
                     imageKey: card.modelData.image || ""
-                    radius: Theme.radius("m")
+                    radius: Style.cornerRadiusM
                 }
                 Column {
                     anchors.left: parent.left
-                    anchors.leftMargin: Ui.spacingL
+                    anchors.leftMargin: Style.spacingL
                     anchors.right: cardCover.left
-                    anchors.rightMargin: Ui.spacingL
+                    anchors.rightMargin: Style.spacingL
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
-                    LineText { width: parent.width; text: card.modelData.artist || ""; font.family: Ui.displayFamily(text); font.weight: Ui.displayWeight(text); font.pixelSize: Ui.fontSizeXLarge; renderType: Text.QtRendering }
-                    LineText { width: parent.width; text: card.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge }
+                    LineText { width: parent.width; text: card.modelData.artist || ""; font.family: Ui.displayFamily(text); font.weight: Ui.displayWeight(text); font.pixelSize: Style.fontSizeXLarge; renderType: Text.QtRendering }
+                    LineText { width: parent.width; text: card.modelData.title || ""; font.pixelSize: Style.fontSizeLarge }
                     LineText { width: parent.width; text: card.modelData.date || ""; color: Theme.onSurfaceVariant }
                     // Roon's source badge (TIDAL / Qobuz) on streaming releases.
                     Rectangle {
                         visible: card.modelData.source === "tidal" || card.modelData.source === "qobuz"
-                        width: badge.implicitWidth + Ui.spacingS * 2
+                        width: badge.implicitWidth + Style.spacingS * 2
                         height: badge.implicitHeight + 4
                         radius: height / 2
                         color: Theme.secondaryContainer
@@ -257,8 +258,8 @@ Flickable {
                             id: badge
                             anchors.centerIn: parent
                             text: card.modelData.source === "qobuz" ? "Qobuz" : "TIDAL"
-                            font.pixelSize: Ui.fontSizeSmall
-                            font.weight: Ui.fontWeightMedium
+                            font.pixelSize: Style.fontSizeSmall
+                            font.weight: Style.fontWeightMedium
                             color: Theme.onSecondaryContainer
                         }
                     }
@@ -267,7 +268,7 @@ Flickable {
                         visible: !!card.modelData.review
                         text: card.modelData.review || ""
                         color: Theme.onSurfaceVariant
-                        font.pixelSize: Ui.fontSizeSmall
+                        font.pixelSize: Style.fontSizeSmall
                         wrapMode: Text.WordWrap
                         maximumLineCount: 2
                     }
@@ -280,7 +281,7 @@ Flickable {
         Grid {
             width: parent.width
             columns: Ui.compact ? 1 : 2
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             visible: !root.genre.loading
             Repeater {
                 model: [{ page: "albums", icon: "album", text: "Albums in your library", n: root.genre.albumCount || 0 },
@@ -288,7 +289,7 @@ Flickable {
                 delegate: ListRow {
                     id: tile
                     required property var modelData
-                    width: Ui.compact ? parent.width : (parent.width - Ui.spacingM) / 2
+                    width: Ui.compact ? parent.width : (parent.width - Style.spacingM) / 2
                     height: 72
                     first: true; last: true
                     restColor: Theme.secondaryContainer
@@ -300,10 +301,10 @@ Flickable {
                     }
                     DIcon { id: tIcon; anchors.verticalCenter: parent.verticalCenter; name: tile.modelData.icon; color: Theme.onSecondaryContainer }
                     Column {
-                        anchors.left: tIcon.right; anchors.leftMargin: Ui.spacingM
+                        anchors.left: tIcon.right; anchors.leftMargin: Style.spacingM
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        LineText { width: parent.width; text: tile.modelData.text; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
+                        LineText { width: parent.width; text: tile.modelData.text; font.weight: Style.fontWeightMedium; color: Theme.onSecondaryContainer }
                         LineText { visible: tile.modelData.n > 0; width: parent.width; text: Ui.countOf(tile.modelData.n, tile.modelData.page); color: Theme.onSecondaryContainer }
                     }
                 }
@@ -379,11 +380,11 @@ Flickable {
         Column {
             visible: (root.genre.stations || []).length > 0
             width: parent.width
-            spacing: Ui.spacingM
-            LineText { text: "Popular stations"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
+            spacing: Style.spacingM
+            LineText { text: "Popular stations"; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium }
             Flow {
                 width: parent.width
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 Repeater {
                     model: root.genre.stations || []
                     delegate: ListRow {
@@ -393,10 +394,10 @@ Flickable {
                         first: true
                         last: true
                         onClicked: Roon.activateRow(modelData)
-                        CoverArt { id: gsc; width: 64; height: 64; anchors.verticalCenter: parent.verticalCenter; imageKey: modelData.image || ""; radius: Theme.radius("m"); placeholderIcon: "radio"; requestSize: 128 }
+                        CoverArt { id: gsc; width: 64; height: 64; anchors.verticalCenter: parent.verticalCenter; imageKey: modelData.image || ""; radius: Style.cornerRadiusM; placeholderIcon: "radio"; requestSize: 128 }
                         Column {
-                            anchors.left: gsc.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                            LineText { width: parent.width; text: modelData.title; font.weight: Ui.fontWeightMedium }
+                            anchors.left: gsc.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                            LineText { width: parent.width; text: modelData.title; font.weight: Style.fontWeightMedium }
                             LineText { width: parent.width; text: modelData.subtitle || ""; color: Theme.onSurfaceVariant }
                         }
                     }
@@ -409,23 +410,23 @@ Flickable {
         Column {
             visible: (root.genre.subgenres || []).length > 0
             width: parent.width
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             Item {
                 width: parent.width
                 height: sortButton.height
-                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Subgenres"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Subgenres"; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium }
                 DButton {
                     id: sortButton
                     objectName: "subgenreSort"
                     anchors.right: parent.right
                     variant: "text"
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     text: (root.subOrder.order === "name" ? "By genre name" : "By number of albums")
                     iconName: root.subOrder.ascending ? "arrow_upward" : "arrow_downward"
                     iconTrailing: true
                     onClicked: {
-                        const p = sortButton.mapToItem(root, 0, sortButton.height + Ui.spacingXS);
-                        sortMenu.x = Math.min(p.x, root.width - sortMenu.implicitWidth - Ui.spacingS);
+                        const p = sortButton.mapToItem(root, 0, sortButton.height + Style.spacingXS);
+                        sortMenu.x = Math.min(p.x, root.width - sortMenu.implicitWidth - Style.spacingS);
                         sortMenu.y = p.y;
                         sortMenu.open();
                     }
@@ -446,7 +447,7 @@ Flickable {
             Flow {
                 id: tiles
                 width: parent.width
-                spacing: Ui.spacingL
+                spacing: Style.spacingL
                 readonly property int columns: Math.max(2, Math.floor((width + spacing) / (280 + spacing)))
                 readonly property real tileWidth: (width - spacing * (columns - 1)) / columns
                 Repeater {
@@ -456,7 +457,7 @@ Flickable {
                         required property var modelData
                         width: tiles.tileWidth
                         height: width * 7 / 16
-                        radius: Theme.radius("l")
+                        radius: Style.cornerRadiusL
                         color: Theme.surfaceContainerHigh
                         clip: true
                         CoverArt {
@@ -480,19 +481,19 @@ Flickable {
                             anchors.left: parent.left
                             anchors.right: parent.right
                             anchors.bottom: parent.bottom
-                            anchors.margins: Ui.spacingM
+                            anchors.margins: Style.spacingM
                             LineText {
                                 width: parent.width
                                 text: tile.modelData.name
                                 font.family: Ui.displayFamily(text)
                                 font.weight: Ui.displayWeight(text)
-                                font.pixelSize: Ui.fontSizeXLarge
+                                font.pixelSize: Style.fontSizeXLarge
                                 renderType: Text.QtRendering
                                 color: "#ffffff"
                             }
                             LineText {
                                 text: tile.modelData.albums + (tile.modelData.albums === 1 ? " album" : " albums")
-                                font.pixelSize: Ui.fontSizeSmall
+                                font.pixelSize: Style.fontSizeSmall
                                 color: Theme.withAlpha("#ffffff", 0.82)
                             }
                         }

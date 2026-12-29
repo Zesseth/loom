@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's Settings > Library pages that open from the Library tab: "Un-merge artists" / "Un-merge compositions"
 // (component_unmerge_*_settings), "Edit genre mappings" (component_edit_genre_mappings, its help popup
@@ -50,9 +51,9 @@ Item {
         id: hp
         property int h24
         signal picked(int h)
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         ChoiceField { fieldWidth: 80; options: Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: String(i + 1) })); value: hp.h24 % 12 === 0 ? 12 : hp.h24 % 12; onChoose: v => hp.picked((v % 12) + (hp.h24 >= 12 ? 12 : 0)) }
-        ConnectedButtonGroup { anchors.verticalCenter: parent.verticalCenter; buttonHeight: Ui.buttonHeightXS; value: hp.h24 >= 12 ? "pm" : "am"; options: [{ text: "AM", value: "am" }, { text: "PM", value: "pm" }]
+        ConnectedButtonGroup { anchors.verticalCenter: parent.verticalCenter; buttonHeight: Style.buttonHeightXS; value: hp.h24 >= 12 ? "pm" : "am"; options: [{ text: "AM", value: "am" }, { text: "PM", value: "pm" }]
             onSelected: v => hp.picked((hp.h24 % 12) + (v === "pm" ? 12 : 0)) }
     }
     // One side of a mapping: picture and name.
@@ -61,9 +62,9 @@ Item {
         property var o
         property bool round: true
         property real nameWidth: 120
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         Rectangle {
-            width: 40; height: 40; radius: who.round ? 20 : Theme.radius("xs"); clip: true
+            width: 40; height: 40; radius: who.round ? 20 : Style.cornerRadiusXS; clip: true
             color: Theme.secondaryContainer
             anchors.verticalCenter: parent.verticalCenter
             Image { anchors.fill: parent; source: who.o && who.o.image ? Ui.imageSource(Roon.artUrl(who.o.image, 80)) : ""; fillMode: Image.PreserveAspectCrop; visible: status === Image.Ready }
@@ -93,9 +94,9 @@ Item {
                 first: index === 0
                 last: index === unmerge.rows.length - 1
                 Who { id: src; o: ur.modelData.source; round: unmerge.kind === "artist"; nameWidth: Math.max(60, (ur.width - 260) / 2); anchors.verticalCenter: parent.verticalCenter }
-                DIcon { id: arrow; anchors.left: src.right; anchors.leftMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "arrow_forward"; color: Theme.onSurfaceVariant }
-                Who { anchors.left: arrow.right; anchors.leftMargin: Ui.spacingS; o: ur.modelData.target; round: unmerge.kind === "artist"; nameWidth: Math.max(60, (ur.width - 260) / 2); anchors.verticalCenter: parent.verticalCenter }
-                DButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: "Unmerge"; buttonHeight: Ui.buttonHeightXS
+                DIcon { id: arrow; anchors.left: src.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "arrow_forward"; color: Theme.onSurfaceVariant }
+                Who { anchors.left: arrow.right; anchors.leftMargin: Style.spacingS; o: ur.modelData.target; round: unmerge.kind === "artist"; nameWidth: Math.max(60, (ur.width - 260) / 2); anchors.verticalCenter: parent.verticalCenter }
+                DButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: "Unmerge"; buttonHeight: Style.buttonHeightXS
                     onClicked: Roon.muse("unmerge", { kind: unmerge.kind, sources: [ur.modelData.source.oid] }) }
             }
         }
@@ -113,15 +114,15 @@ Item {
         bodySpacing: 2
         Row {
             width: parent.width
-            spacing: Ui.spacingS
-            DTextField { width: parent.width - helpBtn.width - Ui.spacingS; placeholder: "Filter genres"; onEdited: genres.filter = text }
+            spacing: Style.spacingS
+            DTextField { width: parent.width - helpBtn.width - Style.spacingS; placeholder: "Filter genres"; onEdited: genres.filter = text }
             DIconButton { id: helpBtn; icon: "help"; tooltip: "Help"; anchors.verticalCenter: parent.verticalCenter; onClicked: genreHelp.open() }
         }
         Row {
             width: parent.width
-            topPadding: Ui.spacingS
-            LineText { width: parent.width / 2; text: "Genres from your files"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-            LineText { width: parent.width / 2; text: "Genres in Loom"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+            topPadding: Style.spacingS
+            LineText { width: parent.width / 2; text: "Genres from your files"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width / 2; text: "Genres in Loom"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
         }
         LoadingState { compact: true; visible: !!root.lm.loading; width: parent.width }
         Repeater {
@@ -136,11 +137,11 @@ Item {
                 last: index === genres.rows.length - 1
                 onClicked: editMapping.begin(gr.modelData)
                 LineText { width: parent.width / 2 - 20; anchors.verticalCenter: parent.verticalCenter; text: gr.modelData.fileGenre; color: gr.modelData.edited ? Theme.primary : Theme.onSurface }
-                DIcon { x: parent.width / 2 - 28; anchors.verticalCenter: parent.verticalCenter; name: "arrow_forward"; size: Ui.iconSizeSmall; color: Theme.onSurfaceVariant }
+                DIcon { x: parent.width / 2 - 28; anchors.verticalCenter: parent.verticalCenter; name: "arrow_forward"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant }
                 LineText { x: parent.width / 2; width: parent.width / 2 - 80; anchors.verticalCenter: parent.verticalCenter
                     text: gr.modelData.hidden ? "Hidden" : (gr.modelData.genre && (gr.modelData.genre.name || gr.modelData.genre)) || ""
                     color: gr.modelData.edited ? Theme.primary : gr.modelData.hidden ? Theme.onSurfaceVariant : Theme.onSurface }
-                DButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: "Edit"; buttonHeight: Ui.buttonHeightXS; onClicked: editMapping.begin(gr.modelData) }
+                DButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: "Edit"; buttonHeight: Style.buttonHeightXS; onClicked: editMapping.begin(gr.modelData) }
             }
         }
         buttons: [ DButton { variant: "text"; text: "Close"; onClicked: genres.close() } ]
@@ -163,12 +164,12 @@ Item {
         readonly property var tree: pk.kind === "genres" ? pk.items || [] : []
         heading: row ? row.fileGenre : ""
         dialogWidth: 520
-        bodySpacing: Ui.spacingS
+        bodySpacing: Style.spacingS
         function begin(r) { row = r; chosen = null; Roon.muse("editPicker", { kind: "genres", filter: "" }); open(); }
         Row {
-            spacing: Ui.spacingS
-            DButton { variant: "tonal"; iconName: "visibility_off"; text: "Hide"; buttonHeight: Ui.buttonHeightXS; onClicked: { Roon.muse("genreMappingHide", { fileGenre: editMapping.row.fileGenre }); editMapping.close(); } }
-            DButton { visible: !!editMapping.row && !!editMapping.row.edited; variant: "text"; text: "Set to default"; buttonHeight: Ui.buttonHeightXS
+            spacing: Style.spacingS
+            DButton { variant: "tonal"; iconName: "visibility_off"; text: "Hide"; buttonHeight: Style.buttonHeightXS; onClicked: { Roon.muse("genreMappingHide", { fileGenre: editMapping.row.fileGenre }); editMapping.close(); } }
+            DButton { visible: !!editMapping.row && !!editMapping.row.edited; variant: "text"; text: "Set to default"; buttonHeight: Style.buttonHeightXS
                 onClicked: { Roon.muse("genreMappingReset", { fileGenre: editMapping.row.fileGenre, genre: editMapping.row.genre && editMapping.row.genre.oid ? editMapping.row.genre.oid : editMapping.row.genre }); editMapping.close(); } }
         }
         DTextField { width: parent.width; placeholder: "Filter Roon genres"; onEdited: Roon.muse("editPicker", { kind: "genres", filter: text }) }
@@ -186,11 +187,11 @@ Item {
                     first: index === 0
                     last: index === editMapping.tree.length - 1
                     onClicked: editMapping.chosen = modelData
-                    LineText { x: (modelData.level || 0) * Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || "Genre" }
+                    LineText { x: (modelData.level || 0) * Style.spacingL; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || "Genre" }
                 }
             }
         }
-        LineText { width: parent.width; text: editMapping.chosen ? editMapping.chosen.name : "Select genre above"; color: editMapping.chosen ? Theme.onSurface : Theme.onSurfaceVariant; font.weight: Ui.fontWeightMedium }
+        LineText { width: parent.width; text: editMapping.chosen ? editMapping.chosen.name : "Select genre above"; color: editMapping.chosen ? Theme.onSurface : Theme.onSurfaceVariant; font.weight: Style.fontWeightMedium }
         buttons: [
             DButton { variant: "text"; text: "Cancel"; onClicked: editMapping.close() },
             DButton { variant: "filled"; text: "Save"; enabled: !!editMapping.chosen; onClicked: { Roon.muse("genreMappingSet", { fileGenre: editMapping.row.fileGenre, genre: editMapping.chosen.oid }); editMapping.close(); } }
@@ -228,16 +229,16 @@ Item {
             property bool withSchedule: false
             property bool withSpeed: false
             width: parent ? parent.width : 0
-            height: boxCol.implicitHeight + Ui.spacingL * 2
+            height: boxCol.implicitHeight + Style.spacingL * 2
             first: true; last: true
             selected: mode.pick === value
             onClicked: mode.pick = value
-            DIcon { id: radio; anchors.top: parent.top; anchors.topMargin: Ui.spacingL; name: mode.pick === box.value ? "radio_button_checked" : "radio_button_unchecked"; color: Theme.primary }
+            DIcon { id: radio; anchors.top: parent.top; anchors.topMargin: Style.spacingL; name: mode.pick === box.value ? "radio_button_checked" : "radio_button_unchecked"; color: Theme.primary }
             Column {
                 id: boxCol
-                anchors.left: radio.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingXS
-                LineText { width: parent.width; text: box.title; font.pixelSize: Ui.fontSizeLarge }
+                anchors.left: radio.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                spacing: Style.spacingXS
+                LineText { width: parent.width; text: box.title; font.pixelSize: Style.fontSizeLarge }
                 LineText { width: parent.width; text: box.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 LinkText { visible: box.withSchedule; text: root.scheduleText(); color: Theme.primary; onActivated: root.openSchedule() }
                 ChoiceField { visible: box.withSpeed; fieldWidth: 200; options: root.speedOptions; value: mode.speed === "Fast" ? "Fast:" + (root.an.parallel || 1) : mode.speed; onChoose: v => mode.speed = v }
@@ -268,10 +269,10 @@ Item {
         readonly property var hours: Array.from({ length: 12 }, (_, i) => ({ value: i + 1, label: String(i + 1) }))
         LineText { width: parent.width; textFormat: Text.StyledText; linkColor: Theme.primary; onLinkActivated: l => Ui.openWebLink(l); wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant
             text: 'Configure when your server can run background metadata updates and maintenance processes.' }
-        LineText { text: "Start time"; font.weight: Ui.fontWeightMedium; opacity: work.disabled ? 0.38 : 1 }
+        LineText { text: "Start time"; font.weight: Style.fontWeightMedium; opacity: work.disabled ? 0.38 : 1 }
         HourPick { enabled: !work.disabled; opacity: enabled ? 1 : 0.38; h24: work.startH; onPicked: h => { work.startH = h; work.error = ""; } }
         LineText { text: "To"; color: Theme.onSurfaceVariant; opacity: work.disabled ? 0.38 : 1 }
-        LineText { text: "End time"; font.weight: Ui.fontWeightMedium; opacity: work.disabled ? 0.38 : 1 }
+        LineText { text: "End time"; font.weight: Style.fontWeightMedium; opacity: work.disabled ? 0.38 : 1 }
         HourPick { enabled: !work.disabled; opacity: enabled ? 1 : 0.38; h24: work.endH; onPicked: h => { work.endH = h; work.error = ""; } }
         LineText { visible: work.error !== ""; text: work.error; color: Theme.error }
         DCheck { width: parent.width; text: "Disable schedule (run continuously)"; checked: work.disabled; onToggled: on => work.disabled = on }

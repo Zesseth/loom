@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // "nugs Tracks" (Roon's component_nugs_view_tracks, SV-44): a plain list, the title and the artist per row, "No tracks
 // available" when empty. Roon has no Core call behind it: the caller hands the list over,
@@ -9,7 +10,7 @@ Item {
     id: root
     property var tracks: []
     signal trackMenu(string oid, var item)
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
     function shotTracks() { root.tracks = [{ title: "Harry Hood", artist: "Phish" }, { title: "Tweezer", artist: "Phish" }, { title: "Ode to Joy", artist: "Beethoven" }]; }
 
     ListView {
@@ -39,7 +40,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                LineText { width: parent.width; text: row.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge }
+                LineText { width: parent.width; text: row.modelData.title || ""; font.pixelSize: Style.fontSizeLarge }
                 LineText { width: parent.width; visible: !!row.modelData.artist; text: row.modelData.artist || ""; color: Theme.onSurfaceVariant }
             }
         }
@@ -49,6 +50,6 @@ Item {
         visible: root.tracks.length === 0
         text: "No tracks available"
         color: Theme.onSurfaceVariant
-        font.pixelSize: Ui.fontSizeLarge
+        font.pixelSize: Style.fontSizeLarge
     }
 }

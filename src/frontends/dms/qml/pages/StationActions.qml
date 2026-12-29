@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
 import Loom
+import qs.DCommon.Common
 
 // Live Radio station dialogs, Roon's (radiobrowser.broo):
 // - dialog_add_or_browse: "Live Radio browser" or "Manually add station";
@@ -29,10 +30,10 @@ Item {
         property string original: ""
         width: parent ? parent.width : 0
         spacing: 2
-        LineText { id: lab; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { id: lab; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         Row {
             width: parent.width
-            spacing: Ui.spacingXS
+            spacing: Style.spacingXS
             DTextField { id: tf; width: parent.width - 44 }
             DIconButton { anchors.verticalCenter: parent.verticalCenter; icon: "check"; tooltip: "Reset"; visible: tf.text !== fc.original; onClicked: tf.text = fc.original }
         }
@@ -79,7 +80,7 @@ Item {
                 first: index === 0; last: index === 1
                 onClicked: { chooser.close(); if (modelData.act === "browse") root.browse(); else root.addByUrl(); }
                 DIcon { id: ci; anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; color: Theme.primary }
-                LineText { anchors.left: ci.right; anchors.leftMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.pixelSize: Ui.fontSizeLarge }
+                LineText { anchors.left: ci.right; anchors.leftMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.text; font.pixelSize: Style.fontSizeLarge }
             }
         }
         buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: chooser.close() } ]
@@ -98,15 +99,15 @@ Item {
         }
         LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant; text: "Enter the URL of any internet radio stream in MP3, AAC, or FLAC format. You can also enter links to TuneIn stations" }
         DTextField { id: urlField; width: parent.width; label: "URL"; placeholder: "https://"; onAccepted: urlDlg.submit() }
-        DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; iconName: "content_paste"; text: "Paste from clipboard"; onClicked: { urlField.inputItem.selectAll(); urlField.inputItem.paste(); } }
+        DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "content_paste"; text: "Paste from clipboard"; onClicked: { urlField.inputItem.selectAll(); urlField.inputItem.paste(); } }
         // Roon's closable error banner.
         Rectangle {
             visible: !!(root.lr.addError || {}).text
             width: parent.width
-            height: visible ? errText.height + Ui.spacingM * 2 : 0
-            radius: Theme.radius("m")
+            height: visible ? errText.height + Style.spacingM * 2 : 0
+            radius: Style.cornerRadiusM
             color: Theme.errorContainer
-            LineText { id: errText; x: Ui.spacingM; y: Ui.spacingM; width: parent.width - Ui.spacingM * 2 - 40; text: (root.lr.addError || {}).text || ""; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { id: errText; x: Style.spacingM; y: Style.spacingM; width: parent.width - Style.spacingM * 2 - 40; text: (root.lr.addError || {}).text || ""; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             DIconButton { anchors.right: parent.right; anchors.top: parent.top; buttonSize: 36; icon: "close"; tooltip: "Close"; onClicked: Roon.muse("liveRadioAddErrorClear", {}) }
         }
         BusyIndicator { visible: !!root.lr.adding; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
@@ -151,10 +152,10 @@ Item {
         Column {
             width: parent.width
             spacing: 2
-            LineText { text: "Stream URL"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { text: "Stream URL"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             Row {
                 width: parent.width
-                spacing: Ui.spacingXS
+                spacing: Style.spacingXS
                 DTextField { id: fUrl; width: parent.width - 88 }
                 DIconButton { anchors.verticalCenter: parent.verticalCenter; icon: "content_copy"; tooltip: "Copy"; onClicked: { clip.copy(fUrl.text); root.toast("Copied to clipboard"); } }
                 DIconButton { anchors.verticalCenter: parent.verticalCenter; icon: "check"; tooltip: "Reset"; visible: fUrl.text !== ((editor.received.urls || [])[0] || editor.received.url || ""); onClicked: fUrl.text = (editor.received.urls || [])[0] || editor.received.url || "" }
@@ -163,15 +164,15 @@ Item {
         // "Image": the picture, a picker and "Remove image".
         Row {
             width: parent.width
-            spacing: Ui.spacingM
-            CoverArt { width: 72; height: 72; radius: Theme.radius("m"); placeholderIcon: "radio"; imageKey: editor.removeImage ? "" : editor.imageFile !== "" ? "file://" + editor.imageFile : (root.se.image || "") }
+            spacing: Style.spacingM
+            CoverArt { width: 72; height: 72; radius: Style.cornerRadiusM; placeholderIcon: "radio"; imageKey: editor.removeImage ? "" : editor.imageFile !== "" ? "file://" + editor.imageFile : (root.se.image || "") }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
-                LineText { text: "Image"; font.weight: Ui.fontWeightMedium }
+                LineText { text: "Image"; font.weight: Style.fontWeightMedium }
                 Row {
-                    spacing: Ui.spacingXS
-                    DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Add image"; onClicked: { if (Ui.sandboxed) console.log("loom: file picker (sandboxed)"); else imagePicker.open(); } }
-                    DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Remove image"; enabled: !editor.removeImage && (!!root.se.image || editor.imageFile !== ""); onClicked: { editor.imageFile = ""; editor.removeImage = true; } }
+                    spacing: Style.spacingXS
+                    DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Add image"; onClicked: { if (Ui.sandboxed) console.log("loom: file picker (sandboxed)"); else imagePicker.open(); } }
+                    DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove image"; enabled: !editor.removeImage && (!!root.se.image || editor.imageFile !== ""); onClicked: { editor.imageFile = ""; editor.removeImage = true; } }
                 }
             }
         }

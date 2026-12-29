@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's bookmarks dialogs (topbar.broo:1217-1385), kept on the Core like Roon does (Main: prop
 // `bookmarks`, bookmarkAddPage / bookmarkRename / bookmarkDelete / bookmarkMove):
@@ -25,8 +26,8 @@ Popup {
     modal: true
     anchors.centerIn: Overlay.overlay
     width: Math.min(480, parent ? parent.width - 48 : 480)
-    padding: Ui.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+    padding: Style.spacingXL
+    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
     Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
     onAboutToShow: { nameField.text = root.suggestedName; addError = false; picked = ({}); }
     onOpened: if (mode === "add") nameField.focusAndSelect()
@@ -47,8 +48,8 @@ Popup {
     contentItem: Column {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        spacing: Ui.spacingL
-        LineText { text: root.mode === "add" ? "Add bookmark" : "Bookmarks"; font.pixelSize: Ui.fontSizeXXLarge }
+        spacing: Style.spacingL
+        LineText { text: root.mode === "add" ? "Add bookmark" : "Bookmarks"; font.pixelSize: Style.fontSizeXXLarge }
 
         DTextField {
             id: nameField
@@ -73,10 +74,10 @@ Popup {
             height: 48
             radius: Theme.fullRadius(width, height)
             color: Theme.secondaryContainer
-            LineText { anchors.left: parent.left; anchors.leftMargin: Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; text: root.pickedIds.length + " selected"; color: Theme.onSecondaryContainer }
+            LineText { anchors.left: parent.left; anchors.leftMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; text: root.pickedIds.length + " selected"; color: Theme.onSecondaryContainer }
             Row {
-                anchors.right: parent.right; anchors.rightMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter
-                DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Delete"; iconName: "delete"; onClicked: { root.removed(root.pickedIds); root.picked = ({}); } }
+                anchors.right: parent.right; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter
+                DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Delete"; iconName: "delete"; onClicked: { root.removed(root.pickedIds); root.picked = ({}); } }
                 DIconButton { icon: "close"; tooltip: "Clear selection"; onClicked: root.picked = ({}) }
             }
         }
@@ -107,13 +108,13 @@ Popup {
                         onClicked: { const p = Object.assign({}, root.picked); p[modelData.id] = !row.on; root.picked = p; }
                         DIcon { id: tick; anchors.verticalCenter: parent.verticalCenter; name: row.on ? "check_box" : "check_box_outline_blank"; filled: row.on; color: row.on ? Theme.primary : Theme.onSurfaceVariant }
                         LineText {
-                            anchors.left: tick.right; anchors.leftMargin: Ui.spacingM
-                            anchors.right: renameBtn.left; anchors.rightMargin: Ui.spacingS
+                            anchors.left: tick.right; anchors.leftMargin: Style.spacingM
+                            anchors.right: renameBtn.left; anchors.rightMargin: Style.spacingS
                             anchors.verticalCenter: parent.verticalCenter
                             text: row.modelData.name
-                            font.pixelSize: Ui.fontSizeLarge
+                            font.pixelSize: Style.fontSizeLarge
                         }
-                        DButton { id: renameBtn; anchors.right: dragIcon.left; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Rename"; onClicked: renameDlg.begin(row.modelData) }
+                        DButton { id: renameBtn; anchors.right: dragIcon.left; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Rename"; onClicked: renameDlg.begin(row.modelData) }
                         // Roon's drag handle: drop on another row to move it there.
                         DIcon {
                             id: dragIcon
@@ -122,7 +123,7 @@ Popup {
                             color: Theme.onSurfaceVariant
                             MouseArea {
                                 id: handle
-                                anchors.fill: parent; anchors.margins: -Ui.spacingS
+                                anchors.fill: parent; anchors.margins: -Style.spacingS
                                 cursorShape: Qt.SizeVerCursor
                                 property real startY: 0
                                 drag.axis: Drag.YAxis
@@ -144,7 +145,7 @@ Popup {
 
         Row {
             anchors.right: parent.right
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DButton { visible: root.mode === "add"; variant: "text"; text: "Cancel"; onClicked: root.close() }
             DButton {
                 variant: root.mode === "add" ? "filled" : "text"

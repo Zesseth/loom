@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's Daily Mix page (component_mix_details): the cover, small caps "Daily Mix", "<subject> Mix",
 // the touchstones, "N tracks" and the length; the play buttons over the whole mix; "Save" (popup_save_mix:
@@ -11,8 +12,8 @@ Flickable {
     property string oid: ""
     readonly property var mix: Roon.mix || ({})
     readonly property var items: Roon.list("mixItems")
-    readonly property real margin: Ui.spacingXL
-    contentHeight: col.height + Ui.spacingXXL
+    readonly property real margin: Style.spacingXL
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: ScrollBar {}
@@ -28,8 +29,8 @@ Flickable {
         id: col
         x: root.margin
         width: root.width - root.margin * 2
-        spacing: Ui.spacingL
-        Item { width: 1; height: Ui.spacingL }
+        spacing: Style.spacingL
+        Item { width: 1; height: Style.spacingL }
         LoadingState { visible: !!root.mix.loading; width: parent.width }
         EmptyState {
             visible: !root.mix.loading && (!!root.mix.error || (!root.mix.title && root.mix.status && root.mix.status !== "ok"))
@@ -40,32 +41,32 @@ Flickable {
         Rectangle {
             visible: !!root.mix.title
             width: parent.width
-            height: Ui.compact ? hc.height + head.height + Ui.spacingL * 3 : Math.max(hc.height, head.height) + Ui.spacingL * 2
-            radius: Theme.radius("xl")
+            height: Ui.compact ? hc.height + head.height + Style.spacingL * 3 : Math.max(hc.height, head.height) + Style.spacingL * 2
+            radius: Style.cornerRadiusXL
             color: Theme.surfaceContainerLow
             CoverArt {
                 id: hc
-                x: Ui.spacingL; y: Ui.spacingL
-                width: Ui.compact ? Math.min(220, parent.width - Ui.spacingL * 2) : 240
+                x: Style.spacingL; y: Style.spacingL
+                width: Ui.compact ? Math.min(220, parent.width - Style.spacingL * 2) : 240
                 height: width
                 imageKey: root.mix.image || (root.mix.images || [])[0] || ""
                 requestSize: 600
-                radius: Theme.radius("l")
+                radius: Style.cornerRadiusL
                 placeholderIcon: "queue_music"
             }
             Column {
                 id: head
-                x: Ui.compact ? Ui.spacingL : hc.x + hc.width + Ui.spacingXL
-                y: Ui.compact ? hc.y + hc.height + Ui.spacingL : Ui.spacingL + Math.max(0, hc.height - height)
-                width: parent.width - x - Ui.spacingL
-                spacing: Ui.spacingS
-                LineText { text: (root.mix.label || "Daily Mix").toUpperCase(); font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; font.letterSpacing: 1; color: Theme.primary }
+                x: Ui.compact ? Style.spacingL : hc.x + hc.width + Style.spacingXL
+                y: Ui.compact ? hc.y + hc.height + Style.spacingL : Style.spacingL + Math.max(0, hc.height - height)
+                width: parent.width - x - Style.spacingL
+                spacing: Style.spacingS
+                LineText { text: (root.mix.label || "Daily Mix").toUpperCase(); font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; font.letterSpacing: 1; color: Theme.primary }
                 LineText {
                     width: parent.width
                     text: root.mix.title || ""
                     font.family: Ui.displayFamily(text)
                     font.weight: Ui.displayWeight(text)
-                    font.pixelSize: Ui.compact ? Ui.fontSizeXXLarge : Ui.fontSizeDisplayMedium
+                    font.pixelSize: Ui.compact ? Style.fontSizeXXLarge : (Style.fontSizeDisplay * 1.25)
                     wrapMode: Text.WordWrap
                 }
                 LineText {
@@ -81,8 +82,8 @@ Flickable {
                 }
                 Flow {
                     width: parent.width
-                    spacing: Ui.spacingS
-                    topPadding: Ui.spacingS
+                    spacing: Style.spacingS
+                    topPadding: Style.spacingS
                     DSplitButton {
                         // Settings > Play actions, "Playlists and mixes".
                         readonly property var spec: Ui.playButton("playlists")
@@ -109,11 +110,11 @@ Flickable {
         Row {
             visible: root.items.count > 0 && !Ui.compact
             width: parent.width
-            leftPadding: Ui.spacingL + 44 + Ui.spacingM
-            LineText { width: (parent.width - 200) * 0.4; text: "Title"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            LineText { width: (parent.width - 200) * 0.3; text: "Artist"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            LineText { width: (parent.width - 200) * 0.3; text: "Album"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            LineText { text: "Length"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            leftPadding: Style.spacingL + 44 + Style.spacingM
+            LineText { width: (parent.width - 200) * 0.4; text: "Title"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { width: (parent.width - 200) * 0.3; text: "Artist"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { width: (parent.width - 200) * 0.3; text: "Album"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { text: "Length"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         }
         Repeater {
             model: root.items
@@ -129,14 +130,14 @@ Flickable {
                 menuKind: "track"
                 menuOid: String(r.oid || "")
                 onClicked: Ui.itemMenu("track", String(r.oid || ""), mrMore, { title: r.title || "", subtitle: r.artist || "", image: r.image || "" })
-                CoverArt { id: mcov; width: 44; height: 44; imageKey: mr.r.image || ""; radius: Theme.radius("s"); anchors.verticalCenter: parent.verticalCenter }
+                CoverArt { id: mcov; width: 44; height: 44; imageKey: mr.r.image || ""; radius: Style.cornerRadiusS; anchors.verticalCenter: parent.verticalCenter }
                 Row {
                     anchors.left: mcov.right
-                    anchors.leftMargin: Ui.spacingM
+                    anchors.leftMargin: Style.spacingM
                     anchors.right: mrPlay.left
                     anchors.verticalCenter: parent.verticalCenter
                     readonly property real w: width - 60
-                    LineText { width: Ui.compact ? parent.w : parent.w * 0.4; text: (mr.r.title || "") + (mr.r.isLive ? " Live" : ""); font.weight: Ui.fontWeightMedium }
+                    LineText { width: Ui.compact ? parent.w : parent.w * 0.4; text: (mr.r.title || "") + (mr.r.isLive ? " Live" : ""); font.weight: Style.fontWeightMedium }
                     LinkText {
                         visible: !Ui.compact
                         width: parent.w * 0.3
@@ -151,7 +152,7 @@ Flickable {
                         linkEnabled: !!mr.r.albumKey
                         onActivated: Window.window.openAlbum(mr.r.albumKey)
                     }
-                    LineText { width: 60; horizontalAlignment: Text.AlignRight; text: mr.r.trailing || (mr.r.length ? Ui.formatTime(mr.r.length) : ""); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: 60; horizontalAlignment: Text.AlignRight; text: mr.r.trailing || (mr.r.length ? Ui.formatTime(mr.r.length) : ""); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
                 // Roon's "play from here": PlayMix from_index (a mixItems row's `index`).
                 DIconButton {
@@ -186,7 +187,7 @@ Flickable {
         LineText { visible: saveDlg.asked && nameField.text.trim() === ""; text: "Enter a valid name"; color: Theme.error }
         LineText { visible: !!root.mix.saveError; width: parent.width; text: root.mix.saveError || ""; color: Theme.error; wrapMode: Text.WordWrap }
         Row {
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             DIcon { name: "folder"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             LineText { text: saveDlg.folderName; anchors.verticalCenter: parent.verticalCenter }
             DButton {

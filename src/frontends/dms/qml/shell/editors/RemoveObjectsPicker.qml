@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's popup_remove_objects_picker: the caller's title ("Remove credits", "Remove primary artist links"), "Filter", rows
 // with picture, title and subtitle; a tap marks one for removal; "Done" reports the marked ones.
@@ -29,9 +30,9 @@ DDialog {
             onClicked: root.marked = on ? root.marked.filter(k => k !== modelData.key) : root.marked.concat([modelData.key])
             CoverArt { id: av; width: 36; height: 36; circle: true; imageKey: r.modelData.image || ""; placeholderIcon: "person"; requestSize: 72; anchors.verticalCenter: parent.verticalCenter }
             Column {
-                anchors.left: av.right; anchors.leftMargin: Ui.spacingM; anchors.right: mark.left; anchors.verticalCenter: parent.verticalCenter
+                anchors.left: av.right; anchors.leftMargin: Style.spacingM; anchors.right: mark.left; anchors.verticalCenter: parent.verticalCenter
                 LineText { width: parent.width; text: r.modelData.title; font.strikeout: r.on }
-                LineText { width: parent.width; visible: !!r.modelData.subtitle; text: r.modelData.subtitle || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { width: parent.width; visible: !!r.modelData.subtitle; text: r.modelData.subtitle || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
             }
             DIcon { id: mark; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: r.on ? "remove_circle" : "remove_circle_outline"; color: r.on ? Theme.error : Theme.onSurfaceVariant }
         }

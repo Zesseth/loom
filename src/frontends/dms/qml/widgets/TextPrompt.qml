@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Ask for one line of text (a preset name, a folder name, a URL): heading, optional message,
 // a field, Cancel and a confirm button. An empty answer shows `emptyError` and stays open.
@@ -51,7 +52,7 @@ DDialog {
         width: parent.width
         text: root.errorText
         color: Theme.error
-        font.pixelSize: Ui.fontSizeSmall
+        font.pixelSize: Style.fontSizeSmall
     }
     buttons: [
         DButton { variant: "text"; text: "Cancel"; onClicked: root.close() },

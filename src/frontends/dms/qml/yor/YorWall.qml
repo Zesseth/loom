@@ -1,6 +1,7 @@
 import QtQuick
 import Loom
 import "Yor.js" as Y
+import qs.DCommon.Common
 
 // A wall of covers filling w x h (Yor.js wall()). Items: albums ({played: false} is drawn faint), {month: "Jan"} markers, and
 // at the end {more: N, images: [...]} for what no longer fits.
@@ -47,7 +48,7 @@ Item {
                 Rectangle {
                     visible: !tile.cover
                     anchors.fill: parent
-                    radius: Math.min(width * 0.09, Theme.radius("l") * root.k.u)
+                    radius: Math.min(width * 0.09, Style.cornerRadiusL * root.k.u)
                     // Over the covers behind "+N" the page's own colour, thick enough to read the number on.
                     color: tile.modelData.month ? root.k.c.accent : (tile.modelData.images || []).length ? Theme.withAlpha(root.k.c.bg, 0.72) : root.k.c.fill
                     Text {

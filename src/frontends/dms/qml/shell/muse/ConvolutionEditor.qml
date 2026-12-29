@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Dialogs
 import Loom
+import qs.DCommon.Common
 
 // Roon's convolution editor: the filter in use ("(none)" without one), "Load convolution
 // filter" (a file chooser limited to the extensions Roon takes) and Clear. A load that Roon
@@ -16,12 +17,12 @@ Column {
         return p;
     }
     function pick() { chooser.open(); }
-    spacing: Ui.spacingM
+    spacing: Style.spacingM
 
     ListRow {
         width: root.width
         // Compact windows put the buttons under the filter name.
-        height: Ui.compact ? convText.implicitHeight + btns.height + Ui.spacingM * 2 + Ui.spacingS : 72
+        height: Ui.compact ? convText.implicitHeight + btns.height + Style.spacingM * 2 + Style.spacingS : 72
         interactive: false
         first: true
         last: true
@@ -29,22 +30,22 @@ Column {
         Column {
             id: convText
             x: 0
-            width: Ui.compact ? parent.width : parent.width - btns.width - Ui.spacingL
-            y: Ui.compact ? Ui.spacingM : (parent.height - height) / 2
-            LineText { width: parent.width; text: "Currently selected filter"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-            LineText { width: parent.width; text: root.item && root.item.filterName ? root.item.filterName : "(none)"; font.pixelSize: Ui.fontSizeLarge }
+            width: Ui.compact ? parent.width : parent.width - btns.width - Style.spacingL
+            y: Ui.compact ? Style.spacingM : (parent.height - height) / 2
+            LineText { width: parent.width; text: "Currently selected filter"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; text: root.item && root.item.filterName ? root.item.filterName : "(none)"; font.pixelSize: Style.fontSizeLarge }
         }
         Row {
             id: btns
             x: Ui.compact ? 0 : parent.width - width
-            y: Ui.compact ? convText.y + convText.height + Ui.spacingS : (parent.height - height) / 2
-            spacing: Ui.spacingS
-            DButton { variant: "tonal"; iconName: "upload_file"; text: "Load convolution filter"; buttonHeight: Ui.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.pick() }
+            y: Ui.compact ? convText.y + convText.height + Style.spacingS : (parent.height - height) / 2
+            spacing: Style.spacingS
+            DButton { variant: "tonal"; iconName: "upload_file"; text: "Load convolution filter"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.pick() }
             DButton {
                 variant: "outlined"
                 iconName: "close"
                 text: "Clear"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 enabled: !!(root.item && root.item.filterName)
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: Roon.muse("dspConvolutionClear", { oid: root.item.subOid })
@@ -66,7 +67,7 @@ Column {
                 required property var modelData
                 required property int index
                 width: errDialog.availableWidth
-                height: erCol.implicitHeight + Ui.spacingM * 2
+                height: erCol.implicitHeight + Style.spacingM * 2
                 interactive: false
                 first: index === 0
                 last: index === root.errors.length - 1
@@ -81,7 +82,7 @@ Column {
                         width: parent.width
                         text: (er.modelData.file || "") + (er.modelData.line !== undefined && er.modelData.line !== null && er.modelData.line > 0 ? ", line " + er.modelData.line : "")
                         color: Theme.onSurfaceVariant
-                        font.pixelSize: Ui.fontSizeSmall
+                        font.pixelSize: Style.fontSizeSmall
                         wrapMode: Text.WrapAnywhere
                         elide: Text.ElideNone
                     }

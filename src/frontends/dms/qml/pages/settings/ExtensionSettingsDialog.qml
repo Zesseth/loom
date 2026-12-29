@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's dialog_extension_settings: the extension's own settings layout (node-roon-api-settings) drawn with
 // DMS widgets: groups (collapsible, "Untitled" when nameless, subtitle), dropdowns, integer and string
@@ -49,7 +50,7 @@ DDialog {
     }
     onClosed: Roon.muse("extensionSettingsClose")
 
-    LineText { visible: !!st.version; text: st.version || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+    LineText { visible: !!st.version; text: st.version || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
     LoadingState { compact: true; visible: !!st.loading; width: parent.width }
     LineText { visible: !!(st.result && st.result.message); width: parent.width; text: st.result ? st.result.message || "" : ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
 
@@ -58,13 +59,13 @@ DDialog {
         property var item
         property int depth: 0
         width: parent ? parent.width : 0
-        spacing: Ui.spacingXS
+        spacing: Style.spacingXS
         readonly property string type: item ? item.type || "" : ""
         LineText {
             visible: iv.type !== "group" && iv.type !== "label" && !!iv.item.title
             width: parent.width
             text: iv.item.title || ""
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
             color: Theme.onSurfaceVariant
         }
         LineText { visible: iv.type === "label"; width: parent.width; text: iv.item.title || ""; wrapMode: Text.WordWrap; elide: Text.ElideNone }
@@ -99,22 +100,22 @@ DDialog {
             placeholder: "Select zone"
             onChoose: v => { const z = (Roon.zones || []).find(z => (z.outputs && z.outputs.length ? z.outputs[0].id : z.id) === v); root.setValue(iv.item, { output_id: v, name: z ? z.name : "" }); }
         }
-        LineText { visible: !!iv.item.error; width: parent.width; text: iv.item.error || ""; color: Theme.error; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { visible: !!iv.item.error; width: parent.width; text: iv.item.error || ""; color: Theme.error; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     }
     // A group: its title (Roon's "Untitled" without one), subtitle, +/- toggle when collapsable, then its items.
     component GroupView: Column {
         id: gv
         property var item
         width: parent ? parent.width : 0
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         Item {
             width: parent.width
-            height: grpHead.implicitHeight + Ui.spacingXS
+            height: grpHead.implicitHeight + Style.spacingXS
             Column {
                 id: grpHead
                 width: parent.width - (grpToggle.visible ? grpToggle.width : 0)
-                LineText { width: parent.width; text: gv.item.title || "Untitled"; font.weight: Ui.fontWeightMedium; color: Theme.primary }
-                LineText { visible: !!gv.item.subtitle; width: parent.width; text: gv.item.subtitle || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                LineText { width: parent.width; text: gv.item.title || "Untitled"; font.weight: Style.fontWeightMedium; color: Theme.primary }
+                LineText { visible: !!gv.item.subtitle; width: parent.width; text: gv.item.subtitle || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             }
             DIconButton {
                 id: grpToggle
@@ -128,9 +129,9 @@ DDialog {
         }
         Column {
             visible: !root.folded[gv.item.title || ""]
-            width: parent.width - Ui.spacingL
-            x: Ui.spacingL
-            spacing: Ui.spacingM
+            width: parent.width - Style.spacingL
+            x: Style.spacingL
+            spacing: Style.spacingM
             Repeater {
                 model: gv.item.items || []
                 delegate: ItemView { required property var modelData; item: modelData }

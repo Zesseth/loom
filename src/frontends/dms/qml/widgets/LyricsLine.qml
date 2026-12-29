@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Loom
 import "LyricsModel.js" as LyricsModel
+import qs.DCommon.Common
 
 // One row of the synced lyrics (a line group or an instrumental break): lines that wait or are done rest small and
 // translucent, the sung line is full size in the accent, a line playback leaves lingers lit a moment before it
@@ -24,7 +25,7 @@ Item {
     property bool playing: false
     property bool sweep: true
     property bool animationsEnabled: true
-    property real leadFontSize: Ui.fontSizeXLarge
+    property real leadFontSize: Style.fontSizeXLarge
     property Item leadMetrics: null
     property Item backgroundMetrics: null
     property real breakSize: 32
@@ -63,7 +64,7 @@ Item {
             layouts = [];
             return;
         }
-        layouts = LyricsModel.partLayouts(item.group.parts, width, leadMetrics, backgroundMetrics, Ui.spacingXS);
+        layouts = LyricsModel.partLayouts(item.group.parts, width, leadMetrics, backgroundMetrics, Style.spacingXS);
     }
 
     onWidthChanged: relayout()
@@ -104,7 +105,7 @@ Item {
         }
     }
 
-    implicitHeight: isPlain ? plainLoader.height + Ui.spacingS * 2 : LyricsModel.rowHeight(item, layouts, breakSize, Ui.spacingS, Ui.spacingXS)
+    implicitHeight: isPlain ? plainLoader.height + Style.spacingS * 2 : LyricsModel.rowHeight(item, layouts, breakSize, Style.spacingS, Style.spacingXS)
     height: implicitHeight
     Accessible.role: Accessible.StaticText
     Accessible.name: isBreak ? "Instrumental" : isPlain ? item.text : item.group.x
@@ -178,7 +179,7 @@ Item {
             LyricsPart {
                 required property var modelData
 
-                y: Ui.spacingS + modelData.y
+                y: Style.spacingS + modelData.y
                 width: face.width
                 layout: modelData
             }
@@ -187,7 +188,7 @@ Item {
         Loader {
             id: breakLoader
 
-            y: Ui.spacingS
+            y: Style.spacingS
             x: root.centred ? (parent.width - width) / 2 : 0
             width: root.breakSize
             height: root.breakSize
@@ -229,7 +230,7 @@ Item {
         Loader {
             id: plainLoader
 
-            y: Ui.spacingS
+            y: Style.spacingS
             width: parent.width
             active: root.isPlain
 
@@ -237,7 +238,7 @@ Item {
                 text: root.item.text || " "
                 color: Theme.onSurfaceVariant
                 font.pixelSize: root.leadFontSize
-                font.weight: Ui.fontWeightMedium
+                font.weight: Style.fontWeightMedium
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 Accessible.ignored: true

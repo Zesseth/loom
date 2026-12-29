@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // The recap's music (prop yearOnRecordSound, call yearOnRecordSoundtrack; loomd plays it): mute, a volume slider that opens to
 // the left of it, and a small equalizer that pauses and plays. There only while loomd has something to play.
@@ -32,12 +33,12 @@ Rectangle {
     function hold_() { held = true; hold.restart(); }
 
     // The width the slider has, growing as it opens.
-    property real room: open ? volumeKeys.width + Ui.spacingM + Ui.spacingXS : 0
-    Behavior on room { enabled: !Theme.reduceMotion; NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel } }
+    property real room: open ? volumeKeys.width + Style.spacingM + Style.spacingXS : 0
+    Behavior on room { enabled: !Theme.reduceMotion; NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
 
     visible: there
     implicitWidth: mute.width + eq.width + room
-    implicitHeight: Ui.buttonHeightS
+    implicitHeight: Style.buttonHeightS
     radius: height / 2
     color: c.fill
 
@@ -63,7 +64,7 @@ Rectangle {
     }
     Item {
         id: volumeKeys
-        x: Ui.spacingM
+        x: Style.spacingM
         width: root.narrow ? 84 : 120
         height: root.height
         // In the tab order as soon as it opens, on the screen once there is room for it.

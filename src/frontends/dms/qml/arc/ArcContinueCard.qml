@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // ARC's Continue Listening on Home: what another zone or device was playing, to go on with here.
 Rectangle {
@@ -14,7 +15,7 @@ Rectangle {
 
     visible: Roon.arcMode && ArcApi.continueListening !== null
     height: 104
-    radius: Theme.radius("l")
+    radius: Style.cornerRadiusL
     color: Theme.surfaceContainerLow
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
@@ -23,30 +24,30 @@ Rectangle {
     Rectangle { visible: card.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: card.radius + 3; color: "transparent"; border.width: 2; border.color: Theme.primary }
     StateLayer { radius: card.radius; hovered: mouse.containsMouse; pressed: mouse.pressed }
     MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ArcApi.call("continueFrom") }
-    CoverArt { id: cover; x: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; width: 80; height: 80; imageKey: card.cl.image || ""; requestSize: 200 }
+    CoverArt { id: cover; x: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; width: 80; height: 80; imageKey: card.cl.image || ""; requestSize: 200 }
     Column {
         anchors.left: cover.right
-        anchors.leftMargin: Ui.spacingL
+        anchors.leftMargin: Style.spacingL
         anchors.right: buttons.left
-        anchors.rightMargin: Ui.spacingM
+        anchors.rightMargin: Style.spacingM
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
-        LineText { width: parent.width; text: "Continue listening"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.primary }
-        LineText { width: parent.width; text: card.cl.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+        LineText { width: parent.width; text: "Continue listening"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.primary }
+        LineText { width: parent.width; text: card.cl.title || ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
         LineText { width: parent.width; visible: text !== ""; text: card.cl.subtitle || ""; color: Theme.onSurfaceVariant }
         LineText {
             width: parent.width
             text: card.tracksLeft + (card.tracksLeft === 1 ? " track" : " tracks") + " left" + (card.cl.zoneName ? " · from " + card.cl.zoneName : "")
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
             color: Theme.onSurfaceVariant
         }
     }
     Row {
         id: buttons
         anchors.right: parent.right
-        anchors.rightMargin: Ui.spacingM
+        anchors.rightMargin: Style.spacingM
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Ui.spacingXS
+        spacing: Style.spacingXS
         DIconButton { variant: "filled"; icon: "play_arrow"; iconFilled: true; tooltip: "Continue"; onClicked: ArcApi.call("continueFrom") }
         DIconButton { icon: "close"; tooltip: "Dismiss"; onClicked: ArcApi.call("dismissContinueListening") }
     }

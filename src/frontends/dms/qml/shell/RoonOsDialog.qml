@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's "Roon OS Devices" (dialog_configure_roonos, ZN-120): opened from Settings > Setup ("Find Roon OS") and from the Core
 // chooser ("Configure Roon OS devices"). begin() asks loomd to scan (roonOsScan, 10 s); prop roonOs {searching, items [{ip, url,
@@ -18,14 +19,14 @@ DDialog {
             required property var modelData
             required property int index
             width: root.availableWidth
-            height: osCol.implicitHeight + Ui.spacingM * 2
+            height: osCol.implicitHeight + Style.spacingM * 2
             first: index === 0
             last: index === (root.ro.items || []).length - 1
             onClicked: Ui.openWebLink(modelData.url)
             Column {
                 id: osCol
                 anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                LineText { width: parent.width; text: [modelData.vendor, modelData.model].filter(x => !!x).join(" ") || "Roon OS"; font.pixelSize: Ui.fontSizeLarge }
+                LineText { width: parent.width; text: [modelData.vendor, modelData.model].filter(x => !!x).join(" ") || "Roon OS"; font.pixelSize: Style.fontSizeLarge }
                 LineText { width: parent.width; text: modelData.ip || ""; color: Theme.primary }
                 LineText { width: parent.width; visible: !!modelData.version; text: "Version: " + (modelData.version || ""); color: Theme.onSurfaceVariant }
                 LineText { width: parent.width; visible: !!modelData.serial; text: "Serial: " + (modelData.serial || ""); color: Theme.onSurfaceVariant }

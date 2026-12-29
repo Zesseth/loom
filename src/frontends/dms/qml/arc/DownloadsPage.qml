@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import "ArcFmt.js" as Fmt
+import qs.DCommon.Common
 
 // ARC's Downloads: Your Downloads, Smart Downloads and the queue, each row with its state and menu. Downloads play and open
 // without the Roon Server.
@@ -9,7 +10,7 @@ ListView {
     id: page
     property string tab: "manual"
     function shotTab(id) { tab = id; }
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
     readonly property var dl: ArcApi.downloads
     readonly property var counts: ArcApi.counts
     readonly property int waiting: (counts.queued || 0) + (counts.failed || 0)
@@ -54,7 +55,7 @@ ListView {
     header: Column {
         x: page.margin
         width: page.width - page.margin * 2
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         Item {
             width: parent.width
             height: head.height
@@ -62,7 +63,7 @@ ListView {
             Row {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DButton { variant: "tonal"; iconName: "auto_awesome"; text: "Smart Downloads"; showLabel: !Ui.compact; tooltip: Ui.compact ? text : ""; onClicked: Window.window.navigate("smartdownloads", {}) }
                 DIconButton {
                     id: moreButton
@@ -73,7 +74,7 @@ ListView {
                     DMenu {
                         id: moreMenu
                         x: moreButton.width - width
-                        y: moreButton.height + Ui.spacingXS
+                        y: moreButton.height + Style.spacingXS
                         items: [
                             { text: page.dl.paused ? "Resume downloads" : "Pause downloads", icon: page.dl.paused ? "play_arrow" : "pause", action: "pause" },
                             { text: "Retry failed downloads", icon: "refresh", action: "retry", enabled: (page.counts.failed || 0) > 0 },
@@ -92,7 +93,7 @@ ListView {
         }
         Flow {
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Repeater {
                 model: [{ id: "manual", text: "Your downloads" }, { id: "smart", text: "Smart Downloads" }, { id: "queued", text: "Queue" + (page.waiting > 0 ? " (" + page.waiting + ")" : "") }]
                 delegate: DChip { required property var modelData; text: modelData.text; selected: page.tab === modelData.id; onClicked: page.tab = modelData.id }
@@ -103,17 +104,17 @@ ListView {
             readonly property bool error: page.dl.state === "outOfStorage"
             visible: page.stateText !== "" && (page.counts.queued || 0) > 0
             width: parent.width
-            height: noticeText.implicitHeight + Ui.spacingM * 2
-            radius: Theme.radius("l")
+            height: noticeText.implicitHeight + Style.spacingM * 2
+            radius: Style.cornerRadiusL
             color: error ? Theme.errorContainer : Theme.secondaryContainer
             readonly property color ink: error ? Theme.onErrorContainer : Theme.onSecondaryContainer
-            DIcon { x: Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; name: notice.error ? "error" : "info"; color: notice.ink }
-            LineText { id: noticeText; x: Ui.spacingL * 2 + Ui.iconSize; width: parent.width - x - Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; text: page.stateText; color: notice.ink; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            DIcon { x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; name: notice.error ? "error" : "info"; color: notice.ink }
+            LineText { id: noticeText; x: Style.spacingL * 2 + Style.iconSize; width: parent.width - x - Style.spacingL; anchors.verticalCenter: parent.verticalCenter; text: page.stateText; color: notice.ink; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
         Item {
             visible: page.rows.length > 0
             width: parent.width
-            height: Ui.buttonHeightXS
+            height: Style.buttonHeightXS
             LineText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: page.rows.length + (page.rows.length === 1 ? " item" : " items") + (page.tab !== "queued" ? " · " + Fmt.bytes(page.rows.reduce((n, r) => n + (Number(r.sizeBytes) || 0), 0)) : "")
@@ -124,14 +125,14 @@ ListView {
                 visible: page.tab !== "queued"
                 anchors.right: parent.right
                 variant: "text"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 iconName: "sort"
                 text: page.sorts.find(s => s.key === page.sortKey).text
                 onClicked: sortMenu.open()
                 DMenu {
                     id: sortMenu
                     x: sortButton.width - width
-                    y: sortButton.height + Ui.spacingXS
+                    y: sortButton.height + Style.spacingXS
                     items: [{ text: "Sort by", header: true }].concat(page.sorts.map(s => ({ text: s.text, action: s.key, checked: s.key === page.sortKey })))
                     onTriggered: a => page.sortKey = a
                 }
@@ -150,7 +151,7 @@ ListView {
         }
         Item { width: 1; height: 1 }
     }
-    footer: Item { width: 1; height: Ui.spacingXXL }
+    footer: Item { width: 1; height: (Style.spacingXL + Style.spacingS) }
 
     delegate: Item {
         id: d
@@ -177,19 +178,19 @@ ListView {
                 width: 56
                 height: 56
                 anchors.verticalCenter: parent.verticalCenter
-                radius: Theme.radius("s")
+                radius: Style.cornerRadiusS
                 imageKey: d.r.image || ""
                 requestSize: 150
                 placeholderIcon: d.r.objectType === "playlist" ? "queue_music" : "album"
             }
             Column {
                 anchors.left: cover.right
-                anchors.leftMargin: Ui.spacingL
+                anchors.leftMargin: Style.spacingL
                 anchors.right: state.left
-                anchors.rightMargin: Ui.spacingM
+                anchors.rightMargin: Style.spacingM
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
-                LineText { width: parent.width; text: d.r.title || ""; font.pixelSize: Ui.fontSizeLarge }
+                LineText { width: parent.width; text: d.r.title || ""; font.pixelSize: Style.fontSizeLarge }
                 LineText {
                     width: parent.width
                     visible: text !== ""
@@ -201,7 +202,7 @@ ListView {
                     width: parent.width
                     visible: d.done || d.failed
                     text: d.done ? [d.r.format || Fmt.qualityName(d.r.quality), Fmt.bytes(d.r.sizeBytes)].join(" · ") : page.statusText(d.r)
-                    font.pixelSize: Ui.fontSizeSmall
+                    font.pixelSize: Style.fontSizeSmall
                     color: d.done ? Theme.onSurfaceVariant : Theme.error
                 }
                 Rectangle {
@@ -213,7 +214,7 @@ ListView {
                     Rectangle { height: parent.height; radius: 2; color: Theme.primary; width: parent.width * Math.max(0, Math.min(1, d.r.progress || 0)) }
                 }
             }
-            LineText { id: state; anchors.right: more.left; anchors.rightMargin: text === "" ? 0 : Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; text: d.done || d.failed ? "" : page.statusText(d.r); color: Theme.onSurfaceVariant }
+            LineText { id: state; anchors.right: more.left; anchors.rightMargin: text === "" ? 0 : Style.spacingS; anchors.verticalCenter: parent.verticalCenter; text: d.done || d.failed ? "" : page.statusText(d.r); color: Theme.onSurfaceVariant }
             DIconButton {
                 id: more
                 anchors.right: parent.right

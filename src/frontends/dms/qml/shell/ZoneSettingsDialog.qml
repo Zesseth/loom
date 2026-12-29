@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's Zone settings (dialog_zone_settings) and Sleep timer (dialog_zone_timer), as one M3 basic
 // dialog: surfaceContainerHigh, corner XL, headline + sections, text buttons at the end.
@@ -72,29 +73,29 @@ Popup {
         property alias buttonItem: drBtn
         signal activated
         width: parent ? parent.width : 0
-        height: Math.max(drBtn.implicitHeight, drCol.implicitHeight + Ui.spacingXS)
+        height: Math.max(drBtn.implicitHeight, drCol.implicitHeight + Style.spacingXS)
         Column {
             id: drCol
             anchors.left: parent.left
             anchors.right: drBtn.left
-            anchors.rightMargin: Ui.spacingM
+            anchors.rightMargin: Style.spacingM
             anchors.verticalCenter: parent.verticalCenter
             LineText { width: parent.width; text: dr.title }
-            LineText { width: parent.width; visible: text !== ""; text: dr.detail; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            LineText { width: parent.width; visible: text !== ""; text: dr.value; color: Theme.primary; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; visible: text !== ""; text: dr.detail; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; visible: text !== ""; text: dr.value; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
-        DButton { id: drBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Ui.buttonHeightXS; text: dr.button; onClicked: dr.activated() }
+        DButton { id: drBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: dr.button; onClicked: dr.activated() }
     }
-    component Label: LineText { color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+    component Label: LineText { color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
     modal: true
     width: Math.min(520, parent ? parent.width - 48 : 520)
     // Centred as the (taller) settings dialog would be, in both modes: the title stays put
     // when the same dialog opens as Sleep timer.
-    readonly property real bodyMax: parent ? parent.height - Ui.spacingXL * 2 - topPadding - bottomPadding - title.implicitHeight - buttons.implicitHeight - Ui.spacingL * 3 : 600
+    readonly property real bodyMax: parent ? parent.height - Style.spacingXL * 2 - topPadding - bottomPadding - title.implicitHeight - buttons.implicitHeight - Style.spacingL * 3 : 600
     x: parent ? Math.round((parent.width - width) / 2) : 0
-    y: parent ? Math.max(Ui.spacingXL, Math.round((parent.height - (topPadding + bottomPadding + title.implicitHeight + Math.min(mode === "sleep" ? sleepSection.implicitHeight : settingsSection.implicitHeight, bodyMax) + buttons.implicitHeight + Ui.spacingL * 3)) / 2)) : 0
-    padding: Ui.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+    y: parent ? Math.max(Style.spacingXL, Math.round((parent.height - (topPadding + bottomPadding + title.implicitHeight + Math.min(mode === "sleep" ? sleepSection.implicitHeight : settingsSection.implicitHeight, bodyMax) + buttons.implicitHeight + Style.spacingL * 3)) / 2)) : 0
+    padding: Style.spacingXL
+    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
     Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
     // Only a name she actually edited is sent (a zone update while open changes nothing).
     property bool nameEdited: false
@@ -106,7 +107,7 @@ Popup {
     }
     onOpened: {
         if (mode === "settings" && !limitsNag) nameField.forceActiveFocus();
-        if (limitsNag) Qt.callLater(() => { settingsFlick.contentY = Math.max(0, Math.min(settingsFlick.contentHeight - settingsFlick.height, devHeader.y - Ui.spacingS)); });
+        if (limitsNag) Qt.callLater(() => { settingsFlick.contentY = Math.max(0, Math.min(settingsFlick.contentHeight - settingsFlick.height, devHeader.y - Style.spacingS)); });
     }
     onClosed: limitsNag = false
     // The name is kept however the dialog closes (Done, Enter, Escape, a click outside), like the
@@ -122,8 +123,8 @@ Popup {
     contentItem: Column {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        spacing: Ui.spacingL
-        LineText { id: title; text: root.mode === "sleep" ? "Sleep timer" : "Zone settings"; font.pixelSize: Ui.fontSizeXXLarge }
+        spacing: Style.spacingL
+        LineText { id: title; text: root.mode === "sleep" ? "Sleep timer" : "Zone settings"; font.pixelSize: Style.fontSizeXXLarge }
 
         // --- settings -------------------------------------------------------------------------
         Flickable {
@@ -139,12 +140,12 @@ Popup {
             SmoothWheel {}
         Column {
             id: settingsSection
-            width: settingsFlick.width - (settingsFlick.interactive ? Ui.spacingM : 0)
-            spacing: Ui.spacingM
+            width: settingsFlick.width - (settingsFlick.interactive ? Style.spacingM : 0)
+            spacing: Style.spacingM
             Label { text: (root.zone.outputs || []).length > 1 ? "Grouped zone name" : "Zone name" }
             Rectangle {
                 width: parent.width; height: 48
-                radius: Theme.radius("xs")
+                radius: Style.cornerRadiusXS
                 color: Theme.surfaceContainerHighest
                 border.width: nameField.activeFocus ? 2 : 0
                 border.color: Theme.primary
@@ -153,23 +154,23 @@ Popup {
                 TextInput {
                     id: nameField
                     anchors.fill: parent
-                    anchors.leftMargin: Ui.spacingL; anchors.rightMargin: Ui.spacingL
+                    anchors.leftMargin: Style.spacingL; anchors.rightMargin: Style.spacingL
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true   // a long name scrolls inside the field
-                    font.family: Theme.fontFamily; font.pixelSize: Ui.fontSizeLarge
+                    font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeLarge
                     color: Theme.onSurface
                     selectionColor: Theme.withAlpha(Theme.primary, 0.3)
                     selectedTextColor: Theme.onSurface
                     onTextEdited: root.nameEdited = true
                     onAccepted: root.commitName()
                     // Roon's placeholder: the name made from the zone's endpoints.
-                    LineText { visible: nameField.text === ""; anchors.verticalCenter: parent.verticalCenter; text: root.defaultName(); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge }
+                    LineText { visible: nameField.text === ""; anchors.verticalCenter: parent.verticalCenter; text: root.defaultName(); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge }
                 }
             }
             // Zone icon (Roon: "Zone icon" / "Edit zone icon").
             Row {
                 width: parent.width
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 Rectangle {
                     width: 48; height: 48; radius: 24
                     color: Theme.secondaryContainer
@@ -177,20 +178,20 @@ Popup {
                     DIcon { anchors.centerIn: parent; name: icons.symbol(zoneIconKey); color: Theme.onSecondaryContainer }
                 }
                 Column {
-                    width: parent.width - 48 - Ui.spacingM - iconBtn.width - Ui.spacingM
+                    width: parent.width - 48 - Style.spacingM - iconBtn.width - Style.spacingM
                     anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: "Zone icon" }
-                    LineText { width: parent.width; text: zoneIconKey === "default" || zoneIconKey === "" ? "Default icon" : zoneIconKey; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; text: zoneIconKey === "default" || zoneIconKey === "" ? "Default icon" : zoneIconKey; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
-                DButton { id: iconBtn; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Ui.buttonHeightXS; text: "Edit zone icon"; onClicked: iconDialog.open() }
+                DButton { id: iconBtn; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "Edit zone icon"; onClicked: iconDialog.open() }
             }
-            LineText { text: "Zone options"; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+            LineText { text: "Zone options"; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
             // Roon's rows: Crossfade time (when the Core can analyse), Volume leveling, then the leveling target and default.
             Row {
                 visible: !!root.zs.analysisSupported
                 width: parent.width
-                spacing: Ui.spacingM
-                Label { width: parent.width - xfade.width - Ui.spacingM; text: "Crossfade time"; font.pixelSize: Ui.fontSizeMedium; color: Theme.onSurface; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
+                spacing: Style.spacingM
+                Label { width: parent.width - xfade.width - Style.spacingM; text: "Crossfade time"; font.pixelSize: Style.fontSizeMedium; color: Theme.onSurface; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
                 ChoiceField {
                     id: xfade
                     fieldWidth: 160
@@ -201,7 +202,7 @@ Popup {
             }
             Label { text: "Volume leveling" }
             ConnectedButtonGroup {
-                buttonHeight: Ui.buttonHeightS
+                buttonHeight: Style.buttonHeightS
                 value: String(root.zs.leveling || 0)
                 options: [{ text: "Off", value: "0" }, { text: "Track", value: "1" }, { text: "Album", value: "2" }, { text: "Auto", value: "3" }]
                 onSelected: v => Roon.zoneSetting("leveling", Number(v))
@@ -209,8 +210,8 @@ Popup {
             Row {
                 visible: !!root.zs.supportsLevelingTarget || !!root.zone.supportsLevelingTarget
                 width: parent.width
-                spacing: Ui.spacingM
-                Label { width: parent.width - target.width - Ui.spacingM; text: "Target volume level"; font.pixelSize: Ui.fontSizeMedium; color: Theme.onSurface; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
+                spacing: Style.spacingM
+                Label { width: parent.width - target.width - Style.spacingM; text: "Target volume level"; font.pixelSize: Style.fontSizeMedium; color: Theme.onSurface; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
                 ChoiceField {
                     id: target
                     fieldWidth: 180
@@ -222,8 +223,8 @@ Popup {
             Row {
                 visible: !!root.zs.supportsLevelingDefault || !!root.zone.supportsLevelingDefault
                 width: parent.width
-                spacing: Ui.spacingM
-                Label { width: parent.width - fallback.width - Ui.spacingM; text: "Volume adjustment when loudness is unknown"; font.pixelSize: Ui.fontSizeMedium; color: Theme.onSurface; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
+                spacing: Style.spacingM
+                Label { width: parent.width - fallback.width - Style.spacingM; text: "Volume adjustment when loudness is unknown"; font.pixelSize: Style.fontSizeMedium; color: Theme.onSurface; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }
                 ChoiceField {
                     id: fallback
                     fieldWidth: 160
@@ -238,7 +239,7 @@ Popup {
                 id: devHeader
                 visible: root.endpoints.length > 0
                 text: root.endpoints.length > 1 ? "Audio devices in group" : "Audio device"
-                color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS
+                color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS
             }
             Repeater {
                 id: devRep
@@ -251,29 +252,29 @@ Popup {
                     readonly property var dev: root.audioDevice(modelData.oid)
                     readonly property bool limitsOk: !!modelData.supportsVolumeLimits && out.controlType !== "Fixed" && out.controlType !== "None"
                     width: settingsSection.width
-                    height: devCol.implicitHeight + Ui.spacingL * 2
-                    radius: Theme.radius("l")
+                    height: devCol.implicitHeight + Style.spacingL * 2
+                    radius: Style.cornerRadiusL
                     color: Theme.surfaceContainerHighest
                     Column {
                         id: devCol
                         anchors.fill: parent
-                        anchors.margins: Ui.spacingL
-                        spacing: Ui.spacingS
+                        anchors.margins: Style.spacingL
+                        spacing: Style.spacingS
                         Row {
                             width: parent.width
-                            spacing: Ui.spacingM
+                            spacing: Style.spacingM
                             Rectangle {
-                                width: 40; height: 40; radius: Theme.radius("m")
+                                width: 40; height: 40; radius: Style.cornerRadiusM
                                 color: Theme.secondaryContainer
                                 DIcon { anchors.centerIn: parent; name: "speaker"; color: Theme.onSecondaryContainer }
                             }
                             Column {
-                                width: parent.width - 40 - Ui.spacingM
+                                width: parent.width - 40 - Style.spacingM
                                 anchors.verticalCenter: parent.verticalCenter
-                                LineText { width: parent.width; visible: text !== ""; text: devCard.out.typeText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                                LineText { width: parent.width; text: devCard.modelData.name || "Unnamed"; font.weight: Ui.fontWeightMedium }
-                                LineText { width: parent.width; visible: text !== ""; text: devCard.modelData.product && devCard.modelData.product.name ? devCard.modelData.product.name : (devCard.out.device || ""); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-                                LineText { width: parent.width; visible: text !== ""; text: devCard.out.deviceInfo || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { width: parent.width; visible: text !== ""; text: devCard.out.typeText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                                LineText { width: parent.width; text: devCard.modelData.name || "Unnamed"; font.weight: Style.fontWeightMedium }
+                                LineText { width: parent.width; visible: text !== ""; text: devCard.modelData.product && devCard.modelData.product.name ? devCard.modelData.product.name : (devCard.out.device || ""); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+                                LineText { width: parent.width; visible: text !== ""; text: devCard.out.deviceInfo || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                             }
                         }
                         // "DEVICE INFO": RAAT devices that report a version (menu_audiodevice_info).
@@ -281,8 +282,8 @@ Popup {
                             visible: !!devCard.dev.hasDeviceInfo
                             text: "DEVICE INFO"
                             color: Theme.primary
-                            font.pixelSize: Ui.fontSizeSmall
-                            font.weight: Ui.fontWeightMedium
+                            font.pixelSize: Style.fontSizeSmall
+                            font.weight: Style.fontWeightMedium
                             onActivated: deviceInfo.openFor(devCard.dev)
                         }
                         DeviceRow {
@@ -306,14 +307,14 @@ Popup {
                             Rectangle {
                                 visible: root.limitsNag && devCard.limitsOk && root.endpoints.findIndex(e => !!e.supportsVolumeLimits) === devCard.index
                                 z: 10
-                                width: tipText.implicitWidth + Ui.spacingL * 2
+                                width: tipText.implicitWidth + Style.spacingL * 2
                                 height: 32
-                                radius: Theme.radius("s")
+                                radius: Style.cornerRadiusS
                                 color: Theme.primary
                                 anchors.right: parent.right
                                 anchors.bottom: parent.top
-                                anchors.bottomMargin: Ui.spacingXS
-                                LineText { id: tipText; anchors.centerIn: parent; text: "Set volume limits here"; color: Theme.onPrimary; font.weight: Ui.fontWeightBold }
+                                anchors.bottomMargin: Style.spacingXS
+                                LineText { id: tipText; anchors.centerIn: parent; text: "Set volume limits here"; color: Theme.onPrimary; font.weight: Style.fontWeightBold }
                                 Rectangle { width: 10; height: 10; rotation: 45; color: Theme.primary; anchors.horizontalCenter: parent.right; anchors.horizontalCenterOffset: -40; y: parent.height - 5 }
                             }
                         }
@@ -334,8 +335,8 @@ Popup {
             id: sleepSection
             visible: root.mode === "sleep"
             width: parent.width
-            spacing: Ui.spacingM
-            LineText { width: parent.width; text: root.zone.name || ""; font.weight: Ui.fontWeightMedium }
+            spacing: Style.spacingM
+            LineText { width: parent.width; text: root.zone.name || ""; font.weight: Style.fontWeightMedium }
             // A grouped zone lists its endpoints, an unnamed one as a field.
             Repeater {
                 model: (root.zone.outputs || []).length > 1 ? root.zone.outputs : []
@@ -365,7 +366,7 @@ Popup {
                         x: Math.max(0, Math.min(parent.width - width, index / 4 * parent.width - width / 2))
                         text: modelData
                         color: root.sleepStop === index ? Theme.primary : Theme.onSurfaceVariant
-                        font.weight: root.sleepStop === index ? Ui.fontWeightMedium : Theme.fontWeight
+                        font.weight: root.sleepStop === index ? Style.fontWeightMedium : Theme.fontWeight
                         MouseArea { anchors.fill: parent; anchors.margins: -6; enabled: sleepSlider.enabled; cursorShape: Qt.PointingHandCursor; onClicked: root.sleepStop = index }
                     }
                 }
@@ -375,8 +376,8 @@ Popup {
                 width: parent.width
                 text: root.sleepStatus()
                 color: Theme.onSurfaceVariant
-                font.pixelSize: Ui.fontSizeSmall
-                font.weight: Ui.fontWeightMedium
+                font.pixelSize: Style.fontSizeSmall
+                font.weight: Style.fontWeightMedium
             }
         }
 
@@ -400,12 +401,12 @@ Popup {
                     onClicked: { chooser.close(); devSetup.begin("device", modelData.oid); }
                     Row {
                         anchors.fill: parent
-                        spacing: Ui.spacingM
+                        spacing: Style.spacingM
                         DIcon { name: "speaker"; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
                             LineText { text: modelData.name || "Unnamed" }
-                            LineText { text: root.audioDevice(modelData.oid).name || root.outputOf(modelData).device || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                            LineText { text: root.audioDevice(modelData.oid).name || root.outputOf(modelData).device || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         }
                     }
                 }
@@ -420,22 +421,22 @@ Popup {
             Grid {
                 id: iconGrid
                 width: parent.width
-                readonly property int cols: Math.max(4, Math.floor((width + Ui.spacingS) / (64 + Ui.spacingS)))
+                readonly property int cols: Math.max(4, Math.floor((width + Style.spacingS) / (64 + Style.spacingS)))
                 columns: cols
-                columnSpacing: Ui.spacingS
-                rowSpacing: Ui.spacingS
+                columnSpacing: Style.spacingS
+                rowSpacing: Style.spacingS
                 Repeater {
                     model: icons.icons
                     delegate: Rectangle {
                         required property var modelData
                         readonly property bool current: modelData[0] === root.zoneIconKey || (modelData[0] === "default" && root.zoneIconKey === "")
-                        width: (iconGrid.width - (iconGrid.cols - 1) * Ui.spacingS) / iconGrid.cols
-                        height: 64; radius: Theme.radius("l")
+                        width: (iconGrid.width - (iconGrid.cols - 1) * Style.spacingS) / iconGrid.cols
+                        height: 64; radius: Style.cornerRadiusL
                         color: current ? Theme.secondaryContainer : Theme.surfaceContainerHighest
                         StateLayer { hovered: im.containsMouse; pressed: im.pressed }
                         Column {
                             anchors.centerIn: parent
-                            width: parent.width - Ui.spacingXS * 2
+                            width: parent.width - Style.spacingXS * 2
                             spacing: 2
                             DIcon { anchors.horizontalCenter: parent.horizontalCenter; name: modelData[1]; color: current ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
                             LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData[0] === "default" ? "Default icon" : modelData[0]; font.pixelSize: 10; color: current ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
@@ -450,7 +451,7 @@ Popup {
         Row {
             id: buttons
             anchors.right: parent.right
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DButton {
                 visible: root.mode === "sleep" && root.sleepRunning
                 variant: "tonal"; text: "Cancel sleep timer"

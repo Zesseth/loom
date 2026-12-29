@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's MUSE (DSP), laid out for DMS. Roon's structure: the zone (or endpoint) picker, the
 // preset line (Save / Revert when modified, Save preset as, Manage presets, Apply changes, the
@@ -82,13 +83,13 @@ Popup {
     height: Math.min(820, parent ? parent.height - 32 : 820)
     padding: 0
     closePolicy: expanded ? Popup.NoAutoClose : Popup.CloseOnEscape
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
     Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
     enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultEffects }
-        NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel }
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
+        NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
     }
-    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Ui.fastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastEffects } }
+    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects } }
     onAboutToShow: { Roon.loadZoneDsp(); showEditor = false; expanded = false; }
     // Screenshot hooks (Ui.cHook, set by qml/ShotsC.qml before opening).
     onOpened: if (Ui.cHook !== "") hookTimer.start()
@@ -112,7 +113,7 @@ Popup {
         // --- header: MUSE, the endpoint picker, close ---------------------------------------
         Item {
             id: header
-            readonly property real hPad: root.narrow ? Ui.spacingL : Ui.spacingXL
+            readonly property real hPad: root.narrow ? Style.spacingL : Style.spacingXL
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
@@ -121,29 +122,29 @@ Popup {
                 anchors.left: parent.left
                 anchors.leftMargin: header.hPad
                 anchors.right: headerRight.left
-                anchors.rightMargin: Ui.spacingM
+                anchors.rightMargin: Style.spacingM
                 anchors.verticalCenter: parent.verticalCenter
                 // Roon's logo: tapping it brings back the intro.
                 LineText {
                     text: "MUSE"
-                    font.pixelSize: Ui.fontSizeXXLarge
-                    font.weight: Ui.fontWeightBold
+                    font.pixelSize: Style.fontSizeXXLarge
+                    font.weight: Style.fontWeightBold
                     color: logoMouse.containsMouse ? Theme.primary : Theme.onSurface
                     MouseArea { id: logoMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.showIntro() }
                 }
-                LineText { width: parent.width; text: "Precision audio control"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { width: parent.width; text: "Precision audio control"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             }
             Row {
                 id: headerRight
                 anchors.right: parent.right
-                anchors.rightMargin: header.hPad - (40 - Ui.iconSize) / 2
+                anchors.rightMargin: header.hPad - (40 - Style.iconSize) / 2
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 // A grouped zone: Roon's "Grouped zone" block, the endpoint whose MUSE is shown, its name editable.
                 Column {
                     visible: root.endpoints.length > 1
                     anchors.verticalCenter: parent.verticalCenter
-                    LineText { text: "Grouped zone"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    LineText { text: "Grouped zone"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                     Row {
                         spacing: 2
                         DButton {
@@ -151,7 +152,7 @@ Popup {
                             variant: "tonal"
                             iconName: "speaker_group"
                             text: root.endpointName() || "Unnamed"
-                            buttonHeight: Ui.buttonHeightXS
+                            buttonHeight: Style.buttonHeightXS
                             maximumWidth: root.narrow ? 150 : 260
                             onClicked: endpointMenu.open()
                             DMenu {
@@ -171,7 +172,7 @@ Popup {
                         text: ep.device || ""
                         width: Math.min(implicitWidth, root.narrow ? 150 : 260)
                         elide: Text.ElideRight
-                        font.pixelSize: Ui.fontSizeSmall
+                        font.pixelSize: Style.fontSizeSmall
                         color: Theme.onSurfaceVariant
                     }
                 }
@@ -188,15 +189,15 @@ Popup {
             anchors.right: parent.right
             anchors.leftMargin: header.hPad
             anchors.rightMargin: header.hPad
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             height: visible ? implicitHeight : 0
-            LineText { height: Ui.buttonHeightXS; verticalAlignment: Text.AlignVCenter; text: "Presets"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { height: Style.buttonHeightXS; verticalAlignment: Text.AlignVCenter; text: "Presets"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
             DButton {
                 id: presetBtn
                 variant: "tonal"
                 iconName: "arrow_drop_down"
                 text: (root.cfg && root.cfg.activePreset ? root.cfg.activePreset.name : "No preset set") + (root.cfg && root.cfg.activePresetIsModified ? "*" : "")
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 maximumWidth: 360
                 onClicked: presetMenu.open()
                 PresetMenu {
@@ -212,16 +213,16 @@ Popup {
                     onSaveAs: savePreset.ask("")
                 }
             }
-            DButton { visible: !!(root.cfg && root.cfg.activePresetIsModified); variant: "text"; text: "Save"; buttonHeight: Ui.buttonHeightXS; onClicked: Roon.muse("dspSaveActive") }
-            DButton { visible: !!(root.cfg && root.cfg.activePresetIsModified); variant: "text"; text: "Revert"; buttonHeight: Ui.buttonHeightXS; onClicked: Roon.muse("dspRevert") }
-            DButton { variant: "text"; text: "Save preset as..."; buttonHeight: Ui.buttonHeightXS; onClicked: savePreset.ask("") }
-            DButton { variant: "text"; text: "Manage presets"; buttonHeight: Ui.buttonHeightXS; onClicked: managePresets.open() }
-            DButton { visible: !!(root.cfg && root.cfg.isApplyPending); variant: "filled"; text: "Apply changes"; buttonHeight: Ui.buttonHeightXS; onClicked: Roon.muse("dspApply") }
+            DButton { visible: !!(root.cfg && root.cfg.activePresetIsModified); variant: "text"; text: "Save"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspSaveActive") }
+            DButton { visible: !!(root.cfg && root.cfg.activePresetIsModified); variant: "text"; text: "Revert"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspRevert") }
+            DButton { variant: "text"; text: "Save preset as..."; buttonHeight: Style.buttonHeightXS; onClicked: savePreset.ask("") }
+            DButton { variant: "text"; text: "Manage presets"; buttonHeight: Style.buttonHeightXS; onClicked: managePresets.open() }
+            DButton { visible: !!(root.cfg && root.cfg.isApplyPending); variant: "filled"; text: "Apply changes"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspApply") }
             DIconButton {
                 id: overflow
                 icon: "more_vert"
                 tooltip: "More"
-                buttonSize: Ui.buttonHeightXS
+                buttonSize: Style.buttonHeightXS
                 onClicked: overflowMenu.open()
                 DMenu {
                     id: overflowMenu
@@ -244,7 +245,7 @@ Popup {
             anchors.top: header.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.margins: Ui.spacingXL
+            anchors.margins: Style.spacingXL
             height: 200
             readonly property bool noZone: !Roon.currentZone || !Roon.currentZone.name
             LoadingState { anchors.fill: parent; visible: !parent.noZone && !!root.dsp.loading; text: "Loading MUSE settings…" }
@@ -266,7 +267,7 @@ Popup {
             anchors.rightMargin: header.hPad
             anchors.bottomMargin: header.hPad
             height: 64
-            radius: Theme.radius("l")
+            radius: Style.cornerRadiusL
             color: Theme.surfaceContainerLow
             readonly property var ep: {
                 const l = (root.sp.endpoints || []).filter(e => e.available !== false);
@@ -276,26 +277,26 @@ Popup {
             SignalDot {
                 id: pathDot
                 anchors.left: parent.left
-                anchors.leftMargin: Ui.spacingM
+                anchors.leftMargin: Style.spacingM
                 anchors.verticalCenter: parent.verticalCenter
                 tone: root.sp.tone || "off"
             }
             Column {
                 anchors.left: pathDot.right
-                anchors.leftMargin: Ui.spacingM
+                anchors.leftMargin: Style.spacingM
                 anchors.right: pathGo.left
-                anchors.rightMargin: Ui.spacingS
+                anchors.rightMargin: Style.spacingS
                 anchors.verticalCenter: parent.verticalCenter
-                LineText { width: parent.width; text: "Signal path" + (root.sp.label ? ": " + root.sp.label : ""); font.weight: Ui.fontWeightMedium }
+                LineText { width: parent.width; text: "Signal path" + (root.sp.label ? ": " + root.sp.label : ""); font.weight: Style.fontWeightMedium }
                 LineText {
                     width: parent.width
                     visible: !!pathCard.ep
                     text: pathCard.ep ? (pathCard.ep.stages || []).map(s => s.title).join("  ›  ") : ""
                     color: Theme.onSurfaceVariant
-                    font.pixelSize: Ui.fontSizeSmall
+                    font.pixelSize: Style.fontSizeSmall
                 }
             }
-            DIcon { id: pathGo; visible: !!root.sp.clickable; anchors.right: parent.right; anchors.rightMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; name: "chevron_right" }
+            DIcon { id: pathGo; visible: !!root.sp.clickable; anchors.right: parent.right; anchors.rightMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; name: "chevron_right" }
             MouseArea {
                 id: pathMouse
                 anchors.fill: parent
@@ -311,9 +312,9 @@ Popup {
             id: body
             visible: root.ready
             anchors.top: presetLine.bottom
-            anchors.topMargin: Ui.spacingM
+            anchors.topMargin: Style.spacingM
             anchors.bottom: pathCard.top
-            anchors.bottomMargin: Ui.spacingM
+            anchors.bottomMargin: Style.spacingM
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.leftMargin: header.hPad
@@ -331,15 +332,15 @@ Popup {
                 // Headers line up with the cards under them: the left edge, and the right edge short of the scrollbar's room.
                 Item {
                     id: listHead
-                    width: parent.width - (listFlick.interactive ? Ui.spacingS : 0)
+                    width: parent.width - (listFlick.interactive ? Style.spacingS : 0)
                     height: 48
-                    LineText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Filters"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+                    LineText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Filters"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; color: Theme.primary }
                     Row {
                         visible: !!root.cfg && (root.cfg.canBypass || root.cfg.canRestore || root.cfg.isBypass)
-                        spacing: Ui.spacingS
+                        spacing: Style.spacingS
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        LineText { text: "Bypass all filters"; font.pixelSize: Ui.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter }
+                        LineText { text: "Bypass all filters"; font.pixelSize: Style.fontSizeSmall; anchors.verticalCenter: parent.verticalCenter }
                         DToggle {
                             anchors.verticalCenter: parent.verticalCenter
                             enabled: !!root.cfg && (root.cfg.isBypass ? root.cfg.canRestore : root.cfg.canBypass)
@@ -352,7 +353,7 @@ Popup {
                     id: listFlick
                     anchors.top: listHead.bottom
                     anchors.bottom: addBtn.top
-                    anchors.bottomMargin: Ui.spacingS
+                    anchors.bottomMargin: Style.spacingS
                     width: parent.width
                     clip: true
                     contentHeight: listCol.implicitHeight
@@ -361,7 +362,7 @@ Popup {
                     SmoothWheel {}
                     Column {
                         id: listCol
-                        width: listFlick.width - (listFlick.interactive ? Ui.spacingS : 0)
+                        width: listFlick.width - (listFlick.interactive ? Style.spacingS : 0)
                         spacing: 2
                         Repeater {
                             model: root.items
@@ -389,10 +390,10 @@ Popup {
                                     DIcon {
                                         id: grip
                                         visible: fr.movable
-                                        width: Ui.iconSizeMedium
+                                        width: Style.iconSizeMedium
                                         anchors.verticalCenter: parent.verticalCenter
                                         name: "drag_indicator"
-                                        size: Ui.iconSizeMedium
+                                        size: Style.iconSizeMedium
                                         color: Theme.onSurfaceVariant
                                         MouseArea {
                                             id: dragArea
@@ -414,10 +415,10 @@ Popup {
                                             }
                                         }
                                     }
-                                    DIcon { id: ic; anchors.left: grip.right; anchors.leftMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(fr.modelData.kind); color: lr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
+                                    DIcon { id: ic; anchors.left: grip.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(fr.modelData.kind); color: lr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
                                     LineText {
                                         anchors.left: ic.right
-                                        anchors.leftMargin: Ui.spacingM
+                                        anchors.leftMargin: Style.spacingM
                                         anchors.right: rowCtrls.left
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: fr.modelData.title || fr.modelData.kind || ""
@@ -427,7 +428,7 @@ Popup {
                                     Row {
                                         id: rowCtrls
                                         anchors.right: parent.right
-                                        anchors.rightMargin: -Ui.spacingS
+                                        anchors.rightMargin: -Style.spacingS
                                         anchors.verticalCenter: parent.verticalCenter
                                         DToggle {
                                             visible: !!fr.modelData.canToggle
@@ -491,10 +492,10 @@ Popup {
                 anchors.bottom: parent.bottom
                 anchors.right: parent.right
                 anchors.left: root.narrow || root.expanded ? parent.left : listPane.right
-                anchors.leftMargin: root.narrow || root.expanded ? 0 : Ui.spacingL
+                anchors.leftMargin: root.narrow || root.expanded ? 0 : Style.spacingL
                 Item {
                     id: editHead
-                    width: parent.width - (editFlick.interactive ? Ui.spacingM : 0)
+                    width: parent.width - (editFlick.interactive ? Style.spacingM : 0)
                     height: 48
                     visible: !!root.sel || root.intro
                     DIconButton { id: back; visible: root.narrow; icon: "arrow_back"; tooltip: "Back"; anchors.verticalCenter: parent.verticalCenter; onClicked: { root.showEditor = false; root.intro = false; } }
@@ -510,11 +511,11 @@ Popup {
                     }
                     LineText {
                         anchors.left: expandBtn.visible ? expandBtn.right : back.visible ? back.right : parent.left
-                        anchors.leftMargin: expandBtn.visible || back.visible ? Ui.spacingS : 0
+                        anchors.leftMargin: expandBtn.visible || back.visible ? Style.spacingS : 0
                         anchors.right: editSw.left
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.sel ? root.sel.title || "Unknown filter" : ""
-                        font.pixelSize: Ui.fontSizeXLarge
+                        font.pixelSize: Style.fontSizeXLarge
                     }
                     DToggle {
                         id: editSw
@@ -531,14 +532,14 @@ Popup {
                     anchors.bottom: parent.bottom
                     width: parent.width
                     clip: true
-                    contentHeight: editCol.implicitHeight + Ui.spacingL
+                    contentHeight: editCol.implicitHeight + Style.spacingL
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
                     SmoothWheel {}
                     Column {
                         id: editCol
-                        width: editFlick.width - (editFlick.interactive ? Ui.spacingM : 0)
-                        spacing: Ui.spacingM
+                        width: editFlick.width - (editFlick.interactive ? Style.spacingM : 0)
+                        spacing: Style.spacingM
                         LineText {
                             visible: !!root.sel && !!root.sel.description
                             width: parent.width
@@ -648,13 +649,13 @@ Popup {
             delegate: ListRow {
                 required property var modelData
                 required property int index
-                width: addFilter.width - Ui.spacingXL * 2
+                width: addFilter.width - Style.spacingXL * 2
                 height: 56
                 first: index === 0
                 last: index === (root.cfg.addTypes || []).length - 1
                 onClicked: { addFilter.close(); Roon.muse("dspAddItem", { type: modelData.value }); }
                 DIcon { id: ai; anchors.verticalCenter: parent.verticalCenter; name: root.kindIcon(modelData.value) }
-                LineText { anchors.left: ai.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.label; font.pixelSize: Ui.fontSizeLarge }
+                LineText { anchors.left: ai.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: modelData.label; font.pixelSize: Style.fontSizeLarge }
             }
         }
         buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: addFilter.close() } ]

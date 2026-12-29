@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import "ArcFmt.js" as Fmt
+import qs.DCommon.Common
 
 // Loom ARC plays on this machine, so where a zone picker would be it lists the outputs: the system's default, PipeWire's
 // sinks and the sound cards themselves (arc:outputs). The chosen one's bit-perfect switch is under the list.
@@ -27,18 +28,18 @@ Popup {
     readonly property var rows: out.rows || []
     readonly property var used: rows.find(r => r.id === out.id) || null
     width: sheet ? Overlay.overlay.width : 400
-    padding: Ui.spacingL
+    padding: Style.spacingL
     background: PopupSurface {}
     enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.mediumDuration }
-        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Ui.longDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel }
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects }
+        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Style.expressiveDurations.expressiveSlowEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
     }
 
     contentItem: Column {
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        LineText { text: "Outputs"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+        LineText { text: "Outputs"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
         Flickable {
             width: parent.width
             height: Math.min(list.height, (Overlay.overlay ? Overlay.overlay.height : 800) * 0.5)

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's volume popup (popup_zone_volume): the zone's buttons (standby, sleep timer, transfer,
 // switch zone, zone settings), then every endpoint by its volume control type: a level slider with
@@ -54,11 +55,11 @@ Popup {
     }
 
     width: sheet ? Overlay.overlay.width : 380
-    padding: Ui.spacingL
+    padding: Style.spacingL
     background: PopupSurface {}
     enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.mediumDuration }
-        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Ui.longDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel }
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects }
+        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Style.expressiveDurations.expressiveSlowEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
     }
 
     // A - or + button: one step on press, then repeating while held (Roon's add_timer_repeating).
@@ -83,14 +84,14 @@ Popup {
     contentItem: Column {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         Row {
             width: parent.width
             LineText {
                 width: parent.width - buttons.width
                 text: root.zone.name || ""
-                font.pixelSize: Ui.fontSizeLarge
-                font.weight: Ui.fontWeightMedium
+                font.pixelSize: Style.fontSizeLarge
+                font.weight: Style.fontWeightMedium
                 anchors.verticalCenter: parent.verticalCenter
             }
             Row {
@@ -131,7 +132,7 @@ Popup {
                 readonly property real soft: o.softLimit !== undefined && o.softLimit > o.min && o.softLimit < o.max ? o.softLimit : o.max
                 property string hint: ""
                 width: parent.width
-                spacing: Ui.spacingXS
+                spacing: Style.spacingXS
                 Timer { id: hintTimer; interval: 1200; onTriggered: out.hint = "" }
                 function flash(t) { hint = t; hintTimer.restart(); }
                 // A grouped zone names each endpoint (an editable field, placeholder "Unnamed").
@@ -139,18 +140,18 @@ Popup {
                     visible: root.grouped
                     width: Math.min(parent.width, 260)
                     height: 30
-                    radius: Theme.radius("xs")
+                    radius: Style.cornerRadiusXS
                     color: nameIn.activeFocus ? Theme.surfaceContainerHighest : "transparent"
                     border.width: nameIn.activeFocus ? 2 : 0
                     border.color: Theme.primary
                     TextInput {
                         id: nameIn
                         anchors.fill: parent
-                        anchors.leftMargin: Ui.spacingXS
+                        anchors.leftMargin: Style.spacingXS
                         verticalAlignment: TextInput.AlignVCenter
                         clip: true
                         font.family: Theme.fontFamily
-                        font.pixelSize: Ui.fontSizeMedium
+                        font.pixelSize: Style.fontSizeMedium
                         color: Theme.onSurfaceVariant
                         Component.onCompleted: text = out.o.endpointName !== undefined ? out.o.endpointName : (out.o.name || "")
                         onAccepted: { Roon.muse("outputRename", { output: out.o.id, name: text.trim() }); focus = false; }
@@ -160,7 +161,7 @@ Popup {
                 // Fixed, none, unavailable.
                 Row {
                     visible: !out.slider && !out.incremental
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     DIcon { name: "volume_up"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     LineText {
                         anchors.verticalCenter: parent.verticalCenter
@@ -172,9 +173,9 @@ Popup {
                 Row {
                     visible: out.incremental
                     width: parent.width
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     DIconButton { icon: out.o.muted ? "volume_off" : "volume_up"; tooltip: "Mute"; anchors.verticalCenter: parent.verticalCenter; onClicked: { Roon.toggleMute(out.o.id); out.flash("Toggle mute"); } }
-                    LineText { width: parent.width - 40 * 3 - Ui.spacingS * 3; text: out.hint; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { width: parent.width - 40 * 3 - Style.spacingS * 3; text: out.hint; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     StepButton { output: out.o; dir: "down"; anchors.verticalCenter: parent.verticalCenter; onStepped: out.flash("Volume down") }
                     StepButton { output: out.o; dir: "up"; anchors.verticalCenter: parent.verticalCenter; onStepped: out.flash("Volume up") }
                 }
@@ -182,12 +183,12 @@ Popup {
                 Row {
                     visible: out.slider
                     width: parent.width
-                    spacing: Ui.spacingXS
+                    spacing: Style.spacingXS
                     DIconButton { icon: out.o.muted ? "volume_off" : "volume_up"; tooltip: out.o.muted ? "Unmute" : "Mute"; anchors.verticalCenter: parent.verticalCenter; onClicked: Roon.toggleMute(out.o.id) }
                     StepButton { output: out.o; dir: "down"; anchors.verticalCenter: parent.verticalCenter }
                     Item {
                         id: sliderBox
-                        width: parent.width - 40 * 3 - 56 - Ui.spacingXS * 4
+                        width: parent.width - 40 * 3 - 56 - Style.spacingXS * 4
                         height: 54
                         anchors.verticalCenter: parent.verticalCenter
                         // Past the comfort limit only the buttons go: a drag stops there until released.
@@ -219,7 +220,7 @@ Popup {
                         width: 56
                         text: root.levelText(out.o, out.o.volume || 0)
                         horizontalAlignment: Text.AlignRight
-                        font.weight: Ui.fontWeightMedium
+                        font.weight: Style.fontWeightMedium
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }
@@ -232,29 +233,29 @@ Popup {
             variant: "tonal"
             iconName: root.allMuted ? "volume_up" : "volume_off"
             text: root.allMuted ? "UnMute all" : "Mute all"
-            buttonHeight: Ui.buttonHeightXS
+            buttonHeight: Style.buttonHeightXS
             onClicked: Roon.muse("muteAll", { on: !root.allMuted })
         }
         Row {
             visible: root.suggestLimits
             width: parent.width
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             LineText {
-                width: parent.width - limitsBtn.width - Ui.spacingM
+                width: parent.width - limitsBtn.width - Style.spacingM
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Volume limits ensure your music doesn't get too loud."
                 color: Theme.onSurfaceVariant
-                font.pixelSize: Ui.fontSizeSmall
+                font.pixelSize: Style.fontSizeSmall
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
             }
-            DButton { id: limitsBtn; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Set limits now"; onClicked: root.setLimits() }
+            DButton { id: limitsBtn; anchors.verticalCenter: parent.verticalCenter; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Set limits now"; onClicked: root.setLimits() }
         }
         Rectangle { width: parent.width; height: 1; color: Theme.outlineVariant; opacity: 0.6 }
         // Roon's volume popup entries: Display zone (cast / Web display) and MUSE (DSP / Signal path).
         Row {
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DButton {
                 visible: Roon.features.audioDevices
                 width: (parent.width - parent.spacing) / 2
@@ -262,7 +263,7 @@ Popup {
                 iconName: "tv"
                 text: "Displays"
                 tooltip: "Display zone"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 onClicked: root.openDisplays()
             }
             DButton {
@@ -271,7 +272,7 @@ Popup {
                 iconName: "tune"
                 text: "MUSE"
                 tooltip: "MUSE	Ctrl+/"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 onClicked: root.openDsp()
             }
         }

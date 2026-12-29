@@ -1,12 +1,13 @@
 import QtQuick
 import QtQuick.Effects
 import Loom
+import qs.DCommon.Common
 
 // One of our own monochrome SVG glyphs (assets/icons/*-symbolic.svg), tinted like the Material symbols around it.
 Item {
     id: root
     property alias source: img.source
-    property real size: Ui.iconSize
+    property real size: Style.iconSize
     property color color: Theme.onSurfaceVariant
     width: size
     height: size

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Dialogs
 import Loom
+import qs.DCommon.Common
 
 // Roon's win_create_profile and win_edit_profile: "Name", "Birthdate" as three small fields (DD, MM, YYYY)
 // with Roon's validation lines; editing adds the picture ("Add image", "Remove photo"), the "Connected to your
@@ -70,7 +71,7 @@ DDialog {
     // The picture (edit only).
     Row {
         visible: root.editing
-        spacing: Ui.spacingL
+        spacing: Style.spacingL
         Rectangle {
             width: 72; height: 72; radius: 36
             color: Theme.secondaryContainer
@@ -81,18 +82,18 @@ DDialog {
                 fillMode: Image.PreserveAspectCrop
                 source: root.imagePath !== "" ? "file://" + root.imagePath : !root.removeImage && root.profile && root.profile.image ? Ui.imageSource(Roon.artUrl(root.profile.image, 144)) : ""
             }
-            LineText { anchors.centerIn: parent; visible: !root.profile || !root.profile.image || root.removeImage; text: Ui.initials(nameField.text); font.pixelSize: Ui.fontSizeXLarge; color: Theme.onSecondaryContainer }
+            LineText { anchors.centerIn: parent; visible: !root.profile || !root.profile.image || root.removeImage; text: Ui.initials(nameField.text); font.pixelSize: Style.fontSizeXLarge; color: Theme.onSecondaryContainer }
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            DButton { variant: "text"; text: "Add image"; buttonHeight: Ui.buttonHeightXS; onClicked: imageChooser.open() }
-            DButton { visible: root.imagePath !== "" || (!!root.profile && !!root.profile.image && !root.removeImage); variant: "text"; text: "Remove photo"; buttonHeight: Ui.buttonHeightXS; onClicked: { root.imagePath = ""; root.removeImage = true; } }
+            DButton { variant: "text"; text: "Add image"; buttonHeight: Style.buttonHeightXS; onClicked: imageChooser.open() }
+            DButton { visible: root.imagePath !== "" || (!!root.profile && !!root.profile.image && !root.removeImage); variant: "text"; text: "Remove photo"; buttonHeight: Style.buttonHeightXS; onClicked: { root.imagePath = ""; root.removeImage = true; } }
         }
     }
     DTextField { id: nameField; width: parent.width; label: "Name"; onAccepted: root.save(); onEdited: root.errorText = "" }
-    LineText { text: "Birthdate"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+    LineText { text: "Birthdate"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
     Row {
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         DTextField { id: dayField; width: 64; placeholder: "DD"; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; onEdited: root.errorText = "" }
         DTextField { id: monthField; width: 64; placeholder: "MM"; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; onEdited: root.errorText = "" }
         DTextField { id: yearField; width: 96; placeholder: "YYYY"; horizontalAlignment: TextInput.AlignHCenter; inputMethodHints: Qt.ImhDigitsOnly; onEdited: root.errorText = ""; onAccepted: root.save() }
@@ -101,7 +102,7 @@ DDialog {
         width: parent.width
         text: "Your age and birthday are used to improve and personalize music recommendations. Roon never shares your age with anyone."
         color: Theme.onSurfaceVariant
-        font.pixelSize: Ui.fontSizeSmall
+        font.pixelSize: Style.fontSizeSmall
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
     }
@@ -110,7 +111,7 @@ DDialog {
         visible: root.editing && root.scrobblers.length > 0
         width: parent.width
         spacing: 2
-        LineText { text: "Connected to your profile"; font.weight: Ui.fontWeightMedium; color: Theme.primary; bottomPadding: Ui.spacingXS }
+        LineText { text: "Connected to your profile"; font.weight: Style.fontWeightMedium; color: Theme.primary; bottomPadding: Style.spacingXS }
         Repeater {
             model: root.scrobblers
             delegate: ListRow {
@@ -125,13 +126,13 @@ DDialog {
                 Row {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: Ui.spacingXS
-                    DIcon { visible: modelData.status === "LoginSucceeded"; name: "check"; size: Ui.iconSizeMedium; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+                    spacing: Style.spacingXS
+                    DIcon { visible: modelData.status === "LoginSucceeded"; name: "check"; size: Style.iconSizeMedium; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
                     LineText { text: root.stateText(modelData); color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
         }
-        LinkText { text: "Manage Services"; color: Theme.primary; topPadding: Ui.spacingXS; onActivated: { root.close(); root.manageServices(); } }
+        LinkText { text: "Manage Services"; color: Theme.primary; topPadding: Style.spacingXS; onActivated: { root.close(); root.manageServices(); } }
     }
     LineText { visible: root.errorText !== ""; width: parent.width; text: root.errorText; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
 
@@ -149,7 +150,7 @@ DDialog {
                 onTriggered: a => deleteDialog.open()
             }
         },
-        Item { width: moreBtn.visible ? Math.max(0, root.availableWidth - moreBtn.width - cancelBtn.width - saveBtn.width - Ui.spacingS * 3) : 0; height: 1 },
+        Item { width: moreBtn.visible ? Math.max(0, root.availableWidth - moreBtn.width - cancelBtn.width - saveBtn.width - Style.spacingS * 3) : 0; height: 1 },
         DButton { id: cancelBtn; variant: "text"; text: "Cancel"; onClicked: root.close() },
         DButton { id: saveBtn; variant: "filled"; text: root.editing ? "Save" : "Create"; onClicked: root.save() }
     ]
@@ -165,7 +166,7 @@ DDialog {
         id: deleteDialog
         heading: root.profile ? root.profile.name || "" : ""
         LineText { width: parent.width; text: "Deleting this profile will destroy favorites, play history, and other data associated with this profile."; wrapMode: Text.WordWrap; elide: Text.ElideNone; color: Theme.onSurfaceVariant }
-        LineText { width: parent.width; text: "This can not be undone."; color: Theme.error; font.weight: Ui.fontWeightMedium }
+        LineText { width: parent.width; text: "This can not be undone."; color: Theme.error; font.weight: Style.fontWeightMedium }
         LineText { width: parent.width; textFormat: Text.StyledText; text: 'Are you sure you want to <font color="' + Theme.error + '">delete</font> this profile?'; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
             DButton { variant: "text"; text: "Cancel"; onClicked: deleteDialog.close() },

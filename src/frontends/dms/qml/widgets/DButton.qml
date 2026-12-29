@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // DMS DButton: pill at rest; pressed corner by height (S 8, M 12, L 16, per Shape.js
 // buttonCorner and M3E). filled / tonal / text / outlined.
@@ -11,7 +12,7 @@ Rectangle {
     property string accessibleName
     property bool iconTrailing: false
     property string variant: "filled"
-    property real buttonHeight: Ui.buttonHeightS
+    property real buttonHeight: Style.buttonHeightS
     property bool roundLeft: true
     property bool roundRight: true
     // Disabled (M3): content onSurface at 38%, filled/tonal containers onSurface at 12%.
@@ -26,8 +27,8 @@ Rectangle {
     property bool showLabel: true
     property string tooltip
     readonly property bool iconOnly: (iconName !== "" || iconSource !== "") && (!showLabel || text === "")
-    readonly property real padding: buttonHeight <= Ui.buttonHeightXS ? Ui.spacingM : buttonHeight <= Ui.buttonHeightS ? Ui.spacingL : Ui.spacingXL
-    readonly property real iconPart: iconName !== "" || iconSource !== "" ? Ui.iconSizeMedium + row.spacing : 0
+    readonly property real padding: buttonHeight <= Style.buttonHeightXS ? Style.spacingM : buttonHeight <= Style.buttonHeightS ? Style.spacingL : Style.spacingXL
+    readonly property real iconPart: iconName !== "" || iconSource !== "" ? Style.iconSizeMedium + row.spacing : 0
     signal clicked
 
     implicitHeight: buttonHeight
@@ -41,7 +42,7 @@ Rectangle {
     border.color: Theme.outlineVariant
     Behavior on radius {
         // DMS DButton: pressProgress over expressiveEffects (200 ms) on the standard curve.
-        NumberAnimation { duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveStandard }
+        NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
     }
     Accessible.role: Accessible.Button
     Accessible.name: accessibleName || text || tooltip
@@ -52,12 +53,12 @@ Rectangle {
     Row {
         id: row
         anchors.centerIn: parent
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         layoutDirection: root.iconTrailing ? Qt.RightToLeft : Qt.LeftToRight
         DIcon {
             visible: root.iconName !== ""
             name: root.iconName
-            size: Ui.iconSizeMedium
+            size: Style.iconSizeMedium
             filled: true
             color: root.contentColor
             anchors.verticalCenter: parent.verticalCenter
@@ -66,7 +67,7 @@ Rectangle {
             active: root.iconSource !== ""
             visible: active
             anchors.verticalCenter: parent.verticalCenter
-            sourceComponent: SymbolicIcon { source: root.iconSource; size: Ui.iconSizeMedium; color: root.contentColor }
+            sourceComponent: SymbolicIcon { source: root.iconSource; size: Style.iconSizeMedium; color: root.contentColor }
         }
         LineText {
             id: label
@@ -75,7 +76,7 @@ Rectangle {
             horizontalAlignment: root.labelWidth > 0 ? Text.AlignLeft : Text.AlignHCenter
             text: root.text
             color: root.contentColor
-            font.weight: Ui.fontWeightMedium
+            font.weight: Style.fontWeightMedium
             anchors.verticalCenter: parent.verticalCenter
         }
     }

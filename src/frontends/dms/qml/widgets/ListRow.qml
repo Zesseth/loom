@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // M3 Expressive segmented list item: its own container, 2 px from its neighbours,
 // corners 4 at rest (16 on the group's outer edge), 12 hovered, 16 pressed or selected.
@@ -38,8 +39,8 @@ Rectangle {
     Keys.onPressed: ev => { if (interactive && (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter || ev.key === Qt.Key_Space)) { root.clicked(); ev.accepted = true; } }
 
     // Shape changes only on press and selection; hover is the state layer alone (no shape motion).
-    readonly property real _state: selected || (interactive && mouse.pressed) ? Theme.radius("l") : Theme.radius("xs")
-    readonly property real _outer: Theme.radius("l")
+    readonly property real _state: selected || (interactive && mouse.pressed) ? Style.cornerRadiusL : Style.cornerRadiusXS
+    readonly property real _outer: Style.cornerRadiusL
 
     implicitHeight: 56
     color: selected ? Theme.secondaryContainer : restColor
@@ -47,8 +48,8 @@ Rectangle {
     topRightRadius: topLeftRadius
     bottomLeftRadius: last ? Math.max(_outer, _state) : _state
     bottomRightRadius: bottomLeftRadius
-    Behavior on topLeftRadius { NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial } }
-    Behavior on bottomLeftRadius { NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial } }
+    Behavior on topLeftRadius { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
+    Behavior on bottomLeftRadius { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
 
     Rectangle {
         anchors.fill: parent
@@ -57,8 +58,8 @@ Rectangle {
         bottomLeftRadius: root.bottomLeftRadius
         bottomRightRadius: root.bottomRightRadius
         color: root.selected ? Theme.onSecondaryContainer : Theme.onSurface
-        opacity: mouse.pressed ? Ui.pressOpacity : root.activeFocus ? Ui.focusOpacity : mouse.containsMouse ? Ui.hoverOpacity : 0
-        Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects } }
+        opacity: mouse.pressed ? Style.stateLayerPressed : root.activeFocus ? Style.stateLayerFocus : mouse.containsMouse ? Style.stateLayerHover : 0
+        Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
     }
     MouseArea {
         id: mouse
@@ -81,7 +82,7 @@ Rectangle {
     Item {
         id: inner
         anchors.fill: parent
-        anchors.leftMargin: Ui.spacingL
-        anchors.rightMargin: Ui.spacingL
+        anchors.leftMargin: Style.spacingL
+        anchors.rightMargin: Style.spacingL
     }
 }

@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // An empty page's card (Roon: a big icon over one line, "You have no tags"): a tonal
 // surface with the icon in a 72 px circle, the line under it, an optional hint and action.
@@ -14,28 +15,28 @@ Rectangle {
     property bool compact: false
     signal action
 
-    implicitHeight: content.implicitHeight + (compact ? Ui.spacingL : Ui.spacingXXL) * 2
-    radius: Theme.radius("xl")
+    implicitHeight: content.implicitHeight + (compact ? Style.spacingL : (Style.spacingXL + Style.spacingS)) * 2
+    radius: Style.cornerRadiusXL
     color: compact ? "transparent" : Theme.surfaceContainerLow
 
     Column {
         id: content
         anchors.centerIn: parent
-        width: parent.width - (root.compact ? Ui.spacingL : Ui.spacingXXL) * 2
-        spacing: root.compact ? Ui.spacingS : Ui.spacingM
+        width: parent.width - (root.compact ? Style.spacingL : (Style.spacingXL + Style.spacingS)) * 2
+        spacing: root.compact ? Style.spacingS : Style.spacingM
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: root.compact ? 48 : 72
             height: width
             radius: width / 2
             color: Theme.secondaryContainer
-            DIcon { anchors.centerIn: parent; name: root.icon; size: root.compact ? Ui.iconSize : Ui.iconSizeLarge; color: Theme.onSecondaryContainer }
+            DIcon { anchors.centerIn: parent; name: root.icon; size: root.compact ? Style.iconSize : Style.iconSizeLarge; color: Theme.onSecondaryContainer }
         }
         LineText {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: root.text
-            font.pixelSize: root.compact ? Ui.fontSizeLarge : Ui.fontSizeXLarge
+            font.pixelSize: root.compact ? Style.fontSizeLarge : Style.fontSizeXLarge
             wrapMode: Text.Wrap
         }
         LineText {

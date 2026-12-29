@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Keyboard shortcuts reference (Roon's Settings > Keyboard shortcuts; Ctrl on Linux). Only the
 // shortcuts Loom wires are listed.
@@ -24,23 +25,23 @@ DDialog {
             id: grp
             required property var modelData
             width: parent.width
-            spacing: Ui.spacingXS
-            LineText { text: grp.modelData.title; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+            spacing: Style.spacingXS
+            LineText { text: grp.modelData.title; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
             Repeater {
                 model: grp.modelData.rows.filter(root.wired)
                 delegate: Row {
                     required property var modelData
                     width: parent.width
-                    spacing: Ui.spacingM
+                    spacing: Style.spacingM
                     Rectangle {
                         id: keyCap
-                        width: Math.max(150, keys.implicitWidth + Ui.spacingM * 2)
+                        width: Math.max(150, keys.implicitWidth + Style.spacingM * 2)
                         height: 28
-                        radius: Theme.radius("xs")
+                        radius: Style.cornerRadiusXS
                         color: Theme.surfaceContainerHighest
-                        LineText { id: keys; anchors.centerIn: parent; text: modelData[0]; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
+                        LineText { id: keys; anchors.centerIn: parent; text: modelData[0]; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
                     }
-                    LineText { width: parent.width - keyCap.width - Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData[1]; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width - keyCap.width - Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData[1]; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
             }
         }

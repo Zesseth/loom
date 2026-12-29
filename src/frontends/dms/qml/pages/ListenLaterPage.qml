@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's Listen Later (component_view_all_listen_later, listenlaterviewall.broo:255): a header with up to four covers
 // and the serif title, the count ("No items", "1 item", "N items"; "N of M items" while filtering), the Filter ("/",
@@ -73,15 +74,15 @@ LibraryListPage {
     headerExtra: Component {
         Row {
             id: llBar
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Component.onCompleted: root.bar = llBar
             function openFilter() { ff.open = true; }
             FilterField { id: ff; anchors.verticalCenter: parent.verticalCenter; text: root.filterText; onChanged: t => root.filterText = t }
-            DButton { anchors.verticalCenter: parent.verticalCenter; variant: root.selecting ? "filled" : "tonal"; iconName: "checklist"; text: "Select"; buttonHeight: Ui.buttonHeightXS; onClicked: root.sel.toggleMode() }
+            DButton { anchors.verticalCenter: parent.verticalCenter; variant: root.selecting ? "filled" : "tonal"; iconName: "checklist"; text: "Select"; buttonHeight: Style.buttonHeightXS; onClicked: root.sel.toggleMode() }
             DIconButton {
                 id: llMore
                 icon: "more_horiz"
-                buttonSize: Ui.buttonHeightXS
+                buttonSize: Style.buttonHeightXS
                 anchors.verticalCenter: parent.verticalCenter
                 tooltip: "More"
                 onClicked: llMenu.open()
@@ -111,7 +112,7 @@ LibraryListPage {
         visible: root.firstPlayed >= 0 && !root.inPlayed
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Ui.spacingXL
+        anchors.bottomMargin: Style.spacingXL
         z: 5
         variant: "tonal"
         iconName: "arrow_downward"
@@ -122,7 +123,7 @@ LibraryListPage {
         visible: root.firstPlayed >= 0 && root.inPlayed
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: Ui.spacingL
+        anchors.topMargin: Style.spacingL
         z: 5
         variant: "tonal"
         iconName: "arrow_upward"

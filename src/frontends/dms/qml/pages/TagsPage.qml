@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's Tags browser: "My Tags" title; a scope menu (My Tags / <profile>'s Tags, the Shared
 // Tags switch, + New Tag…), sort (Name / Date created / Date modified) and Filter; then the
@@ -9,7 +10,7 @@ Item {
     id: root
     signal openTag(string id)
     signal newTag
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
     readonly property var view: Roon.tagsView
     readonly property var rows: Roon.list("tags")
     property bool filtering: (view.filter || "") !== ""
@@ -40,10 +41,10 @@ Item {
     // The buttons live in the list's header: they hand themselves over for the menus' anchors.
     property Item scopeAnchor
     property Item sortAnchor
-    function openScopeMenu() { const p = scopeAnchor.mapToItem(root, 0, scopeAnchor.height + Ui.spacingXS); scopeMenu.x = p.x; scopeMenu.y = p.y; scopeMenu.open(); }
+    function openScopeMenu() { const p = scopeAnchor.mapToItem(root, 0, scopeAnchor.height + Style.spacingXS); scopeMenu.x = p.x; scopeMenu.y = p.y; scopeMenu.open(); }
     function openSortMenu() {
-        const p = sortAnchor.mapToItem(root, 0, sortAnchor.height + Ui.spacingXS);
-        sortMenu.x = Math.min(p.x, root.width - sortMenu.width - Ui.spacingS);
+        const p = sortAnchor.mapToItem(root, 0, sortAnchor.height + Style.spacingXS);
+        sortMenu.x = Math.min(p.x, root.width - sortMenu.width - Style.spacingS);
         sortMenu.y = p.y;
         sortMenu.open();
     }
@@ -65,15 +66,15 @@ Item {
         SmoothWheel {}
         header: Column {
             width: list.width
-            bottomPadding: Ui.spacingL
-            spacing: Ui.spacingL
+            bottomPadding: Style.spacingL
+            spacing: Style.spacingL
             PageHeader {
                 title: root.scopeTitle
                 subtitle: root.rows.count === 1 ? "1 tag" : root.rows.count > 0 ? root.rows.count + " tags" : ""
             }
             Item {
                 width: parent.width
-                height: Ui.compact ? Ui.buttonHeightXS * 2 + Ui.spacingS : Ui.buttonHeightXS
+                height: Ui.compact ? Style.buttonHeightXS * 2 + Style.spacingS : Style.buttonHeightXS
                 DButton {
                     id: scopeButton
                     Component.onCompleted: root.scopeAnchor = scopeButton
@@ -84,7 +85,7 @@ Item {
                     text: root.scopeTitle
                     iconName: "arrow_drop_down"
                     iconTrailing: true
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     onClicked: root.openScopeMenu()
                 }
                 Row {
@@ -94,24 +95,24 @@ Item {
                     anchors.left: Ui.compact ? parent.left : undefined
                     anchors.verticalCenter: Ui.compact ? undefined : parent.verticalCenter
                     anchors.top: Ui.compact ? parent.top : undefined
-                    anchors.topMargin: Ui.compact ? Ui.buttonHeightXS + Ui.spacingS : 0
-                    spacing: Ui.spacingXS
+                    anchors.topMargin: Ui.compact ? Style.buttonHeightXS + Style.spacingS : 0
+                    spacing: Style.spacingXS
                     Rectangle {
                         visible: root.filtering
                         onVisibleChanged: if (visible) filterInput.forceActiveFocus()
                         width: 220
-                        height: Ui.buttonHeightXS
+                        height: Style.buttonHeightXS
                         radius: height / 2
                         color: Theme.surfaceContainerHighest
                         anchors.verticalCenter: parent.verticalCenter
                         TextInput {
                             id: filterInput
                             anchors.fill: parent
-                            anchors.leftMargin: Ui.spacingM
-                            anchors.rightMargin: Ui.spacingM
+                            anchors.leftMargin: Style.spacingM
+                            anchors.rightMargin: Style.spacingM
                             verticalAlignment: TextInput.AlignVCenter
                             font.family: Theme.fontFamily
-                            font.pixelSize: Ui.fontSizeMedium
+                            font.pixelSize: Style.fontSizeMedium
                             color: Theme.onSurface
                             clip: true
                             text: root.view.filter || ""
@@ -127,21 +128,21 @@ Item {
                         text: "By " + root.sortText.toLowerCase()
                         iconName: "arrow_drop_down"
                         iconTrailing: true
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         onClicked: root.openSortMenu()
                     }
                     DButton {
                         variant: root.selecting ? "filled" : "tonal"
                         text: "Select"
                         iconName: "checklist"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         onClicked: tagSel.toggleMode()
                     }
                     DButton {
                         variant: root.filtering ? "filled" : "tonal"
                         text: "Filter"
                         iconName: "search"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         onClicked: {
                             root.filtering = !root.filtering;
                             if (root.filtering)
@@ -199,20 +200,20 @@ Item {
                 anchors.left: parent.left
                 anchors.leftMargin: root.selecting ? 44 : 0
                 anchors.right: trailingText.left
-                anchors.rightMargin: Ui.spacingL
+                anchors.rightMargin: Style.spacingL
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingL
+                spacing: Style.spacingL
                 Rectangle {
                     width: 44; height: 44
-                    radius: Theme.radius("s")
+                    radius: Style.cornerRadiusS
                     color: Theme.secondaryContainer
                     anchors.verticalCenter: parent.verticalCenter
                     DIcon { anchors.centerIn: parent; name: (row.model.subtitle || "").indexOf("Smart") === 0 ? "auto_awesome" : "sell"; color: Theme.onSecondaryContainer }
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 44 - Ui.spacingL
-                    LineText { width: parent.width; text: row.model.title || ""; font.pixelSize: Ui.fontSizeLarge }
+                    width: parent.width - 44 - Style.spacingL
+                    LineText { width: parent.width; text: row.model.title || ""; font.pixelSize: Style.fontSizeLarge }
                     LineText { width: parent.width; visible: text !== ""; text: row.model.subtitle || ""; color: Theme.onSurfaceVariant }
                 }
             }

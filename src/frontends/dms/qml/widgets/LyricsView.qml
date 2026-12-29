@@ -3,6 +3,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Effects
 import Loom
 import "LyricsModel.js" as LyricsModel
+import qs.DCommon.Common
 
 // Lyrics for what plays. Synced: Dux Modular Shell's lyrics motion. The sung line is full size in the accent,
 // the others rest small and translucent; a line playback leaves lingers lit a moment, then dims. The view keeps
@@ -16,7 +17,7 @@ import "LyricsModel.js" as LyricsModel
 // line's lead-in and a frame clock for a break or a word sweep, both while playing.
 Item {
     id: root
-    property real fontSize: Ui.fontSizeXLarge
+    property real fontSize: Style.fontSizeXLarge
     property bool centred: false
     readonly property var lyrics: Roon.lyrics
 
@@ -99,8 +100,8 @@ Item {
     readonly property real leadFontSize: Math.round(fontSize)
     readonly property real breakSize: Math.round(leadFontSize * LyricsModel.breakIndicatorScale)
     // The ends leave room for half a single row line, so scrolling stops with the first or last line centred.
-    readonly property real endPadding: Math.max(0, transcript.height / 2 - (leadFontMetrics.lineHeight + Ui.spacingS * 2) / 2)
-    readonly property real edgeFade: Math.min(transcript.height * LyricsModel.edgeFadeRatio, Ui.spacingXL * 2)
+    readonly property real endPadding: Math.max(0, transcript.height / 2 - (leadFontMetrics.lineHeight + Style.spacingS * 2) / 2)
+    readonly property real edgeFade: Math.min(transcript.height * LyricsModel.edgeFadeRatio, Style.spacingXL * 2)
 
     // A position correction can set the clock back a second just after the view moved on, which would scroll back
     // to the previous row and forward again a moment later.
@@ -204,8 +205,8 @@ Item {
         const item = items[index];
         if (!item)
             return 0;
-        const layouts = item.kind === "line" ? LyricsModel.partLayouts(item.group.parts, transcript.width, leadFontMetrics, backgroundFontMetrics, Ui.spacingXS) : [];
-        return LyricsModel.rowHeight(item, layouts, breakSize, Ui.spacingS, Ui.spacingXS);
+        const layouts = item.kind === "line" ? LyricsModel.partLayouts(item.group.parts, transcript.width, leadFontMetrics, backgroundFontMetrics, Style.spacingXS) : [];
+        return LyricsModel.rowHeight(item, layouts, breakSize, Style.spacingS, Style.spacingXS);
     }
     // Counted from the row in the middle of the view, which is always laid out for real.
     function centreOffset(centre) {
@@ -295,13 +296,13 @@ Item {
         LineText { id: probe; visible: false; wrapMode: Text.NoWrap; elide: Text.ElideNone }
         FontMetrics { id: metrics; font: probe.font }
     }
-    LineMeasure { id: leadFontMetrics; font.pixelSize: root.leadFontSize; font.weight: Ui.fontWeightBold }
-    LineMeasure { id: backgroundFontMetrics; font.pixelSize: Math.round(root.leadFontSize * Ui.fontSizeLarge / Ui.fontSizeXLarge); font.weight: Ui.fontWeightMedium }
+    LineMeasure { id: leadFontMetrics; font.pixelSize: root.leadFontSize; font.weight: Style.fontWeightBold }
+    LineMeasure { id: backgroundFontMetrics; font.pixelSize: Math.round(root.leadFontSize * Style.fontSizeLarge / Style.fontSizeXLarge); font.weight: Style.fontWeightMedium }
 
     Item {
         id: scroller
         anchors.fill: parent
-        anchors.bottomMargin: credit.visible ? credit.height + Ui.spacingS : 0
+        anchors.bottomMargin: credit.visible ? credit.height + Style.spacingS : 0
 
         ListView {
             id: transcript
@@ -369,8 +370,8 @@ Item {
             Flickable {
                 id: plain
                 anchors.fill: parent
-                topMargin: Ui.spacingXXL
-                bottomMargin: Ui.spacingXXL
+                topMargin: (Style.spacingXL + Style.spacingS)
+                bottomMargin: (Style.spacingXL + Style.spacingS)
                 contentHeight: plainText.height
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
@@ -400,7 +401,7 @@ Item {
         Rectangle {
             id: fadeMaskRect
             anchors.fill: parent
-            readonly property real f: height > 0 ? Math.min(0.25, Ui.spacingXXL / height) : 0
+            readonly property real f: height > 0 ? Math.min(0.25, (Style.spacingXL + Style.spacingS) / height) : 0
             gradient: Gradient {
                 GradientStop { position: 0; color: "transparent" }
                 GradientStop { position: fadeMaskRect.f; color: "black" }
@@ -416,7 +417,7 @@ Item {
         z: 2
         anchors.right: parent.right
         anchors.bottom: scroller.bottom
-        anchors.margins: Ui.spacingS
+        anchors.margins: Style.spacingS
         variant: "tonal"
         icon: "vertical_align_center"
         tooltip: "Jump to current time"
@@ -428,7 +429,7 @@ Item {
         width: parent.width
         visible: root.lyrics.available && root.lyrics.source !== ""
         text: "Lyrics from " + root.lyrics.source
-        font.pixelSize: Ui.fontSizeSmall
+        font.pixelSize: Style.fontSizeSmall
         color: Theme.onSurfaceVariant
         horizontalAlignment: root.centred ? Text.AlignHCenter : Text.AlignLeft
     }
@@ -436,11 +437,11 @@ Item {
     Column {
         anchors.centerIn: parent
         visible: !root.synced && root.lyrics.plain === ""
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         DIcon {
             anchors.horizontalCenter: parent.horizontalCenter
             name: root.lyrics.instrumental ? "music_note" : "lyrics"
-            size: Ui.iconSizeLarge
+            size: Style.iconSizeLarge
         }
         LineText {
             anchors.horizontalCenter: parent.horizontalCenter

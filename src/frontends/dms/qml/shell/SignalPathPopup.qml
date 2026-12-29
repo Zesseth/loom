@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's signal path popup (survey: win_signal_path). Title "Signal path: <label>", a hint,
 // then one block per available endpoint (name, its dot, red "Clipping", "Processing speed: Nx")
@@ -37,7 +38,7 @@ Popup {
         }
         const p = anchorItem ? anchorItem.mapToItem(parent, 0, 0) : Qt.point(parent.width / 2, parent.height);
         x = Math.max(margins, Math.min(p.x - 16, parent.width - width - margins));
-        y = Math.max(margins, p.y - height - Ui.spacingS);
+        y = Math.max(margins, p.y - height - Style.spacingS);
     }
     onAboutToShow: place()
     onHeightChanged: if (visible) place()
@@ -45,20 +46,20 @@ Popup {
     parent: Overlay.overlay
     modal: sheet
     dim: sheet
-    margins: sheet ? 0 : Ui.spacingS
-    padding: Ui.spacingL
+    margins: sheet ? 0 : Style.spacingS
+    padding: Style.spacingL
     width: sheet ? parent.width : Math.min(382, parent ? parent.width * 0.7 : 382)
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
     background: PopupSurface {
-        radius: root.sheet ? Theme.radius("xl") : Theme.radius("l")
+        radius: root.sheet ? Style.cornerRadiusXL : Style.cornerRadiusL
         // The sheet sits on the window's bottom edge: its lower corners run off-screen.
     }
     enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.mediumDuration }
-        NumberAnimation { property: "scale"; from: root.sheet ? 1 : 0.92; to: 1; duration: Ui.longDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel }
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects }
+        NumberAnimation { property: "scale"; from: root.sheet ? 1 : 0.92; to: 1; duration: Style.expressiveDurations.expressiveSlowEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
     }
-    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Ui.fastEffects } }
+    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Style.expressiveDurations.expressiveFastEffects } }
 
     // One word per stage kind: Roon draws a picture per kind, these glyphs stand in for them.
     // Roon's stage bubbles (prop signalPath stages[].bubble) as Material symbols.
@@ -83,25 +84,25 @@ Popup {
     contentItem: Column {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         Row {
             width: parent.width
-            spacing: Ui.spacingXS
+            spacing: Style.spacingXS
             LineText {
                 id: titleStatic
                 text: "Signal path" + (root.sp.label ? ": " : "")
-                font.pixelSize: Ui.fontSizeLarge
-                font.weight: Ui.fontWeightMedium
+                font.pixelSize: Style.fontSizeLarge
+                font.weight: Style.fontWeightMedium
                 anchors.verticalCenter: parent.verticalCenter
             }
             LineText {
                 id: titleLabel
                 visible: !!root.sp.label
                 text: root.sp.label || ""
-                width: Math.min(implicitWidth, parent.width - titleStatic.width - Ui.spacingXS)
+                width: Math.min(implicitWidth, parent.width - titleStatic.width - Style.spacingXS)
                 // one title line: the label in the quality's colour, the same size and baseline as "Signal path:"
-                font.pixelSize: Ui.fontSizeLarge
-                font.weight: Ui.fontWeightMedium
+                font.pixelSize: Style.fontSizeLarge
+                font.weight: Style.fontWeightMedium
                 color: Theme.primary
                 anchors.baseline: titleStatic.baseline
             }
@@ -109,11 +110,11 @@ Popup {
         LineText {
             width: parent.width
             text: "Click on any stage of the path to Learn more"
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
             color: Theme.onSurfaceVariant
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
-            bottomPadding: Ui.spacingXS
+            bottomPadding: Style.spacingXS
         }
         Flickable {
             id: flick
@@ -128,7 +129,7 @@ Popup {
             Column {
                 id: body
                 width: flick.width
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 Repeater {
                     model: root.endpoints
                     delegate: Column {
@@ -143,41 +144,41 @@ Popup {
                         Item {
                             id: head
                             width: parent.width
-                            height: Math.max(40, headCol.implicitHeight + Ui.spacingS)
-                            StateLayer { visible: ep.multi; radius: Theme.radius("s"); hovered: headMouse.containsMouse; pressed: headMouse.pressed }
+                            height: Math.max(40, headCol.implicitHeight + Style.spacingS)
+                            StateLayer { visible: ep.multi; radius: Style.cornerRadiusS; hovered: headMouse.containsMouse; pressed: headMouse.pressed }
                             Row {
                                 anchors.left: parent.left
-                                anchors.leftMargin: ep.multi ? Ui.spacingS : 0
+                                anchors.leftMargin: ep.multi ? Style.spacingS : 0
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                                spacing: Ui.spacingS
+                                spacing: Style.spacingS
                                 DIcon {
                                     visible: ep.multi
                                     name: ep.open ? "remove" : "add"
-                                    size: Ui.iconSizeMedium
+                                    size: Style.iconSizeMedium
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
                                 Column {
                                     id: headCol
-                                    width: parent.width - (ep.multi ? Ui.iconSizeMedium + Ui.spacingS : 0) - epDot.width - Ui.spacingS
+                                    width: parent.width - (ep.multi ? Style.iconSizeMedium + Style.spacingS : 0) - epDot.width - Style.spacingS
                                     anchors.verticalCenter: parent.verticalCenter
                                     Row {
                                         width: parent.width
-                                        spacing: Ui.spacingS
+                                        spacing: Style.spacingS
                                         LineText {
                                             id: epName
-                                            width: Math.min(implicitWidth, parent.width - (epClip.visible ? epClip.width + Ui.spacingS : 0))
+                                            width: Math.min(implicitWidth, parent.width - (epClip.visible ? epClip.width + Style.spacingS : 0))
                                             text: ep.modelData.name || "Unnamed"
-                                            font.pixelSize: ep.multi ? Ui.fontSizeLarge : Ui.fontSizeMedium
-                                            font.weight: Ui.fontWeightMedium
+                                            font.pixelSize: ep.multi ? Style.fontSizeLarge : Style.fontSizeMedium
+                                            font.weight: Style.fontWeightMedium
                                             color: ep.multi ? Theme.primary : Theme.onSurface
                                         }
                                         LineText {
                                             id: epClip
                                             visible: !!ep.modelData.clipping
                                             text: "Clipping"
-                                            font.pixelSize: Ui.fontSizeSmall
-                                            font.weight: Ui.fontWeightMedium
+                                            font.pixelSize: Style.fontSizeSmall
+                                            font.weight: Style.fontWeightMedium
                                             color: Theme.error
                                             anchors.verticalCenter: parent.verticalCenter
                                         }
@@ -186,7 +187,7 @@ Popup {
                                         visible: ep.modelData.processingSpeed !== null && ep.modelData.processingSpeed !== undefined && ep.modelData.processingSpeed < 100
                                         width: parent.width
                                         text: root.speedText(ep.modelData.processingSpeed || 0)
-                                        font.pixelSize: Ui.fontSizeSmall
+                                        font.pixelSize: Style.fontSizeSmall
                                         color: Theme.onSurfaceVariant
                                     }
                                 }
@@ -222,7 +223,7 @@ Popup {
                                 readonly property string key: ep.modelData.id + "/" + modelData.uid
                                 readonly property bool shown: root.learn === key
                                 width: ep.width
-                                height: stageRow.height + (shown ? learnBox.height + Ui.spacingS : 0)
+                                height: stageRow.height + (shown ? learnBox.height + Style.spacingS : 0)
                                 // The chain: a line through every node, joined between rows.
                                 Rectangle {
                                     visible: st.count > 1
@@ -235,8 +236,8 @@ Popup {
                                 Item {
                                     id: stageRow
                                     width: parent.width
-                                    height: Math.max(48, stageText.implicitHeight + Ui.spacingS * 2)
-                                    StateLayer { anchors.leftMargin: 44; radius: Theme.radius("s"); hovered: stageMouse.containsMouse; pressed: stageMouse.pressed; selected: st.shown }
+                                    height: Math.max(48, stageText.implicitHeight + Style.spacingS * 2)
+                                    StateLayer { anchors.leftMargin: 44; radius: Style.cornerRadiusS; hovered: stageMouse.containsMouse; pressed: stageMouse.pressed; selected: st.shown }
                                     // Roon's leading bubble: the stage's streaming kind (`bubble`), the source's
                                     // format in caps, otherwise the circle with the stage's glyph.
                                     Rectangle {
@@ -245,7 +246,7 @@ Popup {
                                         readonly property string formatText: ((st.modelData.subtitle || st.modelData.title || "").split(" ")[0] || "").toUpperCase()
                                         x: formatBubble ? Math.max(0, 20 - width / 2) : 6
                                         y: 6
-                                        width: formatBubble ? Math.max(28, fmt.implicitWidth + Ui.spacingS * 2) : 28
+                                        width: formatBubble ? Math.max(28, fmt.implicitWidth + Style.spacingS * 2) : 28
                                         height: 28; radius: 14
                                         anchors.verticalCenter: undefined
                                         color: bubble !== "" ? Theme.primaryContainer : st.index === 0 ? Theme.secondaryContainer : Theme.surfaceContainerHigh
@@ -257,7 +258,7 @@ Popup {
                                             anchors.centerIn: parent
                                             text: parent.formatText
                                             font.pixelSize: 10
-                                            font.weight: Ui.fontWeightMedium
+                                            font.weight: Style.fontWeightMedium
                                             color: Theme.onSecondaryContainer
                                         }
                                         DIcon {
@@ -273,21 +274,21 @@ Popup {
                                         anchors.left: parent.left
                                         anchors.leftMargin: 52
                                         anchors.right: stageDot.left
-                                        anchors.rightMargin: Ui.spacingS
+                                        anchors.rightMargin: Style.spacingS
                                         anchors.verticalCenter: parent.verticalCenter
-                                        LineText { width: parent.width; text: st.modelData.title || ""; font.weight: Ui.fontWeightMedium }
+                                        LineText { width: parent.width; text: st.modelData.title || ""; font.weight: Style.fontWeightMedium }
                                         LineText {
                                             width: parent.width
                                             visible: text !== ""
                                             text: st.modelData.subtitle || ""
-                                            font.pixelSize: Ui.fontSizeSmall
+                                            font.pixelSize: Style.fontSizeSmall
                                             color: Theme.onSurfaceVariant
                                         }
                                     }
                                     SignalDot {
                                         id: stageDot
                                         anchors.right: parent.right
-                                        anchors.rightMargin: Ui.spacingS
+                                        anchors.rightMargin: Style.spacingS
                                         anchors.verticalCenter: parent.verticalCenter
                                         size: 20
                                         tone: st.modelData.tone || "off"
@@ -312,18 +313,18 @@ Popup {
                                     visible: st.shown
                                     x: 52
                                     y: stageRow.height
-                                    width: parent.width - 52 - Ui.spacingS
-                                    height: learnText.implicitHeight + Ui.spacingM * 2
-                                    radius: Theme.radius("m")
+                                    width: parent.width - 52 - Style.spacingS
+                                    height: learnText.implicitHeight + Style.spacingM * 2
+                                    radius: Style.cornerRadiusM
                                     color: Theme.surfaceContainerHigh
                                     LineText {
                                         id: learnText
                                         anchors.fill: parent
-                                        anchors.margins: Ui.spacingM
+                                        anchors.margins: Style.spacingM
                                         text: st.modelData.learnMore || ""
                                         wrapMode: Text.WordWrap
                                         elide: Text.ElideNone
-                                        font.pixelSize: Ui.fontSizeSmall
+                                        font.pixelSize: Style.fontSizeSmall
                                         verticalAlignment: Text.AlignTop
                                     }
                                 }

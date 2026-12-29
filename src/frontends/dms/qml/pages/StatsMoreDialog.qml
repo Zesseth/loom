@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Home's MORE on "What you've been listening to" (docs: Home statistics lists): the full lists "Your top artists" and
 // "Your top releases" (50 each) and "Your top genres", each with its own period.
@@ -23,18 +24,18 @@ DDialog {
         return m >= 60 ? Math.floor(m / 60) + "h " + (m % 60) + "m" : m + "m";
     }
     Row {
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         DButton {
             id: periodBtn
             variant: "tonal"
-            buttonHeight: Ui.buttonHeightXS
+            buttonHeight: Style.buttonHeightXS
             text: root.periodNames[root.mine ? root.info.period : "week"] || "Last week"
             iconName: "arrow_drop_down"
             iconTrailing: true
             onClicked: periodMenu.open()
             DMenu {
                 id: periodMenu
-                y: periodBtn.height + Ui.spacingXS
+                y: periodBtn.height + Style.spacingXS
                 items: ((root.mine && root.info.periods) || ["week", "month", "year", "alltime"]).map(k => ({ text: root.periodNames[k] || k, icon: root.mine && k === root.info.period ? "check" : "", action: k }))
                 onTriggered: a => Roon.loadHomeStatsMore(root.kind, a)
             }
@@ -70,24 +71,24 @@ DDialog {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 LineText { width: 28; anchors.verticalCenter: parent.verticalCenter; text: String(row.index + 1); horizontalAlignment: Text.AlignRight; color: Theme.onSurfaceVariant; font.features: { "tnum": 1 } }
                 CoverArt {
                     width: 44; height: 44
                     anchors.verticalCenter: parent.verticalCenter
                     imageKey: row.modelData.image || ""
                     circle: root.kind === "artists"
-                    radius: Theme.radius("s")
+                    radius: Style.cornerRadiusS
                     requestSize: 88
                     placeholderIcon: root.kind === "artists" ? "person" : root.kind === "genres" ? "category" : "album"
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 28 - 44 - Ui.spacingM * 2
+                    width: parent.width - 28 - 44 - Style.spacingM * 2
                     Item {
                         width: parent.width; height: Math.max(nameT.height, timeT.height)
-                        LineText { id: nameT; width: parent.width - timeT.width - Ui.spacingS; text: row.modelData.title || row.modelData.name || ""; font.weight: Ui.fontWeightMedium }
-                        LineText { id: timeT; anchors.right: parent.right; text: root.hm(row.modelData.minutes); font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                        LineText { id: nameT; width: parent.width - timeT.width - Style.spacingS; text: row.modelData.title || row.modelData.name || ""; font.weight: Style.fontWeightMedium }
+                        LineText { id: timeT; anchors.right: parent.right; text: root.hm(row.modelData.minutes); font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                     }
                     Rectangle {
                         width: parent.width; height: 6; radius: 3; color: Theme.secondaryContainer

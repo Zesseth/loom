@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Slider with DMS's DSlider geometry (Style.qml slider* tokens), which follows
 // M3 Expressive except for the handle height (DMS 28, M3E 44):
@@ -30,10 +31,10 @@ Item {
 
     property real handleWidth: dragging ? 2 : 4
     readonly property real gap: 6
-    readonly property real outerRadius: Math.min(trackHeight / 2, Theme.radius("s"))
+    readonly property real outerRadius: Math.min(trackHeight / 2, Style.cornerRadiusS)
     readonly property real handleX: ratio * (width - 4) + (4 - handleWidth) / 2
 
-    Behavior on handleWidth { NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial } }
+    Behavior on handleWidth { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
 
     Rectangle {
         // active track

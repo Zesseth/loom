@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Horizontal multi-browse row (M3 carousel, uncontained): items snap, the last
 // visible one is cut off to show there's more. Arrow buttons page through it on desktop.
@@ -21,7 +22,7 @@ Item {
 
     // Compact windows put the header's extra (tabs) on a line of its own and swipe instead of arrows.
     readonly property bool stacked: Ui.compact && headerExtra !== null
-    implicitHeight: head.height + Ui.spacingM + itemHeight
+    implicitHeight: head.height + Style.spacingM + itemHeight
 
     Item {
         id: head
@@ -30,13 +31,13 @@ Item {
         LineText {
             id: titleText
             text: root.title
-            font.pixelSize: Ui.fontSizeXLarge
-            font.weight: Ui.fontWeightMedium
+            font.pixelSize: Style.fontSizeXLarge
+            font.weight: Style.fontWeightMedium
             y: (40 - height) / 2
             width: Math.min(implicitWidth, parent.width - 90)
         }
         Loader {
-            x: root.stacked ? 0 : titleText.width + Ui.spacingL
+            x: root.stacked ? 0 : titleText.width + Style.spacingL
             y: root.stacked ? 44 : (40 - height) / 2
             sourceComponent: root.headerExtra
         }
@@ -46,12 +47,12 @@ Item {
             spacing: 2
             DIconButton { icon: "chevron_left"; variant: "tonal"; visible: !Ui.compact && root.showArrows && view.contentWidth > view.width; enabled: !view.atXBeginning; tooltip: "Previous"; onClicked: view.flick(2400, 0) }
             DIconButton { icon: "chevron_right"; variant: "tonal"; visible: !Ui.compact && root.showArrows && view.contentWidth > view.width; enabled: !view.atXEnd; tooltip: "Next"; onClicked: view.flick(-2400, 0) }
-            Item { width: Ui.spacingS - 2; height: 1; visible: root.showMore }
+            Item { width: Style.spacingS - 2; height: 1; visible: root.showMore }
             DButton {
                 visible: root.showMore
                 variant: "tonal"
                 text: "More"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: root.moreClicked()
             }
@@ -60,11 +61,11 @@ Item {
     ListView {
         id: view
         anchors.top: head.bottom
-        anchors.topMargin: Ui.spacingM
+        anchors.topMargin: Style.spacingM
         width: parent.width
         height: root.itemHeight
         orientation: ListView.Horizontal
-        spacing: Ui.spacingL
+        spacing: Style.spacingL
         clip: true
         snapMode: ListView.SnapToItem
         boundsBehavior: Flickable.StopAtBounds

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's popup_edit_credits: "Sort by" Name / Role, "Roon and file tag credits" (tap a row to remove it, again to
 // restore) and "Additional credits", "Add credit" (popup_artist_picker, then popup_role_picker "Choose role"), "Done".
@@ -43,26 +44,26 @@ DDialog {
         onClicked: cr.hit()
         CoverArt { id: av; width: 32; height: 32; circle: true; anchors.verticalCenter: parent.verticalCenter; imageKey: cr.credit.performer.image || ""; placeholderIcon: "person"; requestSize: 64 }
         Column {
-            anchors.left: av.right; anchors.leftMargin: Ui.spacingM; anchors.right: mark.left; anchors.verticalCenter: parent.verticalCenter
+            anchors.left: av.right; anchors.leftMargin: Style.spacingM; anchors.right: mark.left; anchors.verticalCenter: parent.verticalCenter
             opacity: cr.struck ? 0.45 : 1
             LineText { width: parent.width; text: cr.credit.performer.name || ""; font.strikeout: cr.struck }
-            LineText { width: parent.width; text: cr.credit.role || ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { width: parent.width; text: cr.credit.role || ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
         }
         DIcon { id: mark; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; name: cr.struck ? "undo" : "close"; color: Theme.onSurfaceVariant }
     }
     Row {
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         LineText { text: "Sort by"; anchors.verticalCenter: parent.verticalCenter; color: Theme.onSurfaceVariant }
-        ConnectedButtonGroup { buttonHeight: Ui.buttonHeightXS; value: root.sortBy; options: [{ text: "Name", value: "name" }, { text: "Role", value: "role" }]; onSelected: v => root.sortBy = v }
+        ConnectedButtonGroup { buttonHeight: Style.buttonHeightXS; value: root.sortBy; options: [{ text: "Name", value: "name" }, { text: "Role", value: "role" }]; onSelected: v => root.sortBy = v }
     }
     LineText { visible: root.base.length === 0 && root.added.length === 0; text: "No credits for this " + root.itemWord; color: Theme.onSurfaceVariant }
-    LineText { visible: root.base.length > 0; text: "Roon and file tag credits"; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+    LineText { visible: root.base.length > 0; text: "Roon and file tag credits"; font.weight: Style.fontWeightMedium; color: Theme.primary }
     Column {
         width: parent.width
         spacing: 2
         Repeater { model: root.sorted(root.base); delegate: CreditRow { required property var modelData; credit: modelData; struck: root.removed.indexOf(root.keyOf(modelData)) >= 0; onHit: root.toggle(modelData) } }
     }
-    LineText { visible: root.added.length > 0; text: "Additional credits"; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+    LineText { visible: root.added.length > 0; text: "Additional credits"; font.weight: Style.fontWeightMedium; color: Theme.primary }
     Column {
         width: parent.width
         spacing: 2

@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's headphone EQ (the Open Headphone DB, settings_dsp.broo:3017-3790): the selected preset on top
 // ("Selected", product, vendor, author, details, Clear, Update, Export to Parametric EQ), then three
@@ -20,7 +21,7 @@ Column {
     property string vendorName: ""
     property var product: null     // the product whose presets are listed (PickingEQ)
     readonly property string err: item ? item.loadErrorText || "" : ""
-    spacing: Ui.spacingM
+    spacing: Style.spacingM
     Component.onCompleted: if (item) Roon.muse("dspHeadphoneLoad", { oid: item.subOid })
     function browse(extra) { product = null; Roon.muse("dspHeadphoneBrowse", Object.assign({ oid: item.subOid }, extra || {})); }
     function openVendor(oid, name) { search.text = ""; vendorName = name; browse({ vendor: oid }); }
@@ -32,35 +33,35 @@ Column {
     Rectangle {
         visible: !!root.sel
         width: root.width
-        height: selCol.implicitHeight + Ui.spacingL * 2
-        radius: Theme.radius("l")
+        height: selCol.implicitHeight + Style.spacingL * 2
+        radius: Style.cornerRadiusL
         color: Theme.secondaryContainer
         Column {
             id: selCol
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: Ui.spacingL
+            anchors.margins: Style.spacingL
             spacing: 2
-            LineText { text: "Selected"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
-            LineText { width: parent.width; text: root.sel ? root.sel.product || "" : ""; font.pixelSize: Ui.fontSizeXLarge; color: Theme.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { text: "Selected"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.onSecondaryContainer }
+            LineText { width: parent.width; text: root.sel ? root.sel.product || "" : ""; font.pixelSize: Style.fontSizeXLarge; color: Theme.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             LinkText { text: root.sel ? root.sel.vendor || "" : ""; color: Theme.onSecondaryContainer; onActivated: root.openVendor(root.sel.vendorOid || "", root.sel.vendor) ; linkEnabled: !!(root.sel && root.sel.vendorOid) }
-            LineText { width: parent.width; text: "Preset created by " + (root.sel ? root.sel.author || "" : ""); font.weight: Ui.fontWeightBold; color: Theme.onSecondaryContainer }
-            LineText { visible: !!(root.sel && root.sel.details); width: parent.width; text: root.sel ? root.sel.details || "" : ""; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "Preset created by " + (root.sel ? root.sel.author || "" : ""); font.weight: Style.fontWeightBold; color: Theme.onSecondaryContainer }
+            LineText { visible: !!(root.sel && root.sel.details); width: parent.width; text: root.sel ? root.sel.details || "" : ""; font.pixelSize: Style.fontSizeSmall; color: Theme.onSecondaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             Row {
                 visible: !!root.upd
-                spacing: Ui.spacingS
-                topPadding: Ui.spacingS
-                DIcon { name: "info"; size: Ui.iconSizeMedium; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
+                spacing: Style.spacingS
+                topPadding: Style.spacingS
+                DIcon { name: "info"; size: Style.iconSizeMedium; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
                 LineText { text: "There's an updated version of this preset"; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
-                DButton { variant: "text"; text: "Update"; buttonHeight: Ui.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setPreset(root.upd.oid) }
+                DButton { variant: "text"; text: "Update"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: root.setPreset(root.upd.oid) }
             }
             Flow {
                 width: parent.width
-                spacing: Ui.spacingS
-                topPadding: Ui.spacingS
-                DButton { variant: "filled"; iconName: "ios_share"; text: "Export to Parametric EQ"; buttonHeight: Ui.buttonHeightXS; onClicked: exportName.ask((root.sel.author || "") + " - " + (root.sel.product || "")) }
-                DButton { variant: "text"; text: "Clear"; buttonHeight: Ui.buttonHeightXS; onClicked: root.setPreset(null) }
+                spacing: Style.spacingS
+                topPadding: Style.spacingS
+                DButton { variant: "filled"; iconName: "ios_share"; text: "Export to Parametric EQ"; buttonHeight: Style.buttonHeightXS; onClicked: exportName.ask((root.sel.author || "") + " - " + (root.sel.product || "")) }
+                DButton { variant: "text"; text: "Clear"; buttonHeight: Style.buttonHeightXS; onClicked: root.setPreset(null) }
             }
         }
     }
@@ -69,20 +70,20 @@ Column {
     Row {
         visible: root.err !== ""
         width: parent.width
-        spacing: Ui.spacingS
-        DIcon { id: errIcon; name: "error"; color: Theme.error; size: Ui.iconSizeMedium }
-        LineText { width: parent.width - errIcon.width - Ui.spacingS; text: root.err; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        spacing: Style.spacingS
+        DIcon { id: errIcon; name: "error"; color: Theme.error; size: Style.iconSizeMedium }
+        LineText { width: parent.width - errIcon.width - Style.spacingS; text: root.err; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     }
     LoadingState { compact: true; visible: !!root.item && root.item.loadStatus === "IsLoading"; width: parent.width }
 
     // --- breadcrumb and search ----------------------------------------------------------------
     Flow {
         width: parent.width
-        spacing: Ui.spacingXS
+        spacing: Style.spacingXS
         LinkText { text: "All manufacturers"; color: root.picking || root.product ? Theme.primary : Theme.onSurface; linkEnabled: root.picking || !!root.product; onActivated: root.home() }
-        DIcon { visible: root.vendorOid !== ""; name: "chevron_right"; size: Ui.iconSizeSmall; color: Theme.onSurfaceVariant; height: 20 }
+        DIcon { visible: root.vendorOid !== ""; name: "chevron_right"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; height: 20 }
         LinkText { visible: root.vendorOid !== ""; text: root.vendorName; color: root.product ? Theme.primary : Theme.onSurface; linkEnabled: !!root.product; onActivated: root.product = null }
-        DIcon { visible: !!root.product; name: "chevron_right"; size: Ui.iconSizeSmall; color: Theme.onSurfaceVariant; height: 20 }
+        DIcon { visible: !!root.product; name: "chevron_right"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; height: 20 }
         LineText { visible: !!root.product; text: root.product ? root.product.name : "" }
     }
     DTextField {
@@ -101,9 +102,9 @@ Column {
     }
     Row {
         visible: root.query !== "" && !root.product && (root.db.products || []).length === 0
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         LineText { text: "No matches for \"" + root.query + "\"."; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-        DButton { variant: "text"; text: "Reset"; buttonHeight: Ui.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: { search.text = ""; root.runSearch(); } }
+        DButton { variant: "text"; text: "Reset"; buttonHeight: Style.buttonHeightXS; anchors.verticalCenter: parent.verticalCenter; onClicked: { search.text = ""; root.runSearch(); } }
     }
 
     // --- PickingVendor: manufacturer cards ----------------------------------------------------
@@ -111,7 +112,7 @@ Column {
         id: vendorFlow
         visible: !root.picking && !root.product
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         // The cards share the row: as many 148 px columns as fit, stretched to the editor's right edge.
         readonly property int cols: Ui.compact ? 2 : Math.max(2, Math.floor((width + spacing) / (148 + spacing)))
         readonly property real cell: Math.floor((width - (cols - 1) * spacing) / cols)
@@ -122,22 +123,22 @@ Column {
                 required property var modelData
                 width: vendorFlow.cell
                 height: 112
-                radius: Theme.radius("m")
+                radius: Style.cornerRadiusM
                 color: Theme.surfaceContainerLow
                 StateLayer { hovered: vMouse.containsMouse; pressed: vMouse.pressed }
                 MouseArea { id: vMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.openVendor(vc.modelData.oid, vc.modelData.name) }
                 Image {
                     id: logo
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: Ui.spacingM
-                    width: parent.width - Ui.spacingL * 2
+                    y: Style.spacingM
+                    width: parent.width - Style.spacingL * 2
                     height: 56
                     fillMode: Image.PreserveAspectFit
                     asynchronous: true
                     source: root.art(vc.modelData.image, 200)
                 }
                 DIcon { visible: logo.status !== Image.Ready; anchors.centerIn: logo; name: "headphones"; color: Theme.onSurfaceVariant }
-                LineText { anchors.bottom: parent.bottom; anchors.bottomMargin: Ui.spacingS; width: parent.width; horizontalAlignment: Text.AlignHCenter; leftPadding: Ui.spacingS; rightPadding: Ui.spacingS; text: vc.modelData.name }
+                LineText { anchors.bottom: parent.bottom; anchors.bottomMargin: Style.spacingS; width: parent.width; horizontalAlignment: Text.AlignHCenter; leftPadding: Style.spacingS; rightPadding: Style.spacingS; text: vc.modelData.name }
             }
         }
     }
@@ -171,11 +172,11 @@ Column {
                 DIcon { visible: lineArt.status !== Image.Ready; anchors.centerIn: lineArt; name: "headphones"; color: Theme.onSurfaceVariant }
                 Column {
                     anchors.left: lineArt.right
-                    anchors.leftMargin: Ui.spacingM
+                    anchors.leftMargin: Style.spacingM
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     LineText { width: parent.width; text: (root.vendorOid === "" && pr.modelData.vendor ? pr.modelData.vendor + " " : "") + pr.modelData.name }
-                    LineText { width: parent.width; text: (pr.modelData.count || 0) + ((pr.modelData.count || 0) === 1 ? " preset" : " presets"); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; text: (pr.modelData.count || 0) + ((pr.modelData.count || 0) === 1 ? " preset" : " presets"); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
             }
         }
@@ -195,7 +196,7 @@ Column {
                 required property int index
                 readonly property bool chosen: !!root.sel && root.sel.oid === modelData.oid
                 width: root.width
-                height: psCol.implicitHeight + Ui.spacingM * 2
+                height: psCol.implicitHeight + Style.spacingM * 2
                 first: index === 0
                 last: index === (root.product.presets || []).length - 1
                 selected: chosen
@@ -205,25 +206,25 @@ Column {
                     id: psCol
                     anchors.left: parent.left
                     anchors.right: selBtn.left
-                    anchors.rightMargin: Ui.spacingS
+                    anchors.rightMargin: Style.spacingS
                     anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: ps.modelData.author || ""; font.weight: Ui.fontWeightBold }
-                    LineText { visible: text !== ""; width: parent.width; text: [ps.modelData.type, ps.modelData.details].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; text: ps.modelData.author || ""; font.weight: Style.fontWeightBold }
+                    LineText { visible: text !== ""; width: parent.width; text: [ps.modelData.type, ps.modelData.details].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
-                DButton { id: selBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: ps.chosen ? "Selected" : "Select"; enabled: !ps.chosen; buttonHeight: Ui.buttonHeightXS; onClicked: root.setPreset(ps.modelData.oid) }
+                DButton { id: selBtn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "text"; text: ps.chosen ? "Selected" : "Select"; enabled: !ps.chosen; buttonHeight: Style.buttonHeightXS; onClicked: root.setPreset(ps.modelData.oid) }
             }
         }
     }
 
     // Roon's footer attribution.
     Row {
-        spacing: Ui.spacingL
-        LineText { text: "Distributed by OPRA from Roon"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        spacing: Style.spacingL
+        LineText { text: "Distributed by OPRA from Roon"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
     }
     Row {
-        spacing: Ui.spacingS
-        DButton { variant: "text"; text: "Use custom repo"; buttonHeight: Ui.buttonHeightXS; onClicked: repoPrompt.ask(root.item ? root.item.customUrl || "" : "") }
-        DButton { visible: !!(root.item && root.item.customUrl); variant: "text"; text: "Clear Custom Repo"; buttonHeight: Ui.buttonHeightXS; onClicked: Roon.muse("dspHeadphoneSetCustomUrl", { oid: root.item.subOid, url: "" }) }
+        spacing: Style.spacingS
+        DButton { variant: "text"; text: "Use custom repo"; buttonHeight: Style.buttonHeightXS; onClicked: repoPrompt.ask(root.item ? root.item.customUrl || "" : "") }
+        DButton { visible: !!(root.item && root.item.customUrl); variant: "text"; text: "Clear Custom Repo"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("dspHeadphoneSetCustomUrl", { oid: root.item.subOid, url: "" }) }
     }
     // Roon's dialog_ohd_export_to_parametric: "Name", prefilled "<author> - <product>", overwrite asks.
     PresetNameDialog {

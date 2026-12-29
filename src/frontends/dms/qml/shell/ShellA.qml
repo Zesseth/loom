@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtCore
 import Loom
+import qs.DCommon.Common
 
 // The shell pieces of Roon's window that sit beside Main.qml's own: bookmarks kept on the Core, the
 // keys Roon binds (full screen, history, MUSE, edit, media and volume keys with the feedback panel,
@@ -139,8 +140,8 @@ Item {
         id: bookmarkLoadingPage
         Item {
             readonly property bool failed: !!root.win.current.args.failed
-            LoadingState { visible: !parent.failed; anchors.centerIn: parent; width: Math.min(parent.width - Ui.spacingXXL * 2, 360); text: "Loading…" }
-            EmptyState { visible: parent.failed; anchors.centerIn: parent; width: Math.min(parent.width - Ui.spacingXXL * 2, 360); icon: "error"; text: "Error loading saved page" }
+            LoadingState { visible: !parent.failed; anchors.centerIn: parent; width: Math.min(parent.width - (Style.spacingXL + Style.spacingS) * 2, 360); text: "Loading…" }
+            EmptyState { visible: parent.failed; anchors.centerIn: parent; width: Math.min(parent.width - (Style.spacingXL + Style.spacingS) * 2, 360); icon: "error"; text: "Error loading saved page" }
         }
     }
 
@@ -193,20 +194,20 @@ Item {
             readonly property var songs: Roon.searchView.nugsSongs || []
             readonly property var all: tab === "venues" ? venues : songs
             readonly property var shown: all.filter(x => filter === "" || String(x.title || "").toLowerCase().indexOf(filter.toLowerCase()) >= 0)
-            contentHeight: nsCol.height + Ui.spacingXXL
+            contentHeight: nsCol.height + (Style.spacingXL + Style.spacingS)
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: ScrollBar {}
             Column {
                 id: nsCol
-                x: Ui.spacingXL
-                width: parent.width - Ui.spacingXL * 2
-                spacing: Ui.spacingL
-                PageHeader { title: (ns.tab === "venues" ? "All show location search results for \"" : "All show song search results for \"") + (ns.a.terms || "") + "\""; titleSize: Ui.fontSizeXXLarge }
+                x: Style.spacingXL
+                width: parent.width - Style.spacingXL * 2
+                spacing: Style.spacingL
+                PageHeader { title: (ns.tab === "venues" ? "All show location search results for \"" : "All show song search results for \"") + (ns.a.terms || "") + "\""; titleSize: Style.fontSizeXXLarge }
                 Row {
-                    spacing: Ui.spacingM
+                    spacing: Style.spacingM
                     ConnectedButtonGroup {
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         value: ns.tab
                         options: [{ text: "Venues (" + ns.venues.length + ")", value: "venues" }, { text: "Songs (" + ns.songs.length + ")", value: "songs" }]
                         onSelected: v => ns.tab = v
@@ -221,7 +222,7 @@ Item {
                 }
                 Flow {
                     width: parent.width
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     Repeater {
                         model: ns.shown
                         delegate: DChip {
@@ -282,7 +283,7 @@ Item {
         Flickable {
             id: ra
             readonly property var a: root.win.current.args
-            contentHeight: allCol.height + Ui.spacingXXL
+            contentHeight: allCol.height + (Style.spacingXL + Style.spacingS)
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: ScrollBar {}
@@ -292,9 +293,9 @@ Item {
             RowsArray { id: allRows; source: Roon.list(ra.a.list); byName: ra.sort === "name"; reversed: ra.flipped }
             Column {
                 id: allCol
-                x: Ui.spacingXL
-                width: parent.width - Ui.spacingXL * 2
-                spacing: Ui.spacingL
+                x: Style.spacingXL
+                width: parent.width - Style.spacingXL * 2
+                spacing: Style.spacingL
                 PageHeader { title: ra.a.title || ""; subtitle: Ui.countOf(allRows.rows.length, "stations") }
                 RadioSection {
                     width: parent.width
@@ -378,7 +379,7 @@ Item {
             required property var modelData
             readonly property bool isBack: modelData.side === "left"
             readonly property bool can: root.win ? (isBack ? root.win.historyIndex > 0 : root.win.historyIndex < root.win.history.length - 1) : false
-            width: Ui.spacingXXL * 2; height: Ui.spacingXXL * 4
+            width: (Style.spacingXL + Style.spacingS) * 2; height: (Style.spacingXL + Style.spacingS) * 4
             anchors.verticalCenter: parent.verticalCenter
             x: isBack ? 0 : parent.width - width
             visible: !Ui.compact && can
@@ -386,13 +387,13 @@ Item {
             Rectangle {
                 id: edgeBtn
                 anchors.verticalCenter: parent.verticalCenter
-                x: edge.isBack ? Ui.spacingS : parent.width - width - Ui.spacingS
-                width: Ui.buttonHeightM; height: width; radius: width / 2
+                x: edge.isBack ? Style.spacingS : parent.width - width - Style.spacingS
+                width: Style.buttonHeightM; height: width; radius: width / 2
                 color: Theme.secondaryContainer
                 opacity: edgeHover.hovered ? 0.95 : 0
                 scale: edgeHover.hovered ? 1 : 0.8
-                Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects } }
-                Behavior on scale { NumberAnimation { duration: Ui.defaultEffects } }
+                Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
+                Behavior on scale { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
                 DIcon { anchors.centerIn: parent; name: edge.modelData.icon; color: Theme.onSecondaryContainer }
                 Accessible.role: Accessible.Button
                 Accessible.name: edge.modelData.tip
@@ -441,7 +442,7 @@ Item {
         interval: 250
         onTriggered: { const o = root.outputs()[0]; if (o) feedback.show(Ui.volumeText(o), !!o.muted); }
     }
-    VolumeFeedback { id: feedback; anchors.horizontalCenter: parent.horizontalCenter; y: Ui.spacingXXL * 2 }
+    VolumeFeedback { id: feedback; anchors.horizontalCenter: parent.horizontalCenter; y: (Style.spacingXL + Style.spacingS) * 2 }
 
     // ---- Roon's busy window (win_spinner, SH-12): a spinner and one of the label__spinner_* texts while a
     // call waits for the Core (Ui.busy / Ui.busyDone). A safety timer closes it if no answer ever comes.
@@ -454,13 +455,13 @@ Item {
         dim: true
         focus: false
         closePolicy: Popup.CloseOnEscape
-        padding: Ui.spacingXL
-        background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+        padding: Style.spacingXL
+        background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
         Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
         contentItem: Row {
-            spacing: Ui.spacingL
+            spacing: Style.spacingL
             BusyIndicator { running: busyWindow.visible; anchors.verticalCenter: parent.verticalCenter; width: 40; height: 40 }
-            LineText { anchors.verticalCenter: parent.verticalCenter; text: busyWindow.text; font.pixelSize: Ui.fontSizeLarge }
+            LineText { anchors.verticalCenter: parent.verticalCenter; text: busyWindow.text; font.pixelSize: Style.fontSizeLarge }
         }
         onOpened: busyGuard.restart()
         onClosed: busyGuard.stop()
@@ -644,7 +645,7 @@ Item {
         parent: root.pane
         z: 6
         anchors.right: parent ? parent.right : undefined
-        anchors.rightMargin: Ui.spacingL + 12
+        anchors.rightMargin: Style.spacingL + 12
         page: root.browserPage
         flick: root.pane ? root.pane.activeFlickable : null
     }
@@ -701,7 +702,7 @@ Item {
         anchors.left: parent ? parent.left : undefined
         anchors.right: parent ? parent.right : undefined
         anchors.bottom: parent ? parent.bottom : undefined
-        anchors.margins: Ui.spacingM
+        anchors.margins: Style.spacingM
         onOpenSettings: tab => root.win.navigate("settings", { tab: tab })
         onOpenDownloads: root.win.navigate("downloads", {})
         onReloadPage: root.reloadPage()

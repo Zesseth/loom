@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon Radio's alerts, stacked where they are placed (queue pane bottom, above the player bar):
 // - the thumbs-down feedback popup (component_radio_alert): "Skipped <title>. Tell us why:", the
@@ -13,7 +14,7 @@ Column {
     property bool comingUp: false
     property bool suppressBar: false
     signal openQueue
-    spacing: Ui.spacingS
+    spacing: Style.spacingS
     readonly property var radio: Roon.radioInfo || ({})
     readonly property var rec: Roon.radioRecommendation || ({})
     readonly property var item: rec.item || null
@@ -55,18 +56,18 @@ Column {
 
     component Card: Rectangle {
         width: Math.min(root.width, 420)
-        radius: Theme.radius("l")
+        radius: Style.cornerRadiusL
         color: Theme.inverseSurface
         anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
     }
 
     Card {
         visible: !!root.skipped
-        height: fbCol.implicitHeight + Ui.spacingM * 2
+        height: fbCol.implicitHeight + Style.spacingM * 2
         Column {
             id: fbCol
             anchors.fill: parent
-            anchors.margins: Ui.spacingM
+            anchors.margins: Style.spacingM
             spacing: 2
             Row {
                 width: parent.width
@@ -88,7 +89,7 @@ Column {
                     required property var modelData
                     text: modelData[0]
                     color: Theme.inversePrimary
-                    topPadding: Ui.spacingXS
+                    topPadding: Style.spacingXS
                     onActivated: {
                         if (modelData[1] === "") { root.more = true; feedbackTimer.restart(); return; }
                         Roon.muse("radioFeedback", { id: root.skipped.id, key: modelData[1] });
@@ -103,13 +104,13 @@ Column {
         height: 56
         Row {
             anchors.fill: parent
-            anchors.margins: Ui.spacingM
-            spacing: Ui.spacingM
+            anchors.margins: Style.spacingM
+            spacing: Style.spacingM
             DIcon { name: "queue_music"; color: Theme.inverseOnSurface; anchors.verticalCenter: parent.verticalCenter }
             Column {
-                width: parent.width - 24 - 40 - Ui.spacingM * 2
+                width: parent.width - 24 - 40 - Style.spacingM * 2
                 anchors.verticalCenter: parent.verticalCenter
-                LineText { text: "ADDED TO QUEUE"; color: Theme.inverseOnSurface; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
+                LineText { text: "ADDED TO QUEUE"; color: Theme.inverseOnSurface; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
                 LineText { width: parent.width; text: root.added; color: Theme.inverseOnSurface }
             }
             DIconButton { icon: "arrow_forward"; iconColor: Theme.inverseOnSurface; tooltip: "Queue"; anchors.verticalCenter: parent.verticalCenter; onClicked: { root.added = ""; root.openQueue(); } }
@@ -121,15 +122,15 @@ Column {
         color: Theme.surfaceContainerHighest
         Row {
             anchors.fill: parent
-            anchors.margins: Ui.spacingS
-            spacing: Ui.spacingM
-            CoverArt { width: 48; height: 48; imageKey: root.item ? root.item.image || "" : ""; radius: Theme.radius("s"); anchors.verticalCenter: parent.verticalCenter }
+            anchors.margins: Style.spacingS
+            spacing: Style.spacingM
+            CoverArt { width: 48; height: 48; imageKey: root.item ? root.item.image || "" : ""; radius: Style.cornerRadiusS; anchors.verticalCenter: parent.verticalCenter }
             Column {
-                width: parent.width - 48 - 32 * 3 - Ui.spacingM * 4
+                width: parent.width - 48 - 32 * 3 - Style.spacingM * 4
                 anchors.verticalCenter: parent.verticalCenter
-                LineText { text: "Coming up in " + root.secondsLeft + " seconds"; color: Theme.primary; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium }
-                LineText { width: parent.width; text: root.item ? (root.item.workTitle || root.item.title) : ""; font.weight: Ui.fontWeightBold }
-                LineText { width: parent.width; text: root.item ? root.item.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { text: "Coming up in " + root.secondsLeft + " seconds"; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium }
+                LineText { width: parent.width; text: root.item ? (root.item.workTitle || root.item.title) : ""; font.weight: Style.fontWeightBold }
+                LineText { width: parent.width; text: root.item ? root.item.artist || "" : ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             }
             DIconButton { icon: "thumb_up"; buttonSize: 32; tooltip: "Add to queue"; anchors.verticalCenter: parent.verticalCenter; onClicked: { const t = root.item.workTitle || root.item.title; Roon.muse("radioAddToQueue", { id: root.item.id }); root.addedToQueue(t); } }
             DIconButton { icon: "thumb_down"; buttonSize: 32; tooltip: "Pick another"; anchors.verticalCenter: parent.verticalCenter; onClicked: { const it = root.item; Roon.muse("radioPickAnother", { id: it.id }); root.thumbDown(it); } }
@@ -139,13 +140,13 @@ Column {
     // After a few bars: Roon asks once whether to keep them.
     Card {
         visible: root.showBar && (root.popups.count || 0) >= 3 && !root.popups.hideDisablePopup
-        height: disCol.implicitHeight + Ui.spacingM * 2
+        height: disCol.implicitHeight + Style.spacingM * 2
         color: Theme.surfaceContainerHighest
         Column {
             id: disCol
             anchors.fill: parent
-            anchors.margins: Ui.spacingM
-            spacing: Ui.spacingXS
+            anchors.margins: Style.spacingM
+            spacing: Style.spacingXS
             Row {
                 width: parent.width
                 LineText { width: parent.width - 32; text: "Disable Roon Radio notifications? You can turn them back on in Settings > Setup."; wrapMode: Text.WordWrap; elide: Text.ElideNone; anchors.verticalCenter: parent.verticalCenter }

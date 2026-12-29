@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's "Play now ▾" as an M3 Expressive split button, sized like DMS's
 // DSplitButton (S): height 40, leading padding 16/12, 2 px gap, trailing
@@ -19,10 +20,10 @@ Item {
     signal clicked
     signal menuTriggered(string action)
 
-    implicitHeight: Ui.buttonHeightS
+    implicitHeight: Style.buttonHeightS
     implicitWidth: hasMenu ? lead.width + 2 + trail.width : lead.width
 
-    component Morph: NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial }
+    component Morph: NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial }
 
     Rectangle {
         id: lead
@@ -31,16 +32,16 @@ Item {
         color: Theme.primary
         topLeftRadius: height / 2
         bottomLeftRadius: height / 2
-        topRightRadius: !root.hasMenu ? height / 2 : leadMouse.pressed ? Theme.radius("m") : Theme.radius("xs")   // press only: hover doesn't reshape
+        topRightRadius: !root.hasMenu ? height / 2 : leadMouse.pressed ? Style.cornerRadiusM : Style.cornerRadiusXS   // press only: hover doesn't reshape
         bottomRightRadius: topRightRadius
         Behavior on topRightRadius { Morph {} }
         Row {
             id: leadRow
             x: 16
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Ui.spacingS
-            DIcon { name: root.iconName; size: Ui.iconSizeMedium; filled: true; color: Theme.onPrimary; anchors.verticalCenter: parent.verticalCenter }
-            LineText { visible: root.showLabel && root.text !== ""; text: root.text; color: Theme.onPrimary; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+            spacing: Style.spacingS
+            DIcon { name: root.iconName; size: Style.iconSizeMedium; filled: true; color: Theme.onPrimary; anchors.verticalCenter: parent.verticalCenter }
+            LineText { visible: root.showLabel && root.text !== ""; text: root.text; color: Theme.onPrimary; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
         }
         StateLayer { stateColor: Theme.onPrimary; hovered: leadMouse.containsMouse; pressed: leadMouse.pressed }
         MouseArea { id: leadMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.clicked() }
@@ -55,7 +56,7 @@ Item {
         topRightRadius: height / 2
         bottomRightRadius: height / 2
         // While the menu is open the trailing segment becomes a full pill (M3E: 50% selected).
-        topLeftRadius: menu.visible ? height / 2 : trailMouse.pressed ? Theme.radius("m") : Theme.radius("xs")
+        topLeftRadius: menu.visible ? height / 2 : trailMouse.pressed ? Style.cornerRadiusM : Style.cornerRadiusXS
         bottomLeftRadius: topLeftRadius
         Behavior on topLeftRadius { Morph {} }
         DIcon {
@@ -71,7 +72,7 @@ Item {
     }
     DMenu {
         id: menu
-        y: root.menuAbove ? -height - Ui.spacingXS : root.height + Ui.spacingXS
+        y: root.menuAbove ? -height - Style.spacingXS : root.height + Style.spacingXS
         items: root.menuItems
         onTriggered: action => root.menuTriggered(action)
     }

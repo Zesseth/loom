@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Loom
+import qs.DCommon.Common
 
 // Album/artist art from the Core, rounded, fading in once loaded.
 Item {
@@ -8,7 +9,7 @@ Item {
     property string imageKey
     property int requestSize: 300
     property string aspect: "1by1"   // "16by7" for artist banners
-    property real radius: Theme.radius("m")
+    property real radius: Style.cornerRadiusM
     property bool circle: false
     property string placeholderIcon: "album"
     // Shown instead of the icon when there's no picture (Roon draws artists' initials).
@@ -71,7 +72,7 @@ Item {
         maskThresholdMin: 0.5
         maskSpreadAtMin: 1.0
         opacity: img.status === Image.Ready ? 1 : 0
-        Behavior on opacity { enabled: root.fade; NumberAnimation { duration: Ui.longDuration } }
+        Behavior on opacity { enabled: root.fade; NumberAnimation { duration: Style.expressiveDurations.expressiveSlowEffects } }
     }
     Item {
         id: mask

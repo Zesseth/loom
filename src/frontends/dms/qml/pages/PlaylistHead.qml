@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
 import Loom
+import qs.DCommon.Common
 
 // The playlist page's head (Roon's playlist details): the cover (its own image, or the first covers as a
 // mosaic) with the edit / add image button, "N Tracks" / the length / the service, the folder link, the
@@ -15,7 +16,7 @@ Column {
     readonly property var sf: Roon.smartPlaylistFocus || ({})
     readonly property var mosaic: Roon.list("playlist")
     property bool descOpen: false
-    spacing: Ui.spacingS
+    spacing: Style.spacingS
     function load() {
         if (!info.oid) return;
         Roon.muse("playlistExtras", { oid: info.oid });
@@ -42,10 +43,10 @@ Column {
         text: root.info.statusText || ""
     }
     Row {
-        spacing: Ui.spacingL
+        spacing: Style.spacingL
         Item {
             width: 112; height: 112
-            CoverArt { visible: root.mine && !!root.ex.hasCustomCover; anchors.fill: parent; imageKey: root.ex.cover || ""; radius: Theme.radius("l") }
+            CoverArt { visible: root.mine && !!root.ex.hasCustomCover; anchors.fill: parent; imageKey: root.ex.cover || ""; radius: Style.cornerRadiusL }
             Grid {
                 visible: !(root.mine && root.ex.hasCustomCover)
                 anchors.fill: parent
@@ -63,7 +64,7 @@ Column {
             // Roon's cover edit / add button (playlists that take a cover, not Smart or read-only).
             DIconButton {
                 visible: root.mine && !!root.ex.supportsCover && !root.info.smart && !root.ex.readOnly
-                anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: Ui.spacingXS
+                anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: Style.spacingXS
                 variant: "tonal"
                 icon: root.ex.hasCustomCover ? "edit" : "add_photo_alternate"
                 tooltip: root.ex.hasCustomCover ? "Change image" : "Add image"
@@ -77,7 +78,7 @@ Column {
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Ui.spacingXS
+            spacing: Style.spacingXS
             LineText {
                 text: [(root.info.tracks === 1 ? "1 Track" : (root.info.tracks || 0) + " Tracks"), root.info.length ? root.lengthText(root.info.length) : "", root.serviceName].filter(x => !!x).join(" / ")
                 color: Theme.onSurfaceVariant
@@ -89,24 +90,24 @@ Column {
                 color: Theme.primary
                 onActivated: { const id = String(root.ex.folder.id || ""); Window.window.navigate("playlists", {}); Roon.playlistFolderId = id; }
             }
-            LineText { visible: root.mine && !!root.ex.readOnlyNote; width: 480; text: root.ex.readOnlyNote || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap }
-            LineText { visible: !!root.ex.coverError; text: root.ex.coverError || ""; color: Theme.error; font.pixelSize: Ui.fontSizeSmall }
+            LineText { visible: root.mine && !!root.ex.readOnlyNote; width: 480; text: root.ex.readOnlyNote || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap }
+            LineText { visible: !!root.ex.coverError; text: root.ex.coverError || ""; color: Theme.error; font.pixelSize: Style.fontSizeSmall }
         }
     }
     // An editorial (Roon curated) playlist: its description (expandable), "more info" and the genres.
     Column {
         visible: root.mine && !!root.ex.editorial
         width: Math.min(760, parent ? parent.width : 760)
-        spacing: Ui.spacingXS
+        spacing: Style.spacingXS
         LineText { width: parent.width; text: root.ex.description || ""; wrapMode: Text.WordWrap; maximumLineCount: root.descOpen ? 1000 : 3; elide: Text.ElideRight }
         Row {
-            spacing: Ui.spacingL
+            spacing: Style.spacingL
             LinkText { visible: (root.ex.description || "").length > 200; text: root.descOpen ? "Show less" : "Read more"; color: Theme.primary; onActivated: root.descOpen = !root.descOpen }
             LinkText { visible: !!root.ex.externalLink; text: "more info"; color: Theme.primary; onActivated: Ui.openWeb(root.ex.externalLink) }
         }
         Flow {
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Repeater { model: root.ex.genres || []; delegate: DChip { required property var modelData; text: modelData.name || modelData; onClicked: Window.window.openGenre(modelData.name || modelData) } }
         }
     }
@@ -114,14 +115,14 @@ Column {
     Flow {
         visible: !!root.info.smart
         width: parent ? parent.width : 0
-        spacing: Ui.spacingS
-        LineText { text: root.sf.kind === "album" ? "Albums" : "Tracks"; font.weight: Ui.fontWeightMedium; height: 32; verticalAlignment: Text.AlignVCenter }
+        spacing: Style.spacingS
+        LineText { text: root.sf.kind === "album" ? "Albums" : "Tracks"; font.weight: Style.fontWeightMedium; height: 32; verticalAlignment: Text.AlignVCenter }
         Repeater {
             model: Array.prototype.slice.call(root.sf.criteria || [])
             delegate: DChip { required property var modelData; enabled: false; text: (modelData.exclude ? "Not " : "") + (modelData.text || modelData.label || modelData.value || String(modelData)) }
         }
         DButton {
-            variant: "tonal"; buttonHeight: Ui.buttonHeightXS; iconName: "filter_alt"; text: "Edit Focus"
+            variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "filter_alt"; text: "Edit Focus"
             onClicked: {
                 // Roon's Edit Focus: the playlist's criteria go back into the browser (smartPlaylistEdit), which then offers to
                 // save them into the playlist (updateSmartPlaylist).

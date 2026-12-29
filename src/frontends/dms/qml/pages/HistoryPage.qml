@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // History with Roon's selection bar (Select, then count / play / ⋯ / Edit). Edit is Roon's history editor (docs: Library
 // edits > History): Move plays (to another profile) and Delete plays (confirmed); both work on the rows' playOid, or on Select
@@ -65,7 +66,7 @@ LibraryListPage {
                     variant: root.selecting ? "filled" : "tonal"
                     iconName: "checklist"
                     text: "Select"
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     onClicked: root.sel.toggleMode()
                 }
             }
@@ -97,7 +98,7 @@ LibraryListPage {
         }
         Column {
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DButton {
                 variant: "tonal"; iconName: "drive_file_move"
                 text: root.editCount === 1 ? "Move 1 play" : "Move " + root.editCount + " plays"
@@ -108,12 +109,12 @@ LibraryListPage {
                 width: parent.width
                 visible: root.otherProfiles.length === 0
                 text: "There is no other profile."
-                color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall
+                color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
             }
         }
         Column {
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DButton {
                 variant: "tonal"; iconName: "delete"; text: "Delete plays"
                 enabled: root.editCount > 0
@@ -122,7 +123,7 @@ LibraryListPage {
             LineText {
                 width: parent.width
                 text: "Remove plays from your history."
-                color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall
+                color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall
             }
         }
         buttons: [ DButton { variant: "text"; text: "Close"; onClicked: editDlg.close() } ]
@@ -148,7 +149,7 @@ LibraryListPage {
                     root.closeSelection();
                 }
                 CoverArt { id: pav; width: 40; height: 40; circle: true; anchors.verticalCenter: parent.verticalCenter; imageKey: modelData.image || ""; placeholderText: Ui.initials(modelData.name || ""); requestSize: 80 }
-                LineText { anchors.left: pav.right; anchors.leftMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""; font.pixelSize: Ui.fontSizeLarge }
+                LineText { anchors.left: pav.right; anchors.leftMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""; font.pixelSize: Style.fontSizeLarge }
             }
         }
         buttons: [ DButton { variant: "text"; text: "Cancel"; onClicked: { moveDlg.close(); editDlg.open(); } } ]

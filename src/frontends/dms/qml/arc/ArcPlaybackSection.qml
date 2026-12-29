@@ -1,6 +1,7 @@
 import QtQuick
 import Loom
 import "ArcFmt.js" as Fmt
+import qs.DCommon.Common
 
 // Settings > Playback and downloads in Loom ARC: streaming quality per kind of network, volume leveling, and the downloads' quality,
 // network and storage.
@@ -75,7 +76,7 @@ Column {
         last: true
         title: "Remove all downloads"
         trailing: DButton {
-            buttonHeight: Ui.buttonHeightXS; variant: "outlined"; iconName: "delete"; text: "Remove"
+            buttonHeight: Style.buttonHeightXS; variant: "outlined"; iconName: "delete"; text: "Remove"
             enabled: (ArcApi.counts.completed || 0) + (ArcApi.counts.queued || 0) + (ArcApi.counts.failed || 0) > 0
             onClicked: removeAll.open()
         }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Signing in to a service (settings.broo dialog_setup_tidal / _kkbox / _nugs, win_editaccountinfo, win_listenbrainz_account_info,
 // dialog_dropbox_auth_code), over prop `signIn`: the browser for TIDAL, KKBOX and nugs, a name and password for Qobuz, a user token
@@ -64,14 +65,14 @@ DDialog {
     Rectangle {
         visible: !!root.now.error
         width: parent.width
-        height: why.implicitHeight + Ui.spacingM * 2
-        radius: Theme.radius("m")
+        height: why.implicitHeight + Style.spacingM * 2
+        radius: Style.cornerRadiusM
         color: Theme.errorContainer
-        LineText { id: why; x: Ui.spacingL; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter; text: root.now.error || ""; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { id: why; x: Style.spacingL; width: parent.width - x * 2; anchors.verticalCenter: parent.verticalCenter; text: root.now.error || ""; color: Theme.onErrorContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
     }
     Row {
         visible: root.done
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         DIcon { name: "check_circle"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
         LineText { anchors.verticalCenter: parent.verticalCenter; text: "Successfully signed in." }
     }

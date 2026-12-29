@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtCore
 import Loom
+import qs.DCommon.Common
 
 // Search (Ctrl+F), Roon's flow: the empty field lists RECENT searches (the Core keeps them per
 // profile: past queries and opened items, each removable), typing searches the library and the
@@ -24,7 +25,7 @@ Item {
     signal showSection(string terms, string section)
     signal remember(string terms, string section)   // keep the query in the history entry (Back comes back to it)
 
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
     // Roon draws classical results on its classical background (atom-classical-background): a tertiary wash here.
     Rectangle { anchors.fill: parent; z: -1; visible: !!root.view.isClassical && root.typed; color: Theme.withAlpha(Theme.tertiaryContainer, 0.35) }
     readonly property var view: Roon.searchView
@@ -257,33 +258,33 @@ Item {
         default property alias extra: right.data
         width: parent ? parent.width : 0
         height: 40
-        LineText { id: label; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
-        Row { id: right; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: Ui.spacingS }
+        LineText { id: label; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium }
+        Row { id: right; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: Style.spacingS }
     }
     // Where a result comes from: the library icon, or the service's name.
     component SourceBadges: Row {
         property var sources: []
-        spacing: Ui.spacingXS
+        spacing: Style.spacingXS
         Repeater {
             model: parent.sources.filter(x => root.showSource(x))
             delegate: Item {
                 required property string modelData
-                width: modelData === "library" ? Ui.iconSizeSmall : badge.width
+                width: modelData === "library" ? Style.iconSizeSmall : badge.width
                 height: 16
-                DIcon { visible: parent.modelData === "library"; name: "library_music"; size: Ui.iconSizeSmall; anchors.centerIn: parent }
+                DIcon { visible: parent.modelData === "library"; name: "library_music"; size: Style.iconSizeSmall; anchors.centerIn: parent }
                 Rectangle {
                     id: badge
                     visible: parent.modelData !== "library"
-                    width: badgeText.implicitWidth + Ui.spacingS
+                    width: badgeText.implicitWidth + Style.spacingS
                     height: 16
-                    radius: Theme.radius("xs")
+                    radius: Style.cornerRadiusXS
                     color: Theme.surfaceContainerHighest
                     LineText {
                         id: badgeText
                         anchors.centerIn: parent
                         text: root.sourceLabel(parent.parent.modelData)
                         font.pixelSize: 10
-                        font.weight: Ui.fontWeightBold
+                        font.weight: Style.fontWeightBold
                         color: Theme.onSurfaceVariant
                     }
                 }
@@ -312,8 +313,8 @@ Item {
         readonly property bool ticked: root.isTicked(rr.item)
         signal activated
         signal menuRequested(var anchor)
-        height: art + Ui.spacingS * 2
-        radius: Theme.radius("m")
+        height: art + Style.spacingS * 2
+        radius: Style.cornerRadiusM
         color: "transparent"
         border.width: rr.ticked ? 3 : 0
         border.color: Theme.primary
@@ -327,12 +328,12 @@ Item {
         }
         CoverArt {
             id: rrArt
-            x: Ui.spacingS
+            x: Style.spacingS
             anchors.verticalCenter: parent.verticalCenter
             width: rr.art
             height: rr.art
             requestSize: 128
-            radius: Theme.radius("s")
+            radius: Style.cornerRadiusS
             circle: rr.round
             imageKey: rr.item.image || ""
             placeholderIcon: rr.item.kind === "track" ? "music_note" : rr.item.kind === "work" ? "piano" : "album"
@@ -340,12 +341,12 @@ Item {
         Item {
             id: rrText
             anchors.left: rrArt.right
-            anchors.leftMargin: Ui.spacingM
+            anchors.leftMargin: Style.spacingM
             anchors.right: rrTrail.left
-            anchors.rightMargin: Ui.spacingS
+            anchors.rightMargin: Style.spacingS
             anchors.verticalCenter: parent.verticalCenter
             height: rr.detailLine ? 58 : 40
-            Line { width: parent.width; base: 15; text: rr.item.title || ""; font.weight: Ui.fontWeightMedium }
+            Line { width: parent.width; base: 15; text: rr.item.title || ""; font.weight: Style.fontWeightMedium }
             Line {
                 width: parent.width
                 base: 35
@@ -356,13 +357,13 @@ Item {
                 visible: rr.detailLine
                 y: 42
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 SourceBadges { sources: rr.item.sources || []; anchors.verticalCenter: parent.verticalCenter }
                 LineText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: rr.item.format || ""
                     visible: text !== ""
-                    font.pixelSize: Ui.fontSizeSmall
+                    font.pixelSize: Style.fontSizeSmall
                     color: Theme.onSurfaceVariant
                 }
             }
@@ -370,9 +371,9 @@ Item {
         Row {
             id: rrTrail
             anchors.right: parent.right
-            anchors.rightMargin: Ui.spacingXS
+            anchors.rightMargin: Style.spacingXS
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Ui.spacingXS
+            spacing: Style.spacingXS
             SourceBadges { visible: !rr.detailLine; sources: rr.item.sources || []; anchors.verticalCenter: parent.verticalCenter }
             DIconButton { id: rrMenu; visible: rr.menu; icon: "more_horiz"; tooltip: "More"; onClicked: rr.menuRequested(rrMenu) }
         }
@@ -384,7 +385,7 @@ Item {
         property bool round: false
         readonly property bool ticked: root.isTicked(cc.item)
         signal activated
-        height: width + Ui.spacingS + (cc.item.subtitle && !cc.round ? 44 : 24)
+        height: width + Style.spacingS + (cc.item.subtitle && !cc.round ? 44 : 24)
         CoverArt {
             id: ccArt
             width: parent.width
@@ -397,20 +398,20 @@ Item {
                 anchors.fill: parent
                 radius: cc.round ? width / 2 : ccArt.radius
                 color: Theme.onSurface
-                opacity: ccMouse.pressed ? Ui.pressOpacity : ccMouse.containsMouse ? Ui.hoverOpacity : 0
-                Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects } }
+                opacity: ccMouse.pressed ? Style.stateLayerPressed : ccMouse.containsMouse ? Style.stateLayerHover : 0
+                Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
             }
         }
         Item {
             anchors.top: ccArt.bottom
-            anchors.topMargin: Ui.spacingS
+            anchors.topMargin: Style.spacingS
             width: parent.width
             height: 44
             Line {
                 width: parent.width
                 base: 15
                 text: cc.item.title || ""
-                font.weight: Ui.fontWeightMedium
+                font.weight: Style.fontWeightMedium
                 horizontalAlignment: cc.round ? Text.AlignHCenter : Text.AlignLeft
             }
             Line {
@@ -422,7 +423,7 @@ Item {
             }
         }
         Rectangle { visible: cc.ticked; x: 0; y: 0; width: ccArt.width; height: ccArt.height; radius: cc.round ? width / 2 : ccArt.radius; color: "transparent"; border.width: 3; border.color: Theme.primary }
-        Rectangle { visible: cc.ticked; x: Ui.spacingS; y: Ui.spacingS; width: 24; height: 24; radius: 12; color: Theme.primary; DIcon { anchors.centerIn: parent; name: "check"; size: Ui.iconSizeSmall; color: Theme.onPrimary } }
+        Rectangle { visible: cc.ticked; x: Style.spacingS; y: Style.spacingS; width: 24; height: 24; radius: 12; color: Theme.primary; DIcon { anchors.centerIn: parent; name: "check"; size: Style.iconSizeSmall; color: Theme.onPrimary } }
         MouseArea { id: ccMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (!ccCtx.consumeClick()) cc.activated(); } }
         ContextTap { id: ccCtx; onRequested: (x, y) => root.menuAt(cc.item, cc, x, y, cc.round) }
     }
@@ -432,14 +433,14 @@ Item {
         property var info: ({})
         property bool all: false
         readonly property var items: root.rows(info.id)
-        readonly property real gap: info.style === "circles" || info.style === "covers" ? Ui.spacingXL : Ui.spacingS
+        readonly property real gap: info.style === "circles" || info.style === "covers" ? Style.spacingXL : Style.spacingS
         readonly property int cols: info.style === "circles" || info.style === "covers" ? Math.max(2, Math.floor((width + gap) / (160 + gap)))
                                   : info.style === "works" ? 2 : width >= 900 ? 3 : 2
         readonly property int preview: info.style === "chips" ? 12 : cols * (info.rows || 1)
         readonly property var shown: all ? items : items.slice(0, preview)
         readonly property real cellWidth: (width - gap * (cols - 1)) / cols
         width: parent ? parent.width : 0
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         visible: items.length > 0
         Heading {
             visible: !sec.all
@@ -448,7 +449,7 @@ Item {
                 visible: sec.items.length > sec.preview
                 variant: "tonal"
                 text: "More"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 onClicked: root.showSection(input.text, sec.info.id)
             }
         }
@@ -456,7 +457,7 @@ Item {
             visible: sec.info.style !== "chips"
             columns: sec.cols
             columnSpacing: sec.gap
-            rowSpacing: sec.info.style === "circles" || sec.info.style === "covers" ? Ui.spacingL : Ui.spacingXS
+            rowSpacing: sec.info.style === "circles" || sec.info.style === "covers" ? Style.spacingL : Style.spacingXS
             Repeater {
                 model: sec.info.style === "circles" || sec.info.style === "covers" ? sec.shown : []
                 delegate: CoverCell {
@@ -487,8 +488,8 @@ Item {
                     id: wk
                     required property var modelData
                     width: sec.cellWidth
-                    height: 64 + Ui.spacingS * 2
-                    radius: Theme.radius("m")
+                    height: 64 + Style.spacingS * 2
+                    radius: Style.cornerRadiusM
                     color: "transparent"
                     border.width: root.isTicked(wk.modelData) ? 3 : 0
                     border.color: Theme.primary
@@ -497,23 +498,23 @@ Item {
                     ContextTap { id: wkCtx; onRequested: (x, y) => root.menuAt(wk.modelData, wk, x, y, false) }
                     CoverArt {
                         id: wkArt
-                        x: Ui.spacingS
+                        x: Style.spacingS
                         anchors.verticalCenter: parent.verticalCenter
                         width: 64
                         height: 64
                         requestSize: 128
-                        radius: Theme.radius("s")
+                        radius: Style.cornerRadiusS
                         imageKey: wk.modelData.image || ""
                         placeholderIcon: "piano"
                     }
                     Item {
                         anchors.left: wkArt.right
-                        anchors.leftMargin: Ui.spacingM
+                        anchors.leftMargin: Style.spacingM
                         anchors.right: parent.right
-                        anchors.rightMargin: Ui.spacingS
+                        anchors.rightMargin: Style.spacingS
                         anchors.verticalCenter: parent.verticalCenter
                         height: 40
-                        Line { width: parent.width; base: 15; text: wk.modelData.title || ""; font.weight: Ui.fontWeightMedium }
+                        Line { width: parent.width; base: 15; text: wk.modelData.title || ""; font.weight: Style.fontWeightMedium }
                         Line {
                             id: composedBy
                             visible: !!wk.modelData.subtitle
@@ -538,7 +539,7 @@ Item {
         Flow {
             visible: sec.info.style === "chips"
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Repeater {
                 model: sec.info.style === "chips" ? sec.shown : []
                 delegate: DChip {
@@ -559,17 +560,17 @@ Item {
         height: 56
         radius: height / 2
         color: Theme.surfaceContainerHigh
-        DIcon { id: fieldIcon; name: "search"; x: Ui.spacingL; anchors.verticalCenter: parent.verticalCenter }
+        DIcon { id: fieldIcon; name: "search"; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter }
         TextInput {
             id: input
             anchors.left: fieldIcon.right
-            anchors.leftMargin: Ui.spacingM
+            anchors.leftMargin: Style.spacingM
             anchors.right: clearButton.visible ? clearButton.left : filterToggle.left
-            anchors.rightMargin: Ui.spacingS
+            anchors.rightMargin: Style.spacingS
             anchors.verticalCenter: parent.verticalCenter
             color: Theme.onSurface
             font.family: Theme.fontFamily
-            font.pixelSize: Ui.fontSizeLarge
+            font.pixelSize: Style.fontSizeLarge
             selectionColor: Theme.primaryContainer
             selectedTextColor: Theme.onPrimaryContainer
             focus: true
@@ -593,7 +594,7 @@ Item {
                 anchors.fill: parent
                 text: "Artists, albums, tracks, composers…"
                 color: Theme.onSurfaceVariant
-                font.pixelSize: Ui.fontSizeLarge
+                font.pixelSize: Style.fontSizeLarge
                 visible: input.text === ""
             }
         }
@@ -601,7 +602,7 @@ Item {
             id: clearButton
             visible: input.text !== ""
             anchors.right: filterToggle.left
-            anchors.rightMargin: Ui.spacingS
+            anchors.rightMargin: Style.spacingS
             anchors.verticalCenter: parent.verticalCenter
             icon: "close"
             tooltip: "Clear"
@@ -616,7 +617,7 @@ Item {
         DChip {
             id: filterToggle
             anchors.right: libToggle.left
-            anchors.rightMargin: Ui.spacingS
+            anchors.rightMargin: Style.spacingS
             anchors.verticalCenter: parent.verticalCenter
             text: root.width > 720 ? "Filter" : ""
             iconName: "filter_list"
@@ -626,7 +627,7 @@ Item {
         DChip {
             id: libToggle
             anchors.right: parent.right
-            anchors.rightMargin: Ui.spacingM
+            anchors.rightMargin: Style.spacingM
             anchors.verticalCenter: parent.verticalCenter
             visible: (Roon.services || []).length > 0
             text: root.width > 720 ? "Library only" : ""
@@ -639,11 +640,11 @@ Item {
     Flickable {
         id: scroller
         anchors.top: field.bottom
-        anchors.topMargin: Ui.spacingL
+        anchors.topMargin: Style.spacingL
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        contentHeight: body.height + Ui.spacingXXL
+        contentHeight: body.height + (Style.spacingXL + Style.spacingS)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar {}
@@ -653,17 +654,17 @@ Item {
             id: body
             x: root.margin
             width: root.width - root.margin * 2
-            spacing: Ui.spacingXL
+            spacing: Style.spacingXL
 
             // --- RECENT (empty field) ----------------------------------------------------------
             Column {
                 visible: !root.typed
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 Heading {
                     visible: Roon.recentSearches.length > 0
                     text: "Recent"
-                    DButton { variant: "text"; text: "Clear all"; buttonHeight: Ui.buttonHeightXS; onClicked: Roon.clearRecentSearches() }
+                    DButton { variant: "text"; text: "Clear all"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.clearRecentSearches() }
                 }
                 Column {
                     width: parent.width
@@ -684,8 +685,8 @@ Item {
                             // its ✕ (declared later, on top) still works.
                             MouseArea {
                                 anchors.fill: parent
-                                anchors.leftMargin: -Ui.spacingL
-                                anchors.rightMargin: -Ui.spacingL
+                                anchors.leftMargin: -Style.spacingL
+                                anchors.rightMargin: -Style.spacingL
                                 enabled: !root.canOpen(rec.modelData)
                                 hoverEnabled: true
                                 acceptedButtons: Qt.AllButtons
@@ -696,14 +697,14 @@ Item {
                                 width: 40; height: 40; radius: 20
                                 anchors.verticalCenter: parent.verticalCenter
                                 color: Theme.surfaceContainerHighest
-                                DIcon { anchors.centerIn: parent; name: "search"; size: Ui.iconSizeMedium }
+                                DIcon { anchors.centerIn: parent; name: "search"; size: Style.iconSizeMedium }
                             }
                             CoverArt {
                                 visible: rec.modelData.kind !== "query"
                                 width: 40; height: 40
                                 anchors.verticalCenter: parent.verticalCenter
                                 requestSize: 128
-                                radius: Theme.radius("xs")
+                                radius: Style.cornerRadiusXS
                                 circle: rec.modelData.kind === "artist" || rec.modelData.kind === "composer"
                                 imageKey: rec.modelData.image || ""
                                 placeholderIcon: rec.modelData.kind === "track" ? "music_note" : rec.modelData.kind === "station" ? "podcasts" : rec.modelData.kind === "tag" ? "sell" : "album"
@@ -711,15 +712,15 @@ Item {
                             }
                             Column {
                                 anchors.left: recLead.right
-                                anchors.leftMargin: Ui.spacingL
+                                anchors.leftMargin: Style.spacingL
                                 anchors.right: recRemove.left
-                                anchors.rightMargin: Ui.spacingS
+                                anchors.rightMargin: Style.spacingS
                                 anchors.verticalCenter: parent.verticalCenter
                                 LineText { width: parent.width; text: rec.modelData.title || "" }
                                 LineText {
                                     visible: text !== ""
                                     width: parent.width
-                                    font.pixelSize: Ui.fontSizeSmall
+                                    font.pixelSize: Style.fontSizeSmall
                                     color: Theme.onSurfaceVariant
                                     text: [rec.modelData.label, rec.modelData.subtitle].filter(s => !!s).join(" · ")
                                 }
@@ -727,7 +728,7 @@ Item {
                             DIconButton {
                                 id: recRemove
                                 anchors.right: parent.right
-                                anchors.rightMargin: -Ui.spacingS
+                                anchors.rightMargin: -Style.spacingS
                                 anchors.verticalCenter: parent.verticalCenter
                                 icon: "close"
                                 tooltip: "Remove"
@@ -739,14 +740,14 @@ Item {
                 Column {
                     visible: Roon.recentSearches.length === 0
                     width: parent.width
-                    topPadding: Ui.spacingXXL * 2
-                    spacing: Ui.spacingM
+                    topPadding: (Style.spacingXL + Style.spacingS) * 2
+                    spacing: Style.spacingM
                     DIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "search"; size: 48; color: Theme.withAlpha(Theme.onSurfaceVariant, 0.6) }
                     LineText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "Search your library and streaming services."
                         color: Theme.onSurfaceVariant
-                        font.pixelSize: Ui.fontSizeLarge
+                        font.pixelSize: Style.fontSizeLarge
                     }
                 }
             }
@@ -759,7 +760,7 @@ Item {
                                        : "Search results for “" + input.text.trim() + "”"
                 font.family: Ui.displayFamily(text)
                 font.weight: Ui.displayWeight(text)
-                font.pixelSize: Ui.compact ? Ui.fontSizeXXLarge : Ui.fontSizeDisplay
+                font.pixelSize: Ui.compact ? Style.fontSizeXXLarge : Style.fontSizeDisplay
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
                 renderType: Text.QtRendering
@@ -775,12 +776,12 @@ Item {
                 visible: root.typed && root.view.state === "timeout"
                 width: parent.width
                 height: 48
-                radius: Theme.radius("l")
+                radius: Style.cornerRadiusL
                 color: Theme.secondaryContainer
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
-                    x: Ui.spacingL
-                    spacing: Ui.spacingM
+                    x: Style.spacingL
+                    spacing: Style.spacingM
                     DIcon { name: "cloud_off"; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
                     LineText { text: "Can't connect to Roon Search. Library results only."; color: Theme.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
                 }
@@ -791,51 +792,51 @@ Item {
                 visible: root.typed && !root.sectionInfo && root.topHit.title !== undefined
                 width: Math.min(parent.width, 520)
                 height: 160
-                radius: Theme.radius("xl")
+                radius: Style.cornerRadiusXL
                 color: Theme.surfaceContainerLow
                 readonly property bool round: root.topHit.kind === "artist" || root.topHit.kind === "composer"
                 readonly property bool live: root.canOpen(root.topHit)
                 StateLayer { radius: topCard.radius; hovered: topCard.live && topMouse.containsMouse; pressed: topCard.live && topMouse.pressed }
                 CoverArt {
                     id: topArt
-                    x: Ui.spacingL
+                    x: Style.spacingL
                     anchors.verticalCenter: parent.verticalCenter
                     width: 128
                     height: 128
                     requestSize: 300
                     circle: topCard.round
-                    radius: Theme.radius("l")
+                    radius: Style.cornerRadiusL
                     imageKey: root.topHit.image || ""
                     placeholderIcon: topCard.round ? "person" : root.topHit.kind === "track" ? "music_note" : root.topHit.kind === "work" ? "piano" : "album"
                     placeholderText: topCard.round ? Ui.initials(root.topHit.title || "") : ""
                 }
                 Item {
                     anchors.left: topArt.right
-                    anchors.leftMargin: Ui.spacingXL
+                    anchors.leftMargin: Style.spacingXL
                     anchors.right: parent.right
-                    anchors.rightMargin: Ui.spacingL
+                    anchors.rightMargin: Style.spacingL
                     anchors.verticalCenter: parent.verticalCenter
                     height: 100
-                    Line { base: 16; text: "Top result"; color: Theme.onSurfaceVariant; font.weight: Ui.fontWeightMedium }
+                    Line { base: 16; text: "Top result"; color: Theme.onSurfaceVariant; font.weight: Style.fontWeightMedium }
                     Line {
                         width: parent.width
                         base: 54
                         text: root.topHit.title || ""
-                        font.pixelSize: Ui.fontSizeXXLarge
-                        font.weight: Ui.fontWeightMedium
+                        font.pixelSize: Style.fontSizeXXLarge
+                        font.weight: Style.fontWeightMedium
                     }
                     Rectangle {
                         y: 72
-                        width: kindText.implicitWidth + Ui.spacingM * 2
+                        width: kindText.implicitWidth + Style.spacingM * 2
                         height: 28
-                        radius: Theme.radius("s")
+                        radius: Style.cornerRadiusS
                         color: Theme.secondaryContainer
                         LineText {
                             id: kindText
                             anchors.centerIn: parent
                             text: [root.topHit.label, root.topHit.kind === "artist" || root.topHit.kind === "composer" ? "" : root.topHit.subtitle].filter(s => !!s).join(" · ")
                             color: Theme.onSecondaryContainer
-                            font.weight: Ui.fontWeightMedium
+                            font.weight: Style.fontWeightMedium
                         }
                     }
                 }
@@ -853,26 +854,26 @@ Item {
             Column {
                 visible: root.typed && !root.sectionInfo && root.nugsVenues.length + root.nugsSongs.length > 0
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 Item {
                     width: parent.width
                     height: 40
                     Row {
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: Ui.spacingL
-                        LineText { anchors.verticalCenter: parent.verticalCenter; text: "Shows"; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
+                        spacing: Style.spacingL
+                        LineText { anchors.verticalCenter: parent.verticalCenter; text: "Shows"; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium }
                         ConnectedButtonGroup {
-                            buttonHeight: Ui.buttonHeightXS
+                            buttonHeight: Style.buttonHeightXS
                             value: root.nugsTab
                             options: [{ text: "Venues", value: "venues" }, { text: "Songs", value: "songs" }]
                             onSelected: v => root.nugsTab = v
                         }
                     }
-                    DButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Ui.buttonHeightXS; text: "More"; onClicked: root.openPage("nugssearch", { terms: input.text.trim(), tab: root.nugsTab }) }
+                    DButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "More"; onClicked: root.openPage("nugssearch", { terms: input.text.trim(), tab: root.nugsTab }) }
                 }
                 Flow {
                     width: parent.width
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     Repeater {
                         model: (root.nugsTab === "venues" ? root.nugsVenues : root.nugsSongs).slice(0, 12)
                         delegate: DChip { required property var modelData; iconName: root.nugsTab === "venues" ? "location_on" : "music_note"; text: modelData.title || ""; onClicked: root.open(modelData) }
@@ -884,8 +885,8 @@ Item {
             Column {
                 visible: root.typed && !root.anyResult
                 width: parent.width
-                topPadding: Ui.spacingXL
-                spacing: Ui.spacingM
+                topPadding: Style.spacingXL
+                spacing: Style.spacingM
                 readonly property bool busy: root.view.state === "searching" || root.view.terms !== input.text
                 LoadingState { visible: parent.busy; width: parent.width; text: "Searching for “" + input.text.trim() + "”…" }
                 EmptyState {
@@ -919,10 +920,10 @@ Item {
         visible: root.suggesting && root.typed
         z: 20
         x: root.margin
-        y: field.y + field.height + Ui.spacingXS
+        y: field.y + field.height + Style.spacingXS
         width: field.width
-        height: Math.min(sugCol.implicitHeight + Ui.spacingS * 2, root.height - y - Ui.spacingL)
-        radius: Theme.radius("xl")
+        height: Math.min(sugCol.implicitHeight + Style.spacingS * 2, root.height - y - Style.spacingL)
+        radius: Style.cornerRadiusXL
         color: Theme.surfaceContainerHigh
         border.width: 1
         border.color: Theme.outlineVariant
@@ -930,7 +931,7 @@ Item {
         Flickable {
             id: sugFlick
             anchors.fill: parent
-            anchors.margins: Ui.spacingS
+            anchors.margins: Style.spacingS
             contentHeight: sugCol.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -942,7 +943,7 @@ Item {
                 LineText {
                     visible: !!root.sug.notice
                     width: parent.width
-                    padding: Ui.spacingM
+                    padding: Style.spacingM
                     text: root.sug.notice || ""
                     color: Theme.onSurfaceVariant
                     wrapMode: Text.WordWrap
@@ -971,11 +972,11 @@ Item {
                         readonly property bool round: modelData.suggestKind === "artist"
                         width: sugList.width
                         height: 52
-                        Rectangle { anchors.fill: parent; radius: Theme.radius("m"); color: sugList.activeFocus && sugList.currentIndex === sr.index ? Theme.secondaryContainer : "transparent" }
-                        StateLayer { radius: Theme.radius("m"); hovered: sm.containsMouse; pressed: sm.pressed }
+                        Rectangle { anchors.fill: parent; radius: Style.cornerRadiusM; color: sugList.activeFocus && sugList.currentIndex === sr.index ? Theme.secondaryContainer : "transparent" }
+                        StateLayer { radius: Style.cornerRadiusM; hovered: sm.containsMouse; pressed: sm.pressed }
                         Item {
                             id: sLead
-                            x: Ui.spacingM
+                            x: Style.spacingM
                             anchors.verticalCenter: parent.verticalCenter
                             width: 36; height: 36
                             DIcon { visible: sr.isText || sr.modelData.suggestKind === "tag" || sr.modelData.suggestKind === "genre"; anchors.centerIn: parent
@@ -985,19 +986,19 @@ Item {
                                 anchors.fill: parent
                                 requestSize: 72
                                 circle: sr.round
-                                radius: Theme.radius("xs")
+                                radius: Style.cornerRadiusXS
                                 imageKey: sr.modelData.image || ""
                                 placeholderIcon: sr.modelData.suggestKind === "artist" ? "person" : sr.modelData.suggestKind === "work" ? "piano" : sr.modelData.suggestKind === "playlist" ? "queue_music" : "music_note"
                             }
                         }
                         Column {
                             anchors.left: sLead.right
-                            anchors.leftMargin: Ui.spacingM
+                            anchors.leftMargin: Style.spacingM
                             anchors.right: parent.right
-                            anchors.rightMargin: Ui.spacingM
+                            anchors.rightMargin: Style.spacingM
                             anchors.verticalCenter: parent.verticalCenter
                             LineText { width: parent.width; text: sr.modelData.title || "" }
-                            LineText { width: parent.width; visible: text !== ""; text: sr.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                            LineText { width: parent.width; visible: text !== ""; text: sr.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         }
                         MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.pickSuggestion(sr.modelData) }
                     }
@@ -1005,9 +1006,9 @@ Item {
                 Item {
                     width: parent.width
                     height: 48
-                    Rectangle { anchors.fill: parent; radius: Theme.radius("m"); color: "transparent" }
-                    StateLayer { radius: Theme.radius("m"); hovered: allMouse.containsMouse; pressed: allMouse.pressed }
-                    LineText { anchors.centerIn: parent; text: "See all results"; color: Theme.primary; font.weight: Ui.fontWeightMedium }
+                    Rectangle { anchors.fill: parent; radius: Style.cornerRadiusM; color: "transparent" }
+                    StateLayer { radius: Style.cornerRadiusM; hovered: allMouse.containsMouse; pressed: allMouse.pressed }
+                    LineText { anchors.centerIn: parent; text: "See all results"; color: Theme.primary; font.weight: Style.fontWeightMedium }
                     MouseArea { id: allMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.submit() }
                 }
             }

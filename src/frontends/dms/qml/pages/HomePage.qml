@@ -3,6 +3,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Shapes
 import QtCore
 import Loom
+import qs.DCommon.Common
 
 // Home. Roon's sections, in Roon's order (component_home, home.broo:1497): greeting and library
 // tiles, the Discover tile, Qobuz / TIDAL Playlists, Recent activity (Played / Added), Listen Later,
@@ -21,7 +22,7 @@ Flickable {
     // Pages group A adds (shell/ShellA.qml): Daily Picks' view all, a station, a work, a tag.
     signal openPage(string page, var args)
     readonly property var h: Roon.home
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
     // Roon remembers the Recent activity tab (client setting overview_recents_tab) and the new
     // releases sort (newreleasessort).
     Settings { id: homeStore; category: "home"; property string recentsTab: "played"; property string newReleasesSort: "relevance" }
@@ -38,7 +39,7 @@ Flickable {
 
     function openStatsMore(kind) { statsMore.openFor(kind); }
     Component.onCompleted: Roon.loadHome()
-    contentHeight: col.height + Ui.spacingXXL
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: ScrollBar {}
@@ -69,8 +70,8 @@ Flickable {
         default property alias extra: right.data
         width: parent ? parent.width : 0
         height: 40
-        LineText { id: label; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium }
-        Row { id: right; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: Ui.spacingS }
+        LineText { id: label; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium }
+        Row { id: right; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: Style.spacingS }
     }
     // A cover with title lines below; click opens it.
     component CoverCard: Item {
@@ -111,7 +112,7 @@ Flickable {
         id: col
         x: root.margin
         width: root.width - root.margin * 2
-        spacing: Ui.spacingXXL
+        spacing: (Style.spacingXL + Style.spacingS)
 
         // --- Loom ARC: go on with what played elsewhere
         ArcContinueCard { width: parent.width }
@@ -119,21 +120,21 @@ Flickable {
         // --- Greeting + library tiles ----------------------------------------------------
         Column {
             width: parent.width
-            spacing: Ui.spacingM   // the greeting's line box is tall: 12 here reads as the 24 under every other page title
-            topPadding: Ui.spacingM
+            spacing: Style.spacingM   // the greeting's line box is tall: 12 here reads as the 24 under every other page title
+            topPadding: Style.spacingM
             LineText {
                 text: root.h.greeting || "Home"
                 font.family: Ui.displayFamily(text)
                 font.weight: Ui.displayWeight(text)
-                font.pixelSize: Ui.fontSizeDisplayLarge
+                font.pixelSize: Style.fontSizeDisplayLarge
                 renderType: Text.QtRendering
             }
             Grid {
                 id: statGrid
                 width: parent.width
                 columns: col.width < 680 ? 2 : 4
-                columnSpacing: Ui.spacingM
-                rowSpacing: Ui.spacingM
+                columnSpacing: Style.spacingM
+                rowSpacing: Style.spacingM
                 Repeater {
                     model: [
                         { icon: "person", n: (root.h.stats || {}).artists, label: "Artists", page: "artists" },
@@ -144,15 +145,15 @@ Flickable {
                     delegate: Rectangle {
                         id: tile
                         required property var modelData
-                        width: (col.width - Ui.spacingM * (statGrid.columns - 1)) / statGrid.columns
+                        width: (col.width - Style.spacingM * (statGrid.columns - 1)) / statGrid.columns
                         height: 96
-                        radius: Theme.radius("l")
+                        radius: Style.cornerRadiusL
                         color: Theme.surfaceContainerLow
                         StateLayer { radius: tile.radius; hovered: ta.containsMouse; pressed: ta.pressed }
                         Row {
                             anchors.verticalCenter: parent.verticalCenter
-                            x: Ui.spacingL
-                            spacing: Ui.spacingM
+                            x: Style.spacingL
+                            spacing: Style.spacingM
                             Rectangle {
                                 width: 48; height: 48; radius: 24
                                 anchors.verticalCenter: parent.verticalCenter
@@ -161,7 +162,7 @@ Flickable {
                             }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
-                                LineText { text: tile.modelData.n !== undefined ? Number(tile.modelData.n).toLocaleString(Qt.locale(), "f", 0) : "–"; font.pixelSize: Ui.fontSizeXXLarge; font.weight: Ui.fontWeightMedium }
+                                LineText { text: tile.modelData.n !== undefined ? Number(tile.modelData.n).toLocaleString(Qt.locale(), "f", 0) : "–"; font.pixelSize: Style.fontSizeXXLarge; font.weight: Style.fontWeightMedium }
                                 LineText { text: tile.modelData.label; color: Theme.onSurfaceVariant }
                             }
                         }
@@ -176,19 +177,19 @@ Flickable {
             readonly property var st: root.h.stats || ({})
             visible: root.h.stats !== undefined && (st.albums || 0) === 0 && (st.tracks || 0) === 0
             width: parent.width
-            height: visible ? emptyCol.height + Ui.spacingXL * 2 : 0
-            radius: Theme.radius("xl")
+            height: visible ? emptyCol.height + Style.spacingXL * 2 : 0
+            radius: Style.cornerRadiusXL
             color: Theme.surfaceContainerLow
             Column {
                 id: emptyCol
-                x: Ui.spacingXL; y: Ui.spacingXL
-                width: parent.width - Ui.spacingXL * 2
-                spacing: Ui.spacingM
-                LineText { width: parent.width; text: "You need to add music to start experiencing Loom!"; font.family: Theme.displayFontFamily; font.pixelSize: Ui.fontSizeXXLarge; renderType: Text.QtRendering; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                x: Style.spacingXL; y: Style.spacingXL
+                width: parent.width - Style.spacingXL * 2
+                spacing: Style.spacingM
+                LineText { width: parent.width; text: "You need to add music to start experiencing Loom!"; font.family: Theme.displayFontFamily; font.pixelSize: Style.fontSizeXXLarge; renderType: Text.QtRendering; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 LineText { width: parent.width; text: "Connect your favorite services, discover live shows, or add your own files — it only takes a minute to start listening."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 Flow {
                     width: parent.width
-                    spacing: Ui.spacingM
+                    spacing: Style.spacingM
                     Repeater {
                         model: [
                             { title: "Your files", text: "Roon will monitor folders for new music. Your files are left in the folder and won't be copied or modified in any way.", page: "settings" },
@@ -197,17 +198,17 @@ Flickable {
                         ]
                         delegate: Rectangle {
                             required property var modelData
-                            width: Ui.compact ? emptyCol.width : (emptyCol.width - Ui.spacingM * 2) / 3
-                            height: tileCol.height + Ui.spacingL * 2
-                            radius: Theme.radius("l")
+                            width: Ui.compact ? emptyCol.width : (emptyCol.width - Style.spacingM * 2) / 3
+                            height: tileCol.height + Style.spacingL * 2
+                            radius: Style.cornerRadiusL
                             color: Theme.surfaceContainerHigh
                             Column {
                                 id: tileCol
-                                x: Ui.spacingL; y: Ui.spacingL
-                                width: parent.width - Ui.spacingL * 2
-                                spacing: Ui.spacingXS
-                                LineText { width: parent.width; text: modelData.title; font.weight: Ui.fontWeightMedium }
-                                LineText { width: parent.width; text: modelData.text; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                                x: Style.spacingL; y: Style.spacingL
+                                width: parent.width - Style.spacingL * 2
+                                spacing: Style.spacingXS
+                                LineText { width: parent.width; text: modelData.title; font.weight: Style.fontWeightMedium }
+                                LineText { width: parent.width; text: modelData.text; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                             }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openPage(modelData.page, modelData.page === "settings" ? { tab: "storage" } : { terms: "" }) }
                         }
@@ -221,21 +222,21 @@ Flickable {
             id: discoverTile
             visible: Roon.features.discover
             width: parent.width
-            height: discoverCol.height + Ui.spacingXL * 2
-            radius: Theme.radius("xl")
+            height: discoverCol.height + Style.spacingXL * 2
+            radius: Style.cornerRadiusXL
             color: Theme.primaryContainer
             StateLayer { radius: discoverTile.radius; stateColor: Theme.onPrimaryContainer; hovered: discoverArea.containsMouse; pressed: discoverArea.pressed }
             Column {
                 id: discoverCol
-                x: Ui.spacingXL; y: Ui.spacingXL
-                width: parent.width - Ui.spacingXL * 2 - discoverArrow.width - Ui.spacingL
-                spacing: Ui.spacingXS
-                LineText { text: "Discover"; font.family: Theme.displayFontFamily; font.pixelSize: Ui.fontSizeDisplay; renderType: Text.QtRendering; color: Theme.onPrimaryContainer }
+                x: Style.spacingXL; y: Style.spacingXL
+                width: parent.width - Style.spacingXL * 2 - discoverArrow.width - Style.spacingL
+                spacing: Style.spacingXS
+                LineText { text: "Discover"; font.family: Theme.displayFontFamily; font.pixelSize: Style.fontSizeDisplay; renderType: Text.QtRendering; color: Theme.onPrimaryContainer }
                 LineText { width: parent.width; text: "Loom’s classic way to explore your library and re-discover music you’ve collected."; color: Theme.onPrimaryContainer; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             }
             Rectangle {
                 id: discoverArrow
-                anchors.right: parent.right; anchors.rightMargin: Ui.spacingXL
+                anchors.right: parent.right; anchors.rightMargin: Style.spacingXL
                 anchors.verticalCenter: parent.verticalCenter
                 width: 48; height: 48; radius: 24
                 color: "transparent"
@@ -286,7 +287,7 @@ Flickable {
             itemWidth: 184
             itemHeight: 184 + 72
             headerExtra: ConnectedButtonGroup {
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 value: root.recentTab
                 options: [{ text: "Played", value: "played" }, { text: "Added", value: "added" }]
                 onSelected: v => homeStore.recentsTab = v
@@ -310,7 +311,7 @@ Flickable {
             id: llCard
             visible: Roon.listenLaterOnHome
             width: parent.width
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             readonly property var rows: Roon.list("listenlater")
             // Pending rows come first; played ones carry `played` (Roon's playedline splits them).
             property int pending: 0
@@ -319,26 +320,26 @@ Flickable {
             readonly property bool wanted: Roon.listenLaterOnHome
             onWantedChanged: if (wanted) Roon.loadList("listenlater")
             Component.onCompleted: { if (Roon.listenLaterOnHome) Roon.loadList("listenlater"); count(); }
-            Heading { text: "Listen Later"; DButton { visible: llCard.pending > 0; variant: "tonal"; text: "View all"; buttonHeight: Ui.buttonHeightXS; onClicked: root.navigateTo("listenlater") } }
+            Heading { text: "Listen Later"; DButton { visible: llCard.pending > 0; variant: "tonal"; text: "View all"; buttonHeight: Style.buttonHeightXS; onClicked: root.navigateTo("listenlater") } }
             // Empty: "Your musical to do list"; nothing unplayed left: "You're all caught up".
             Rectangle {
                 visible: llCard.pending === 0
                 width: parent.width
-                height: llEmpty.height + Ui.spacingXL * 2
-                radius: Theme.radius("xl")
+                height: llEmpty.height + Style.spacingXL * 2
+                radius: Style.cornerRadiusXL
                 color: Theme.surfaceContainerLow
                 Column {
                     id: llEmpty
                     anchors.centerIn: parent
-                    width: parent.width - Ui.spacingXL * 2
-                    spacing: Ui.spacingXS
-                    LineText { anchors.horizontalCenter: parent.horizontalCenter; text: llCard.rows.count === 0 ? "Your musical to do list" : "You're all caught up"; font.family: Theme.displayFontFamily; font.pixelSize: Ui.fontSizeXXLarge; renderType: Text.QtRendering }
+                    width: parent.width - Style.spacingXL * 2
+                    spacing: Style.spacingXS
+                    LineText { anchors.horizontalCenter: parent.horizontalCenter; text: llCard.rows.count === 0 ? "Your musical to do list" : "You're all caught up"; font.family: Theme.displayFontFamily; font.pixelSize: Style.fontSizeXXLarge; renderType: Text.QtRendering }
                     Row {
                         visible: llCard.rows.count === 0
                         anchors.horizontalCenter: parent.horizontalCenter
-                        spacing: Ui.spacingXS
+                        spacing: Style.spacingXS
                         LineText { text: "Click the "; color: Theme.onSurfaceVariant }
-                        DIcon { name: "schedule"; size: Ui.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                        DIcon { name: "schedule"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                         LineText { text: " button on any album, artist or track to add it to your Listen Later"; color: Theme.onSurfaceVariant; width: Math.min(implicitWidth, llEmpty.width - 120); wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     }
                     LineText { visible: llCard.rows.count > 0; anchors.horizontalCenter: parent.horizontalCenter; text: "Go find more stuff to add to Listen Later"; color: Theme.onSurfaceVariant }
@@ -379,31 +380,31 @@ Flickable {
             readonly property var cells: !box ? [] : performerBox ? (box.performers || []).slice(0, 6) : (box.displayAlbums || box.albums || []).slice(0, 6)
             visible: boxes.length > 0
             width: parent.width
-            height: picksCol.height + Ui.spacingXL * 2
-            radius: Theme.radius("xl")
+            height: picksCol.height + Style.spacingXL * 2
+            radius: Style.cornerRadiusXL
             color: Theme.primaryContainer
             clip: true
             Column {
                 id: picksCol
-                x: Ui.spacingXL; y: Ui.spacingXL
-                width: parent.width - Ui.spacingXL * 2
-                spacing: Ui.spacingM
+                x: Style.spacingXL; y: Style.spacingXL
+                width: parent.width - Style.spacingXL * 2
+                spacing: Style.spacingM
                 Item {
                     width: parent.width
                     height: picksHead.height
                     Column {
                         id: picksHead
-                        width: parent.width - picksNav.width - Ui.spacingM
-                        spacing: Ui.spacingXS
-                        LineText { text: picks.box ? Qt.formatDate(new Date(picks.box.date), "MMMM d") : ""; font.weight: Ui.fontWeightMedium; color: Theme.onPrimaryContainer }
-                        LineText { text: "Daily Picks"; font.family: Theme.displayFontFamily; font.pixelSize: Ui.fontSizeDisplay; renderType: Text.QtRendering; color: Theme.onPrimaryContainer }
+                        width: parent.width - picksNav.width - Style.spacingM
+                        spacing: Style.spacingXS
+                        LineText { text: picks.box ? Qt.formatDate(new Date(picks.box.date), "MMMM d") : ""; font.weight: Style.fontWeightMedium; color: Theme.onPrimaryContainer }
+                        LineText { text: "Daily Picks"; font.family: Theme.displayFontFamily; font.pixelSize: Style.fontSizeDisplay; renderType: Text.QtRendering; color: Theme.onPrimaryContainer }
                         LineText { width: parent.width; text: picks.reasonLine; color: Theme.onPrimaryContainer; opacity: 0.85; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     }
                     Row {
                         id: picksNav
                         anchors.right: parent.right
-                        spacing: Ui.spacingS
-                        DButton { variant: "tonal"; buttonHeight: Ui.buttonHeightXS; text: "View all"; visible: !picks.performerBox; onClicked: root.openPage("dailypicks", { id: picks.box.id }) }
+                        spacing: Style.spacingS
+                        DButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "View all"; visible: !picks.performerBox; onClicked: root.openPage("dailypicks", { id: picks.box.id }) }
                         DIconButton { icon: "chevron_left"; variant: "tonal"; enabled: root.pick > 0; onClicked: root.pick-- }
                         DIconButton { icon: "chevron_right"; variant: "tonal"; enabled: root.pick < picks.boxes.length - 1; onClicked: root.pick++ }
                     }
@@ -412,7 +413,7 @@ Flickable {
                     width: parent.width
                     height: 184 + 72
                     orientation: ListView.Horizontal
-                    spacing: Ui.spacingM
+                    spacing: Style.spacingM
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
                     model: picks.cells
@@ -443,18 +444,18 @@ Flickable {
                 return l;
             }
             headerExtra: Row {
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 ConnectedButtonGroup {
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     value: root.singles ? "singles" : "albums"
                     options: [{ text: "Albums", value: "albums" }, { text: "Singles", value: "singles" }]
                     onSelected: v => root.singles = v === "singles"
                 }
-                LineText { anchors.verticalCenter: parent.verticalCenter; text: "SORT BY"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant; leftPadding: Ui.spacingS }
+                LineText { anchors.verticalCenter: parent.verticalCenter; text: "SORT BY"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant; leftPadding: Style.spacingS }
                 DButton {
                     id: sortBtn
                     variant: "text"
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     text: homeStore.newReleasesSort === "newest" ? "Newest" : "Relevance"
                     iconName: "arrow_drop_down"
                     iconTrailing: true
@@ -475,29 +476,29 @@ Flickable {
                 required property var modelData
                 width: 360
                 height: 168
-                radius: Theme.radius("l")
+                radius: Style.cornerRadiusL
                 color: Theme.surfaceContainerLow
                 StateLayer { radius: nr.radius; hovered: nra.containsMouse; pressed: nra.pressed }
                 CoverArt {
                     id: nrCover
                     anchors.right: parent.right
-                    anchors.rightMargin: Ui.spacingL
+                    anchors.rightMargin: Style.spacingL
                     anchors.verticalCenter: parent.verticalCenter
                     width: 128; height: 128
                     imageKey: nr.modelData.image || ""
-                    radius: Theme.radius("m")
+                    radius: Style.cornerRadiusM
                 }
                 Column {
                     anchors.left: parent.left
-                    anchors.leftMargin: Ui.spacingL
+                    anchors.leftMargin: Style.spacingL
                     anchors.right: nrCover.left
-                    anchors.rightMargin: Ui.spacingL
+                    anchors.rightMargin: Style.spacingL
                     anchors.top: nrCover.top
                     spacing: 2
-                    LineText { width: parent.width; text: nr.modelData.artist || ""; font.family: Ui.displayFamily(text); font.weight: Ui.displayWeight(text); font.pixelSize: Ui.fontSizeXLarge; renderType: Text.QtRendering }
-                    LineText { width: parent.width; text: nr.modelData.title || ""; font.pixelSize: Ui.fontSizeLarge }
+                    LineText { width: parent.width; text: nr.modelData.artist || ""; font.family: Ui.displayFamily(text); font.weight: Ui.displayWeight(text); font.pixelSize: Style.fontSizeXLarge; renderType: Text.QtRendering }
+                    LineText { width: parent.width; text: nr.modelData.title || ""; font.pixelSize: Style.fontSizeLarge }
                     LineText { width: parent.width; text: nr.modelData.date || ""; color: Theme.onSurfaceVariant }
-                    LineText { width: parent.width; visible: !!nr.modelData.review; text: nr.modelData.review || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; maximumLineCount: 2 }
+                    LineText { width: parent.width; visible: !!nr.modelData.review; text: nr.modelData.review || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; maximumLineCount: 2 }
                 }
                 MouseArea { id: nra; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (!nrCtx.consumeClick()) root.openAlbum(nr.modelData.key); } }
                 // Right-click / long-press: the album menu with Roon's "Dismiss from this list".
@@ -511,8 +512,8 @@ Flickable {
         Column {
             visible: newRel.visible && newRel.list.length === 0
             width: parent.width
-            topPadding: -Ui.spacingXL
-            LineText { text: root.singles ? "No newly released singles for you" : "No newly released albums for you"; font.pixelSize: Ui.fontSizeLarge }
+            topPadding: -Style.spacingXL
+            LineText { text: root.singles ? "No newly released singles for you" : "No newly released albums for you"; font.pixelSize: Style.fontSizeLarge }
             LineText { text: root.singles ? "Try switching to album releases" : "Try switching to single releases"; color: Theme.onSurfaceVariant }
         }
 
@@ -529,7 +530,7 @@ Flickable {
                 required property var modelData
                 width: 360
                 height: 220
-                CoverArt { anchors.fill: parent; imageKey: mix.modelData.image || ""; requestSize: 720; radius: Theme.radius("xl"); placeholderIcon: "queue_music" }
+                CoverArt { anchors.fill: parent; imageKey: mix.modelData.image || ""; requestSize: 720; radius: Style.cornerRadiusXL; placeholderIcon: "queue_music" }
                 // Roon opens the mix's page (component_mix_details) on a tap.
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Window.window.openMix(mix.modelData.oid || "") }
                 // A dark scrim tinted with the accent under the text, in both themes, so white
@@ -537,7 +538,7 @@ Flickable {
                 Rectangle {
                     id: mixScrim
                     anchors.fill: parent
-                    radius: Theme.radius("xl")
+                    radius: Style.cornerRadiusXL
                     readonly property color ink: Qt.tint("#000000", Theme.withAlpha(Theme.primary, 0.25))
                     gradient: Gradient {
                         GradientStop { position: 0.15; color: "transparent" }
@@ -549,9 +550,9 @@ Flickable {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    anchors.margins: Ui.spacingL
-                    LineText { text: "Daily mix"; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.withAlpha("#ffffff", 0.85) }
-                    LineText { width: parent.width; text: mix.modelData.title; font.family: Ui.displayFamily(text); font.weight: Ui.displayWeight(text); font.pixelSize: Ui.fontSizeXXLarge; renderType: Text.QtRendering; color: "#ffffff" }
+                    anchors.margins: Style.spacingL
+                    LineText { text: "Daily mix"; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.withAlpha("#ffffff", 0.85) }
+                    LineText { width: parent.width; text: mix.modelData.title; font.family: Ui.displayFamily(text); font.weight: Ui.displayWeight(text); font.pixelSize: Style.fontSizeXXLarge; renderType: Text.QtRendering; color: "#ffffff" }
                     LineText {
                         width: parent.width
                         height: mixLine.height * 2
@@ -562,7 +563,7 @@ Flickable {
                         maximumLineCount: 2
                         lineHeightMode: Text.FixedHeight
                         lineHeight: mixLine.height
-                        FontMetrics { id: mixLine; font.family: Theme.fontFamily; font.pixelSize: Ui.fontSizeMedium }
+                        FontMetrics { id: mixLine; font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium }
                     }
                 }
                 ContextTap {
@@ -572,8 +573,8 @@ Flickable {
                     id: mixMore
                     anchors.right: mixPlay.left
                     anchors.top: parent.top
-                    anchors.topMargin: Ui.spacingL
-                    anchors.rightMargin: Ui.spacingXS
+                    anchors.topMargin: Style.spacingL
+                    anchors.rightMargin: Style.spacingXS
                     z: 1001
                     icon: "more_horiz"
                     variant: "tonal"
@@ -584,7 +585,7 @@ Flickable {
                     id: mixPlay
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.margins: Ui.spacingL
+                    anchors.margins: Style.spacingL
                     icon: "play_arrow"
                     variant: "filled"
                     tooltip: "Play " + mix.modelData.title
@@ -622,22 +623,22 @@ Flickable {
             readonly property int dayCount: firstDay(weeks.length)
             visible: !!l
             width: parent.width
-            height: listenFlow.height + Ui.spacingXL * 2
-            radius: Theme.radius("xl")
+            height: listenFlow.height + Style.spacingXL * 2
+            radius: Style.cornerRadiusXL
             color: Theme.surfaceContainerLow
             Flow {
                 id: listenFlow
-                x: Ui.spacingXL
-                y: Ui.spacingXL
-                width: parent.width - Ui.spacingXL * 2
-                spacing: Ui.spacingXXL
+                x: Style.spacingXL
+                y: Style.spacingXL
+                width: parent.width - Style.spacingXL * 2
+                spacing: (Style.spacingXL + Style.spacingS)
                 Column {
                     width: 240
-                    LineText { text: "Recent listening"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                    LineText { text: "Recent listening"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
                     LineText {
                         text: root.hm(listenCard.l ? listenCard.l.total : 0)
                         font.family: Theme.displayFontFamily
-                        font.pixelSize: Ui.fontSizeDisplay
+                        font.pixelSize: Style.fontSizeDisplay
                         renderType: Text.QtRendering
                         color: Theme.primary
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: details.show(0, listenCard.dayCount - 1) }
@@ -645,14 +646,14 @@ Flickable {
                     LineText { text: "Time listened last 4 weeks"; color: Theme.onSurfaceVariant }
                 }
                 Column {
-                    width: Ui.compact ? listenFlow.width : listenFlow.width - 240 - Ui.spacingXXL
-                    spacing: Ui.spacingS
-                    LineText { text: "Last 4 weeks"; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant }
+                    width: Ui.compact ? listenFlow.width : listenFlow.width - 240 - (Style.spacingXL + Style.spacingS)
+                    spacing: Style.spacingS
+                    LineText { text: "Last 4 weeks"; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant }
                     Row {
                         x: parent.width - 7 * 28
                         Repeater {
                             model: [["M", "Monday"], ["T", "Tuesday"], ["W", "Wednesday"], ["T", "Thursday"], ["F", "Friday"], ["S", "Saturday"], ["S", "Sunday"]]
-                            delegate: LineText { required property var modelData; width: 28; horizontalAlignment: Text.AlignHCenter; text: modelData[0]; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; Accessible.name: modelData[0] + " (" + modelData[1] + ")" }
+                            delegate: LineText { required property var modelData; width: 28; horizontalAlignment: Text.AlignHCenter; text: modelData[0]; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; Accessible.name: modelData[0] + " (" + modelData[1] + ")" }
                         }
                     }
                     Repeater {
@@ -682,7 +683,7 @@ Flickable {
                                 }
                                 Loader { active: barArea.containsMouse; sourceComponent: Item { DTooltip { target: bar; text: wk.weekName + ": " + root.hm(wk.modelData.minutes) } } }
                             }
-                            LineText { anchors.left: bar.right; anchors.leftMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; text: root.hm(wk.modelData.minutes); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                            LineText { anchors.left: bar.right; anchors.leftMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; text: root.hm(wk.modelData.minutes); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                             Row {
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
@@ -731,7 +732,7 @@ Flickable {
             // Roon draws no stats cards for an empty profile.
             visible: !!s && !s.isProfileEmpty
             width: parent.width
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             Heading {
                 text: "What you've been listening to"
                 DButton {
@@ -740,10 +741,10 @@ Flickable {
                     text: statsSection.periodNames[statsSection.period] || "Last week"
                     iconName: "arrow_drop_down"
                     iconTrailing: true
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     onClicked: {
-                        const p = periodButton.mapToItem(root.contentItem, 0, periodButton.height + Ui.spacingXS);
-                        periodMenu.x = Math.min(p.x, root.width - periodMenu.width - Ui.spacingS);
+                        const p = periodButton.mapToItem(root.contentItem, 0, periodButton.height + Style.spacingXS);
+                        periodMenu.x = Math.min(p.x, root.width - periodMenu.width - Style.spacingS);
                         periodMenu.y = p.y;
                         periodMenu.open();
                     }
@@ -762,25 +763,25 @@ Flickable {
             }
             Flow {
                 width: parent.width
-                spacing: Ui.spacingM
-                readonly property real cardWidth: Ui.compact ? width : (width - Ui.spacingM * 2) / 3
+                spacing: Style.spacingM
+                readonly property real cardWidth: Ui.compact ? width : (width - Style.spacingM * 2) / 3
                 // Genres: Roon's donut with the "Other" slice, in a graph palette of distinct hues.
                 Rectangle {
                     id: genreCard
                     width: parent.cardWidth
                     height: 360
-                    radius: Theme.radius("l")
+                    radius: Style.cornerRadiusL
                     color: Theme.surfaceContainerLow
                     readonly property var genres: root.h.stats7 ? (root.h.stats7.genresDonut || root.h.stats7.genres || []) : []
                     // Distinct hues for the slices (Roon's graph palette is a set of separate colours): the accent turned round the colour wheel.
                     readonly property var colors: [0, 0.16, 0.33, 0.5, 0.66, 0.83].map(d => Qt.hsla((Theme.primary.hslHue + d) % 1, Math.max(0.45, Theme.primary.hslSaturation), Theme.isLight ? 0.45 : 0.65, 1))
-                    LineText { id: genreTitle; x: Ui.spacingL; y: Ui.spacingL; text: "Genres"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
-                    DButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Ui.spacingM; variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "More"; onClicked: statsMore.openFor("genres") }
+                    LineText { id: genreTitle; x: Style.spacingL; y: Style.spacingL; text: "Genres"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
+                    DButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "More"; onClicked: statsMore.openFor("genres") }
                     Column {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: genreTitle.y + genreTitle.height + (parent.height - genreTitle.y - genreTitle.height - height) / 2
-                        width: parent.width - Ui.spacingL * 2
-                        spacing: Ui.spacingL
+                        width: parent.width - Style.spacingL * 2
+                        spacing: Style.spacingL
                         Canvas {
                             id: donut
                             readonly property var genres: genreCard.genres
@@ -812,20 +813,20 @@ Flickable {
                         Grid {
                             anchors.horizontalCenter: parent.horizontalCenter
                             columns: 2
-                            columnSpacing: Ui.spacingL
-                            rowSpacing: Ui.spacingXS
+                            columnSpacing: Style.spacingL
+                            rowSpacing: Style.spacingXS
                             Repeater {
                                 model: genreCard.genres
                                 delegate: Row {
                                     id: leg
                                     required property var modelData
                                     required property int index
-                                    spacing: Ui.spacingS
+                                    spacing: Style.spacingS
                                     Rectangle { width: 10; height: 10; radius: 3; anchors.verticalCenter: parent.verticalCenter; color: genreCard.colors[leg.index % genreCard.colors.length] }
                                     LinkText {
-                                        width: Math.min(implicitWidth, (genreCard.width - Ui.spacingL * 3) / 2 - 18)
+                                        width: Math.min(implicitWidth, (genreCard.width - Style.spacingL * 3) / 2 - 18)
                                         text: leg.modelData.isOther ? "Other" : leg.modelData.title
-                                        font.pixelSize: Ui.fontSizeSmall
+                                        font.pixelSize: Style.fontSizeSmall
                                         color: Theme.onSurfaceVariant
                                         onActivated: leg.modelData.isOther ? statsMore.openFor("genres") : root.openGenre(leg.modelData.title)
                                     }
@@ -845,18 +846,18 @@ Flickable {
                         required property var modelData
                         width: genreCard.parent.cardWidth
                         height: 360
-                        radius: Theme.radius("l")
+                        radius: Style.cornerRadiusL
                         color: Theme.surfaceContainerLow
                         DButton {
-                            anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Ui.spacingM
-                            variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "More"
+                            anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingM
+                            variant: "text"; buttonHeight: Style.buttonHeightXS; text: "More"
                             onClicked: statsMore.openFor(topCard.modelData.round ? "artists" : "albums")
                         }
                         Column {
-                            x: Ui.spacingL; y: Ui.spacingL
-                            width: parent.width - Ui.spacingL * 2
-                            spacing: Ui.spacingM
-                            LineText { text: topCard.modelData.title; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                            x: Style.spacingL; y: Style.spacingL
+                            width: parent.width - Style.spacingL * 2
+                            spacing: Style.spacingM
+                            LineText { text: topCard.modelData.title; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
                             Repeater {
                                 model: topCard.modelData.rows
                                 delegate: Item {
@@ -864,25 +865,25 @@ Flickable {
                                     required property var modelData
                                     width: parent.width
                                     height: 64
-                                    CoverArt { id: tc; width: 56; height: 56; anchors.verticalCenter: parent.verticalCenter; imageKey: tr.modelData.image || ""; circle: topCard.modelData.round; radius: Theme.radius("s"); placeholderText: topCard.modelData.round ? Ui.initials(tr.modelData.title) : ""; requestSize: 112 }
+                                    CoverArt { id: tc; width: 56; height: 56; anchors.verticalCenter: parent.verticalCenter; imageKey: tr.modelData.image || ""; circle: topCard.modelData.round; radius: Style.cornerRadiusS; placeholderText: topCard.modelData.round ? Ui.initials(tr.modelData.title) : ""; requestSize: 112 }
                                     Column {
                                         anchors.left: tc.right
-                                        anchors.leftMargin: Ui.spacingM
+                                        anchors.leftMargin: Style.spacingM
                                         anchors.right: parent.right
                                         anchors.verticalCenter: parent.verticalCenter
                                         spacing: 2
                                         Item {
                                             width: parent.width; height: Math.max(nameT.height, timeT.height)
-                                            LineText { id: nameT; width: parent.width - timeT.width - Ui.spacingS; text: tr.modelData.title || ""; font.weight: Ui.fontWeightMedium }
-                                            LineText { id: timeT; anchors.right: parent.right; text: root.hm(tr.modelData.minutes); font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                                            LineText { id: nameT; width: parent.width - timeT.width - Style.spacingS; text: tr.modelData.title || ""; font.weight: Style.fontWeightMedium }
+                                            LineText { id: timeT; anchors.right: parent.right; text: root.hm(tr.modelData.minutes); font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                                         }
                                         // Releases: artist, format line ("FLAC 44/16") and the in-library mark.
                                         Row {
                                             visible: !topCard.modelData.round
                                             width: parent.width
-                                            spacing: Ui.spacingXS
-                                            DIcon { visible: !!tr.modelData.inLibrary; name: "library_music"; size: Ui.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                                            LineText { width: parent.width - (tr.modelData.inLibrary ? Ui.iconSizeSmall + Ui.spacingXS : 0); text: [tr.modelData.artist || "", tr.modelData.formatLine || ""].filter(x => x).join(" · "); font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                                            spacing: Style.spacingXS
+                                            DIcon { visible: !!tr.modelData.inLibrary; name: "library_music"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                                            LineText { width: parent.width - (tr.modelData.inLibrary ? Style.iconSizeSmall + Style.spacingXS : 0); text: [tr.modelData.artist || "", tr.modelData.formatLine || ""].filter(x => x).join(" · "); font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                                         }
                                         Rectangle {
                                             width: parent.width; height: 6; radius: 3; color: Theme.secondaryContainer
@@ -915,11 +916,11 @@ Flickable {
             readonly property var rows: shownTab === "Recent" ? (r.recent || []) : (r.local || [])
             visible: (r.recent || []).length + (r.local || []).length > 0
             width: parent.width
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             Heading {
                 text: radioCard.shownTab === "Recent" ? (radioCard.r.recentHeading || "Recently played stations") : (radioCard.r.localHeading || "Popular local stations")
                 ConnectedButtonGroup {
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     value: radioCard.shownTab
                     options: [{ text: "Recent", value: "Recent" }, { text: "Local", value: "Local" }]
                     onSelected: v => radioCard.tab = v
@@ -927,7 +928,7 @@ Flickable {
             }
             Flow {
                 width: parent.width
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 Repeater {
                     model: radioCard.rows
                     delegate: ListRow {
@@ -940,10 +941,10 @@ Flickable {
                         menuKind: modelData.oid ? "station" : ""
                         menuOid: modelData.oid || ""
                         menuHint: ({ title: modelData.title || "", subtitle: modelData.subtitle || "", image: modelData.image || "", key: modelData.key || "" })
-                        CoverArt { id: sc; width: 64; height: 64; anchors.verticalCenter: parent.verticalCenter; imageKey: modelData.image || ""; radius: Theme.radius("m"); placeholderIcon: "radio"; requestSize: 128 }
+                        CoverArt { id: sc; width: 64; height: 64; anchors.verticalCenter: parent.verticalCenter; imageKey: modelData.image || ""; radius: Style.cornerRadiusM; placeholderIcon: "radio"; requestSize: 128 }
                         Column {
-                            anchors.left: sc.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                            LineText { width: parent.width; text: modelData.title; font.weight: Ui.fontWeightMedium }
+                            anchors.left: sc.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                            LineText { width: parent.width; text: modelData.title; font.weight: Style.fontWeightMedium }
                             LineText { width: parent.width; text: modelData.subtitle || ""; color: Theme.onSurfaceVariant }
                         }
                     }
@@ -975,12 +976,12 @@ Flickable {
             readonly property var genres: root.h.genresForYou || []
             visible: genres.length > 0
             width: parent.width
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             Heading { text: "Genres for you" }
             Flow {
                 id: gfy
                 width: parent.width
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 readonly property real unit: Ui.compact ? (width - spacing) / 2 : (width - spacing * 3) / 4
                 Repeater {
                     model: parent.parent.genres
@@ -990,24 +991,24 @@ Flickable {
                         required property int index
                         width: index === 0 ? Math.min(gfy.width, gfy.unit * 2 + gfy.spacing) : gfy.unit
                         height: index === 0 ? width * 7 / 16 : gfy.unit
-                        CoverArt { anchors.fill: parent; imageKey: gt.modelData.image || ""; radius: Theme.radius("xl"); placeholderIcon: "category"; requestSize: 600 }
+                        CoverArt { anchors.fill: parent; imageKey: gt.modelData.image || ""; radius: Style.cornerRadiusXL; placeholderIcon: "category"; requestSize: 600 }
                         Rectangle {
                             anchors.fill: parent
-                            radius: Theme.radius("xl")
+                            radius: Style.cornerRadiusXL
                             gradient: Gradient {
                                 GradientStop { position: 0.4; color: "transparent" }
                                 GradientStop { position: 1.0; color: Theme.withAlpha("#000000", 0.6) }
                             }
                         }
                         LineText {
-                            anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: Ui.spacingL
+                            anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: Style.spacingL
                             text: gt.modelData.name || gt.modelData.title || ""
                             color: "#ffffff"
                             font.family: Ui.displayFamily(text); font.weight: Ui.displayWeight(text)
-                            font.pixelSize: gt.index === 0 ? Ui.fontSizeDisplay : Ui.fontSizeXXLarge
+                            font.pixelSize: gt.index === 0 ? Style.fontSizeDisplay : Style.fontSizeXXLarge
                             renderType: Text.QtRendering
                         }
-                        StateLayer { radius: Theme.radius("xl"); stateColor: "#ffffff"; hovered: gtArea.containsMouse; pressed: gtArea.pressed }
+                        StateLayer { radius: Style.cornerRadiusXL; stateColor: "#ffffff"; hovered: gtArea.containsMouse; pressed: gtArea.pressed }
                         MouseArea { id: gtArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (!gtCtx.consumeClick()) root.openGenre(gt.modelData.name || gt.modelData.title); } }
                         ContextTap { id: gtCtx; onRequested: (x, y) => { if (gt.modelData.oid) Ui.contextMenu("genre", String(gt.modelData.oid), gt, x, y, { title: gt.modelData.name || "", play: false }); } }
                     }
@@ -1042,27 +1043,27 @@ Flickable {
                 required property var modelData
                 required property int index
                 width: col.width
-                height: Math.max(featLeft.height, featRight.height) + Ui.spacingXL * 2
-                radius: Theme.radius("xl")
+                height: Math.max(featLeft.height, featRight.height) + Style.spacingXL * 2
+                radius: Style.cornerRadiusXL
                 color: index % 2 === 0 ? Theme.tertiaryContainer : Theme.secondaryContainer
                 readonly property color ink: index % 2 === 0 ? Theme.onTertiaryContainer : Theme.onSecondaryContainer
                 clip: true
                 Flow {
-                    x: Ui.spacingXL; y: Ui.spacingXL
-                    width: parent.width - Ui.spacingXL * 2
-                    spacing: Ui.spacingXL
+                    x: Style.spacingXL; y: Style.spacingXL
+                    width: parent.width - Style.spacingXL * 2
+                    spacing: Style.spacingXL
                     Column {
                         id: featLeft
                         width: Ui.compact ? parent.width : parent.width * 0.42
-                        spacing: Ui.spacingS
+                        spacing: Style.spacingS
                         // Roon's card header: "Performing the music of" (covered) or the all-caps "Collaborators".
-                        LineText { text: feat.modelData.kind === "collaboration" ? String(feat.modelData.label || "").toUpperCase() : feat.modelData.label || ""; font.weight: Ui.fontWeightMedium; color: feat.ink; font.letterSpacing: feat.modelData.kind === "collaboration" ? 1 : 0 }
+                        LineText { text: feat.modelData.kind === "collaboration" ? String(feat.modelData.label || "").toUpperCase() : feat.modelData.label || ""; font.weight: Style.fontWeightMedium; color: feat.ink; font.letterSpacing: feat.modelData.kind === "collaboration" ? 1 : 0 }
                         LinkText {
                             width: parent.width
                             text: feat.modelData.title || ""
                             font.family: Ui.displayFamily(text)
                             font.weight: Ui.displayWeight(text)
-                            font.pixelSize: Ui.fontSizeDisplay
+                            font.pixelSize: Style.fontSizeDisplay
                             renderType: Text.QtRendering
                             wrapMode: Text.WordWrap
                             color: feat.ink
@@ -1087,7 +1088,7 @@ Flickable {
                     }
                     Row {
                         id: featRight
-                        spacing: Ui.spacingL
+                        spacing: Style.spacingL
                         Repeater {
                             model: feat.modelData.people || []
                             delegate: Item {
@@ -1098,10 +1099,10 @@ Flickable {
                                 Column {
                                     id: whoCol
                                     width: 140
-                                    spacing: Ui.spacingXS
-                                    CoverArt { width: 140; height: 140; imageKey: who.modelData.image || ""; circle: feat.modelData.kind === "collaboration"; radius: Theme.radius("l"); placeholderText: Ui.initials(who.modelData.title || who.modelData.name); requestSize: 280 }
-                                    LinkText { width: 140; text: who.modelData.title || who.modelData.name || ""; font.weight: Ui.fontWeightMedium; color: feat.ink; onActivated: { if (!whoCtx.consumeClick()) root.openArtist(who.modelData.key); } }
-                                    LineText { width: 140; visible: !!who.modelData.subtitle; text: who.modelData.subtitle || ""; color: feat.ink; opacity: 0.8; font.pixelSize: Ui.fontSizeSmall }
+                                    spacing: Style.spacingXS
+                                    CoverArt { width: 140; height: 140; imageKey: who.modelData.image || ""; circle: feat.modelData.kind === "collaboration"; radius: Style.cornerRadiusL; placeholderText: Ui.initials(who.modelData.title || who.modelData.name); requestSize: 280 }
+                                    LinkText { width: 140; text: who.modelData.title || who.modelData.name || ""; font.weight: Style.fontWeightMedium; color: feat.ink; onActivated: { if (!whoCtx.consumeClick()) root.openArtist(who.modelData.key); } }
+                                    LineText { width: 140; visible: !!who.modelData.subtitle; text: who.modelData.subtitle || ""; color: feat.ink; opacity: 0.8; font.pixelSize: Style.fontSizeSmall }
                                 }
                                 ContextTap {
                                     id: whoCtx

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's Settings > Audio (settings_audio.broo): the RAAT servers ("This PC", "Connected to Roon
 // Server", other machines) with "Scan for devices", then the networked devices by Roon's sections
@@ -21,22 +22,22 @@ Column {
     property var shownAll: ({})        // server oid -> the hidden devices are shown
     property string pendingHq: ""
     // Device tiles share the row: as many as fit at 340 px, widened so the last column ends on the page gutter.
-    readonly property int tileColumns: Ui.compact ? 1 : Math.max(1, Math.floor((width + Ui.spacingS) / (340 + Ui.spacingS)))
-    readonly property real tileWidth: Math.floor((width - (tileColumns - 1) * Ui.spacingS) / tileColumns)
+    readonly property int tileColumns: Ui.compact ? 1 : Math.max(1, Math.floor((width + Style.spacingS) / (340 + Style.spacingS)))
+    readonly property real tileWidth: Math.floor((width - (tileColumns - 1) * Style.spacingS) / tileColumns)
     signal zoneRenameRequested(string zoneOid, string zoneName)
 
     // On the cards' left edge, as Settings' own section titles and notes.
     component Section: LineText {
-        topPadding: Ui.spacingL
-        bottomPadding: Ui.spacingS
-        font.pixelSize: Ui.fontSizeLarge
-        font.weight: Ui.fontWeightMedium
+        topPadding: Style.spacingL
+        bottomPadding: Style.spacingS
+        font.pixelSize: Style.fontSizeLarge
+        font.weight: Style.fontWeightMedium
         color: Theme.primary
     }
     component Note: LineText {
         width: parent ? parent.width : 0
-        rightPadding: Ui.spacingS
-        bottomPadding: Ui.spacingS
+        rightPadding: Style.spacingS
+        bottomPadding: Style.spacingS
         color: Theme.onSurfaceVariant
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
@@ -87,32 +88,32 @@ Column {
             readonly property var hidden: devices.filter(d => d.shown !== undefined ? !d.shown : !d.enabled)
             readonly property bool all: !!root.shownAll[modelData.oid]
             width: root.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Row {
                 width: parent.width
-                spacing: Ui.spacingM
-                topPadding: Ui.spacingL
+                spacing: Style.spacingM
+                topPadding: Style.spacingL
                 Rectangle {
-                    width: 48; height: 48; radius: Theme.radius("l")
+                    width: 48; height: 48; radius: Style.cornerRadiusL
                     color: Theme.secondaryContainer
                     anchors.verticalCenter: parent.verticalCenter
                     DIcon { anchors.centerIn: parent; name: srv.modelData.isCore ? "dns" : "computer"; color: Theme.onSecondaryContainer }
                 }
                 Column {
-                    width: parent.width - 48 - scan.width - Ui.spacingM * 2
+                    width: parent.width - 48 - scan.width - Style.spacingM * 2
                     anchors.verticalCenter: parent.verticalCenter
                     LineText {
                         width: parent.width
                         text: srv.modelData.isThisMachine ? "This PC" : srv.modelData.isCore ? "Connected to Roon Server" : srv.modelData.host
-                        font.pixelSize: Ui.fontSizeLarge
-                        font.weight: Ui.fontWeightMedium
+                        font.pixelSize: Style.fontSizeLarge
+                        font.weight: Style.fontWeightMedium
                     }
                     LineText {
                         width: parent.width
                         visible: text !== ""
                         text: srv.modelData.isCore ? "These devices are connected to your Roon Server directly." : [srv.modelData.ip, srv.modelData.version ? "RAAT " + srv.modelData.version : ""].filter(x => !!x).join(" · ")
                         color: Theme.onSurfaceVariant
-                        font.pixelSize: Ui.fontSizeSmall
+                        font.pixelSize: Style.fontSizeSmall
                         wrapMode: Text.WordWrap
                         elide: Text.ElideNone
                     }
@@ -120,11 +121,11 @@ Column {
                 Row {
                     id: scan
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: Ui.spacingXS
+                    spacing: Style.spacingXS
                     BusyIndicator { visible: !!srv.modelData.refreshing; running: visible; width: 28; height: 28; anchors.verticalCenter: parent.verticalCenter }
                     DButton {
                         variant: "text"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         iconName: "refresh"
                         text: srv.modelData.refreshing ? "Refreshing..." : "Scan for devices"
                         enabled: !srv.modelData.refreshing
@@ -145,15 +146,15 @@ Column {
                 visible: srv.shown.length === 0 && srv.hidden.length > 0 && !srv.all
                 width: parent.width
                 height: 64
-                radius: Theme.radius("l")
+                radius: Style.cornerRadiusL
                 color: Theme.surfaceContainerLow
                 StateLayer { hovered: nm.containsMouse; pressed: nm.pressed }
-                LineText { anchors.fill: parent; anchors.margins: Ui.spacingL; verticalAlignment: Text.AlignVCenter; text: "No commonly used devices found. Click to see all available Audio devices."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                LineText { anchors.fill: parent; anchors.margins: Style.spacingL; verticalAlignment: Text.AlignVCenter; text: "No commonly used devices found. Click to see all available Audio devices."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleAll(srv.modelData.oid) }
             }
             Flow {
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 Repeater {
                     model: srv.all ? srv.shown.concat(srv.hidden) : srv.shown
                     delegate: DeviceTile { required property var modelData; device: modelData }
@@ -162,7 +163,7 @@ Column {
             DButton {
                 visible: srv.hidden.length > 0 && (srv.shown.length > 0 || srv.all)
                 variant: "text"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 iconName: srv.all ? "expand_less" : "expand_more"
                 text: srv.all ? "Hide " + srv.hidden.length : srv.shown.length === 0 ? "Show all" : "Show " + srv.hidden.length + " more"
                 onClicked: root.toggleAll(srv.modelData.oid)
@@ -184,11 +185,11 @@ Column {
             readonly property var devices: root.networked.filter(d => (d.listSection || "other") === modelData.id)
             visible: devices.length > 0
             width: root.width
-            spacing: Ui.spacingS
-            Row { spacing: Ui.spacingS; DIcon { name: sec.modelData.icon; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } Section { text: sec.modelData.text; leftPadding: 0 } }
+            spacing: Style.spacingS
+            Row { spacing: Style.spacingS; DIcon { name: sec.modelData.icon; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } Section { text: sec.modelData.text; leftPadding: 0 } }
             Flow {
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 Repeater { model: sec.devices; delegate: DeviceTile { required property var modelData; device: modelData } }
             }
         }
@@ -198,11 +199,11 @@ Column {
         readonly property var devices: root.networked.filter(d => d.listSection === "squeezebox")
         visible: devices.length > 0 || !!root.squeeze.supported
         width: root.width
-        spacing: Ui.spacingS
-        Row { spacing: Ui.spacingS; DIcon { name: "speaker"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } Section { text: "Squeezebox"; leftPadding: 0 } }
+        spacing: Style.spacingS
+        Row { spacing: Style.spacingS; DIcon { name: "speaker"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } Section { text: "Squeezebox"; leftPadding: 0 } }
         Flow {
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Repeater { model: parent.parent.devices; delegate: DeviceTile { required property var modelData; device: modelData } }
         }
         Note {
@@ -225,11 +226,11 @@ Column {
         readonly property var devices: root.networked.filter(d => d.listSection === "hqplayer")
         visible: devices.length > 0 || !!root.hq.supported
         width: root.width
-        spacing: Ui.spacingS
-        Row { spacing: Ui.spacingS; DIcon { name: "graphic_eq"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } Section { text: "HQPlayer"; leftPadding: 0 } }
+        spacing: Style.spacingS
+        Row { spacing: Style.spacingS; DIcon { name: "graphic_eq"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } Section { text: "HQPlayer"; leftPadding: 0 } }
         Flow {
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Repeater { model: parent.parent.devices; delegate: DeviceTile { required property var modelData; device: modelData } }
         }
         DButton { visible: !!root.hq.supported; variant: "tonal"; iconName: "add"; text: "Add HQPlayer"; onClicked: hqAdd.begin() }
@@ -241,35 +242,35 @@ Column {
         property var device: ({})
         readonly property bool on: !!device.enabled
         width: root.tileWidth
-        height: tileCol.implicitHeight + Ui.spacingL * 2
-        radius: Theme.radius("l")
+        height: tileCol.implicitHeight + Style.spacingL * 2
+        radius: Style.cornerRadiusL
         color: on ? Theme.surfaceContainerHigh : Theme.surfaceContainerLow
         ContextTap { onRequested: (x, y) => { if (tile.on) { tileMenu.x = x; tileMenu.y = y; tileMenu.open(); } } }
         Column {
             id: tileCol
-            x: Ui.spacingL
-            y: Ui.spacingL
-            width: parent.width - Ui.spacingL * 2 - (tile.on ? 40 : 0)
+            x: Style.spacingL
+            y: Style.spacingL
+            width: parent.width - Style.spacingL * 2 - (tile.on ? 40 : 0)
             spacing: 2
-            LineText { width: parent.width; text: tile.on && tile.device.zoneName ? tile.device.zoneName : tile.device.name; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
-            LineText { width: parent.width; visible: tile.on && !!tile.device.zoneName && tile.device.zoneName !== tile.device.name; text: tile.device.name || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            LineText { width: parent.width; visible: !!tile.device.ip && !tile.device.connectionText; text: tile.device.ip || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { width: parent.width; text: tile.on && tile.device.zoneName ? tile.device.zoneName : tile.device.name; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
+            LineText { width: parent.width; visible: tile.on && !!tile.device.zoneName && tile.device.zoneName !== tile.device.name; text: tile.device.name || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { width: parent.width; visible: !!tile.device.ip && !tile.device.connectionText; text: tile.device.ip || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             Row {
                 visible: !!tile.device.isHdmiPort
-                spacing: Ui.spacingXS
-                DIcon { name: tile.device.sinkConnected ? "check_circle" : "do_not_disturb_on"; size: Ui.iconSizeSmall; filled: true; color: tile.device.sinkConnected ? Theme.primary : Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                LineText { text: tile.device.hdmiText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                spacing: Style.spacingXS
+                DIcon { name: tile.device.sinkConnected ? "check_circle" : "do_not_disturb_on"; size: Style.iconSizeSmall; filled: true; color: tile.device.sinkConnected ? Theme.primary : Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                LineText { text: tile.device.hdmiText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             }
-            LineText { width: parent.width; visible: text !== ""; text: tile.device.outputName || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            LineText { width: parent.width; visible: text !== ""; text: tile.device.outputText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            LineText { width: parent.width; visible: text !== ""; text: tile.device.connectionText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            LineText { width: parent.width; visible: text !== ""; text: tile.device.outputName || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LineText { width: parent.width; visible: text !== ""; text: tile.device.outputText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; visible: text !== ""; text: tile.device.connectionText || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             LineText {
                 width: parent.width
                 visible: text !== ""
                 text: tile.device.statusText || (tile.on ? "Enabled" : "Disabled")
                 color: tile.device.statusFailed ? Theme.error : Theme.onSurfaceVariant
-                font.pixelSize: Ui.fontSizeSmall
-                font.weight: Ui.fontWeightMedium
+                font.pixelSize: Style.fontSizeSmall
+                font.weight: Style.fontWeightMedium
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
             }
@@ -277,7 +278,7 @@ Column {
                 visible: !!tile.device.notCertified
                 text: "Uncertified"
                 color: Theme.error
-                font.pixelSize: Ui.fontSizeSmall
+                font.pixelSize: Style.fontSizeSmall
                 onActivated: uncertifiedTip.open()
                 DDialog {
                     id: uncertifiedTip
@@ -290,23 +291,23 @@ Column {
                 visible: tile.on && !!tile.device.hasDeviceInfo
                 text: "Device info"
                 color: Theme.primary
-                font.pixelSize: Ui.fontSizeSmall
+                font.pixelSize: Style.fontSizeSmall
                 onActivated: deviceInfo.openFor(tile.device)
             }
             Row {
-                spacing: Ui.spacingS
-                topPadding: Ui.spacingS
+                spacing: Style.spacingS
+                topPadding: Style.spacingS
                 DButton {
                     visible: !tile.on
                     variant: "tonal"
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     text: "Enable"
                     onClicked: root.enable(tile.device)
                 }
                 DButton {
                     visible: tile.on && !!tile.device.zoneId && tile.device.zoneId !== Roon.currentZoneId
                     variant: "text"
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     text: "Use"
                     onClicked: Roon.currentZoneId = tile.device.zoneId
                 }
@@ -316,8 +317,8 @@ Column {
         DIconButton {
             id: gear
             visible: tile.on
-            x: parent.width - width - Ui.spacingS
-            y: Ui.spacingS
+            x: parent.width - width - Style.spacingS
+            y: Style.spacingS
             icon: "settings"
             tooltip: "Settings"
             onClicked: { tileMenu.x = gear.x; tileMenu.y = gear.y + gear.height; tileMenu.open(); }
@@ -368,7 +369,7 @@ Column {
         function openFor(d) { device = d; open(); }
         heading: "There's a problem with this device."
         dialogWidth: 420
-        LineText { width: parent.width; text: (uncertified.device.name || "") + (uncertified.device.ip ? " (" + uncertified.device.ip + ")" : ""); font.weight: Ui.fontWeightMedium }
+        LineText { width: parent.width; text: (uncertified.device.name || "") + (uncertified.device.ip ? " (" + uncertified.device.ip + ")" : ""); font.weight: Style.fontWeightMedium }
         LineText { width: parent.width; text: "Unfortunately, the manufacturer has not yet completed certification for this device."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText { width: parent.width; text: "Contact your device's manufacturer to find out when they expect this device to be certified for use with Roon."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ DButton { variant: "text"; text: "Close"; onClicked: uncertified.close() } ]
@@ -399,7 +400,7 @@ Column {
         }
         DTextField { id: hqHost; width: parent.width; label: "Host name or IP address"; placeholder: "Enter a network address"; error: hqAdd.tried && text.trim() === ""; onAccepted: hqAdd.submit() }
         LineText { visible: hqAdd.tried && hqHost.text.trim() === ""; text: "Enter a network address"; color: Theme.error }
-        LineText { width: parent.width; text: "Requires HQPlayer Desktop 4.16.2+ or HQPlayer Embedded 4.29.3+"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: "Requires HQPlayer Desktop 4.16.2+ or HQPlayer Embedded 4.29.3+"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [
             DButton { variant: "text"; text: "Cancel"; onClicked: hqAdd.close() },
             DButton { variant: "filled"; text: "Add"; enabled: hqHost.text.trim() !== ""; onClicked: hqAdd.submit() }
@@ -411,7 +412,7 @@ Column {
         property string host: ""
         heading: "HQPlayer added!"
         dialogWidth: 400
-        Row { spacing: Ui.spacingM; DIcon { name: "graphic_eq"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } LineText { text: hqAdded.host; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter } }
+        Row { spacing: Style.spacingM; DIcon { name: "graphic_eq"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter } LineText { text: hqAdded.host; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter } }
         LineText { width: parent.width; text: "To configure your HQPlayer zone, visit Audio Settings."; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         buttons: [ DButton { variant: "filled"; text: "Ok"; onClicked: hqAdded.close() } ]
     }

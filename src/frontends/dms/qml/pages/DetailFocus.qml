@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // The Focus panel of the artist and composition pages (Roon's discography / recordings / performances Focus):
 // one button per column of the loomd focus prop; each opens Roon's value picker (dialog_minifocus_list): a
@@ -12,7 +13,7 @@ Flow {
     property var picks: []
     property var modes: ({})
     signal changed(var picks, var modes)
-    spacing: Ui.spacingS
+    spacing: Style.spacingS
     readonly property var cols: Array.prototype.slice.call(columns || []).filter(c => Array.prototype.slice.call(c.all || c.values || []).length > 0)
     readonly property var picked: Array.prototype.slice.call(picks || [])
     readonly property var modeList: modes || ({})
@@ -57,7 +58,7 @@ Flow {
         DTextField { width: parent.width; placeholder: "Filter"; text: picker.query; onEdited: picker.query = text.trim().toLowerCase() }
         ConnectedButtonGroup {
             visible: !!picker.column.multi
-            buttonHeight: Ui.buttonHeightXS
+            buttonHeight: Style.buttonHeightXS
             value: root.modeOf(picker.column) === "all" ? "all" : "any"
             options: [{ text: "And", value: "all" }, { text: "Or", value: "any" }]
             onSelected: v => root.setMode(picker.column.id, v)
@@ -71,7 +72,7 @@ Flow {
                 onClicked: root.toggle(picker.column.id, modelData)
                 Row {
                     anchors.fill: parent
-                    spacing: Ui.spacingM
+                    spacing: Style.spacingM
                     DIcon { name: root.has(picker.column.id, modelData.id) ? "check_box" : "check_box_outline_blank"; filled: root.has(picker.column.id, modelData.id); color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
                     LineText { text: modelData.text + " (" + modelData.count + ")"; anchors.verticalCenter: parent.verticalCenter }
                 }

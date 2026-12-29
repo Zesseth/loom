@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Focus "View more" ([N4]):
 // - list mode (remote or local): every value of one column with counts, search field for remote
@@ -159,17 +160,17 @@ Popup {
                      mode === "list" ? 640
                      : mode === "years" ? 500
                      : mode === "daterange" ? ((column.days || []).length > 0 ? 640 : 376) : 320)
-    padding: Ui.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+    padding: Style.spacingXL
+    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
     Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
     enter: Transition {
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultEffects }
-            NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
+            NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
         }
     }
     exit: Transition {
-        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Ui.fastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastEffects }
+        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
     }
     onAboutToShow: {
         search.text = "";
@@ -209,18 +210,18 @@ Popup {
         Row {
             id: headRow
             width: parent.width
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             LineText {
                 width: root.isGenres && root.mode === "list" ? parent.width - sortBtn.width - parent.spacing : parent.width
                 text: root.mode === "years" ? "Year" : root.mode === "daterange" ? "Import date" : root.column.dialogTitle || root.column.title || ""
-                font.pixelSize: Ui.fontSizeXXLarge
+                font.pixelSize: Style.fontSizeXXLarge
                 anchors.verticalCenter: parent.verticalCenter
             }
             DButton {
                 id: sortBtn
                 visible: root.mode === "list" && root.column.id === "genres"
                 variant: "tonal"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 iconName: "sort"
                 text: root.genreSort === "alpha" ? "Sort alphabetically" : "Sort by library"
                 anchors.verticalCenter: parent.verticalCenter
@@ -229,7 +230,7 @@ Popup {
                         { action: "library", text: "Sort by library", checked: root.genreSort === "library" },
                         { action: "alpha", text: "Sort alphabetically", checked: root.genreSort === "alpha" }
                     ];
-                    const p = sortBtn.mapToItem(genreSortMenu.parent, 0, sortBtn.height + Ui.spacingXS);
+                    const p = sortBtn.mapToItem(genreSortMenu.parent, 0, sortBtn.height + Style.spacingXS);
                     genreSortMenu.x = Math.max(0, p.x - Math.max(0, genreSortMenu.implicitWidth - sortBtn.width));
                     genreSortMenu.y = p.y;
                     genreSortMenu.open();
@@ -246,21 +247,21 @@ Popup {
             id: searchBox
             visible: root.mode === "list"
             anchors.top: headRow.bottom
-            anchors.topMargin: Ui.spacingL
+            anchors.topMargin: Style.spacingL
             width: parent.width
             height: visible ? 48 : 0
             radius: height / 2
             color: Theme.surfaceContainerHighest
-            DIcon { id: searchIcon; x: Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; name: "search"; color: Theme.onSurfaceVariant }
+            DIcon { id: searchIcon; x: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; name: "search"; color: Theme.onSurfaceVariant }
             TextInput {
                 id: search
                 anchors.left: searchIcon.right
-                anchors.leftMargin: Ui.spacingM
+                anchors.leftMargin: Style.spacingM
                 anchors.right: parent.right
-                anchors.rightMargin: Ui.spacingL
+                anchors.rightMargin: Style.spacingL
                 anchors.verticalCenter: parent.verticalCenter
                 font.family: Theme.fontFamily
-                font.pixelSize: Ui.fontSizeLarge
+                font.pixelSize: Style.fontSizeLarge
                 color: Theme.onSurface
                 clip: true
                 selectByMouse: true
@@ -269,7 +270,7 @@ Popup {
                     visible: search.text === ""
                     text: "Filter"
                     color: Theme.onSurfaceVariant
-                    font.pixelSize: Ui.fontSizeLarge
+                    font.pixelSize: Style.fontSizeLarge
                 }
             }
             Timer { id: searchDelay; interval: 300; onTriggered: root.reload(search.text.trim()) }
@@ -279,10 +280,10 @@ Popup {
             id: tagsBar
             visible: root.mode === "list" && root.isTags
             anchors.top: searchBox.bottom
-            anchors.topMargin: visible ? Ui.spacingM : 0
+            anchors.topMargin: visible ? Style.spacingM : 0
             width: parent.width
             height: visible ? 48 : 0
-            spacing: Ui.spacingL
+            spacing: Style.spacingL
             ChoiceField {
                 anchors.verticalCenter: parent.verticalCenter
                 fieldWidth: 200
@@ -298,23 +299,23 @@ Popup {
             id: bitrateBox
             visible: root.mode === "list" && root.hasBitrate
             anchors.bottom: buttons.top
-            anchors.bottomMargin: visible ? Ui.spacingM : 0
+            anchors.bottomMargin: visible ? Style.spacingM : 0
             width: parent.width
             height: visible ? implicitHeight : 0
-            spacing: Ui.spacingXS
-            LineText { text: "Restrict lossy files to bitrate"; font.weight: Ui.fontWeightMedium }
+            spacing: Style.spacingXS
+            LineText { text: "Restrict lossy files to bitrate"; font.weight: Style.fontWeightMedium }
             Row {
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 Column {
                     spacing: 2
                     NumberField { width: 150; steppers: false; unit: "kbps"; from: 0; to: root.bitrateMax; value: root.rateMin; onCommit: v => root.rateMin = Math.round(v) }
-                    LinkText { text: "Clear minimum"; font.pixelSize: Ui.fontSizeSmall; onActivated: root.rateMin = 0 }
+                    LinkText { text: "Clear minimum"; font.pixelSize: Style.fontSizeSmall; onActivated: root.rateMin = 0 }
                 }
                 LineText { anchors.top: parent.top; anchors.topMargin: 10; text: "-" }
                 Column {
                     spacing: 2
                     NumberField { width: 150; steppers: false; unit: "kbps"; from: 0; to: root.bitrateMax; value: root.rateMax; onCommit: v => root.rateMax = Math.round(v) }
-                    LinkText { text: "Clear maximum"; font.pixelSize: Ui.fontSizeSmall; onActivated: root.rateMax = 0 }
+                    LinkText { text: "Clear maximum"; font.pixelSize: Style.fontSizeSmall; onActivated: root.rateMax = 0 }
                 }
             }
         }
@@ -322,9 +323,9 @@ Popup {
             id: list
             visible: root.mode === "list"
             anchors.top: root.isTags ? tagsBar.bottom : searchBox.bottom
-            anchors.topMargin: Ui.spacingL
+            anchors.topMargin: Style.spacingL
             anchors.bottom: root.hasBitrate ? bitrateBox.top : buttons.top
-            anchors.bottomMargin: Ui.spacingL
+            anchors.bottomMargin: Style.spacingL
             width: parent.width
             clip: true
             spacing: 2
@@ -349,23 +350,23 @@ Popup {
                 DIconButton {
                     id: arrow
                     visible: root.isGenres && (row.modelData.depth === 0 || row.r.expandable !== false)
-                    x: row.modelData.depth * Ui.spacingXXL
+                    x: row.modelData.depth * (Style.spacingXL + Style.spacingS)
                     anchors.verticalCenter: parent.verticalCenter
-                    buttonSize: 32; iconSize: Ui.iconSizeMedium
+                    buttonSize: 32; iconSize: Style.iconSizeMedium
                     icon: row.modelData.open ? "expand_more" : "chevron_right"
                     tooltip: row.modelData.open ? "Collapse" : "Expand"
                     onClicked: root.toggleOpen(row.r)
                 }
                 LineText {
                     anchors.left: parent.left
-                    anchors.leftMargin: root.isGenres ? row.modelData.depth * Ui.spacingXXL + 40 : 0
+                    anchors.leftMargin: root.isGenres ? row.modelData.depth * (Style.spacingXL + Style.spacingS) + 40 : 0
                     anchors.right: countText.left
-                    anchors.rightMargin: Ui.spacingL
+                    anchors.rightMargin: Style.spacingL
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: row.r.text
                     color: row.applied ? Theme.primary : Theme.onSurface
-                    font.weight: row.applied ? Ui.fontWeightBold : Theme.fontWeight
+                    font.weight: row.applied ? Style.fontWeightBold : Theme.fontWeight
                 }
                 LineText {
                     id: countText
@@ -385,18 +386,18 @@ Popup {
         Column {
             visible: root.mode === "daterange"
             anchors.top: headRow.bottom
-            anchors.topMargin: Ui.spacingL
+            anchors.topMargin: Style.spacingL
             width: parent.width
-            spacing: Ui.spacingL
+            spacing: Style.spacingL
             // Roon's focus_added_chart: one block per day of each year (the library's imports per day), light blue
             // (#AAC0FE) to deep blue (#5456D2) by count, the hovered day named; one button per year picks that year.
             Column {
                 id: heat
                 visible: root.heatYears.length > 0
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 property string hoverText: " "
-                LineText { text: heat.hoverText; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { text: heat.hoverText; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                 Flickable {
                     width: parent.width
                     height: Math.min(220, heatCanvas.height)
@@ -460,7 +461,7 @@ Popup {
                 }
                 Flow {
                     width: parent.width
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     Repeater {
                         model: root.heatYears
                         delegate: DChip {
@@ -480,21 +481,21 @@ Popup {
             }
             Row {
                 width: parent.width
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 Column {
                     width: (parent.width - parent.spacing) / 2
-                    spacing: Ui.spacingXS
-                    LineText { text: "From"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    spacing: Style.spacingXS
+                    LineText { text: "From"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                     Rectangle {
-                        width: parent.width; height: 44; radius: Theme.radius("m")
+                        width: parent.width; height: 44; radius: Style.cornerRadiusM
                         color: Theme.surfaceContainerHighest
                         border.width: fromInput.activeFocus ? 2 : 0
                         border.color: Theme.primary
                         TextInput {
                             id: fromInput
-                            anchors.fill: parent; anchors.leftMargin: Ui.spacingM; anchors.rightMargin: Ui.spacingM
+                            anchors.fill: parent; anchors.leftMargin: Style.spacingM; anchors.rightMargin: Style.spacingM
                             verticalAlignment: TextInput.AlignVCenter
-                            font.family: Theme.fontFamily; font.pixelSize: Ui.fontSizeMedium; color: Theme.onSurface
+                            font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium; color: Theme.onSurface
                             clip: true; selectByMouse: true
                             onTextChanged: root.dateFrom = text.trim()
                         }
@@ -502,18 +503,18 @@ Popup {
                 }
                 Column {
                     width: (parent.width - parent.spacing) / 2
-                    spacing: Ui.spacingXS
-                    LineText { text: "To"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    spacing: Style.spacingXS
+                    LineText { text: "To"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                     Rectangle {
-                        width: parent.width; height: 44; radius: Theme.radius("m")
+                        width: parent.width; height: 44; radius: Style.cornerRadiusM
                         color: Theme.surfaceContainerHighest
                         border.width: toInput.activeFocus ? 2 : 0
                         border.color: Theme.primary
                         TextInput {
                             id: toInput
-                            anchors.fill: parent; anchors.leftMargin: Ui.spacingM; anchors.rightMargin: Ui.spacingM
+                            anchors.fill: parent; anchors.leftMargin: Style.spacingM; anchors.rightMargin: Style.spacingM
                             verticalAlignment: TextInput.AlignVCenter
-                            font.family: Theme.fontFamily; font.pixelSize: Ui.fontSizeMedium; color: Theme.onSurface
+                            font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium; color: Theme.onSurface
                             clip: true; selectByMouse: true
                             onTextChanged: root.dateTo = text.trim()
                         }
@@ -522,7 +523,7 @@ Popup {
             }
             Flow {
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 Repeater {
                     model: [
                         { label: "Last 30 days", days: 30 },
@@ -555,15 +556,15 @@ Popup {
         Column {
             visible: root.mode === "years"
             anchors.top: headRow.bottom
-            anchors.topMargin: Ui.spacingL
+            anchors.topMargin: Style.spacingL
             width: parent.width
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             LineText {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: root.yearLo === root.yearHi ? String(root.yearLo) : root.yearLo + " – " + root.yearHi
-                font.pixelSize: Ui.fontSizeXLarge
-                font.weight: Ui.fontWeightMedium
+                font.pixelSize: Style.fontSizeXLarge
+                font.weight: Style.fontWeightMedium
                 color: Theme.primary
             }
             Canvas {
@@ -604,10 +605,10 @@ Popup {
                 }
             }
             Row {
-                spacing: Ui.spacingL
+                spacing: Style.spacingL
                 Column {
-                    spacing: Ui.spacingXS
-                    LineText { text: "From"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    spacing: Style.spacingXS
+                    LineText { text: "From"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                     NumberField {
                         from: root.yearMin
                         to: root.yearHi
@@ -616,8 +617,8 @@ Popup {
                     }
                 }
                 Column {
-                    spacing: Ui.spacingXS
-                    LineText { text: "To"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+                    spacing: Style.spacingXS
+                    LineText { text: "To"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
                     NumberField {
                         from: root.yearLo
                         to: root.yearMax
@@ -632,21 +633,21 @@ Popup {
         Column {
             visible: root.mode === "range"
             anchors.top: headRow.bottom
-            anchors.topMargin: Ui.spacingL
+            anchors.topMargin: Style.spacingL
             width: parent.width
-            spacing: Ui.spacingL
+            spacing: Style.spacingL
             readonly property int loBound: root.column.rangeMin || 1
             readonly property int hiBound: Math.max(loBound + 1, root.column.rangeMax || 50)
             readonly property string unit: ({ disccount: "discs", albumcount: "albums", performancecount: "recordings" })[root.column.id] || "tracks"
             LineText {
                 text: root.rangeLo + " – " + root.rangeHi + " " + parent.unit
-                font.pixelSize: Ui.fontSizeLarge
-                font.weight: Ui.fontWeightMedium
+                font.pixelSize: Style.fontSizeLarge
+                font.weight: Style.fontWeightMedium
                 color: Theme.primary
             }
             // Roon's number popup (menu_focus_inspector_number): a min input, "-" and a max input; the values clamp to the stat range.
             Row {
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 NumberField {
                     width: 140
                     steppers: false
@@ -669,7 +670,7 @@ Popup {
             id: buttons
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DButton {
                 visible: root.mode !== "list"
                 variant: "text"

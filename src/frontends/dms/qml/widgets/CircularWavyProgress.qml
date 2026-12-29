@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // M3 circular wavy progress (determinate): a wavy arc for the progress and a flat track after a gap.
 // The lyrics view draws an instrumental break with it.
@@ -59,7 +60,7 @@ Item {
         }
         amplitudeAnim.from = currentAmplitude;
         amplitudeAnim.to = targetAmplitude;
-        amplitudeAnim.easing.bezierCurve = targetAmplitude > currentAmplitude ? Ui.curveSlowEffects : Ui.curveFastEffects;
+        amplitudeAnim.easing.bezierCurve = targetAmplitude > currentAmplitude ? Style.expressiveCurves.expressiveSlowEffects : Style.expressiveCurves.expressiveFastEffects;
         amplitudeAnim.start();
     }
 

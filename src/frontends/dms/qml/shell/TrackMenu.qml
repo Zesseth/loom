@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Every ⋯ / right-click / long-press item menu, drawn from what loomd sends: `trackMenu.menu` is Roon's own add menu
 // (docs/ipc-protocol.md "Item menus (Roon's entries and order)"). It has a header (the object and its heart), Roon's three
@@ -148,7 +149,7 @@ Popup {
             return 0;
         if (sheet)
             return parent.height - height;
-        const gap = atPointer ? 0 : Ui.spacingXS;
+        const gap = atPointer ? 0 : Style.spacingXS;
         const below = anchorPoint.y + gap;
         const above = anchorPoint.y - anchorHeight - gap - height;
         return below + height <= parent.height - margins ? below : above >= margins ? above : Math.max(margins, parent.height - height - margins);
@@ -161,19 +162,19 @@ Popup {
     readonly property real maxHeight: parent ? (sheet ? parent.height * 0.8 : parent.height - margins * 2) : 600
     width: sheet ? (parent ? parent.width : 320) : 320
     height: Math.min(implicitHeight, maxHeight)
-    padding: Ui.spacingXS
-    margins: sheet ? 0 : Ui.spacingS
+    padding: Style.spacingXS
+    margins: sheet ? 0 : Style.spacingS
     background: Rectangle {
         color: Theme.surfaceContainerLow
-        radius: Theme.radius("l")
+        radius: Style.cornerRadiusL
         border.width: 1
         border.color: Theme.withAlpha(Theme.outlineVariant, 0.5)
     }
     enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.fastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastEffects }
-        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial }
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
+        NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial }
     }
-    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Ui.fastEffects } }
+    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Style.expressiveDurations.expressiveFastEffects } }
 
     // ---- what is drawn --------------------------------------------------------------------------------------------
     // The kind as Roon's calls name it (a composer is a performer).
@@ -419,13 +420,13 @@ Popup {
     }
 
     // One left edge for everything: the header, the quick group and the rows all start at `inset`.
-    readonly property real inset: Ui.spacingS
+    readonly property real inset: Style.spacingS
     component Entry: Rectangle {
         id: row
         property var entry: ({})
         width: parent ? parent.width : 0
         height: entry.kind === "separator" ? 9 : entry.kind === "header" ? 32 : 44
-        radius: Theme.radius("xs")
+        radius: Style.cornerRadiusXS
         color: "transparent"
         ToolTip.visible: !!entry.tip && area.containsMouse
         ToolTip.delay: 600
@@ -451,15 +452,15 @@ Popup {
             x: root.inset
             anchors.verticalCenter: parent.verticalCenter
             text: row.entry.text || ""
-            font.pixelSize: Ui.fontSizeSmall
-            font.weight: Ui.fontWeightMedium
+            font.pixelSize: Style.fontSizeSmall
+            font.weight: Style.fontWeightMedium
             color: Theme.onSurfaceVariant
         }
         Row {
             visible: row.entry.kind === "entry"
             x: root.inset
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             Item {
                 width: 24; height: 24
                 anchors.verticalCenter: parent.verticalCenter
@@ -468,7 +469,7 @@ Popup {
                     anchors.fill: parent
                     visible: !!row.entry.image
                     imageKey: row.entry.image || ""
-                    radius: Theme.radius("xs")
+                    radius: Style.cornerRadiusXS
                     requestSize: 64
                     placeholderIcon: row.entry.icon || "album"
                 }
@@ -476,8 +477,8 @@ Popup {
             LineText {
                 anchors.verticalCenter: parent.verticalCenter
                 text: row.entry.text || ""
-                width: row.width - root.inset * 2 - 24 - Ui.spacingM
-                font.pixelSize: Ui.fontSizeMedium
+                width: row.width - root.inset * 2 - 24 - Style.spacingM
+                font.pixelSize: Style.fontSizeMedium
             }
         }
         MouseArea {
@@ -509,7 +510,7 @@ Popup {
             Item {
                 visible: root.kind !== "queueAll"
                 width: parent.width
-                height: visible ? 48 + Ui.spacingS * 2 : 0
+                height: visible ? 48 + Style.spacingS * 2 : 0
                 CoverArt {
                     id: headCover
                     x: root.inset
@@ -517,18 +518,18 @@ Popup {
                     width: 48; height: 48
                     imageKey: root.head.image || root.t.image || ""
                     circle: !!root.head.round || !!root.t.round
-                    radius: Theme.radius("s")
+                    radius: Style.cornerRadiusS
                     requestSize: 96
                     placeholderIcon: root.kind === "artist" || root.kind === "composer" ? "person" : root.kind === "playlist" || root.kind === "mix" ? "queue_music"
                                      : root.kind === "tag" ? "sell" : root.kind === "genre" ? "category" : root.kind === "station" ? "radio" : root.kind === "work" ? "library_music" : "album"
                 }
                 Column {
                     anchors.left: headCover.right
-                    anchors.leftMargin: Ui.spacingM
+                    anchors.leftMargin: Style.spacingM
                     anchors.right: heart.visible ? heart.left : parent.right
-                    anchors.rightMargin: Ui.spacingS
+                    anchors.rightMargin: Style.spacingS
                     anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: root.head.title || root.t.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                    LineText { width: parent.width; text: root.head.title || root.t.title || ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
                     LineText {
                         width: parent.width
                         visible: text !== ""
@@ -540,7 +541,7 @@ Popup {
                     id: heart
                     visible: !!root.head.heart
                     anchors.right: parent.right
-                    anchors.rightMargin: root.inset - (buttonSize - Ui.iconSize) / 2
+                    anchors.rightMargin: root.inset - (buttonSize - Style.iconSize) / 2
                     anchors.verticalCenter: parent.verticalCenter
                     icon: "favorite"
                     iconFilled: root.head.heart === "unfavorite"
@@ -557,7 +558,7 @@ Popup {
                 x: root.inset
                 width: parent.width - root.inset * 2
                 spacing: 2
-                bottomPadding: visible ? Ui.spacingXS : 0
+                bottomPadding: visible ? Style.spacingXS : 0
                 Repeater {
                     model: root.quick
                     delegate: Rectangle {
@@ -567,9 +568,9 @@ Popup {
                         readonly property bool on: !!modelData.selected
                         width: (quickRow.width - 4) / 3
                         height: 72
-                        topLeftRadius: index === 0 ? Theme.radius("m") : Theme.radius("xs")
+                        topLeftRadius: index === 0 ? Style.cornerRadiusM : Style.cornerRadiusXS
                         bottomLeftRadius: topLeftRadius
-                        topRightRadius: index === root.quick.length - 1 ? Theme.radius("m") : Theme.radius("xs")
+                        topRightRadius: index === root.quick.length - 1 ? Style.cornerRadiusM : Style.cornerRadiusXS
                         bottomRightRadius: topRightRadius
                         color: on ? Theme.secondaryContainer : Theme.surfaceContainerHigh
                         opacity: modelData.enabled ? 1 : 0.38
@@ -584,14 +585,14 @@ Popup {
                             topLeftRadius: q.topLeftRadius; bottomLeftRadius: q.bottomLeftRadius
                             topRightRadius: q.topRightRadius; bottomRightRadius: q.bottomRightRadius
                             color: q.on ? Theme.onSecondaryContainer : Theme.onSurface
-                            opacity: qa.pressed ? Ui.pressOpacity : q.activeFocus ? Ui.focusOpacity : qa.containsMouse && q.modelData.enabled ? Ui.hoverOpacity : 0
-                            Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects } }
+                            opacity: qa.pressed ? Style.stateLayerPressed : q.activeFocus ? Style.stateLayerFocus : qa.containsMouse && q.modelData.enabled ? Style.stateLayerHover : 0
+                            Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
                         }
                         Column {
                             anchors.top: parent.top
-                            anchors.topMargin: Ui.spacingM
+                            anchors.topMargin: Style.spacingM
                             anchors.horizontalCenter: parent.horizontalCenter
-                            width: parent.width - Ui.spacingS
+                            width: parent.width - Style.spacingS
                             spacing: 2
                             DIcon {
                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -607,7 +608,7 @@ Popup {
                                 elide: Text.ElideNone
                                 maximumLineCount: 2
                                 lineHeight: 0.9
-                                font.pixelSize: Ui.fontSizeSmall
+                                font.pixelSize: Style.fontSizeSmall
                                 color: q.on ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
                             }
                         }

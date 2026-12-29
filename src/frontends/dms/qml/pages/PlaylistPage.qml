@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // One playlist: header ("181 tracks, 12 hours"), Play (split: shuffle / next / queue),
 // Improve chip (on editable non-smart playlists) and ⋯, then its tracks.
@@ -58,12 +59,12 @@ LibraryListPage {
     onMoreRequested: (row, item) => root.trackMenu(row.oid, item, { context: "playlistItem", playlistItem: row.key, title: row.title, subtitle: row.subtitle, image: row.image })
     headerExtra: Component {
       Column {
-        spacing: Ui.spacingM
-        PlaylistHead { width: root.width - Ui.spacingXL * 2 }
+        spacing: Style.spacingM
+        PlaylistHead { width: root.width - Style.spacingXL * 2 }
         // The toolbar wraps on a phone instead of running off the edge (all its controls are 40 px high).
         Flow {
-            width: root.width - Ui.spacingXL * 2
-            spacing: Ui.spacingS
+            width: root.width - Style.spacingXL * 2
+            spacing: Style.spacingS
             DSplitButton {
                 id: play
                 // Settings > Play actions, "Playlists and mixes".
@@ -79,14 +80,14 @@ LibraryListPage {
             DButton {
                 visible: !!root.info.editable && !root.info.smart && Roon.features.playlistTools
                 variant: "tonal"
-                buttonHeight: Ui.buttonHeightS
+                buttonHeight: Style.buttonHeightS
                 iconName: "auto_fix_high"
                 text: (root.improver.total || 0) > 0 ? "Improve (" + root.improver.total + ")" : "Improve"
                 onClicked: improveDialog.open()
             }
             DButton {
                 variant: root.selecting ? "filled" : "tonal"
-                buttonHeight: Ui.buttonHeightS
+                buttonHeight: Style.buttonHeightS
                 iconName: "checklist"
                 text: "Select"
                 showLabel: !Ui.compact
@@ -101,7 +102,7 @@ LibraryListPage {
             }
             LineText {
                 visible: root.filterText !== ""
-                height: Ui.buttonHeightS
+                height: Style.buttonHeightS
                 verticalAlignment: Text.AlignVCenter
                 text: root.shownCount() + " of " + (root.rows ? root.rows.count : 0) + " Tracks"
                 color: Theme.onSurfaceVariant
@@ -152,17 +153,17 @@ LibraryListPage {
         parent: Overlay.overlay
         anchors.centerIn: Overlay.overlay
         width: Math.min(480, parent ? parent.width - 48 : 480)
-        padding: Ui.spacingXL
-        background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+        padding: Style.spacingXL
+        background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
         Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
         enter: Transition {
             ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultEffects }
-                NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel }
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
+                NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
             }
         }
         exit: Transition {
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Ui.fastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastEffects }
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
         }
         onAboutToShow: if (root.info.oid) Roon.loadPlaylistImprover(root.info.oid)
         onClosed: if (root.info.oid) Roon.releasePlaylistImprover(root.info.oid)
@@ -177,8 +178,8 @@ LibraryListPage {
         contentItem: Column {
             Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: Ui.spacingL
-            LineText { text: "Improve playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+            spacing: Style.spacingL
+            LineText { text: "Improve playlist"; font.pixelSize: Style.fontSizeXXLarge }
             LineText {
                 width: parent.width
                 color: Theme.onSurfaceVariant
@@ -213,14 +214,14 @@ LibraryListPage {
                         }
                         Column {
                             anchors.left: catIcon.right
-                            anchors.leftMargin: Ui.spacingM
+                            anchors.leftMargin: Style.spacingM
                             anchors.right: catBadge.left
-                            anchors.rightMargin: Ui.spacingM
+                            anchors.rightMargin: Style.spacingM
                             anchors.verticalCenter: parent.verticalCenter
-                            LineText { width: parent.width; text: modelData.title; font.weight: Ui.fontWeightMedium }
+                            LineText { width: parent.width; text: modelData.title; font.weight: Style.fontWeightMedium }
                             LineText {
                                 width: parent.width
-                                font.pixelSize: Ui.fontSizeSmall
+                                font.pixelSize: Style.fontSizeSmall
                                 color: Theme.onSurfaceVariant
                                 text: modelData.count === 1 ? modelData.one : modelData.count > 1 ? modelData.count + modelData.many : modelData.zero
                             }
@@ -237,8 +238,8 @@ LibraryListPage {
                                 id: badgeLbl
                                 anchors.centerIn: parent
                                 text: modelData.count
-                                font.pixelSize: Ui.fontSizeSmall
-                                font.weight: Ui.fontWeightMedium
+                                font.pixelSize: Style.fontSizeSmall
+                                font.weight: Style.fontWeightMedium
                                 color: modelData.count > 0 ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
                             }
                         }

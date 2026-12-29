@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Loom
 import qs.DCommon.Common as DC
+import qs.DCommon.Common
 
 // Now Playing (Roon's Ctrl+S overlay). Roon's pages, one at a time, in the order and with the
 // switches of her Customize list (Now playing, Lyrics, Composition, Review, Artist bio, Credits),
@@ -147,8 +148,8 @@ Item {
 
     // --- geometry -----------------------------------------------------------------------------
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-    readonly property real gutter: Ui.spacingXXL
-    readonly property real gap: Ui.spacingXXL * 2
+    readonly property real gutter: (Style.spacingXL + Style.spacingS)
+    readonly property real gap: (Style.spacingXL + Style.spacingS) * 2
     readonly property real bodyTop: topInset
     readonly property real bodyW: width - gutter * 2
     readonly property real bodyH: height - topInset - gutter
@@ -159,29 +160,29 @@ Item {
     readonly property real splitInfoW: Math.min(600, bodyW - splitCover - gap)
     // Now playing, narrow and tall (her narrow window): cover on top, info under its left edge.
     readonly property real stackInfoW: Math.min(600, bodyW)
-    readonly property real stackRoom: Math.min(bodyW, bodyH - heroInfo.implicitHeight - Ui.spacingXL)
+    readonly property real stackRoom: Math.min(bodyW, bodyH - heroInfo.implicitHeight - Style.spacingXL)
     readonly property real stackCover: clamp(stackRoom, 0, 640)
     // Now playing, narrow but wider than tall (a small window): there is no height for a cover
     // above the info, so a smaller cover sits beside it, both centred as one group.
     readonly property bool side: !split && width > height
     readonly property real sideCover: clamp(Math.min(bodyH, bodyW * 0.4), 96, 360)
-    readonly property real sideInfoW: Math.min(600, bodyW - sideCover - Ui.spacingXL)
+    readonly property real sideInfoW: Math.min(600, bodyW - sideCover - Style.spacingXL)
     readonly property real sideH: Math.max(sideCover, heroInfo.implicitHeight)
     readonly property real sideTop: bodyTop + Math.max(0, (bodyH - sideH) / 2)
     readonly property real heroInfoW: split ? splitInfoW : side ? sideInfoW : stackInfoW
     readonly property real heroCover: split ? splitCover : side ? sideCover : stackCover
-    readonly property real heroGap: split ? gap : Ui.spacingXL
+    readonly property real heroGap: split ? gap : Style.spacingXL
     readonly property real heroGroupW: split || side ? heroCover + heroGap + heroInfoW : Math.max(stackCover, stackInfoW)
     readonly property real heroX: (width - heroGroupW) / 2
     readonly property real heroY: split ? Math.max(bodyTop, (height - splitCover) / 2)   // centred in the page, not in what is left under the top bar
                                 : side ? sideTop + (sideH - sideCover) / 2
-                                : bodyTop + Math.max(0, (bodyH - stackCover - Ui.spacingXL - heroInfo.implicitHeight) / 2)
+                                : bodyTop + Math.max(0, (bodyH - stackCover - Style.spacingXL - heroInfo.implicitHeight) / 2)
     // Other pages: compact column (wide) or a header row (narrow).
     readonly property real colW: clamp(width * 0.22, 280, 360)
     readonly property real headerH: 88
     readonly property real contentX: split ? gutter + colW + gap : gutter
     // The page's content starts level with the cover beside it (bodyTop + 8), not 8 px above it.
-    readonly property real contentY: split ? bodyTop + Ui.spacingS : bodyTop + headerH + Ui.spacingL
+    readonly property real contentY: split ? bodyTop + Style.spacingS : bodyTop + headerH + Style.spacingL
     readonly property real contentW: width - contentX - gutter
     readonly property real contentH: height - contentY - gutter
     // Text pages grow with very wide windows instead of leaving a small column in a big field.
@@ -190,7 +191,7 @@ Item {
     // Size/position changes animate only when the page changes, not while the window resizes.
     property bool moving: false
     onCurrentChanged: { moving = true; settle.restart(); }
-    Timer { id: settle; interval: Ui.defaultSpatial + 50; onTriggered: root.moving = false }
+    Timer { id: settle; interval: Style.expressiveDurations.expressiveDefaultSpatial + 50; onTriggered: root.moving = false }
 
     // --- background ---------------------------------------------------------------------------
     NowPlayingBackdrop {
@@ -206,7 +207,7 @@ Item {
         anchors.centerIn: parent
         visible: !root.playing
         text: "Nothing playing."
-        font.pixelSize: Ui.fontSizeXLarge
+        font.pixelSize: Style.fontSizeXLarge
         color: Theme.onSurfaceVariant
     }
 
@@ -227,17 +228,17 @@ Item {
         id: galleryStrip
         readonly property int fit: Math.max(1, Math.floor((cover.height - 2 * 36 - 40) / 56))
         visible: root.hero && root.split && root.playing && (root.gallery.length > 1 || (root.npAlbum.documents || []).length > 0)
-        x: cover.x + cover.width + Ui.spacingS
+        x: cover.x + cover.width + Style.spacingS
         y: cover.y
         width: 48
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         DIconButton { visible: root.gallery.length > 1; icon: "keyboard_arrow_up"; buttonSize: 36; tooltip: "Previous"; enabled: root.stripTop > 0; onClicked: root.stripTop = Math.max(0, root.stripTop - galleryStrip.fit) }
         Repeater {
             model: root.gallery.slice(root.stripTop, root.stripTop + galleryStrip.fit)
             delegate: Rectangle {
                 required property var modelData
                 required property int index
-                width: 48; height: 48; radius: Theme.radius("s")
+                width: 48; height: 48; radius: Style.cornerRadiusS
                 color: Theme.surfaceContainerHigh
                 border.width: root.galleryIndex === root.stripTop + index ? 2 : 0
                 border.color: Theme.primary
@@ -271,12 +272,12 @@ Item {
         requestSize: 1000
         radius: Theme.radius(root.hero ? "xl" : "l")
         x: root.hero ? root.heroX : root.gutter
-        y: root.hero ? root.heroY : root.bodyTop + Ui.spacingS
+        y: root.hero ? root.heroY : root.bodyTop + Style.spacingS
         width: root.hero ? root.heroCover : root.split ? root.colW : 72
         height: width
-        Behavior on x { enabled: root.moving; NumberAnimation { duration: Ui.defaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultSpatial } }
-        Behavior on y { enabled: root.moving; NumberAnimation { duration: Ui.defaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultSpatial } }
-        Behavior on width { enabled: root.moving; NumberAnimation { duration: Ui.defaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultSpatial } }
+        Behavior on x { enabled: root.moving; NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
+        Behavior on y { enabled: root.moving; NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
+        Behavior on width { enabled: root.moving; NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
     }
 
     // --- Now playing: the info block ----------------------------------------------------------
@@ -284,20 +285,20 @@ Item {
         id: heroInfo
         visible: root.playing && opacity > 0
         opacity: root.hero ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultEffects } }
+        Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
         width: root.heroInfoW
         x: root.split || root.side ? root.heroX + root.heroCover + root.heroGap : root.heroX
         y: root.split ? Math.max(root.bodyTop, root.heroY + (root.splitCover - implicitHeight) / 2)
                       : root.side ? root.sideTop + (root.sideH - implicitHeight) / 2
-                      : root.heroY + root.stackCover + Ui.spacingXL
-        spacing: Ui.spacingM
+                      : root.heroY + root.stackCover + Style.spacingXL
+        spacing: Style.spacingM
 
         // An audio input (Roon Connect, line in): its icon, name and the X that stops the zone.
         Row {
             visible: root.inputMode
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DIcon { name: "input"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-            LineText { text: root.audioInput.displayName || ""; font.pixelSize: Ui.fontSizeLarge; anchors.verticalCenter: parent.verticalCenter }
+            LineText { text: root.audioInput.displayName || ""; font.pixelSize: Style.fontSizeLarge; anchors.verticalCenter: parent.verticalCenter }
             DIconButton { icon: "close"; tooltip: "Stop"; anchors.verticalCenter: parent.verticalCenter; onClicked: Roon.stop() }
         }
         // A live radio channel: the station (and its place), a card that opens the station page.
@@ -309,8 +310,8 @@ Item {
             height: stationCard.height
             Column {
                 id: stationCard
-                width: parent.width - stationHeart.width - Ui.spacingS
-                LineText { width: parent.width; text: root.channel.name || ""; font.pixelSize: Ui.fontSizeXXLarge; wrapMode: Text.WordWrap }
+                width: parent.width - stationHeart.width - Style.spacingS
+                LineText { width: parent.width; text: root.channel.name || ""; font.pixelSize: Style.fontSizeXXLarge; wrapMode: Text.WordWrap }
                 LineText { visible: text !== ""; text: root.channel.location || ""; color: Theme.onSurfaceVariant }
             }
             MouseArea {
@@ -336,15 +337,15 @@ Item {
             visible: text !== ""
             text: root.currentRow && root.currentRow.available === false ? "Unavailable" : (root.currentRow && root.currentRow.corrupt) || (root.npFile.file || {}).corrupt ? "Corrupt" : ""
             color: Theme.error
-            font.pixelSize: Ui.fontSizeSmall
-            font.weight: Ui.fontWeightMedium
+            font.pixelSize: Style.fontSizeSmall
+            font.weight: Style.fontWeightMedium
         }
         // An audio input's three lines.
         Column {
             visible: root.inputMode
             width: parent.width
-            LineText { width: parent.width; text: root.audioInput.threeLine1 || ""; font.pixelSize: Ui.fontSizeXXLarge; wrapMode: Text.WordWrap }
-            LineText { width: parent.width; visible: text !== ""; text: root.audioInput.threeLine2 || ""; font.pixelSize: Ui.fontSizeXLarge; wrapMode: Text.WordWrap }
+            LineText { width: parent.width; text: root.audioInput.threeLine1 || ""; font.pixelSize: Style.fontSizeXXLarge; wrapMode: Text.WordWrap }
+            LineText { width: parent.width; visible: text !== ""; text: root.audioInput.threeLine2 || ""; font.pixelSize: Style.fontSizeXLarge; wrapMode: Text.WordWrap }
             LineText { width: parent.width; visible: text !== ""; text: root.audioInput.threeLine3 || ""; color: Theme.onSurfaceVariant }
         }
 
@@ -353,7 +354,7 @@ Item {
             visible: !root.inputMode && !!(root.info.composition && root.info.composition.key && root.info.composition.title && root.info.composition.title !== root.np.title)
             width: Math.min(implicitWidth, parent.width)
             text: root.info.composition ? root.info.composition.title || "" : ""
-            font.pixelSize: Ui.fontSizeXLarge
+            font.pixelSize: Style.fontSizeXLarge
             color: Theme.primary
             onActivated: Window.window.openWork(root.info.composition.key)
         }
@@ -364,12 +365,12 @@ Item {
             height: title.height
             LinkText {
                 id: title
-                width: Math.min(implicitWidth, parent.width - heart.width - Ui.spacingS)
+                width: Math.min(implicitWidth, parent.width - heart.width - Style.spacingS)
                 text: root.channelMode ? (root.channel.trackTitle || root.channel.title || root.np.title || "") : (root.np.title || "")
                 font.family: Ui.displayFamily(text)
                 font.weight: Ui.displayWeight(text)
-                font.pixelSize: !root.split && root.bodyH < 480 ? Ui.fontSizeXXLarge
-                              : root.heroInfoW < 480 ? Ui.fontSizeDisplay : Ui.fontSizeDisplayMedium
+                font.pixelSize: !root.split && root.bodyH < 480 ? Style.fontSizeXXLarge
+                              : root.heroInfoW < 480 ? Style.fontSizeDisplay : (Style.fontSizeDisplay * 1.25)
                 // Fixed line pitch: the CJK fallback's taller line box spread mixed titles apart.
                 lineHeightMode: Text.FixedHeight
                 lineHeight: Math.round(font.pixelSize * 1.18)
@@ -383,7 +384,7 @@ Item {
             }
             HeartButton {
                 id: heart
-                x: title.width + Ui.spacingS
+                x: title.width + Style.spacingS
                 // centred on the first line
                 y: Math.max(0, title.font.pixelSize * 0.6 - height / 2)
             }
@@ -395,11 +396,11 @@ Item {
             readonly property int maxParts: 12
             visible: !root.inputMode && count > 1
             width: parent.width
-            spacing: Ui.spacingXS
+            spacing: Style.spacingXS
             LinkText { text: "Part " + parent.part + " of " + parent.count; color: Theme.primary; onActivated: root.viewParts(root.currentRow.id) }
             Flow {
                 width: parent.width
-                spacing: Ui.spacingXS
+                spacing: Style.spacingXS
                 Repeater {
                     model: Math.min(parent.parent.count, parent.parent.maxParts)
                     delegate: Rectangle {
@@ -407,7 +408,7 @@ Item {
                         readonly property bool on: index + 1 === parent.parent.part
                         width: 28; height: 28; radius: 14
                         color: on ? Theme.primary : Theme.surfaceContainerHighest
-                        LineText { anchors.centerIn: parent; text: String(index + 1); color: parent.on ? Theme.onPrimary : Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                        LineText { anchors.centerIn: parent; text: String(index + 1); color: parent.on ? Theme.onPrimary : Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.viewParts(root.currentRow.id) }
                     }
                 }
@@ -425,7 +426,7 @@ Item {
             visible: root.albumTitle !== "" && !root.inputMode
             label: root.npFile.isShow ? "" : "On"
             links: [{ key: root.info.albumKey || "", name: root.npFile.isShow && root.np.artist ? root.np.artist + " - " + root.albumTitle : root.albumTitle }]
-            fontSize: Ui.fontSizeXLarge
+            fontSize: Style.fontSizeXLarge
             maximumLineCount: 2
             elide: Text.ElideRight
             onActivated: key => root.openAlbum(key)
@@ -438,7 +439,7 @@ Item {
         }
         Column {
             width: parent.width
-            spacing: Ui.spacingXS
+            spacing: Style.spacingXS
             visible: !root.inputMode
             Repeater {
                 model: root.creditGroups
@@ -447,7 +448,7 @@ Item {
                     width: parent.width
                     label: modelData.label
                     people: modelData.people
-                    fontSize: Ui.fontSizeLarge
+                    fontSize: Style.fontSizeLarge
                     // A long cast keeps the block in proportion; Credits has everyone.
                     maximumLineCount: 3
                     elide: Text.ElideRight
@@ -458,7 +459,7 @@ Item {
                 width: parent.width
                 visible: !(root.info.performedBy || []).length && text !== ""
                 text: root.channelMode ? [root.channel.mainPerformer || root.channel.subtitle || "", root.channel.albumTitle ? "on " + root.channel.albumTitle : ""].filter(x => !!x).join(" · ") : (root.np.artist || "")
-                font.pixelSize: Ui.fontSizeLarge
+                font.pixelSize: Style.fontSizeLarge
                 color: Theme.onSurfaceVariant
                 wrapMode: Text.WordWrap
             }
@@ -489,11 +490,11 @@ Item {
         // Picked by Roon Radio, with its thumbs (and Roon's thanks after a thumbs up).
         Row {
             visible: root.canFeedback
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             LineText {
                 text: root.thanked ? "Got it! your feedback helps improve Roon Radio" : "Picked by Roon Radio"
                 color: Theme.onSurfaceVariant
-                font.pixelSize: Ui.fontSizeSmall
+                font.pixelSize: Style.fontSizeSmall
                 anchors.verticalCenter: parent.verticalCenter
             }
             DIconButton {
@@ -517,7 +518,7 @@ Item {
             }
         }
         Row {
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DIconButton {
                 id: more
                 visible: !!root.info.oid
@@ -534,21 +535,21 @@ Item {
         id: compact
         visible: root.playing && opacity > 0
         opacity: root.hero ? 0 : 1
-        Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultEffects } }
-        x: root.split ? root.gutter : root.gutter + 72 + Ui.spacingL
-        y: root.split ? root.bodyTop + Ui.spacingS + root.colW + Ui.spacingL : root.bodyTop + Ui.spacingS + (72 - implicitHeight) / 2
-        width: root.split ? root.colW : root.bodyW - 72 - Ui.spacingL
-        spacing: root.split ? Ui.spacingS : 2
+        Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
+        x: root.split ? root.gutter : root.gutter + 72 + Style.spacingL
+        y: root.split ? root.bodyTop + Style.spacingS + root.colW + Style.spacingL : root.bodyTop + Style.spacingS + (72 - implicitHeight) / 2
+        width: root.split ? root.colW : root.bodyW - 72 - Style.spacingL
+        spacing: root.split ? Style.spacingS : 2
         Item {
             width: parent.width
             height: smallTitle.height
             LinkText {
                 id: smallTitle
-                width: Math.min(implicitWidth, parent.width - (root.split ? smallHeart.width + Ui.spacingXS : 0))
+                width: Math.min(implicitWidth, parent.width - (root.split ? smallHeart.width + Style.spacingXS : 0))
                 text: root.np.title || ""
                 font.family: Ui.displayFamily(text)
                 font.weight: Ui.displayWeight(text)
-                font.pixelSize: root.split ? Ui.fontSizeXXLarge : Ui.fontSizeXLarge
+                font.pixelSize: root.split ? Style.fontSizeXXLarge : Style.fontSizeXLarge
                 renderType: Text.QtRendering
                 wrapMode: root.split ? Text.WordWrap : Text.NoWrap
                 maximumLineCount: root.split ? 3 : 1
@@ -559,9 +560,9 @@ Item {
             HeartButton {
                 id: smallHeart
                 visible: root.split
-                buttonSize: Ui.buttonHeightXS
-                iconSize: Ui.iconSizeMedium
-                x: smallTitle.width + Ui.spacingXS
+                buttonSize: Style.buttonHeightXS
+                iconSize: Style.iconSizeMedium
+                x: smallTitle.width + Style.spacingXS
                 y: Math.max(0, smallTitle.font.pixelSize * 0.62 - height / 2)
             }
         }
@@ -570,14 +571,14 @@ Item {
             visible: root.albumTitle !== "" && root.split
             label: "On"
             links: [{ key: root.info.albumKey || "", name: root.albumTitle }]
-            fontSize: Ui.fontSizeMedium
+            fontSize: Style.fontSizeMedium
             onActivated: key => root.openAlbum(key)
         }
         CreditLine {
             width: parent.width
             label: root.split ? "Performed by" : ""
             people: root.info.performedBy || []
-            fontSize: Ui.fontSizeMedium
+            fontSize: Style.fontSizeMedium
             wrapMode: root.split ? Text.WordWrap : Text.NoWrap
             maximumLineCount: root.split ? 3 : 1
             elide: Text.ElideRight
@@ -602,12 +603,12 @@ Item {
 
         PageSlot {
             type: "Lyrics"
-            LineText { id: lyricsHeading; text: "Lyrics"; font.pixelSize: Ui.fontSizeXXLarge; font.weight: Ui.fontWeightMedium }
+            LineText { id: lyricsHeading; text: "Lyrics"; font.pixelSize: Style.fontSizeXXLarge; font.weight: Style.fontWeightMedium }
             LyricsView {
                 id: npLyrics
                 anchors.fill: parent
-                anchors.topMargin: lyricsHeading.height + Ui.spacingM
-                fontSize: root.clamp(Math.min(parent.height / 12, parent.width / 11), Ui.fontSizeXLarge, Ui.fontSizeDisplay)
+                anchors.topMargin: lyricsHeading.height + Style.spacingM
+                fontSize: root.clamp(Math.min(parent.height / 12, parent.width / 11), Style.fontSizeXLarge, Style.fontSizeDisplay)
             }
         }
         // Disc art: the disc's own image, large.
@@ -634,7 +635,7 @@ Item {
                 imageKey: parent.who.photo || ""
                 aspect: parent.width / Math.max(1, parent.height) > 1.8 ? "16by7" : "4by3"
                 requestSize: 1600
-                radius: Theme.radius("xl")
+                radius: Style.cornerRadiusXL
             }
             CoverArt {
                 visible: !parent.who.photo
@@ -647,9 +648,9 @@ Item {
             LineText {
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
-                anchors.margins: Ui.spacingL
+                anchors.margins: Style.spacingL
                 text: parent.who.name || ""
-                font.pixelSize: Ui.fontSizeXXLarge
+                font.pixelSize: Style.fontSizeXXLarge
                 color: "white"
                 style: Text.Raised
                 styleColor: "#80000000"
@@ -706,7 +707,7 @@ Item {
             type: "Credits"
             Flickable {
                 anchors.fill: parent
-                contentHeight: creditsCol.height + Ui.spacingXL
+                contentHeight: creditsCol.height + Style.spacingXL
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: ScrollBar {}
@@ -714,10 +715,10 @@ Item {
                 Column {
                     id: creditsCol
                     width: Math.min(parent.width, 760 * root.textScale)
-                    spacing: Ui.spacingL * root.textScale
+                    spacing: Style.spacingL * root.textScale
                     // The role column is as wide as its longest role (at most 35 %), so the roles sit by the
                     // section titles instead of floating mid-page.
-                    FontMetrics { id: roleFm; font.family: Theme.fontFamily; font.pixelSize: Ui.fontSizeLarge * root.textScale }
+                    FontMetrics { id: roleFm; font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeLarge * root.textScale }
                     readonly property real roleW: {
                         let m = 0;
                         for (const s of sections) for (const r of s.rows) m = Math.max(m, roleFm.advanceWidth(r.role || ""));
@@ -736,25 +737,25 @@ Item {
                         }
                         return out;
                     }
-                    LineText { text: "Track credits"; font.pixelSize: Ui.fontSizeXXLarge * root.textScale; font.weight: Ui.fontWeightMedium }
+                    LineText { text: "Track credits"; font.pixelSize: Style.fontSizeXXLarge * root.textScale; font.weight: Style.fontWeightMedium }
                     Repeater {
                         model: creditsCol.sections
                         delegate: Column {
                             required property var modelData
                             width: creditsCol.width
-                            spacing: Ui.spacingXS
-                            LineText { text: modelData.title; font.pixelSize: Ui.fontSizeMedium * root.textScale; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+                            spacing: Style.spacingXS
+                            LineText { text: modelData.title; font.pixelSize: Style.fontSizeMedium * root.textScale; font.weight: Style.fontWeightMedium; color: Theme.primary }
                             Repeater {
                                 model: modelData.rows
                                 delegate: Row {
                                     required property var modelData
                                     width: creditsCol.width
-                                    spacing: Ui.spacingL
-                                    LineText { width: creditsCol.roleW; horizontalAlignment: Text.AlignRight; text: modelData.role || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge * root.textScale }
+                                    spacing: Style.spacingL
+                                    LineText { width: creditsCol.roleW; horizontalAlignment: Text.AlignRight; text: modelData.role || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge * root.textScale }
                                     LinkText {
                                         width: Math.min(implicitWidth, parent.width * 0.6)
                                         text: modelData.name || ""
-                                        font.pixelSize: Ui.fontSizeLarge * root.textScale
+                                        font.pixelSize: Style.fontSizeLarge * root.textScale
                                         linkEnabled: !!modelData.key || modelData.role === "Label"
                                         color: linkEnabled ? Theme.primary : Theme.onSurface
                                         onActivated: modelData.key ? root.openArtist(modelData.key) : Window.window.openLabel(modelData.name)
@@ -768,12 +769,12 @@ Item {
                         delegate: Column {
                             required property var modelData
                             width: creditsCol.width
-                            spacing: Ui.spacingXS
-                            LineText { text: modelData.label; font.pixelSize: Ui.fontSizeMedium * root.textScale; color: Theme.onSurfaceVariant }
+                            spacing: Style.spacingXS
+                            LineText { text: modelData.label; font.pixelSize: Style.fontSizeMedium * root.textScale; color: Theme.onSurfaceVariant }
                             CreditLine {
                                 width: parent.width
                                 people: modelData.people
-                                fontSize: Ui.fontSizeXXLarge * root.textScale
+                                fontSize: Style.fontSizeXXLarge * root.textScale
                                 onOpenArtist: key => root.openArtist(key)
                             }
                         }
@@ -787,11 +788,11 @@ Item {
     Row {
         id: switcher
         anchors.right: parent.right
-        anchors.rightMargin: Ui.spacingM
+        anchors.rightMargin: Style.spacingM
         y: (root.topInset - height) / 2
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         // ✕ and refresh sit at the left of the strip.
-        readonly property real room: root.width - Ui.spacingM * 2 - 2 * Ui.buttonHeightS - 2 - Ui.spacingL - gear.width - spacing
+        readonly property real room: root.width - Style.spacingM * 2 - 2 * Style.buttonHeightS - 2 - Style.spacingL - gear.width - spacing
         // Icons only when even the selected label doesn't fit; if the icons alone are still wider
         // than the strip (a small window with the queue open), they scroll instead of covering ✕.
         Flickable {
@@ -807,10 +808,10 @@ Item {
             clip: contentWidth > width
             // Keep the current page in view.
             contentX: contentWidth > width && root.pages.length > 1 ? (contentWidth - width) * root.currentIndex / (root.pages.length - 1) : 0
-            Behavior on contentX { NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.OutCubic } }
+            Behavior on contentX { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.OutCubic } }
             ConnectedButtonGroup {
                 id: group
-                buttonHeight: root.split ? Ui.buttonHeightS : Ui.buttonHeightXS
+                buttonHeight: root.split ? Style.buttonHeightS : Style.buttonHeightXS
                 options: root.pages.map(t => ({ text: root.pageInfo[t].text, icon: root.pageInfo[t].icon, value: t }))
                 value: root.current
                 labelMode: measureAll.implicitWidth <= switcher.room ? "all" : measureSelected.implicitWidth <= switcher.room ? "selected" : "none"
@@ -840,10 +841,10 @@ Item {
         anchors.fill: parent
         visible: opacity > 0
         opacity: active ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultEffects } }
+        Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects } }
         transform: Translate {
             x: slot.active ? 0 : slot.order < root.currentIndex ? -48 : 48
-            Behavior on x { NumberAnimation { duration: Ui.defaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultSpatial } }
+            Behavior on x { NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
         }
     }
 
@@ -884,10 +885,10 @@ Item {
     RadioAlerts {
         id: npAlerts
         z: 50
-        width: Math.min(420, root.width - Ui.spacingXL * 2)
+        width: Math.min(420, root.width - Style.spacingXL * 2)
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Ui.spacingXL
+        anchors.bottomMargin: Style.spacingXL
     }
 
     // Roon's editorial text pages: an overline, the subject in the display face, the text of the
@@ -905,7 +906,7 @@ Item {
         property int performerIndex: 0
         readonly property var shown: texts.length ? texts[Math.min(sourceIndex, texts.length - 1)] : null
         onTextsChanged: sourceIndex = 0
-        contentHeight: tpCol.height + Ui.spacingXL
+        contentHeight: tpCol.height + Style.spacingXL
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar {}
@@ -913,17 +914,17 @@ Item {
         Column {
             id: tpCol
             width: Math.min(tp.width, 760 * root.textScale)
-            spacing: Ui.spacingM * root.textScale
-            LineText { text: tp.overline; font.pixelSize: Ui.fontSizeMedium * root.textScale; font.weight: Ui.fontWeightMedium; color: Theme.primary }
+            spacing: Style.spacingM * root.textScale
+            LineText { text: tp.overline; font.pixelSize: Style.fontSizeMedium * root.textScale; font.weight: Style.fontWeightMedium; color: Theme.primary }
             Row {
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 LineText {
-                    width: Math.min(implicitWidth, parent.width - (perfPick.visible ? perfPick.width + Ui.spacingS : 0))
+                    width: Math.min(implicitWidth, parent.width - (perfPick.visible ? perfPick.width + Style.spacingS : 0))
                     text: tp.heading
                     font.family: Ui.displayFamily(text)
                     font.weight: Ui.displayWeight(text)
-                    font.pixelSize: Ui.fontSizeDisplay * root.textScale
+                    font.pixelSize: Style.fontSizeDisplay * root.textScale
                     renderType: Text.QtRendering
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
@@ -944,11 +945,11 @@ Item {
                     }
                 }
             }
-            LineText { visible: tp.about !== "" && tp.texts.length > 1; text: tp.about; font.pixelSize: Ui.fontSizeMedium * root.textScale; color: Theme.onSurfaceVariant }
+            LineText { visible: tp.about !== "" && tp.texts.length > 1; text: tp.about; font.pixelSize: Style.fontSizeMedium * root.textScale; color: Theme.onSurfaceVariant }
             Flow {
                 visible: tp.texts.length > 1
                 width: parent.width
-                spacing: Ui.spacingXS
+                spacing: Style.spacingXS
                 Repeater {
                     model: tp.texts
                     delegate: DChip {
@@ -967,7 +968,7 @@ Item {
                 textFormat: Text.RichText
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
-                font.pixelSize: Ui.fontSizeLarge * root.textScale
+                font.pixelSize: Style.fontSizeLarge * root.textScale
                 lineHeight: 1.45
                 // Roon links its own artists by bare PerformerId; web links go to the browser.
                 onLinkActivated: link => {
@@ -983,21 +984,21 @@ Item {
             LineText {
                 visible: !!tp.shown
                 text: tp.shown ? "From " + tp.shown.source + (tp.shown.author ? " · " + tp.shown.author : "") : ""
-                font.pixelSize: Ui.fontSizeSmall * root.textScale
+                font.pixelSize: Style.fontSizeSmall * root.textScale
                 color: Theme.onSurfaceVariant
             }
             // "Mentioned in this review / biography": the albums and artists the text links to.
             LineText {
                 visible: tp.mentionsTitle !== "" && !!tp.shown && (tp.shown.mentions || []).length > 0
                 text: tp.mentionsTitle
-                topPadding: Ui.spacingM
-                font.pixelSize: Ui.fontSizeLarge * root.textScale
-                font.weight: Ui.fontWeightMedium
+                topPadding: Style.spacingM
+                font.pixelSize: Style.fontSizeLarge * root.textScale
+                font.weight: Style.fontWeightMedium
             }
             Flow {
                 visible: tp.mentionsTitle !== "" && !!tp.shown && (tp.shown.mentions || []).length > 0
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 Repeater {
                     model: tp.shown ? tp.shown.mentions || [] : []
                     delegate: DChip {
@@ -1014,9 +1015,9 @@ Item {
                 delegate: Row {
                     required property var modelData
                     width: tpCol.width
-                    spacing: Ui.spacingL
-                    LineText { width: 160 * root.textScale; text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeMedium * root.textScale }
-                    LineText { width: parent.width - 160 * root.textScale - Ui.spacingL; text: modelData.value; font.pixelSize: Ui.fontSizeMedium * root.textScale; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    spacing: Style.spacingL
+                    LineText { width: 160 * root.textScale; text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeMedium * root.textScale }
+                    LineText { width: parent.width - 160 * root.textScale - Style.spacingL; text: modelData.value; font.pixelSize: Style.fontSizeMedium * root.textScale; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
             }
         }

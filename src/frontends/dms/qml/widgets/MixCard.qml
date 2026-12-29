@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // A TIDAL mix (Roon's tidal_mix_card): square mosaic art with the play button on it,
 // the mix name, and "A, B, C, and more" from its sample artists.
@@ -22,7 +23,7 @@ Item {
     signal playClicked
 
     implicitWidth: Ui.coverCell
-    implicitHeight: cover.height + Ui.spacingS + texts.implicitHeight
+    implicitHeight: cover.height + Style.spacingS + texts.implicitHeight
 
     // The click target sits under the content: buttons and links on top take their own
     // clicks (a root TapHandler would fire for them too).
@@ -46,8 +47,8 @@ Item {
             anchors.fill: parent
             radius: cover.radius
             color: Theme.onSurface
-            opacity: hover.hovered ? Ui.hoverOpacity : 0
-            Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects } }
+            opacity: hover.hovered ? Style.stateLayerHover : 0
+            Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
         }
         DIconButton {
             anchors.centerIn: parent
@@ -61,15 +62,15 @@ Item {
     Column {
         id: texts
         anchors.top: cover.bottom
-        anchors.topMargin: Ui.spacingS
+        anchors.topMargin: Style.spacingS
         width: parent.width
-        LineText { width: parent.width; text: root.title; font.weight: Ui.fontWeightMedium }
+        LineText { width: parent.width; text: root.title; font.weight: Style.fontWeightMedium }
         LineText {
             width: parent.width
             visible: text !== ""
             text: root.subtitle
             color: Theme.onSurfaceVariant
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
             wrapMode: Text.WordWrap
             maximumLineCount: 2
         }

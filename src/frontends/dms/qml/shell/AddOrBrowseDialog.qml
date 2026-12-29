@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's dialog_add_or_browse (radiobrowser.broo:1503): "Live Radio browser" or "Manually add station".
 DDialog {
@@ -15,13 +16,13 @@ DDialog {
         property string icon
         signal picked
         width: root.availableWidth
-        height: chCol.implicitHeight + Ui.spacingL * 2
+        height: chCol.implicitHeight + Style.spacingL * 2
         onClicked: { root.close(); ch.picked(); }
         DIcon { id: chIcon; anchors.verticalCenter: parent.verticalCenter; name: ch.icon; color: Theme.primary }
         Column {
             id: chCol
-            anchors.left: chIcon.right; anchors.leftMargin: Ui.spacingL; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-            LineText { width: parent.width; text: ch.title; font.pixelSize: Ui.fontSizeLarge }
+            anchors.left: chIcon.right; anchors.leftMargin: Style.spacingL; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+            LineText { width: parent.width; text: ch.title; font.pixelSize: Style.fontSizeLarge }
             LineText { width: parent.width; text: ch.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
     }

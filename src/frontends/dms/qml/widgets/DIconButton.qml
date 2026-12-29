@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // DMS DIconButton: standard / filled / tonal, round at rest, squarer when pressed.
 // `checked` is the caller's state (usually bound to what the Core says): a click only
@@ -8,8 +9,8 @@ import Loom
 Rectangle {
     id: root
     property string icon
-    property real buttonSize: Ui.buttonHeightS
-    property real iconSize: Ui.iconSize
+    property real buttonSize: Style.buttonHeightS
+    property real iconSize: Style.iconSize
     property string variant: "standard"   // standard, filled, tonal
     property bool checkable: false
     property bool checked: false
@@ -33,7 +34,7 @@ Rectangle {
          : variant === "filled" ? Theme.primary : variant === "tonal" ? Theme.secondaryContainer : "transparent"
     Behavior on radius {
         // DMS DButton: pressProgress over expressiveEffects (200 ms) on the standard curve.
-        NumberAnimation { duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveStandard }
+        NumberAnimation { duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
     }
     Accessible.role: Accessible.Button
     Accessible.name: tooltip.split("\t")[0] || icon

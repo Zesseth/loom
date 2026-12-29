@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's display list (docs: Displays), used by the volume popup's dialog and Settings > Displays. Per display: the toggle
 // (Display now / Stop display, for the selected zone), the dropdown (Display now, Start on playback, Don't start on playback),
@@ -30,7 +31,7 @@ Column {
             readonly property var d: modelData
             function openModeMenu() { modeMenu.open(); }
             width: root.width
-            height: body.height + Ui.spacingL * 2
+            height: body.height + Style.spacingL * 2
             first: index === 0
             last: index === rep.count - 1
             interactive: false
@@ -41,7 +42,7 @@ Column {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 Item {
                     width: parent.width
                     height: 48
@@ -53,15 +54,15 @@ Column {
                     }
                     Column {
                         anchors.left: di.right
-                        anchors.leftMargin: Ui.spacingM
+                        anchors.leftMargin: Style.spacingM
                         anchors.right: onLabel.left
-                        anchors.rightMargin: Ui.spacingM
+                        anchors.rightMargin: Style.spacingM
                         anchors.verticalCenter: parent.verticalCenter
                         LineText {
                             width: parent.width
                             text: dr.d.name
-                            font.pixelSize: Ui.fontSizeLarge
-                            font.weight: Ui.fontWeightMedium
+                            font.pixelSize: Style.fontSizeLarge
+                            font.weight: Style.fontWeightMedium
                             color: dr.selected ? Theme.onSecondaryContainer : Theme.onSurface
                         }
                         LineText {
@@ -69,12 +70,12 @@ Column {
                             text: dr.d.activeOnCurrent ? "Showing now · " + dr.d.type
                                 : dr.d.activeZoneName ? "Showing " + dr.d.activeZoneName + " · " + dr.d.type
                                 : dr.d.type
-                            font.pixelSize: Ui.fontSizeSmall
+                            font.pixelSize: Style.fontSizeSmall
                             color: dr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
                         }
                     }
                     // Display now / Stop display, for the selected zone.
-                    LineText { id: onLabel; anchors.right: onSwitch.left; anchors.rightMargin: Ui.spacingXS; anchors.verticalCenter: parent.verticalCenter; text: "Display on"; font.pixelSize: Ui.fontSizeSmall; color: dr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
+                    LineText { id: onLabel; anchors.right: onSwitch.left; anchors.rightMargin: Style.spacingXS; anchors.verticalCenter: parent.verticalCenter; text: "Display on"; font.pixelSize: Style.fontSizeSmall; color: dr.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant }
                     DToggle {
                         id: onSwitch
                         anchors.right: parent.right
@@ -86,18 +87,18 @@ Column {
                 }
                 Flow {
                     width: parent.width
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     DButton {
                         id: modeBtn
                         variant: dr.selected ? "outlined" : "tonal"   // a tonal pill vanishes into the active row's secondary container
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         text: root.modeText(dr.d)
                         iconName: "arrow_drop_down"
                         iconTrailing: true
                         onClicked: modeMenu.open()
                         DMenu {
                             id: modeMenu
-                            y: modeBtn.height + Ui.spacingXS
+                            y: modeBtn.height + Style.spacingXS
                             items: [
                                 { text: "Display now", icon: "play_circle", action: "now" },
                                 { text: "Start on playback", icon: "play_arrow", action: "start", checked: !!dr.d.automatic },
@@ -108,7 +109,7 @@ Column {
                     }
                     DButton {
                         variant: "text"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         iconName: "edit"
                         text: "Rename display"
                         onClicked: { rename.oid = dr.d.oid; rename.ask(dr.d.name); }

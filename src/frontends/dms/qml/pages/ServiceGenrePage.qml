@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // A TIDAL genre or mood opened from its tile (Roon's component_tidal_view_genre): the name
 // as the title, then New playlists, New albums and New tracks for a genre
@@ -10,7 +11,7 @@ Flickable {
     id: root
     property var spec: ({})   // { service, kind: "genre"|"mood", name, path }
     readonly property var shelfArgs: ({ kind: spec.kind || "genre", name: spec.name || "", path: spec.path || "" })
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
     signal openAlbum(string key)
     signal openArtist(string key)
     signal openPlaylist(string oid)
@@ -23,7 +24,7 @@ Flickable {
            { title: "New albums", method: "GetGenreAlbums", kind: "albums", noun: "albums" },
            { title: "New tracks", method: "GetGenreTracks", kind: "tracks", noun: "tracks" }]
 
-    contentHeight: col.height + Ui.spacingXXL
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: ScrollBar {}
@@ -33,11 +34,11 @@ Flickable {
         id: col
         x: root.margin
         width: root.width - root.margin * 2
-        spacing: Ui.spacingXXL
+        spacing: (Style.spacingXL + Style.spacingS)
 
         Row {
-            topPadding: Ui.spacingM
-            spacing: Ui.spacingL
+            topPadding: Style.spacingM
+            spacing: Style.spacingL
             TidalMark { size: 42; anchors.verticalCenter: parent.verticalCenter }
             PageHeader { title: root.spec.name || "" }
         }

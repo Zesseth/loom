@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's dialog_texteditor: a titled multi-line input, "Save" (returns the text when it changed) and "Cancel", which asks
 // before throwing away changes (texteditor_confirm_discard).
@@ -15,18 +16,18 @@ DDialog {
     Rectangle {
         width: parent.width
         height: 260
-        radius: Theme.radius("xs")
+        radius: Style.cornerRadiusXS
         color: Theme.surfaceContainerHighest
         border.width: area.activeFocus ? 2 : 0
         border.color: Theme.primary
         Flickable {
             id: fl
             anchors.fill: parent
-            anchors.margins: Ui.spacingM
+            anchors.margins: Style.spacingM
             contentHeight: area.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            TextEdit { id: area; width: fl.width; wrapMode: TextEdit.Wrap; font.family: Theme.fontFamily; font.pixelSize: Ui.fontSizeMedium; color: Theme.onSurface; selectByMouse: true }
+            TextEdit { id: area; width: fl.width; wrapMode: TextEdit.Wrap; font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium; color: Theme.onSurface; selectByMouse: true }
         }
     }
     buttons: [

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtCore
 import Loom
+import qs.DCommon.Common
 
 // Roon's Live Radio browser (component_internetradio_browser, radiobrowser.broo:143): "Recently played",
 // "Local stations" (with its radius and Roon's "Sort by" Popularity / Name / Frequency), "Categories" (cards,
@@ -14,8 +15,8 @@ Flickable {
     signal openStation(var row)
     signal openCategory(var row)
     signal openAll(string list, string title, var args)
-    readonly property real margin: Ui.spacingXL
-    contentHeight: col.height + Ui.spacingXXL
+    readonly property real margin: Style.spacingXL
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: ScrollBar {}
@@ -63,43 +64,43 @@ Flickable {
         id: col
         x: root.margin
         width: root.width - root.margin * 2
-        spacing: Ui.spacingXL
+        spacing: Style.spacingXL
         Item {
             width: parent.width
-            height: Ui.compact ? ph.height + Ui.spacingS + headTools.height : Math.max(ph.height, headTools.height)
+            height: Ui.compact ? ph.height + Style.spacingS + headTools.height : Math.max(ph.height, headTools.height)
             PageHeader { id: ph; title: "Live Radio"; width: Ui.compact ? parent.width : parent.width - headTools.width }
             Row {
                 id: headTools
                 anchors.right: Ui.compact ? undefined : parent.right
                 anchors.left: Ui.compact ? parent.left : undefined
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: Ui.compact ? 0 : Ui.spacingS
-                spacing: Ui.spacingS
+                anchors.bottomMargin: Ui.compact ? 0 : Style.spacingS
+                spacing: Style.spacingS
                 // Roon's language picker button: a world icon and the picked languages.
                 DButton {
                     id: langBtn
                     variant: "tonal"
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     iconName: "language"
                     text: root.langs.length ? root.langs.join(", ") : "Languages"
                     maximumWidth: 220
                     onClicked: langPop.open()
                     Popup {
                         id: langPop
-                        y: langBtn.height + Ui.spacingXS
+                        y: langBtn.height + Style.spacingXS
                         width: 280
-                        padding: Ui.spacingL
-                        background: Rectangle { color: Theme.surfaceContainer; radius: Theme.radius("l") }
+                        padding: Style.spacingL
+                        background: Rectangle { color: Theme.surfaceContainer; radius: Style.cornerRadiusL }
                         contentItem: Column {
-                            spacing: Ui.spacingS
+                            spacing: Style.spacingS
                             Item {
-                                width: parent.width; height: Ui.buttonHeightXS
-                                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Languages"; font.weight: Ui.fontWeightMedium }
-                                DButton { anchors.right: parent.right; variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Reset"; enabled: root.langs.length > 0; onClicked: { root.langs = []; root.loadAllLists(); } }
+                                width: parent.width; height: Style.buttonHeightXS
+                                LineText { anchors.verticalCenter: parent.verticalCenter; text: "Languages"; font.weight: Style.fontWeightMedium }
+                                DButton { anchors.right: parent.right; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Reset"; enabled: root.langs.length > 0; onClicked: { root.langs = []; root.loadAllLists(); } }
                             }
                             Flow {
                                 width: parent.width
-                                spacing: Ui.spacingS
+                                spacing: Style.spacingS
                                 Repeater {
                                     model: Roon.liveRadio.languages || []
                                     delegate: DChip {
@@ -125,21 +126,21 @@ Flickable {
         Column {
             visible: root.networkError
             width: parent.width
-            spacing: Ui.spacingS
-            DIcon { name: "cloud_off"; size: Ui.iconSizeLarge; color: Theme.onSurfaceVariant }
-            LineText { text: "Network error: Please check your internet connection."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            spacing: Style.spacingS
+            DIcon { name: "cloud_off"; size: Style.iconSizeLarge; color: Theme.onSurfaceVariant }
+            LineText { text: "Network error: Please check your internet connection."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge; width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
         LineText {
             visible: !root.networkError && root.allEmpty && root.filterText !== ""
             text: "No stations match \"" + root.filterText + "\"."
             color: Theme.onSurfaceVariant
-            font.pixelSize: Ui.fontSizeLarge
+            font.pixelSize: Style.fontSizeLarge
         }
         LineText {
             visible: !root.networkError && root.allEmpty && root.filterText === "" && root.langs.length > 0
             text: "No stations match the current focus"
             color: Theme.onSurfaceVariant
-            font.pixelSize: Ui.fontSizeLarge
+            font.pixelSize: Style.fontSizeLarge
         }
         RadioSection {
             id: recentSec
@@ -153,7 +154,7 @@ Flickable {
         Column {
             visible: !root.networkError
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             RadioSection {
                 id: localSec
                 width: parent.width

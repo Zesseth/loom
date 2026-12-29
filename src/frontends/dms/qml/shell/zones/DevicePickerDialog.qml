@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's "Find your device" (dialog_device_picker). In Device setup it identifies the device (or the
 // bridged one) inside the open setup transaction; in Settings > Audio's enable flow ("Enable this
@@ -61,16 +62,16 @@ DDialog {
     Column {
         visible: root.deviceName !== ""
         width: parent.width
-        LineText { text: "Device name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { text: "Device name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         LineText { width: parent.width; text: root.deviceName }
     }
     Row {
         visible: !root.enableFlow && !!root.currentProduct.name
         width: parent.width
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         Column {
-            width: parent.width - clearLink.width - Ui.spacingM
-            LineText { text: "Current device"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+            width: parent.width - clearLink.width - Style.spacingM
+            LineText { text: "Current device"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             LineText { width: parent.width; text: root.currentProduct.name || "" }
         }
         LinkText { id: clearLink; text: "Clear"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter; onActivated: root.choose(null) }
@@ -79,46 +80,46 @@ DDialog {
     // A vendor's page: back arrow, its products.
     Row {
         visible: !!root.vendor
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         DIconButton { icon: "arrow_back"; tooltip: "Back"; onClicked: { root.vendor = null; root.reload(); } }
-        LineText { text: root.vendor ? root.vendor.name : ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
+        LineText { text: root.vendor ? root.vendor.name : ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; anchors.verticalCenter: parent.verticalCenter }
     }
     LineText {
         visible: !root.vendor
         text: root.filter !== "" ? "Filtered on \"" + root.filter + "\"" : "Possible matches"
         color: Theme.primary
-        font.weight: Ui.fontWeightMedium
+        font.weight: Style.fontWeightMedium
     }
     Column {
         visible: root.products.length === 0 && root.filter !== ""
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         EmptyState { compact: true; width: parent.width; icon: "search_off"; text: "No devices found that match \"" + root.filter + "\"" }
         DButton { variant: "text"; text: "Reset filter"; onClicked: { filterField.text = ""; root.vendor = null; root.reload(); } }
     }
     Flow {
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         Repeater {
             model: root.products
             delegate: Rectangle {
                 required property var modelData
                 readonly property bool current: root.currentProduct.oid === modelData.oid
-                width: Ui.compact ? parent.width : (parent.width - Ui.spacingS) / 2
+                width: Ui.compact ? parent.width : (parent.width - Style.spacingS) / 2
                 height: 64
-                radius: Theme.radius("l")
+                radius: Style.cornerRadiusL
                 color: current ? Theme.secondaryContainer : Theme.surfaceContainerHighest
                 StateLayer { hovered: pm.containsMouse; pressed: pm.pressed }
                 Row {
                     anchors.fill: parent
-                    anchors.margins: Ui.spacingM
-                    spacing: Ui.spacingM
+                    anchors.margins: Style.spacingM
+                    spacing: Style.spacingM
                     CoverArt { width: 40; height: 40; imageKey: modelData.lineArt || ""; placeholderIcon: "speaker"; anchors.verticalCenter: parent.verticalCenter }
                     Column {
-                        width: parent.width - 40 - Ui.spacingM
+                        width: parent.width - 40 - Style.spacingM
                         anchors.verticalCenter: parent.verticalCenter
                         LineText { width: parent.width; text: modelData.name || modelData.model || "" }
-                        LineText { width: parent.width; text: (modelData.vendor || "") + (modelData.roonReady ? " · Roon Ready" : modelData.roonTested ? " · Roon Tested" : ""); color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                        LineText { width: parent.width; text: (modelData.vendor || "") + (modelData.roonReady ? " · Roon Ready" : modelData.roonTested ? " · Roon Tested" : ""); color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     }
                 }
                 MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.choose(modelData.oid) }
@@ -127,35 +128,35 @@ DDialog {
         // The enable flow's "My device isn't here": enable it as it is.
         Rectangle {
             visible: root.enableFlow && !root.vendor
-            width: Ui.compact ? parent.width : (parent.width - Ui.spacingS) / 2
+            width: Ui.compact ? parent.width : (parent.width - Style.spacingS) / 2
             height: 64
-            radius: Theme.radius("l")
+            radius: Style.cornerRadiusL
             color: Theme.surfaceContainerHighest
             StateLayer { hovered: nm.containsMouse; pressed: nm.pressed }
-            LineText { anchors.centerIn: parent; text: "My device isn't here"; color: Theme.primary; font.weight: Ui.fontWeightMedium }
+            LineText { anchors.centerIn: parent; text: "My device isn't here"; color: Theme.primary; font.weight: Style.fontWeightMedium }
             MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.choose(null) }
         }
     }
-    LineText { visible: !root.vendor && root.vendors.length > 0; text: "All manufacturers"; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+    LineText { visible: !root.vendor && root.vendors.length > 0; text: "All manufacturers"; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
     Flow {
         visible: !root.vendor
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         Repeater {
             model: root.vendors
             delegate: Rectangle {
                 required property var modelData
                 width: 112
                 height: 72
-                radius: Theme.radius("l")
+                radius: Style.cornerRadiusL
                 color: Theme.surfaceContainerHighest
                 StateLayer { hovered: vm.containsMouse; pressed: vm.pressed }
                 Column {
                     anchors.centerIn: parent
-                    width: parent.width - Ui.spacingS * 2
+                    width: parent.width - Style.spacingS * 2
                     spacing: 2
                     CoverArt { visible: !!modelData.image; width: 72; height: 32; imageKey: modelData.image || ""; anchors.horizontalCenter: parent.horizontalCenter; radius: 0 }
-                    LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData.name; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: modelData.name; font.pixelSize: Style.fontSizeSmall }
                 }
                 MouseArea {
                     id: vm

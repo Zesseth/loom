@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's "Connect to your Roon Server" (win_choosebroker, login.broo:1289-1550) as a full-window M3
 // dialog: one card per Core found (name, "Version ...", the address, its state), "Looking for your
@@ -16,10 +17,10 @@ Popup {
     focus: true
     parent: Overlay.overlay
     anchors.centerIn: Overlay.overlay
-    width: parent ? Math.min(720, parent.width - (Ui.compact ? Ui.spacingL * 2 : Ui.spacingXXL * 2)) : 720
-    height: parent ? Math.min(contentCol.implicitHeight + Ui.spacingXXL * 2, parent.height - Ui.spacingXL * 2) : 600
-    padding: Ui.compact ? Ui.spacingL : Ui.spacingXXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+    width: parent ? Math.min(720, parent.width - (Ui.compact ? Style.spacingL * 2 : (Style.spacingXL + Style.spacingS) * 2)) : 720
+    height: parent ? Math.min(contentCol.implicitHeight + (Style.spacingXL + Style.spacingS) * 2, parent.height - Style.spacingXL * 2) : 600
+    padding: Ui.compact ? Style.spacingL : (Style.spacingXL + Style.spacingS)
+    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
     Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.5) }
 
     // Roon's status line per Core (loomd probes every discovered Core: cores[].status / statusText).
@@ -55,7 +56,7 @@ Popup {
         Column {
             id: contentCol
             width: parent.width
-            spacing: Ui.spacingL
+            spacing: Style.spacingL
             Item {
                 width: parent.width
                 height: closeBtn.height
@@ -65,7 +66,7 @@ Popup {
                 width: parent.width
                 text: "Connect to your Roon Server"
                 font.family: Ui.displayFamily(text)
-                font.pixelSize: Ui.compact ? Ui.fontSizeXXLarge : Ui.fontSizeDisplay
+                font.pixelSize: Ui.compact ? Style.fontSizeXXLarge : Style.fontSizeDisplay
                 renderType: Text.QtRendering
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
@@ -84,17 +85,17 @@ Popup {
                     required property var modelData
                     required property int index
                     width: contentCol.width
-                    height: cardCol.height + Ui.spacingL * 2
+                    height: cardCol.height + Style.spacingL * 2
                     first: true; last: true
                     selected: modelData.id === Roon.coreId
                     onClicked: { if (modelData.id !== Roon.coreId) Roon.chooseCore(modelData.id); root.close(); }
                     DIcon { id: cardIcon; anchors.verticalCenter: parent.verticalCenter; name: "dns"; color: Theme.primary }
                     Column {
                         id: cardCol
-                        anchors.left: cardIcon.right; anchors.leftMargin: Ui.spacingM
+                        anchors.left: cardIcon.right; anchors.leftMargin: Style.spacingM
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        LineText { width: parent.width; text: card.modelData.name || ""; font.weight: Ui.fontWeightMedium; font.pixelSize: Ui.fontSizeLarge }
+                        LineText { width: parent.width; text: card.modelData.name || ""; font.weight: Style.fontWeightMedium; font.pixelSize: Style.fontSizeLarge }
                         LineText { width: parent.width; visible: !!card.modelData.version; text: "Version " + (card.modelData.version || ""); color: Theme.onSurfaceVariant }
                         LineText { width: parent.width; visible: !!card.modelData.osVersion; text: card.modelData.osVersion || ""; color: Theme.onSurfaceVariant }
                         LineText { width: parent.width; visible: !!(card.modelData.ipAddress || card.modelData.host); text: "/" + (card.modelData.ipAddress || card.modelData.host || ""); color: Theme.onSurfaceVariant }
@@ -111,9 +112,9 @@ Popup {
             Column {
                 visible: (Roon.cores || []).length === 0
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 BusyIndicator { running: parent.visible; anchors.horizontalCenter: parent.horizontalCenter }
-                LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Looking for your Roon Server"; font.pixelSize: Ui.fontSizeXLarge }
+                LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Looking for your Roon Server"; font.pixelSize: Style.fontSizeXLarge }
                 LineText {
                     width: parent.width; horizontalAlignment: Text.AlignHCenter; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone
                     text: "Roon Server is required to proceed. Make sure your Roon Server is powered on and connected to your network."

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's playlist picker (add_menu.add_to_playlist): the playlists it can add to (not read-only,
 // not smart) plus "New playlist" for things that are tracks underneath. M3 basic dialog.
@@ -100,7 +101,7 @@ Popup {
         heading: d.title || "Duplicate tracks found"
         dialogWidth: 420
         LineText { width: parent.width; text: dupDialog.d.text || ""; wrapMode: Text.WordWrap }
-        LineText { width: parent.width; visible: !!dupDialog.d.detail; text: dupDialog.d.detail || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+        LineText { width: parent.width; visible: !!dupDialog.d.detail; text: dupDialog.d.detail || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
         onClosed: { Roon.muse("clearPlaylistDuplicates"); root.pendingPlaylist = ""; root.pendingNew = ""; }
         // Roon's buttons for the case (addmenu.broo:3816-3819), as loomd sends them: [{label, action: add | addNew | cancel}].
         // `addNew` ("Skip duplicates" / "Add only new tracks") adds with exclude_duplicates.
@@ -142,26 +143,26 @@ Popup {
     anchors.centerIn: Overlay.overlay
     width: Math.min(440, parent ? parent.width - 48 : 440)
     height: Math.min(implicitHeight, parent ? parent.height - 48 : 600)
-    padding: Ui.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+    padding: Style.spacingXL
+    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
     Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
 
     contentItem: Column {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        spacing: Ui.spacingL
-        LineText { text: "Add to playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+        spacing: Style.spacingL
+        LineText { text: "Add to playlist"; font.pixelSize: Style.fontSizeXXLarge }
         // Roon's v2 picker: "Recent", "All" (folders, then playlists by name) and "Search".
         Row {
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Repeater { model: [{ id: "recent", t: "Recent" }, { id: "all", t: "All" }, { id: "search", t: "Search" }]; delegate: DChip { required property var modelData; text: modelData.t; selected: root.tab === modelData.id; onClicked: { root.tab = modelData.id; root.folder = ""; } } }
         }
         DTextField { visible: root.tab === "search"; width: parent.width; placeholder: "Filter"; onEdited: root.filter = text.trim() }
         Row {
             visible: root.tab === "all" && root.folder !== ""
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DIconButton { icon: "arrow_back"; tooltip: "Back"; buttonSize: 32; onClicked: root.folder = ((Roon.playlistFolders || []).find(f => f.id === root.folder) || {}).parentId || "" }
-            LineText { anchors.verticalCenter: parent.verticalCenter; text: ((Roon.playlistFolders || []).find(f => f.id === root.folder) || {}).name || ""; font.weight: Ui.fontWeightMedium }
+            LineText { anchors.verticalCenter: parent.verticalCenter; text: ((Roon.playlistFolders || []).find(f => f.id === root.folder) || {}).name || ""; font.weight: Style.fontWeightMedium }
         }
         Column {
             visible: root.tab === "all"
@@ -171,7 +172,7 @@ Popup {
                 model: root.tab === "all" ? (Roon.playlistFolders || []).filter(f => (f.parentId || "") === root.folder && !f.tidal).sort((a, b) => String(a.name).localeCompare(String(b.name))) : []
                 delegate: ListRow { required property var modelData; width: parent.width; height: 48; onClicked: root.folder = modelData.id
                     DIcon { id: fic; anchors.verticalCenter: parent.verticalCenter; name: "folder"; color: Theme.primary }
-                    LineText { anchors.left: fic.right; anchors.leftMargin: Ui.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name } }
+                    LineText { anchors.left: fic.right; anchors.leftMargin: Style.spacingM; anchors.verticalCenter: parent.verticalCenter; text: modelData.name } }
             }
         }
         // New playlist: name it, Enter or Create makes it with this item in it.
@@ -179,7 +180,7 @@ Popup {
             visible: root.canCreate
             width: parent.width
             height: 48
-            radius: Theme.radius("xs")
+            radius: Style.cornerRadiusXS
             color: Theme.surfaceContainerHighest
             border.width: newName.activeFocus ? 2 : 0
             border.color: Theme.primary
@@ -187,11 +188,11 @@ Popup {
                 id: newName
                 anchors.left: parent.left
                 anchors.right: createButton.left
-                anchors.leftMargin: Ui.spacingL
-                anchors.rightMargin: Ui.spacingS
+                anchors.leftMargin: Style.spacingL
+                anchors.rightMargin: Style.spacingS
                 anchors.verticalCenter: parent.verticalCenter
                 font.family: Theme.fontFamily
-                font.pixelSize: Ui.fontSizeLarge
+                font.pixelSize: Style.fontSizeLarge
                 color: Theme.onSurface
                 clip: true
                 selectByMouse: true
@@ -202,18 +203,18 @@ Popup {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !newName.text && !newName.activeFocus
                     text: "New playlist"
-                    font.pixelSize: Ui.fontSizeLarge
+                    font.pixelSize: Style.fontSizeLarge
                     color: Theme.onSurfaceVariant
                 }
             }
             DButton {
                 id: createButton
                 anchors.right: parent.right
-                anchors.rightMargin: Ui.spacingXS
+                anchors.rightMargin: Style.spacingXS
                 anchors.verticalCenter: parent.verticalCenter
                 variant: "filled"
                 text: "Create"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 enabled: newName.text.trim() !== ""
                 onClicked: root.create()
             }
@@ -241,17 +242,17 @@ Popup {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 44; height: 44
                     imageKey: pl.modelData.image || ""
-                    radius: Theme.radius("s")
+                    radius: Style.cornerRadiusS
                     requestSize: 96
                     placeholderIcon: "queue_music"
                 }
                 Column {
                     anchors.left: plCover.right
-                    anchors.leftMargin: Ui.spacingM
+                    anchors.leftMargin: Style.spacingM
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: pl.modelData.title; font.weight: Ui.fontWeightMedium }
-                    LineText { width: parent.width; text: pl.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    LineText { width: parent.width; text: pl.modelData.title; font.weight: Style.fontWeightMedium }
+                    LineText { width: parent.width; text: pl.modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 }
             }
         }
@@ -264,7 +265,7 @@ Popup {
         }
         Item {
             width: parent.width
-            height: Ui.buttonHeightS
+            height: Style.buttonHeightS
             DButton { anchors.right: parent.right; variant: "text"; text: "Cancel"; onClicked: root.close() }
         }
     }

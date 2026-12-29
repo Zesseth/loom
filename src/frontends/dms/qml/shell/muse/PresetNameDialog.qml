@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's dialog_save_dsp_preset and dialog_edit_dsp_preset: a name field, Save / Cancel, and on the
 // edit dialog a Delete button on the left. An empty name says "Enter a name for your preset"; a name
@@ -47,11 +48,11 @@ DDialog {
         width: parent.width
         text: root.errorText
         color: Theme.error
-        font.pixelSize: Ui.fontSizeSmall
+        font.pixelSize: Style.fontSizeSmall
     }
     buttons: [
         DButton { id: delBtn; visible: root.canDelete; variant: "text"; text: "Delete"; onClicked: delConfirm.open() },
-        Item { width: delBtn.visible ? Math.max(0, root.availableWidth - delBtn.width - cancelBtn.width - saveBtn.width - Ui.spacingS * 3) : 0; height: 1 },
+        Item { width: delBtn.visible ? Math.max(0, root.availableWidth - delBtn.width - cancelBtn.width - saveBtn.width - Style.spacingS * 3) : 0; height: 1 },
         DButton { id: cancelBtn; variant: "text"; text: "Cancel"; onClicked: root.close() },
         DButton { id: saveBtn; variant: "filled"; text: "Save"; onClicked: root.submit() }
     ]

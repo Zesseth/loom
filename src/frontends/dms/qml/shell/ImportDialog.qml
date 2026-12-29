@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtCore
 import Loom
+import qs.DCommon.Common
 
 // Roon's drag and drop import (win_dragdrop and importlocation_picker, import.broo:53-290): files or
 // folders dropped on the window are copied to an import location on the Core ("Yes, copy!" ->
@@ -61,7 +62,7 @@ DDialog {
         wrapMode: Text.WordWrap
         textFormat: Text.RichText
         font.family: Theme.fontFamily
-        font.pixelSize: Ui.fontSizeMedium
+        font.pixelSize: Style.fontSizeMedium
         color: Theme.onSurfaceVariant
         text: "If you would prefer to leave them where they are, you can <a href=\"add\" style=\"color:" + Theme.primary + "; text-decoration:none;\">Add A Folder</a>."
         onLinkActivated: { root.close(); root.addFolder(); }
@@ -71,10 +72,10 @@ DDialog {
         visible: !root.none
         width: parent.width
         text: root.paths.length === 1 ? root.paths[0] : root.paths.length + " items"
-        font.pixelSize: Ui.fontSizeSmall
+        font.pixelSize: Style.fontSizeSmall
         color: Theme.onSurfaceVariant
     }
-    LineText { visible: !root.none; text: "Copy these files to:"; font.weight: Ui.fontWeightMedium }
+    LineText { visible: !root.none; text: "Copy these files to:"; font.weight: Style.fontWeightMedium }
     LineText {
         visible: !root.none && !!root.il.notice && !(root.current && root.current.online)
         width: parent.width
@@ -102,15 +103,15 @@ DDialog {
                 onClicked: root.pick(modelData)
                 DIcon { id: locIcon; anchors.verticalCenter: parent.verticalCenter; name: loc.selected ? "radio_button_checked" : "radio_button_unchecked"; color: loc.selected ? Theme.primary : Theme.onSurfaceVariant }
                 Column {
-                    anchors.left: locIcon.right; anchors.leftMargin: Ui.spacingM
+                    anchors.left: locIcon.right; anchors.leftMargin: Style.spacingM
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    LineText { width: parent.width; text: loc.modelData.name || ""; font.weight: Ui.fontWeightMedium; opacity: loc.modelData.online ? 1 : 0.5 }
+                    LineText { width: parent.width; text: loc.modelData.name || ""; font.weight: Style.fontWeightMedium; opacity: loc.modelData.online ? 1 : 0.5 }
                     LineText {
                         width: parent.width
                         text: loc.modelData.online ? (loc.modelData.freeText || "") : (loc.modelData.offlineReason || "")
                         color: loc.modelData.online ? Theme.onSurfaceVariant : Theme.error
-                        font.pixelSize: Ui.fontSizeSmall
+                        font.pixelSize: Style.fontSizeSmall
                     }
                 }
             }

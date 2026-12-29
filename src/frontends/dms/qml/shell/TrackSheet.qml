@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Lyrics, credits or file info ("View file info…" / "View TIDAL info…") of one track, in an M3
 // modal side sheet (max 400 wide).
@@ -36,11 +37,11 @@ Popup {
     y: 0
     width: Math.min(400, parent.width)
     height: parent.height
-    padding: Ui.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerLow; topLeftRadius: Theme.radius("l"); bottomLeftRadius: Theme.radius("l") }
+    padding: Style.spacingXL
+    background: Rectangle { color: Theme.surfaceContainerLow; topLeftRadius: Style.cornerRadiusL; bottomLeftRadius: Style.cornerRadiusL }
     Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
-    enter: Transition { NumberAnimation { property: "x"; from: root.parent.width; to: root.parent.width - root.width; duration: Ui.defaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultSpatial } }
-    exit: Transition { NumberAnimation { property: "x"; to: root.parent.width; duration: Ui.fastEffects } }
+    enter: Transition { NumberAnimation { property: "x"; from: root.parent.width; to: root.parent.width - root.width; duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial } }
+    exit: Transition { NumberAnimation { property: "x"; to: root.parent.width; duration: Style.expressiveDurations.expressiveFastEffects } }
 
     contentItem: Flickable {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
@@ -50,22 +51,22 @@ Popup {
         contentHeight: body.height
         boundsBehavior: Flickable.StopAtBounds
         // The bar sits in the sheet's right padding, never over the text.
-        ScrollBar.vertical: ScrollBar { parent: root.contentItem.parent; x: root.width - width - Ui.spacingXS; y: root.topPadding; height: root.availableHeight }
+        ScrollBar.vertical: ScrollBar { parent: root.contentItem.parent; x: root.width - width - Style.spacingXS; y: root.topPadding; height: root.availableHeight }
         SmoothWheel {}
         Column {
             id: body
             width: parent.width
-            spacing: Ui.spacingL
+            spacing: Style.spacingL
             // Title beside the close button: the button lines up with the title's first line.
             Item {
                 width: parent.width
                 height: Math.max(closeButton.height, sheetTitle.height)
                 LineText {
                     id: sheetTitle
-                    width: parent.width - closeButton.width - Ui.spacingS
+                    width: parent.width - closeButton.width - Style.spacingS
                     topPadding: Math.max(0, (closeButton.height - titleMetrics.height) / 2)
                     text: (root.s.kind === "credits" ? "Track credits for " : root.s.kind === "info" ? (root.s.heading || "File info") + " · " : "Lyrics · ") + (root.s.title || "")
-                    font.pixelSize: Ui.fontSizeXLarge
+                    font.pixelSize: Style.fontSizeXLarge
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
                     verticalAlignment: Text.AlignTop
@@ -87,7 +88,7 @@ Popup {
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
                 horizontalAlignment: Text.AlignHCenter
-                font.pixelSize: root.lyricsSize === "big" ? Ui.fontSizeXXLarge : root.lyricsSize === "medium" ? Ui.fontSizeXLarge : Ui.fontSizeLarge
+                font.pixelSize: root.lyricsSize === "big" ? Style.fontSizeXXLarge : root.lyricsSize === "medium" ? Style.fontSizeXLarge : Style.fontSizeLarge
                 lineHeight: 1.3
             }
             LineText {
@@ -96,12 +97,12 @@ Popup {
                 text: root.s.byline || ("Lyrics by " + (root.s.footer || ""))
                 color: Theme.onSurfaceVariant
             }
-            LineText { visible: root.s.kind === "lyrics" && !!root.s.licensedBy; text: root.s.licensedBy || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
-            LinkText { visible: root.s.kind === "lyrics" && !!root.s.licensedBy; text: root.s.licenseUrl || "http://www.lyricfind.com"; color: Theme.primary; font.pixelSize: Ui.fontSizeSmall; onActivated: Ui.openWeb(root.s.licenseUrl || "http://www.lyricfind.com") }
+            LineText { visible: root.s.kind === "lyrics" && !!root.s.licensedBy; text: root.s.licensedBy || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
+            LinkText { visible: root.s.kind === "lyrics" && !!root.s.licensedBy; text: root.s.licenseUrl || "http://www.lyricfind.com"; color: Theme.primary; font.pixelSize: Style.fontSizeSmall; onActivated: Ui.openWeb(root.s.licenseUrl || "http://www.lyricfind.com") }
             // File info: Roon's label / value pairs, each value selectable (paths get copied).
             Column {
                 width: parent.width
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 visible: root.s.kind === "info"
                 // Several tracks (the selection's file info): one group per track, as Roon's dialog lists them.
                 Repeater {
@@ -110,15 +111,15 @@ Popup {
                         id: grp
                         required property var modelData
                         width: parent.width
-                        spacing: Ui.spacingS
-                        LineText { width: parent.width; text: grp.modelData.title; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                        spacing: Style.spacingS
+                        LineText { width: parent.width; text: grp.modelData.title; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
                         Repeater {
                             model: grp.modelData.rows
                             delegate: Column {
                                 required property var modelData
                                 width: parent.width
                                 spacing: 2
-                                LineText { text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                                LineText { text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                                 TextEdit {
                                     width: parent.width
                                     text: modelData.value
@@ -128,7 +129,7 @@ Popup {
                                     color: Theme.onSurface
                                     selectionColor: Theme.withAlpha(Theme.primary, 0.3)
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: Ui.fontSizeMedium
+                                    font.pixelSize: Style.fontSizeMedium
                                 }
                             }
                         }
@@ -140,7 +141,7 @@ Popup {
                         required property var modelData
                         width: parent.width
                         spacing: 2
-                        LineText { text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                        LineText { text: modelData.label; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                         TextEdit {
                             width: parent.width
                             text: modelData.value
@@ -150,18 +151,18 @@ Popup {
                             color: Theme.onSurface
                             selectionColor: Theme.withAlpha(Theme.primary, 0.3)
                             font.family: Theme.fontFamily
-                            font.pixelSize: Ui.fontSizeLarge
+                            font.pixelSize: Style.fontSizeLarge
                         }
                     }
                 }
                 // Roon's file actions: copy the path, open its folder, the file's tags.
                 Flow {
                     width: parent.width
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     visible: !!root.file.path || (root.file.fileTags || []).length > 0
-                    DButton { visible: !!root.file.path; variant: "tonal"; buttonHeight: Ui.buttonHeightXS; iconName: "content_copy"; text: "Copy file path to clipboard"; onClicked: { sheetClip.copy(root.file.localPath || root.file.path); Roon.message("Copied to clipboard"); } }
-                    DButton { visible: !!root.file.directory; variant: "text"; buttonHeight: Ui.buttonHeightXS; iconName: "folder_open"; text: "Open file location"; onClicked: Ui.openWeb("file://" + root.file.directory) }
-                    DButton { visible: (root.file.fileTags || []).length > 0; variant: "text"; buttonHeight: Ui.buttonHeightXS; iconName: "sell"; text: "File tags"; onClicked: fileTags.open() }
+                    DButton { visible: !!root.file.path; variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "content_copy"; text: "Copy file path to clipboard"; onClicked: { sheetClip.copy(root.file.localPath || root.file.path); Roon.message("Copied to clipboard"); } }
+                    DButton { visible: !!root.file.directory; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "folder_open"; text: "Open file location"; onClicked: Ui.openWeb("file://" + root.file.directory) }
+                    DButton { visible: (root.file.fileTags || []).length > 0; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "sell"; text: "File tags"; onClicked: fileTags.open() }
                 }
                 DButton {
                     visible: !!root.s.url
@@ -183,9 +184,9 @@ Popup {
                 LinkText { visible: !!root.s.albumTitle; text: "on " + (root.s.albumTitle || ""); color: Theme.primary; linkEnabled: !!root.s.albumKey; onActivated: { root.close(); Window.window.openAlbum(root.s.albumKey); } }
                 CreditLine { width: parent.width; visible: (root.s.mainPerformers || []).length > 0; label: "by"; people: root.s.mainPerformers || []; onOpenArtist: key => { root.close(); root.openArtist(key); } }
                 Row {
-                    spacing: Ui.spacingS
-                    topPadding: Ui.spacingS
-                    bottomPadding: Ui.spacingS
+                    spacing: Style.spacingS
+                    topPadding: Style.spacingS
+                    bottomPadding: Style.spacingS
                     LineText { text: "Sort by"; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     ChoiceField { fieldWidth: 140; value: root.creditSort; options: [{ value: "name", label: "Name" }, { value: "role", label: "Role" }]; onChoose: v => root.creditSort = v }
                 }
@@ -195,7 +196,7 @@ Popup {
                         required property var modelData
                         width: parent.width
                         spacing: 2
-                        LineText { text: modelData.title; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+                        LineText { text: modelData.title; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
                         Repeater {
                             model: modelData.rows
                             delegate: ListRow {
@@ -209,7 +210,7 @@ Popup {
                                 Column {
                                     width: parent.width
                                     anchors.verticalCenter: parent.verticalCenter
-                                    LineText { width: parent.width; text: modelData.name; font.pixelSize: Ui.fontSizeLarge }
+                                    LineText { width: parent.width; text: modelData.name; font.pixelSize: Style.fontSizeLarge }
                                     LineText { width: parent.width; text: modelData.role; color: Theme.onSurfaceVariant; visible: text !== "" }
                                 }
                             }
@@ -217,13 +218,13 @@ Popup {
                     }
                 }
                 // "Release information": a Label row opens the album browser on that label.
-                LineText { visible: (root.s.releaseInformation || []).length > 0; text: "Release information"; color: Theme.primary; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+                LineText { visible: (root.s.releaseInformation || []).length > 0; text: "Release information"; color: Theme.primary; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
                 Repeater {
                     model: root.s.kind === "credits" ? root.s.releaseInformation || [] : []
                     delegate: Row {
                         required property var modelData
                         width: parent.width
-                        spacing: Ui.spacingM
+                        spacing: Style.spacingM
                         LineText { width: 110; text: modelData.role || ""; color: Theme.onSurfaceVariant }
                         LinkText {
                             text: modelData.name || ""
@@ -252,7 +253,7 @@ Popup {
                         Column {
                             width: parent.width
                             anchors.verticalCenter: parent.verticalCenter
-                            LineText { width: parent.width; text: modelData.name; font.pixelSize: Ui.fontSizeLarge }
+                            LineText { width: parent.width; text: modelData.name; font.pixelSize: Style.fontSizeLarge }
                             LineText { width: parent.width; text: modelData.role; color: Theme.onSurfaceVariant; visible: text !== "" }
                         }
                     }
@@ -270,9 +271,9 @@ Popup {
             delegate: Row {
                 required property var modelData
                 width: parent.width
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 LineText { width: 140; text: modelData.key || ""; color: Theme.onSurfaceVariant }
-                LineText { width: parent.width - 140 - Ui.spacingM; text: modelData.value || ""; wrapMode: Text.WrapAnywhere }
+                LineText { width: parent.width - 140 - Style.spacingM; text: modelData.value || ""; wrapMode: Text.WrapAnywhere }
             }
         }
         buttons: [ DButton { variant: "text"; text: "Close"; onClicked: fileTags.close() } ]

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's win_metadata_wizard (correction.broo), the album editor's "Identify album": AutoFind ("Automatically detecting your
 // album"), the manual search ("Manually search for your album") and the reorder step ("We found N different editions of This
@@ -14,7 +15,7 @@ DDialog {
     property bool manual: false
     heading: "Identify album"
     dialogWidth: 760
-    bodySpacing: Ui.spacingS
+    bodySpacing: Style.spacingS
     function begin(oid) { manual = false; Roon.muse("identifyStart", { oid: oid }); open(); }
     onClosed: Roon.muse("identifyClear")
     readonly property bool searching: mode === "search" || (mode === "autofind" && manual)
@@ -29,10 +30,10 @@ DDialog {
         onClicked: Roon.muse("identifyChoose", { oid: arow.a.oid })
         CoverArt { id: ac; width: 40; height: 40; imageKey: arow.a.image || ""; requestSize: 80; anchors.verticalCenter: parent.verticalCenter }
         Row {
-            anchors.left: ac.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+            anchors.left: ac.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             readonly property real w: width
             LineText { width: parent.w * 0.35; text: arow.a.performedBy || "" }
-            LineText { width: parent.w * 0.5; text: arow.a.title || ""; font.weight: Ui.fontWeightMedium }
+            LineText { width: parent.w * 0.5; text: arow.a.title || ""; font.weight: Style.fontWeightMedium }
             LineText { width: parent.w * 0.15; text: arow.a.year || ""; color: Theme.onSurfaceVariant }
         }
     }
@@ -41,8 +42,8 @@ DDialog {
     Column {
         visible: root.mode === "autofind" && !root.manual
         width: parent.width
-        spacing: Ui.spacingS
-        LineText { text: "Automatically detecting your album"; font.pixelSize: Ui.fontSizeXLarge }
+        spacing: Style.spacingS
+        LineText { text: "Automatically detecting your album"; font.pixelSize: Style.fontSizeXLarge }
         LoadingState { compact: true; visible: root.idf.status === "InProgress"; width: parent.width }
         LineText { visible: root.idf.status === "Success"; text: "Please check if your album is below. If so, select it to continue."; color: Theme.onSurfaceVariant }
         LineText { visible: !!(root.idf.error || (root.idf.status && root.idf.status !== "Success" && root.idf.status !== "InProgress")); text: "Error while trying to detect your album: " + (root.idf.error || root.idf.status || ""); color: Theme.error }
@@ -58,19 +59,19 @@ DDialog {
     Column {
         visible: root.searching
         width: parent.width
-        spacing: Ui.spacingS
-        LineText { text: "Manually search for your album"; font.pixelSize: Ui.fontSizeXLarge }
+        spacing: Style.spacingS
+        LineText { text: "Manually search for your album"; font.pixelSize: Style.fontSizeXLarge }
         LineText { text: "Give us some clues to help find your album."; color: Theme.onSurfaceVariant }
         Row {
             width: parent.width
-            spacing: Ui.spacingS
-            DTextField { id: sArtist; width: (parent.width - sGo.width - Ui.spacingS * 2) / 2; label: "Artist"; text: root.idf.artistHint || ""; onAccepted: sGo.clicked() }
-            DTextField { id: sAlbum; width: (parent.width - sGo.width - Ui.spacingS * 2) / 2; label: "Album"; text: root.idf.albumHint || ""; onAccepted: sGo.clicked() }
+            spacing: Style.spacingS
+            DTextField { id: sArtist; width: (parent.width - sGo.width - Style.spacingS * 2) / 2; label: "Artist"; text: root.idf.artistHint || ""; onAccepted: sGo.clicked() }
+            DTextField { id: sAlbum; width: (parent.width - sGo.width - Style.spacingS * 2) / 2; label: "Album"; text: root.idf.albumHint || ""; onAccepted: sGo.clicked() }
             DButton { id: sGo; anchors.verticalCenter: parent.verticalCenter; variant: "filled"; iconName: "search"; text: "Search"
                 onClicked: { if (sArtist.text.trim() === "" && sAlbum.text.trim() === "") sErr.text = "Search for an album or artist."; else { sErr.text = ""; Roon.muse("identifySearch", { album: sAlbum.text.trim(), artist: sArtist.text.trim() }); } } }
         }
         Row {
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             LineText { text: "Use file tag info"; anchors.verticalCenter: parent.verticalCenter }
             DToggle { checked: !!root.idf.useFileTags; onToggled: on => Roon.muse("identifyUseFileTags", { on: on }) }
         }
@@ -80,11 +81,11 @@ DDialog {
         Row {
             visible: root.mode === "search" && (root.idf.list || []).length > 0
             width: parent.width
-            leftPadding: 40 + Ui.spacingM + Ui.spacingL
-            readonly property real w: width - leftPadding - Ui.spacingL
-            LineText { width: parent.w * 0.35; text: "Artist"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-            LineText { width: parent.w * 0.5; text: "Album"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-            LineText { width: parent.w * 0.15; text: "Release year"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
+            leftPadding: 40 + Style.spacingM + Style.spacingL
+            readonly property real w: width - leftPadding - Style.spacingL
+            LineText { width: parent.w * 0.35; text: "Artist"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { width: parent.w * 0.5; text: "Album"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+            LineText { width: parent.w * 0.15; text: "Release year"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
         }
         Column {
             visible: root.mode === "search"
@@ -98,21 +99,21 @@ DDialog {
     Column {
         visible: root.mode === "reorder"
         width: parent.width
-        spacing: Ui.spacingS
-        LineText { text: root.idf.header || ""; font.pixelSize: Ui.fontSizeXLarge }
+        spacing: Style.spacingS
+        LineText { text: root.idf.header || ""; font.pixelSize: Style.fontSizeXLarge }
         Rectangle {
             width: parent.width
-            height: edRow.implicitHeight + Ui.spacingM * 2
-            radius: Theme.radius("m")
+            height: edRow.implicitHeight + Style.spacingM * 2
+            radius: Style.cornerRadiusM
             color: Theme.surfaceContainerLow
             Row {
                 id: edRow
-                x: Ui.spacingL; y: Ui.spacingM
-                width: parent.width - Ui.spacingL * 2
-                spacing: Ui.spacingM
+                x: Style.spacingL; y: Style.spacingM
+                width: parent.width - Style.spacingL * 2
+                spacing: Style.spacingM
                 Column {
-                    width: parent.width - nav.width - Ui.spacingM
-                    LineText { width: parent.width; text: root.ed.releaseTitle || ""; font.weight: Ui.fontWeightMedium }
+                    width: parent.width - nav.width - Style.spacingM
+                    LineText { width: parent.width; text: root.ed.releaseTitle || ""; font.weight: Style.fontWeightMedium }
                     LineText { width: parent.width; text: [root.ed.releaseDate, root.ed.labels].filter(x => !!x).join(" · "); color: Theme.onSurfaceVariant }
                     LineText { width: parent.width; text: root.ed.format || "Other release"; color: Theme.onSurfaceVariant }
                 }
@@ -125,7 +126,7 @@ DDialog {
                 }
             }
         }
-        LineText { text: "Let's make sure everything is in order"; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+        LineText { text: "Let's make sure everything is in order"; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
         LineText { text: "Match your files with the correct metadata track"; color: Theme.onSurfaceVariant }
         Column {
             width: parent.width
@@ -145,8 +146,8 @@ DDialog {
                     last: index === (root.idf.rows || []).length - 1
                     Row {
                         anchors.left: parent.left; anchors.right: moveBtns.left; anchors.verticalCenter: parent.verticalCenter
-                        spacing: Ui.spacingS
-                        readonly property real half: (width - Ui.spacingS) / 2
+                        spacing: Style.spacingS
+                        readonly property real half: (width - Style.spacingS) / 2
                         // The metadata track, or the typed fields of a row the user added.
                         Item {
                             width: parent.half; height: 40
@@ -154,7 +155,7 @@ DDialog {
                                 text: rr.t ? rr.t.mediaNumber + "-" + rr.t.trackNumber + "  " + rr.t.title + "  " + root.len(rr.t.length) : "" }
                             Row {
                                 visible: !rr.t && !!rr.modelData.editable
-                                spacing: Ui.spacingXS
+                                spacing: Style.spacingXS
                                 DTextField { width: 52; placeholder: "Disc"; inputMethodHints: Qt.ImhDigitsOnly; onAccepted: Roon.muse("identifyEditRow", { row: rr.index, mediaNumber: parseInt(text) || null }) }
                                 DTextField { width: 52; placeholder: "Track"; inputMethodHints: Qt.ImhDigitsOnly; onAccepted: Roon.muse("identifyEditRow", { row: rr.index, trackNumber: parseInt(text) || null }) }
                                 DTextField { width: parent.parent.width - 112; placeholder: "Untitled"; label: "Title"; onAccepted: Roon.muse("identifyEditRow", { row: rr.index, title: text }) }
@@ -172,8 +173,8 @@ DDialog {
                 }
             }
         }
-        LineText { width: parent.width; text: "If you have files on the right side that don't match with anything on the left side, adding a row can help you fix up the album."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        DButton { variant: "text"; iconName: "add"; text: "Add row"; buttonHeight: Ui.buttonHeightXS; onClicked: Roon.muse("identifyAddRow") }
+        LineText { width: parent.width; text: "If you have files on the right side that don't match with anything on the left side, adding a row can help you fix up the album."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        DButton { variant: "text"; iconName: "add"; text: "Add row"; buttonHeight: Style.buttonHeightXS; onClicked: Roon.muse("identifyAddRow") }
         LineText { visible: !!root.idf.mismatchText; width: parent.width; text: root.idf.mismatchText || ""; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         LineText { visible: root.idf.status === "SaveFailed"; text: "Error Saving changes. Please try again later."; color: Theme.error }
     }

@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // A dropdown: an outlined button showing the current choice, a DMenu under it with the options.
 // options: [{value, label}]; choose(value) when one is picked. `value` is the caller's state.
@@ -22,19 +23,19 @@ Item {
     implicitHeight: toolbarHeight > 0 ? toolbarHeight : Ui.compact ? 44 : 40
     Rectangle {
         anchors.fill: parent
-        radius: root.toolbarHeight > 0 ? height / 2 : Theme.radius("xs")
+        radius: root.toolbarHeight > 0 ? height / 2 : Style.cornerRadiusXS
         color: Theme.surfaceContainerHighest
         StateLayer { hovered: mouse.containsMouse; pressed: mouse.pressed }
         LineText {
             anchors.left: parent.left
-            anchors.leftMargin: root.toolbarHeight > 0 ? Ui.spacingL : Ui.spacingM
+            anchors.leftMargin: root.toolbarHeight > 0 ? Style.spacingL : Style.spacingM
             anchors.right: arrow.left
-            anchors.rightMargin: Ui.spacingXS
+            anchors.rightMargin: Style.spacingXS
             anchors.verticalCenter: parent.verticalCenter
             text: root.shownLabel
-            font.weight: root.toolbarHeight > 0 ? Ui.fontWeightMedium : Theme.fontWeight
+            font.weight: root.toolbarHeight > 0 ? Style.fontWeightMedium : Theme.fontWeight
         }
-        DIcon { id: arrow; anchors.right: parent.right; anchors.rightMargin: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "arrow_drop_down" }
+        DIcon { id: arrow; anchors.right: parent.right; anchors.rightMargin: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "arrow_drop_down" }
         MouseArea {
             id: mouse
             anchors.fill: parent

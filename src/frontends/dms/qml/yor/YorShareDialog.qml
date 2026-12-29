@@ -1,6 +1,7 @@
 import QtQuick
 import Loom
 import "Yor.js" as Y
+import qs.DCommon.Common
 
 // One page's share card: the preview, its format, and where it goes.
 DDialog {
@@ -18,7 +19,7 @@ DDialog {
         id: grid
         width: parent.width
         columns: Ui.compact ? 1 : 2
-        spacing: Ui.spacingXL
+        spacing: Style.spacingXL
         readonly property real side: Ui.compact ? width : 260
         // The preview: a story's height for both formats, so switching doesn't move the buttons.
         Item {
@@ -39,18 +40,18 @@ DDialog {
         Column {
             id: side
             width: grid.side
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             ConnectedButtonGroup {
                 options: [{ text: "Story 9:16", value: false }, { text: "Feed 4:5", value: true }]
                 value: root.feed
                 onSelected: v => root.feed = v
             }
-            Item { width: 1; height: Ui.spacingXS }
+            Item { width: 1; height: Style.spacingXS }
             Grid {
                 id: ways
                 width: parent.width
                 columns: Ui.compact ? 2 : 1
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 readonly property real cell: (width - spacing * (columns - 1)) / columns
                 DButton {
                     width: ways.cell
@@ -73,7 +74,7 @@ DDialog {
             LineText {
                 width: parent.width
                 text: "For Mastodon and Bluesky the card is copied first. Paste it into your post."
-                font.pixelSize: Ui.fontSizeSmall
+                font.pixelSize: Style.fontSizeSmall
                 color: Theme.onSurfaceVariant
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone

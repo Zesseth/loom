@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's message hero (component_message_hero, messages.broo:70-110): the first Core message with a
 // `hero` template, as a card over a dimmed window. Shown once: messageSeen when it appears; the
@@ -34,14 +35,14 @@ Popup {
     closePolicy: Popup.CloseOnEscape
     parent: Overlay.overlay
     anchors.centerIn: Overlay.overlay
-    width: Math.min(560, parent ? parent.width - Ui.spacingXL * 2 : 560)
-    padding: Ui.spacingXXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+    width: Math.min(560, parent ? parent.width - Style.spacingXL * 2 : 560)
+    padding: (Style.spacingXL + Style.spacingS)
+    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
     Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.5) }
     onClosed: if (wanted) dismiss()
 
     contentItem: Column {
-        spacing: Ui.spacingL
+        spacing: Style.spacingL
         Item {
             width: parent.width
             height: closeBtn.height
@@ -52,12 +53,12 @@ Popup {
             text: root.h.title || ""
             font.family: Ui.displayFamily(text)
             font.weight: Ui.displayWeight(text)
-            font.pixelSize: Ui.compact ? Ui.fontSizeXXLarge : Ui.fontSizeDisplay
+            font.pixelSize: Ui.compact ? Style.fontSizeXXLarge : Style.fontSizeDisplay
             renderType: Text.QtRendering
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
         }
-        LineText { width: parent.width; text: root.h.body || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { width: parent.width; text: root.h.body || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeLarge; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         DButton {
             visible: !!root.h.actionLabel
             variant: "filled"

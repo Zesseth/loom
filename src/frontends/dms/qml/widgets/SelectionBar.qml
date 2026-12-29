@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's selection bar (docs/ipc-protocol.md "Selection bar"). It draws what loomd's `selectionBar` prop says and nothing
 // more: the count ("N selected", with the ▾ Select all / Select none on browsers), the play button (a split button over
@@ -92,12 +93,12 @@ Rectangle {
 
     // ---- look --------------------------------------------------------------------------------------------------------
     height: 56
-    width: Math.min(parent ? parent.width - (compact ? Ui.spacingM : Ui.spacingXL) * 2 : 600, content.implicitWidth + (compact ? Ui.spacingS : Ui.spacingL) * 2)
+    width: Math.min(parent ? parent.width - (compact ? Style.spacingM : Style.spacingXL) * 2 : 600, content.implicitWidth + (compact ? Style.spacingS : Style.spacingL) * 2)
     radius: height / 2
     color: Theme.secondaryContainer
     anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
     anchors.bottom: parent ? parent.bottom : undefined
-    anchors.bottomMargin: compact ? Ui.spacingL : Ui.spacingXL
+    anchors.bottomMargin: compact ? Style.spacingL : Style.spacingXL
     z: 20
     Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border.width: 1; border.color: Theme.withAlpha(Theme.outlineVariant, 0.5) }
 
@@ -114,13 +115,13 @@ Rectangle {
     Row {
         id: content
         anchors.centerIn: parent
-        spacing: Ui.spacingXS
+        spacing: Style.spacingXS
         // The count; on browsers it opens Select all / Select none.
         Rectangle {
             id: countButton
             anchors.verticalCenter: parent.verticalCenter
-            height: Ui.buttonHeightS
-            width: countRow.implicitWidth + Ui.spacingM * 2
+            height: Style.buttonHeightS
+            width: countRow.implicitWidth + Style.spacingM * 2
             radius: height / 2
             color: "transparent"
             activeFocusOnTab: root.hasSelectMenu
@@ -131,14 +132,14 @@ Rectangle {
             Row {
                 id: countRow
                 anchors.centerIn: parent
-                spacing: Ui.spacingXS
+                spacing: Style.spacingXS
                 LineText {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.countText
-                    font.weight: Ui.fontWeightMedium
+                    font.weight: Style.fontWeightMedium
                     color: Theme.onSecondaryContainer
                 }
-                DIcon { visible: root.hasSelectMenu; anchors.verticalCenter: parent.verticalCenter; name: "arrow_drop_down"; size: Ui.iconSize; color: Theme.onSecondaryContainer }
+                DIcon { visible: root.hasSelectMenu; anchors.verticalCenter: parent.verticalCenter; name: "arrow_drop_down"; size: Style.iconSize; color: Theme.onSecondaryContainer }
             }
             MouseArea {
                 id: countMouse
@@ -150,7 +151,7 @@ Rectangle {
             }
             DMenu {
                 id: selectMenu
-                y: -height - Ui.spacingXS
+                y: -height - Style.spacingXS
                 items: (root.bar.selectMenu || []).map(m => ({ text: m.label, icon: m.id === "selectAll" ? "select_all" : "deselect", action: m.id }))
                 onTriggered: a => { if (a === "selectAll") root.sel.selectAll(); else root.sel.selectNone(); }
             }
@@ -175,7 +176,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(260, implicitWidth)
             text: "No Play actions available - Please visit Settings to customize Play actions"
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
             color: Theme.onSecondaryContainer
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
@@ -191,7 +192,7 @@ Rectangle {
         DButton {
             visible: !!root.bar.edit
             anchors.verticalCenter: parent.verticalCenter
-            variant: "text"; buttonHeight: Ui.buttonHeightS
+            variant: "text"; buttonHeight: Style.buttonHeightS
             iconName: "edit"; text: root.bar.edit ? root.bar.edit.label : ""
             showLabel: !root.compact
             tooltip: root.bar.edit ? root.bar.edit.label : ""
@@ -200,21 +201,21 @@ Rectangle {
         DButton {
             visible: !!root.bar.merge
             anchors.verticalCenter: parent.verticalCenter
-            variant: "text"; buttonHeight: Ui.buttonHeightS
+            variant: "text"; buttonHeight: Style.buttonHeightS
             iconName: "merge"; text: root.bar.merge ? root.bar.merge.label : ""
             onClicked: root.merge()
         }
         DButton {
             visible: !!root.bar.remove
             anchors.verticalCenter: parent.verticalCenter
-            variant: "text"; buttonHeight: Ui.buttonHeightS
+            variant: "text"; buttonHeight: Style.buttonHeightS
             iconName: "playlist_remove"; text: root.bar.remove ? root.bar.remove.label : ""
             onClicked: removeDlg.open()
         }
         DButton {
             visible: !!root.del
             anchors.verticalCenter: parent.verticalCenter
-            variant: "text"; buttonHeight: Ui.buttonHeightS
+            variant: "text"; buttonHeight: Style.buttonHeightS
             iconName: "delete"; text: root.del ? root.del.label : ""
             enabled: !!root.del && root.del.enabled !== false
             onClicked: deleteDlg.open()

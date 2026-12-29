@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's "Manage presets": the list of presets with Rename and delete on each; Rename takes a
 // new name, delete asks first. Used for MUSE presets and for saved EQs.
@@ -32,7 +33,7 @@ DDialog {
             id: row
             required property var modelData
             required property int index
-            width: root.width - Ui.spacingXL * 2
+            width: root.width - Style.spacingXL * 2
             height: 56
             first: index === 0
             last: index === root.presets.length - 1
@@ -42,10 +43,10 @@ DDialog {
             LineText {
                 anchors.left: parent.left
                 anchors.right: actions.left
-                anchors.rightMargin: Ui.spacingS
+                anchors.rightMargin: Style.spacingS
                 anchors.verticalCenter: parent.verticalCenter
                 text: row.modelData.name
-                font.pixelSize: Ui.fontSizeLarge
+                font.pixelSize: Style.fontSizeLarge
             }
             Row {
                 id: actions
@@ -54,7 +55,7 @@ DDialog {
                 DButton {
                     variant: "text"
                     text: "Rename"
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: { root.target = row.modelData.oid; root.targetName = row.modelData.name; rename.ask(row.modelData.name); }
                 }

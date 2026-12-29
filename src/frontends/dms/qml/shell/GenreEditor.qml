@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's Genres editor (genre ⋯ > Edit...): Parent genre and Description, each either the
 // metadata value or a custom one (genre_edit.*_use_meta / *_use_custom). Save writes only what
@@ -19,8 +20,8 @@ Popup {
     modal: true
     anchors.centerIn: Overlay.overlay
     width: Math.min(560, parent ? parent.width - 48 : 560)
-    padding: Ui.spacingXL
-    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+    padding: Style.spacingXL
+    background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
     Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
     onAboutToShow: Roon.loadGenreEdit(genre)
     onReadyChanged: if (ready) seed()
@@ -33,7 +34,7 @@ Popup {
         descField.text = ed.descriptionCustom ? (ed.descriptionEdit || "") : (ed.descriptionMeta || "");
     }
 
-    component Label: LineText { color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+    component Label: LineText { color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
 
     // dialog_edit_parent_genre: "Filter Roon genres", the genre tree, a tap picks the parent; "Make top-level genre".
     DDialog {
@@ -62,7 +63,7 @@ Popup {
                 first: index === 0
                 last: index === parentPicker.items.length - 1
                 onClicked: { if (parentPicker.invalid(modelData)) { badParent.open(); return; } root.parentOid = modelData.oid; root.parentName = modelData.name; parentPicker.close(); }
-                LineText { x: (modelData.level || 0) * Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
+                LineText { x: (modelData.level || 0) * Style.spacingL; anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
             }
         }
         buttons: [
@@ -83,11 +84,11 @@ Popup {
     contentItem: Column {
         Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
         Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-        spacing: Ui.spacingL
+        spacing: Style.spacingL
         Column {
             width: parent.width
             spacing: 2
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Genres editor"; font.pixelSize: Ui.fontSizeXXLarge }
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Genres editor"; font.pixelSize: Style.fontSizeXXLarge }
             LineText { text: root.genre; color: Theme.onSurfaceVariant }
         }
         LineText {
@@ -100,11 +101,11 @@ Popup {
         Column {
             visible: root.ready
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Label { text: "Parent genre" }
             ConnectedButtonGroup {
                 objectName: "parentChoice"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 value: root.parentCustom ? "custom" : "meta"
                 options: [{ text: "Prefer Roon?", value: "meta" }, { text: "Edit", value: "custom" }]
                 onSelected: v => root.parentCustom = v === "custom"
@@ -119,7 +120,7 @@ Popup {
                 objectName: "parentPick"
                 visible: root.parentCustom
                 variant: "tonal"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 text: root.parentName || "Top-level genre"
                 iconName: "arrow_drop_down"
                 iconTrailing: true
@@ -141,11 +142,11 @@ Popup {
         Column {
             visible: root.ready
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             Label { text: "Description" }
             ConnectedButtonGroup {
                 objectName: "descriptionChoice"
-                buttonHeight: Ui.buttonHeightXS
+                buttonHeight: Style.buttonHeightXS
                 value: root.descriptionCustom ? "custom" : "meta"
                 options: [{ text: "Prefer Roon?", value: "meta" }, { text: "Edit", value: "custom" }]
                 onSelected: v => root.descriptionCustom = v === "custom"
@@ -170,23 +171,23 @@ Popup {
             }
             Row {
                 visible: root.descriptionCustom
-                spacing: Ui.spacingS
-                DButton { variant: "tonal"; iconName: "edit"; text: "Edit"; buttonHeight: Ui.buttonHeightXS; onClicked: textEd.begin("Description", descField.text) }
-                DButton { variant: "text"; iconName: "content_copy"; text: "Copy"; buttonHeight: Ui.buttonHeightXS; enabled: descField.text !== ""; onClicked: { genreClip.copy(descField.text); copiedTip.open(); } }
+                spacing: Style.spacingS
+                DButton { variant: "tonal"; iconName: "edit"; text: "Edit"; buttonHeight: Style.buttonHeightXS; onClicked: textEd.begin("Description", descField.text) }
+                DButton { variant: "text"; iconName: "content_copy"; text: "Copy"; buttonHeight: Style.buttonHeightXS; enabled: descField.text !== ""; onClicked: { genreClip.copy(descField.text); copiedTip.open(); } }
             }
             ClipboardHelper { id: genreClip }
             Rectangle {
                 visible: false
                 width: parent.width
                 height: 180
-                radius: Theme.radius("xs")
+                radius: Style.cornerRadiusXS
                 color: Theme.surfaceContainerHighest
                 border.width: descField.activeFocus ? 2 : 0
                 border.color: Theme.primary
                 Flickable {
                     id: descFlick
                     anchors.fill: parent
-                    anchors.margins: Ui.spacingM
+                    anchors.margins: Style.spacingM
                     contentHeight: descField.implicitHeight
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
@@ -195,7 +196,7 @@ Popup {
                         width: descFlick.width
                         wrapMode: TextEdit.Wrap
                         font.family: Theme.fontFamily
-                        font.pixelSize: Ui.fontSizeMedium
+                        font.pixelSize: Style.fontSizeMedium
                         color: Theme.onSurface
                         selectByMouse: true
                     }
@@ -205,7 +206,7 @@ Popup {
 
         Row {
             anchors.right: parent.right
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             DButton { variant: "text"; text: "Cancel"; onClicked: root.close() }
             DButton {
                 objectName: "genreEditSave"

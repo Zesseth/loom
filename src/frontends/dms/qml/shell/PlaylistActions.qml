@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
 import Loom
+import qs.DCommon.Common
 
 // Roon's playlist actions, shared by My Playlists, the rail and a playlist page:
 // "Create playlist" (popup_create_playlist: name, Cancel / Create), "Edit playlist"
@@ -88,7 +89,7 @@ Item {
         const p = anchorItem.mapToItem(root, 0, anchorItem.height);
         const fitsRight = p.x + menu.width <= root.width - menu.margins;
         menu.x = Math.max(menu.margins, fitsRight ? p.x : p.x + anchorItem.width - menu.width);
-        menu.y = Math.max(menu.margins, Math.min(p.y + Ui.spacingXS, root.height - menu.implicitHeight - menu.margins));
+        menu.y = Math.max(menu.margins, Math.min(p.y + Style.spacingXS, root.height - menu.implicitHeight - menu.margins));
         menu.open();
     }
 
@@ -100,17 +101,17 @@ Item {
         parent: Overlay.overlay
         anchors.centerIn: Overlay.overlay
         width: Math.min(480, parent ? parent.width - 48 : 480)
-        padding: Ui.spacingXL
-        background: Rectangle { color: Theme.surfaceContainerHigh; radius: Theme.radius("xl") }
+        padding: Style.spacingXL
+        background: Rectangle { color: Theme.surfaceContainerHigh; radius: Style.cornerRadiusXL }
         Overlay.modal: Rectangle { color: Theme.withAlpha(Theme.scrim, 0.32) }
         enter: Transition {
             ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.defaultEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveDefaultEffects }
-                NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveEmphasizedDecel }
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveEffects }
+                NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveDefaultSpatial }
             }
         }
         exit: Transition {
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Ui.fastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastEffects }
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
         }
     }
     component NameField: Rectangle {
@@ -119,18 +120,18 @@ Item {
         signal accepted
         width: parent ? parent.width : 0
         height: 48
-        radius: Theme.radius("xs")
+        radius: Style.cornerRadiusXS
         color: Theme.surfaceContainerHighest
         border.width: field.activeFocus ? 2 : 0
         border.color: Theme.primary
         TextInput {
             id: field
             anchors.fill: parent
-            anchors.leftMargin: Ui.spacingL
-            anchors.rightMargin: Ui.spacingL
+            anchors.leftMargin: Style.spacingL
+            anchors.rightMargin: Style.spacingL
             verticalAlignment: TextInput.AlignVCenter
             font.family: Theme.fontFamily
-            font.pixelSize: Ui.fontSizeLarge
+            font.pixelSize: Style.fontSizeLarge
             color: Theme.onSurface
             selectByMouse: true
             selectionColor: Theme.primaryContainer
@@ -153,17 +154,17 @@ Item {
         contentItem: Column {
             Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: Ui.spacingL
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Create playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+            spacing: Style.spacingL
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Create playlist"; font.pixelSize: Style.fontSizeXXLarge }
             Column {
                 width: parent.width
-                spacing: Ui.spacingXS
-                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                spacing: Style.spacingXS
+                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 NameField { id: createName; onAccepted: createDialog.create() }
             }
             Row {
                 anchors.right: parent.right
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DButton { variant: "text"; text: "Cancel"; onClicked: createDialog.close() }
                 DButton { variant: "text"; text: "Create"; enabled: createName.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: createDialog.create() }
             }
@@ -190,22 +191,22 @@ Item {
         contentItem: Column {
             Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: Ui.spacingL
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Edit playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+            spacing: Style.spacingL
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Edit playlist"; font.pixelSize: Style.fontSizeXXLarge }
             Column {
                 width: parent.width
-                spacing: Ui.spacingXS
-                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                spacing: Style.spacingXS
+                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 NameField { id: editName; onAccepted: editDialog.save() }
             }
             Column {
                 visible: Roon.features.playlistTools
                 width: parent.width
-                spacing: Ui.spacingXS
-                LineText { text: "Owner"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                spacing: Style.spacingXS
+                LineText { text: "Owner"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 Flow {
                     width: parent.width
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     DChip {
                         text: "Shared (all profiles)"
                         selected: root.editOwner === ""
@@ -225,11 +226,11 @@ Item {
             Column {
                 visible: root.customFolders().length > 0
                 width: parent.width
-                spacing: Ui.spacingXS
-                LineText { text: "Folder"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                spacing: Style.spacingXS
+                LineText { text: "Folder"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 Flow {
                     width: parent.width
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     DChip {
                         text: "My Playlists"
                         selected: root.editFolder === ""
@@ -253,13 +254,13 @@ Item {
                 readonly property bool mine: String(ex.oid || "") === String(root.subject.oid || "")
                 visible: mine
                 width: parent.width
-                spacing: Ui.spacingXS
-                LineText { visible: !!parent.ex.supportsCover; text: "Playlist image"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                spacing: Style.spacingXS
+                LineText { visible: !!parent.ex.supportsCover; text: "Playlist image"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 Row {
                     visible: !!parent.ex.supportsCover && !parent.ex.readOnly
-                    spacing: Ui.spacingS
-                    DButton { variant: "tonal"; buttonHeight: Ui.buttonHeightXS; text: parent.parent.ex.hasCustomCover ? "Change image" : "Add image"; onClicked: if (!Ui.sandboxed) playlistCoverFile.open() }
-                    DButton { visible: !!parent.parent.ex.hasCustomCover; variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Remove image"; onClicked: Roon.muse("playlistCover", { oid: root.subject.oid, remove: true }) }
+                    spacing: Style.spacingS
+                    DButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: parent.parent.ex.hasCustomCover ? "Change image" : "Add image"; onClicked: if (!Ui.sandboxed) playlistCoverFile.open() }
+                    DButton { visible: !!parent.parent.ex.hasCustomCover; variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Remove image"; onClicked: Roon.muse("playlistCover", { oid: root.subject.oid, remove: true }) }
                 }
                 LineText { visible: !!parent.ex.coverError; width: parent.width; text: parent.ex.coverError || ""; color: Theme.error; wrapMode: Text.WordWrap }
                 LineText { visible: !!parent.ex.readOnlyNote; width: parent.width; text: parent.ex.readOnlyNote || ""; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap }
@@ -272,18 +273,18 @@ Item {
             }
             Item {
                 width: parent.width
-                height: Ui.buttonHeightS
+                height: Style.buttonHeightS
                 DButton {
                     visible: !!root.subject.deletable
                     variant: "text"
                     text: "Delete playlist"
                     anchors.left: parent.left
-                    anchors.leftMargin: -Ui.spacingL   // text button: the label lines up with the text above
+                    anchors.leftMargin: -Style.spacingL   // text button: the label lines up with the text above
                     onClicked: { editDialog.close(); deleteDialog.open(); }
                 }
                 Row {
                     anchors.right: parent.right
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     DButton { variant: "text"; text: "Cancel"; onClicked: editDialog.close() }
                     DButton { variant: "text"; text: "Save"; enabled: editDialog.changed; opacity: enabled ? 1 : 0.38; onClicked: editDialog.save() }
                 }
@@ -316,33 +317,33 @@ Item {
         contentItem: Column {
             Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: Ui.spacingL
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: root.folderEditId !== "" ? "Rename folder" : "New folder"; font.pixelSize: Ui.fontSizeXXLarge }
+            spacing: Style.spacingL
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: root.folderEditId !== "" ? "Rename folder" : "New folder"; font.pixelSize: Style.fontSizeXXLarge }
             // The folder's path (path_arrow): Playlists > ... > the folder, or "New Folder" for a new one.
             Flow {
                 width: parent.width
-                spacing: Ui.spacingXS
+                spacing: Style.spacingXS
                 Repeater {
                     model: root.folderPath().concat([root.folderEditId !== "" ? (folderName.text || "") : "New Folder"])
                     delegate: Row {
                         required property string modelData
                         required property int index
-                        spacing: Ui.spacingXS
-                        DIcon { visible: index > 0; name: "chevron_right"; size: Ui.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                        spacing: Style.spacingXS
+                        DIcon { visible: index > 0; name: "chevron_right"; size: Style.iconSizeSmall; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                         LineText { text: modelData; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                     }
                 }
             }
             Column {
                 width: parent.width
-                spacing: Ui.spacingXS
-                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                spacing: Style.spacingXS
+                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 NameField { id: folderName; onAccepted: folderDialog.save() }
             }
             LineText { visible: folderDialog.problem !== ""; width: parent.width; text: folderDialog.problem; color: Theme.error; wrapMode: Text.WordWrap; elide: Text.ElideNone }
             Row {
                 anchors.right: parent.right
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DButton { variant: "text"; text: "Cancel"; onClicked: folderDialog.close() }
                 DButton { variant: "text"; text: root.folderEditId !== "" ? "Save" : "Create"; enabled: folderName.text.trim() !== ""; opacity: enabled ? 1 : 0.38; onClicked: folderDialog.save() }
             }
@@ -355,8 +356,8 @@ Item {
         contentItem: Column {
             Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: Ui.spacingL
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: root.moveMode === "copy" ? "Copy playlist" : "Move playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+            spacing: Style.spacingL
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: root.moveMode === "copy" ? "Copy playlist" : "Move playlist"; font.pixelSize: Style.fontSizeXXLarge }
             LineText {
                 width: parent.width
                 color: Theme.onSurfaceVariant
@@ -368,11 +369,11 @@ Item {
             Column {
                 visible: root.moveMode === "copy"
                 width: parent.width
-                spacing: Ui.spacingXS
-                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                spacing: Style.spacingXS
+                LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                 NameField { id: copyName }
             }
-            DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; iconName: "create_new_folder"; text: "New folder"; onClicked: { moveDialog.close(); root.newFolder(root.moveTarget); } }
+            DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "create_new_folder"; text: "New folder"; onClicked: { moveDialog.close(); root.newFolder(root.moveTarget); } }
             FolderTree {
                 width: parent.width
                 selected: root.moveTarget
@@ -380,7 +381,7 @@ Item {
             }
             Row {
                 anchors.right: parent.right
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DButton { variant: "text"; text: "Cancel"; onClicked: moveDialog.close() }
                 DButton {
                     variant: "filled"
@@ -402,8 +403,8 @@ Item {
         contentItem: Column {
             Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: Ui.spacingL
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "New Smart Playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+            spacing: Style.spacingL
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "New Smart Playlist"; font.pixelSize: Style.fontSizeXXLarge }
             LineText {
                 width: parent.width
                 color: Theme.onSurfaceVariant
@@ -418,42 +419,42 @@ Item {
                 width: parent.width
                 spacing: 2
                 ListRow {
-                    width: parent.width; height: Math.max(72, spAlbIcText.implicitHeight + Ui.spacingM * 2); first: true; restColor: Theme.surfaceContainerLow
+                    width: parent.width; height: Math.max(72, spAlbIcText.implicitHeight + Style.spacingM * 2); first: true; restColor: Theme.surfaceContainerLow
                     onClicked: { smartPickerDialog.close(); root.openAlbumsFocus(); }
                     DIcon { id: spAlbIc; anchors.verticalCenter: parent.verticalCenter; name: "album"; color: Theme.primary }
                     Column {
                         id: spAlbIcText
-                        anchors.left: spAlbIc.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        LineText { width: parent.width; text: "Albums"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                        anchors.left: spAlbIc.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        LineText { width: parent.width; text: "Albums"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
                         // wraps in a narrow dialog instead of running past the row's edge
-                        LineText { width: parent.width; text: "Open My Albums Focus to build criteria and save a Smart Playlist."; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                        LineText { width: parent.width; text: "Open My Albums Focus to build criteria and save a Smart Playlist."; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     }
                 }
                 ListRow {
-                    width: parent.width; height: Math.max(72, spTrkIcText.implicitHeight + Ui.spacingM * 2); last: true; restColor: Theme.surfaceContainerLow
+                    width: parent.width; height: Math.max(72, spTrkIcText.implicitHeight + Style.spacingM * 2); last: true; restColor: Theme.surfaceContainerLow
                     onClicked: { root.smartMode = "tracks"; smartTrackName.input.forceActiveFocus(); }
                     DIcon { id: spTrkIc; anchors.verticalCenter: parent.verticalCenter; name: "music_note"; color: Theme.primary }
                     Column {
                         id: spTrkIcText
-                        anchors.left: spTrkIc.right; anchors.leftMargin: Ui.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        LineText { width: parent.width; text: "Tracks"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                        anchors.left: spTrkIc.right; anchors.leftMargin: Style.spacingM; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        LineText { width: parent.width; text: "Tracks"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
                         // wraps in a narrow dialog instead of running past the row's edge
-                        LineText { width: parent.width; text: "Create a dynamic track playlist from favourites or a text filter."; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                        LineText { width: parent.width; text: "Create a dynamic track playlist from favourites or a text filter."; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                     }
                 }
             }
             Column {
                 visible: root.smartMode === "tracks"
                 width: parent.width
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 Column {
-                    width: parent.width; spacing: Ui.spacingXS
-                    LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    width: parent.width; spacing: Style.spacingXS
+                    LineText { text: "Name"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     NameField { id: smartTrackName }
                 }
                 Column {
-                    width: parent.width; spacing: Ui.spacingXS
-                    LineText { text: "Text filter (optional)"; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                    width: parent.width; spacing: Style.spacingXS
+                    LineText { text: "Text filter (optional)"; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
                     NameField { id: smartTrackFilter }
                 }
                 ListRow {
@@ -465,7 +466,7 @@ Item {
             }
             Row {
                 anchors.right: parent.right
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DButton { variant: "text"; text: root.smartMode === "tracks" ? "Back" : "Cancel"; onClicked: root.smartMode === "tracks" ? (root.smartMode = "pick") : smartPickerDialog.close() }
                 DButton {
                     visible: root.smartMode === "tracks"
@@ -486,8 +487,8 @@ Item {
         contentItem: Column {
             Keys.onTabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
             Keys.onBacktabPressed: ev => { const w = Window.window; if (w && w.activeFocusItem) w.activeFocusItem.nextItemInFocusChain(false).forceActiveFocus(Qt.TabFocusReason); ev.accepted = true; }
-            spacing: Ui.spacingL
-            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Delete playlist"; font.pixelSize: Ui.fontSizeXXLarge }
+            spacing: Style.spacingL
+            LineText { width: parent.width; wrapMode: Text.WordWrap; elide: Text.ElideNone; text: "Delete playlist"; font.pixelSize: Style.fontSizeXXLarge }
             LineText {
                 width: parent.width
                 wrapMode: Text.Wrap
@@ -498,7 +499,7 @@ Item {
             }
             Row {
                 anchors.right: parent.right
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DButton { variant: "text"; text: "Cancel"; onClicked: deleteDialog.close() }
                 DButton { variant: "text"; text: "Delete"; onClicked: { Roon.deletePlaylist(root.subject.oid); deleteDialog.close(); } }
             }
@@ -511,19 +512,19 @@ Item {
         focus: true
         property bool withPlay: false
         width: 300
-        padding: Ui.spacingXS
-        margins: Ui.spacingS
+        padding: Style.spacingXS
+        margins: Style.spacingS
         background: Rectangle {
             color: Theme.surfaceContainerLow
-            radius: Theme.radius("l")
+            radius: Style.cornerRadiusL
             border.width: 1
             border.color: Theme.withAlpha(Theme.outlineVariant, 0.5)
         }
         enter: Transition {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Ui.fastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastEffects }
-            NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Style.expressiveDurations.expressiveFastEffects; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastEffects }
+            NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial }
         }
-        exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Ui.fastEffects } }
+        exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Style.expressiveDurations.expressiveFastEffects } }
 
         component MenuItem_: Rectangle {
             id: mi
@@ -532,16 +533,16 @@ Item {
             signal clicked
             width: parent ? parent.width : 0
             height: 44
-            radius: Theme.radius("xs")
+            radius: Style.cornerRadiusXS
             color: "transparent"
             StateLayer { radius: mi.radius; hovered: mia.containsMouse && mi.enabled; pressed: mia.pressed }
             Row {
                 anchors.left: parent.left
-                anchors.leftMargin: Ui.spacingM
+                anchors.leftMargin: Style.spacingM
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 opacity: mi.enabled ? 1 : 0.38
-                DIcon { name: mi.icon; size: Ui.iconSizeMedium; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                DIcon { name: mi.icon; size: Style.iconSizeMedium; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
                 LineText { text: mi.text; anchors.verticalCenter: parent.verticalCenter }
             }
             MouseArea { id: mia; anchors.fill: parent; enabled: mi.enabled; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mi.clicked() }
@@ -554,11 +555,11 @@ Item {
             spacing: 2
             Row {
                 width: parent.width
-                padding: Ui.spacingS
-                spacing: Ui.spacingM
+                padding: Style.spacingS
+                spacing: Style.spacingM
                 Rectangle {
                     width: 48; height: 48
-                    radius: Theme.radius("s")
+                    radius: Style.cornerRadiusS
                     color: root.subject.smart ? Theme.tertiaryContainer : Theme.secondaryContainer
                     DIcon {
                         anchors.centerIn: parent
@@ -569,14 +570,14 @@ Item {
                         anchors.fill: parent
                         visible: !!root.subject.image
                         imageKey: root.subject.image || ""
-                        radius: Theme.radius("s")
+                        radius: Style.cornerRadiusS
                         requestSize: 96
                     }
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: menu.width - 48 - Ui.spacingM - Ui.spacingS * 2 - menu.padding * 2
-                    LineText { width: parent.width; text: root.subject.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+                    width: menu.width - 48 - Style.spacingM - Style.spacingS * 2 - menu.padding * 2
+                    LineText { width: parent.width; text: root.subject.title || ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
                     LineText {
                         width: parent.width
                         text: root.subject.tracks === 1 ? "1 track" : (root.subject.tracks || 0) + " tracks"

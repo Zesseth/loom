@@ -1,11 +1,12 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // The Mastodon and Bluesky buttons of a share surface, in Ui.shareSites' order.
 Repeater {
     id: root
     property real buttonWidth: 0   // 0: as wide as the label
-    property real buttonHeight: Ui.buttonHeightS
+    property real buttonHeight: Style.buttonHeightS
     property string variant: "tonal"
     signal share(string site)
     model: Ui.shareSites

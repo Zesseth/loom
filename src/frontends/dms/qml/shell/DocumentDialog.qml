@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Roon's document picker (popup_document_picker): the album's PDFs and other files, each row with
 // its file name and relative path (or title and subtitle) and "Open file" (the Core's auxfile URL).
@@ -14,15 +15,15 @@ DDialog {
         delegate: Row {
             required property var modelData
             width: parent.width
-            spacing: Ui.spacingM
+            spacing: Style.spacingM
             DIcon { name: "picture_as_pdf"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
             Column {
-                width: parent.width - 24 - openBtn.width - Ui.spacingM * 2
+                width: parent.width - 24 - openBtn.width - Style.spacingM * 2
                 anchors.verticalCenter: parent.verticalCenter
                 LineText { width: parent.width; text: modelData.fileName || modelData.title || "" }
-                LineText { width: parent.width; visible: text !== ""; text: modelData.relativePath || modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall }
+                LineText { width: parent.width; visible: text !== ""; text: modelData.relativePath || modelData.subtitle || ""; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall }
             }
-            DButton { id: openBtn; variant: "tonal"; buttonHeight: Ui.buttonHeightXS; text: "Open file"; enabled: !!modelData.url; anchors.verticalCenter: parent.verticalCenter; onClicked: Ui.openWeb(modelData.url) }
+            DButton { id: openBtn; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "Open file"; enabled: !!modelData.url; anchors.verticalCenter: parent.verticalCenter; onClicked: Ui.openWeb(modelData.url) }
         }
     }
     buttons: [ DButton { variant: "text"; text: "Close"; onClicked: root.close() } ]

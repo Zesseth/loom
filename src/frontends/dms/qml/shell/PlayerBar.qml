@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Now-playing toolbar (M3E toolbar pattern as a DMS card): what plays on the left,
 // transport with the wavy seek bar in the middle, zone + volume + queue on the right.
@@ -75,17 +76,17 @@ Rectangle {
     // then the transport, then the seek bar.
     readonly property bool compact: Ui.compact
     height: compact ? 156 : 96
-    radius: Theme.radius("xl")
+    radius: Style.cornerRadiusXL
     color: Theme.surfaceContainerHigh
 
     // --- left: art + title/artist (click opens Now Playing) ---------------------------
     Item {
         id: left
         anchors.left: parent.left
-        anchors.leftMargin: Ui.spacingM
-        y: root.compact ? Ui.spacingM : (parent.height - height) / 2
+        anchors.leftMargin: Style.spacingM
+        y: root.compact ? Style.spacingM : (parent.height - height) / 2
         // Up to the transport, never under it.
-        width: root.compact ? Math.max(0, root.width - right.width - Ui.spacingM * 3) : Math.min(360, root.rightRoom)
+        width: root.compact ? Math.max(0, root.width - right.width - Style.spacingM * 3) : Math.min(360, root.rightRoom)
         height: root.compact ? 48 : 72
 
         CoverArt {
@@ -93,7 +94,7 @@ Rectangle {
             width: root.compact ? 48 : 72
             height: width
             imageKey: root.np.image || ""
-            radius: Theme.radius("l")
+            radius: Style.cornerRadiusL
             visible: !!root.np.title
             MouseArea {
                 anchors.fill: parent
@@ -103,7 +104,7 @@ Rectangle {
         }
         Column {
             anchors.left: art.visible ? art.right : parent.left
-            anchors.leftMargin: art.visible ? Ui.spacingM : Ui.spacingS
+            anchors.leftMargin: art.visible ? Style.spacingM : Style.spacingS
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
@@ -111,8 +112,8 @@ Rectangle {
             LinkText {
                 width: Math.min(implicitWidth, parent.width)
                 text: root.np.title || (Roon.internalLink === "connected" || ArcApi.offline.active ? "Nothing playing" : "Connecting...")
-                font.pixelSize: Ui.fontSizeLarge
-                font.weight: Ui.fontWeightMedium
+                font.pixelSize: Style.fontSizeLarge
+                font.weight: Style.fontWeightMedium
                 linkEnabled: !!Roon.nowPlayingInfo.albumKey
                 color: !root.np.title ? Theme.onSurfaceVariant : hovered ? Theme.primary : Theme.onSurface
                 readonly property bool hovered: font.underline
@@ -125,7 +126,7 @@ Rectangle {
                 width: parent.width
                 visible: !!root.np.title && (Roon.nowPlayingInfo.performedBy || []).length > 0
                 people: root.np.title ? Roon.nowPlayingInfo.performedBy || [] : []
-                fontSize: Ui.fontSizeMedium
+                fontSize: Style.fontSizeMedium
                 nameColor: Theme.onSurfaceVariant
                 wrapMode: Text.NoWrap
                 elide: Text.ElideRight
@@ -153,9 +154,9 @@ Rectangle {
     Column {
         id: centre
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.compact ? Ui.spacingM + 48 + Ui.spacingS : (parent.height - height) / 2
-        width: root.compact ? parent.width - Ui.spacingM * 2 : Math.max(transport.implicitWidth, Math.min(parent.width * 0.38, 560))
-        spacing: Ui.spacingXS
+        y: root.compact ? Style.spacingM + 48 + Style.spacingS : (parent.height - height) / 2
+        width: root.compact ? parent.width - Style.spacingM * 2 : Math.max(transport.implicitWidth, Math.min(parent.width * 0.38, 560))
+        spacing: Style.spacingXS
 
         // Play sits exactly in the middle of the bar (and of the seek bar under it); Previous on its left, Stop and
         // Next on its right. Loop is in the queue pane's header, as in Roon (shell/QueuePane.qml).
@@ -163,13 +164,13 @@ Rectangle {
             id: transport
             width: parent.width
             height: 48
-            implicitWidth: play.width + 2 * (Ui.spacingS + Math.max(before.width, after.width))
+            implicitWidth: play.width + 2 * (Style.spacingS + Math.max(before.width, after.width))
             Row {
                 id: before
                 anchors.right: play.left
-                anchors.rightMargin: Ui.spacingS
+                anchors.rightMargin: Style.spacingS
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 // Each button follows the zone's flags (canPrevious, canPause, canNext, canSkip; Play: something to play).
                 DIconButton { icon: "skip_previous"; iconFilled: true; variant: "tonal"; tooltip: "Previous	Ctrl+J"; enabled: root.zone.canPrevious !== false; onClicked: Roon.previous() }
             }
@@ -181,9 +182,9 @@ Rectangle {
                 width: 72
                 height: 48
                 anchors.centerIn: parent
-                radius: playMouse.pressed ? Theme.radius("s") : root.pauses ? Theme.radius("l") : height / 2
+                radius: playMouse.pressed ? Style.cornerRadiusS : root.pauses ? Style.cornerRadiusL : height / 2
                 color: can ? Theme.primary : Theme.withAlpha(Theme.onSurface, 0.12)
-                Behavior on radius { NumberAnimation { duration: Ui.fastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Ui.curveFastSpatial } }
+                Behavior on radius { NumberAnimation { duration: Style.expressiveDurations.expressiveFastSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: Style.expressiveCurves.expressiveFastSpatial } }
                 BusyIndicator { anchors.centerIn: parent; width: 32; height: 32; running: root.loading; visible: running; palette.dark: Theme.onPrimary }
                 DIcon { visible: !root.loading; anchors.centerIn: parent; name: root.pauses ? "pause" : "play_arrow"; filled: true; size: 28; color: play.can ? Theme.onPrimary : Theme.withAlpha(Theme.onSurface, 0.38) }
                 StateLayer { stateColor: Theme.onPrimary; hovered: playMouse.containsMouse; pressed: playMouse.pressed }
@@ -206,9 +207,9 @@ Rectangle {
             Row {
                 id: after
                 anchors.left: play.right
-                anchors.leftMargin: Ui.spacingS
+                anchors.leftMargin: Style.spacingS
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 // Roon's Stop: live streams and radio channels (no pause), and audio inputs.
                 DIconButton {
                     visible: root.mode === "Channel" || root.mode.indexOf("AudioInput") === 0 || (root.playing && root.zone.canPause === false)
@@ -227,14 +228,14 @@ Rectangle {
         }
         Row {
             width: parent.width
-            spacing: Ui.spacingS
+            spacing: Style.spacingS
             // Roon's small loop / shuffle status icons beside the times (Track mode).
             LineText {
                 id: elapsed
                 width: 40
                 horizontalAlignment: Text.AlignRight
                 text: root.np.title ? Ui.formatTime(Roon.position) : ""
-                font.pixelSize: Ui.fontSizeSmall
+                font.pixelSize: Style.fontSizeSmall
                 color: Theme.onSurfaceVariant
                 anchors.verticalCenter: parent.verticalCenter
                 DIcon {
@@ -247,7 +248,7 @@ Rectangle {
                 }
             }
             DSeekbar {
-                width: parent.width - 2 * (40 + Ui.spacingS)
+                width: parent.width - 2 * (40 + Style.spacingS)
                 length: root.np.length || 0
                 position: Roon.position
                 playing: root.playing
@@ -259,7 +260,7 @@ Rectangle {
                 id: duration
                 width: 40
                 text: root.np.length ? Ui.formatTime(root.np.length) : ""
-                font.pixelSize: Ui.fontSizeSmall
+                font.pixelSize: Style.fontSizeSmall
                 color: Theme.onSurfaceVariant
                 anchors.verticalCenter: parent.verticalCenter
                 DIcon {
@@ -280,12 +281,12 @@ Rectangle {
     // never moves on a track change or a volume step. The cluster gets what the centred
     // transport leaves it; when that is tight the volume and then the zone lose their labels
     // (the zone name elides first).
-    readonly property real rightRoom: Math.max(0, (width - centre.width) / 2 - Ui.spacingM - Ui.spacingL)
+    readonly property real rightRoom: Math.max(0, (width - centre.width) / 2 - Style.spacingM - Style.spacingL)
     readonly property real fixedRight: 40 + 40 + right.spacing * 3
     readonly property bool volumeLabel: !compact && fixedRight + volumeFull.implicitWidth + zoneFull.implicitWidth <= rightRoom
     readonly property real zoneRoom: rightRoom - fixedRight - (volumeLabel ? volumeFull.implicitWidth : 40)
     readonly property bool zoneLabel: !compact && zoneRoom >= 112
-    TextMetrics { id: volumeMetrics; font.family: Theme.fontFamily; font.pixelSize: Ui.fontSizeMedium; font.weight: Ui.fontWeightMedium
+    TextMetrics { id: volumeMetrics; font.family: Theme.fontFamily; font.pixelSize: Style.fontSizeMedium; font.weight: Style.fontWeightMedium
                   text: root.output && root.output.volumeType === "db" ? "−88.5 dB" : "Fixed" }
     // Unplaced copies, only to measure the labelled widths.
     DButton { id: volumeFull; visible: false; variant: "text"; iconName: "volume_up"; text: "x"; labelWidth: Math.ceil(volumeMetrics.advanceWidth) + 2 }
@@ -294,9 +295,9 @@ Rectangle {
     Row {
         id: right
         anchors.right: parent.right
-        anchors.rightMargin: Ui.spacingM
-        y: root.compact ? Ui.spacingM + (48 - height) / 2 : (parent.height - height) / 2
-        spacing: root.compact ? 0 : Ui.spacingS
+        anchors.rightMargin: Style.spacingM
+        y: root.compact ? Style.spacingM + (48 - height) / 2 : (parent.height - height) / 2
+        spacing: root.compact ? 0 : Style.spacingS
 
         SignalChip {
             id: signalCompact
@@ -404,30 +405,30 @@ Rectangle {
         onGroupRequested: z => groupDlg.begin(z)
         onTransferRequested: z => transferDlg.begin(z)
         id: zonePicker
-        margins: sheet ? 0 : Ui.spacingS   // the phone sheet is full width
+        margins: sheet ? 0 : Style.spacingS   // the phone sheet is full width
         onAboutToShow: {
             const p = zoneButton.mapToItem(root, zoneButton.width, 0);
             x = p.x - width;
-            y = -height - Ui.spacingS;
+            y = -height - Style.spacingS;
         }
     }
     ArcOutputPicker {
         id: outputPicker
-        margins: sheet ? 0 : Ui.spacingS
+        margins: sheet ? 0 : Style.spacingS
         onAboutToShow: {
             const p = zoneButton.mapToItem(root, zoneButton.width, 0);
             x = p.x - width;
-            bottomY = -Ui.spacingS;
+            bottomY = -Style.spacingS;
             y = bottomY - height;
         }
     }
     VolumePopup {
         id: volumePopup
-        margins: sheet ? 0 : Ui.spacingS   // the phone sheet is full width
+        margins: sheet ? 0 : Style.spacingS   // the phone sheet is full width
         onAboutToShow: {
             const p = volumeButton.mapToItem(root, volumeButton.width, 0);
             x = p.x - width;
-            y = -height - Ui.spacingS;
+            y = -height - Style.spacingS;
         }
         onOpenZones: { close(); root.openZones(); }
         onTransferZone: { close(); zonePicker.openIn("transfer"); }
@@ -444,7 +445,7 @@ Rectangle {
     function openZoneMenu(x, y) {
         const p = zoneButton.mapToItem(root, x, y);
         zoneMenu.x = Math.min(p.x, root.width - zoneMenu.width);
-        zoneMenu.y = p.y - zoneMenu.implicitHeight - Ui.spacingXS;
+        zoneMenu.y = p.y - zoneMenu.implicitHeight - Style.spacingXS;
         zoneMenu.open();
     }
     DMenu {
@@ -473,8 +474,8 @@ Rectangle {
         MouseArea { anchors.fill: parent }
         Row {
             anchors.centerIn: parent
-            spacing: Ui.spacingL
-            LineText { text: "No audio devices found"; font.pixelSize: Ui.fontSizeLarge; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+            spacing: Style.spacingL
+            LineText { text: "No audio devices found"; font.pixelSize: Style.fontSizeLarge; color: Theme.onSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             DButton { variant: "tonal"; iconName: "speaker"; text: "Audio"; anchors.verticalCenter: parent.verticalCenter; onClicked: root.openZones() }
         }
     }
@@ -492,7 +493,7 @@ Rectangle {
         suppressBar: Ui.compact && root.queueOpen
         width: Math.min(420, root.width)
         anchors.right: parent.right
-        y: -height - Ui.spacingM - (root.snackbar && root.snackbar.visible ? root.snackbar.height + Ui.spacingS : 0)
+        y: -height - Style.spacingM - (root.snackbar && root.snackbar.visible ? root.snackbar.height + Style.spacingS : 0)
         onOpenQueue: root.openQueuePane()
     }
     ZoneSettingsDialog { id: zoneDialog; parent: Overlay.overlay }

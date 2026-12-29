@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // Roon's single editors (edit.broo): "Album editor" (dialog_edit_albums), "Track editor" (dialog_edit_tracks), "Artist editor"
 // (dialog_edit_performers, artists and composers) and "Composition editor" (dialog_edit_works). openFor(kind, oid) sends editLoad;
@@ -75,7 +76,7 @@ DDialog {
     Row {
         visible: root.ready
         width: parent.width
-        spacing: Ui.spacingM
+        spacing: Style.spacingM
         CoverArt {
             width: 56; height: 56
             circle: root.isPerformer
@@ -90,9 +91,9 @@ DDialog {
             }
         }
         Column {
-            width: parent.width - 56 - Ui.spacingM
+            width: parent.width - 56 - Style.spacingM
             anchors.verticalCenter: parent.verticalCenter
-            LineText { width: parent.width; text: root.header.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+            LineText { width: parent.width; text: root.header.title || ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
             LineText { width: parent.width; visible: !!root.header.performedBy; text: root.header.performedBy || ""; color: Theme.onSurfaceVariant }
         }
     }
@@ -101,7 +102,7 @@ DDialog {
     Flow {
         width: parent.width
         visible: root.ready && root.tabs.length > 0
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         Repeater { model: root.tabs; delegate: DChip { required property var modelData; text: modelData.text; selected: root.tab === modelData.id; onClicked: root.goTab(modelData.id) } }
     }
 
@@ -110,7 +111,7 @@ DDialog {
         id: editCol
         visible: root.ready && root.tab === "Edit"
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         Repeater {
             model: root.ready ? (root.info.order || []).filter(k => k !== "hidden" && root.info[k]) : []
             delegate: Loader {
@@ -148,14 +149,14 @@ DDialog {
                         readonly property int baseN: (fl.u.base || fl.u.values || []).length
                         readonly property int removedN: vals ? (fl.u.base || []).filter(c => !vals.some(v => (v.performer.id || v.performer.name) === (c.performer.id || c.performer.name) && v.role === c.role)).length : 0
                         readonly property int addedN: vals ? vals.length - (baseN - removedN) : 0
-                        implicitHeight: crCol.implicitHeight + Ui.spacingM * 2
-                        radius: Theme.radius("m")
+                        implicitHeight: crCol.implicitHeight + Style.spacingM * 2
+                        radius: Style.cornerRadiusM
                         color: Theme.surfaceContainerLow
                         Column {
                             id: crCol
-                            x: Ui.spacingL; y: Ui.spacingM; width: parent.width - Ui.spacingL * 2
-                            LineText { text: fl.u.label || "Credits"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-                            LineText { text: parent.parent.baseN === 1 ? "1 credit" : parent.parent.baseN + " credits"; font.pixelSize: Ui.fontSizeLarge }
+                            x: Style.spacingL; y: Style.spacingM; width: parent.width - Style.spacingL * 2
+                            LineText { text: fl.u.label || "Credits"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                            LineText { text: parent.parent.baseN === 1 ? "1 credit" : parent.parent.baseN + " credits"; font.pixelSize: Style.fontSizeLarge }
                             LineText { visible: parent.parent.removedN > 0; text: parent.parent.removedN + " removed"; color: Theme.error }
                             LineText { visible: parent.parent.addedN > 0; text: parent.parent.addedN === 1 ? "1 credit added" : parent.parent.addedN + " credits added"; color: Theme.primary }
                             LinkText { text: "Edit credits"; color: Theme.primary; onActivated: credits.begin(fl.u.base || [], root.draft.credits ? root.draft.credits.values : null, root.word) }
@@ -168,15 +169,15 @@ DDialog {
         Rectangle {
             visible: (root.info.discs || []).length > 0
             width: parent.width
-            implicitHeight: dmCol.implicitHeight + Ui.spacingM * 2
+            implicitHeight: dmCol.implicitHeight + Style.spacingM * 2
             height: implicitHeight
-            radius: Theme.radius("m")
+            radius: Style.cornerRadiusM
             color: Theme.surfaceContainerLow
             Column {
                 id: dmCol
-                x: Ui.spacingL; y: Ui.spacingM; width: parent.width - Ui.spacingL * 2
-                LineText { text: "Disc metadata"; font.pixelSize: Ui.fontSizeSmall; color: Theme.onSurfaceVariant }
-                LineText { text: root.info.discStatus || ""; font.pixelSize: Ui.fontSizeLarge }
+                x: Style.spacingL; y: Style.spacingM; width: parent.width - Style.spacingL * 2
+                LineText { text: "Disc metadata"; font.pixelSize: Style.fontSizeSmall; color: Theme.onSurfaceVariant }
+                LineText { text: root.info.discStatus || ""; font.pixelSize: Style.fontSizeLarge }
                 LineText { text: root.info.discText || ""; color: Theme.onSurfaceVariant }
                 LinkText { text: "Edit discs"; color: Theme.primary; onActivated: discs.open() }
             }
@@ -192,8 +193,8 @@ DDialog {
         spacing: 2
         readonly property var keys: root.isAlbum ? ["mainImage", "title", "performedBy", "originalReleaseDate", "releaseDate", "compilation", "labels", "country", "productCode", "catalogNumber"]
                                                  : ["title", "mediaNumber", "trackNumber", "performanceLocation", "performanceStartDate", "performanceEndDate", "live"]
-        LineText { width: parent.width; bottomPadding: Ui.spacingS; text: "Roon uses data from its own metadata databases and your files to present you with the data you see. If you prefer some fields to come from files vs Roon, you can set that up here."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-        LineText { text: "Set preference for 1 " + root.word + ":"; font.weight: Ui.fontWeightMedium; bottomPadding: Ui.spacingXS }
+        LineText { width: parent.width; bottomPadding: Style.spacingS; text: "Roon uses data from its own metadata databases and your files to present you with the data you see. If you prefer some fields to come from files vs Roon, you can set that up here."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+        LineText { text: "Set preference for 1 " + root.word + ":"; font.weight: Style.fontWeightMedium; bottomPadding: Style.spacingXS }
         Repeater {
             model: prefCol.keys.filter(k => !!root.info[k])
             delegate: ListRow {
@@ -210,22 +211,22 @@ DDialog {
                 Row {
                     id: prOpts
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    spacing: Ui.spacingXS
+                    spacing: Style.spacingXS
                     Repeater {
                         model: (pr.modelData === "mainImage" ? [{ t: "Prefer Roon", p: "meta" }, { t: "Prefer file", p: "file" }, { t: "Prefer best", p: "base" }] : [{ t: "Prefer Roon", p: "meta" }, { t: "Prefer file", p: "file" }])
-                        delegate: DButton { required property var modelData; variant: pr.cur === modelData.p ? "tonal" : "text"; text: modelData.t; buttonHeight: Ui.buttonHeightXS; onClicked: root.setEntry(pr.modelData, { pref: modelData.p }) }
+                        delegate: DButton { required property var modelData; variant: pr.cur === modelData.p ? "tonal" : "text"; text: modelData.t; buttonHeight: Style.buttonHeightXS; onClicked: root.setEntry(pr.modelData, { pref: modelData.p }) }
                     }
                     DIconButton { visible: pr.cur !== ""; icon: "check"; tooltip: "Clear"; buttonSize: 32; onClicked: root.setEntry(pr.modelData, undefined) }
                 }
             }
         }
-        LineText { visible: root.isTrack && !!root.info.importDate; topPadding: Ui.spacingM; text: "Import date"; font.weight: Ui.fontWeightMedium }
+        LineText { visible: root.isTrack && !!root.info.importDate; topPadding: Style.spacingM; text: "Import date"; font.weight: Style.fontWeightMedium }
         Row {
             visible: root.isTrack && !!root.info.importDate
-            spacing: Ui.spacingXS
-            DButton { variant: root.importFrom === "modification" ? "tonal" : "text"; text: "Prefer file modification date"; buttonHeight: Ui.buttonHeightXS; onClicked: root.importFrom = "modification" }
-            DButton { variant: root.importFrom === "creation" ? "tonal" : "text"; text: "Prefer file creation date"; buttonHeight: Ui.buttonHeightXS; onClicked: root.importFrom = "creation" }
-            DButton { variant: root.draft.importDate && root.draft.importDate.pref === "meta" ? "tonal" : "text"; text: "Prefer Roon import time"; buttonHeight: Ui.buttonHeightXS; onClicked: { root.importFrom = ""; root.setEntry("importDate", { pref: "meta" }); } }
+            spacing: Style.spacingXS
+            DButton { variant: root.importFrom === "modification" ? "tonal" : "text"; text: "Prefer file modification date"; buttonHeight: Style.buttonHeightXS; onClicked: root.importFrom = "modification" }
+            DButton { variant: root.importFrom === "creation" ? "tonal" : "text"; text: "Prefer file creation date"; buttonHeight: Style.buttonHeightXS; onClicked: root.importFrom = "creation" }
+            DButton { variant: root.draft.importDate && root.draft.importDate.pref === "meta" ? "tonal" : "text"; text: "Prefer Roon import time"; buttonHeight: Style.buttonHeightXS; onClicked: { root.importFrom = ""; root.setEntry("importDate", { pref: "meta" }); } }
         }
     }
 
@@ -234,7 +235,7 @@ DDialog {
         id: optCol
         visible: root.ready && root.tab === "Options"
         width: parent.width
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         component Option: Column {
             id: op
             property string title
@@ -244,9 +245,9 @@ DDialog {
             signal act
             width: optCol.width
             spacing: 2
-            LineText { visible: op.title !== ""; text: op.title; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+            LineText { visible: op.title !== ""; text: op.title; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
             LineText { width: parent.width; text: op.text; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone }
-            DButton { variant: "tonal"; iconName: op.icon; text: op.button; buttonHeight: Ui.buttonHeightXS; onClicked: op.act() }
+            DButton { variant: "tonal"; iconName: op.icon; text: op.button; buttonHeight: Style.buttonHeightXS; onClicked: op.act() }
         }
         Option {
             visible: root.isAlbum && !!(root.info.albumOptions && root.info.albumOptions.identify)
@@ -285,8 +286,8 @@ DDialog {
             id: yourFile
             visible: (root.isAlbum || root.isTrack) && !!(root.info.title && root.info.title.hasFile)
             width: parent.width
-            spacing: Ui.spacingS
-            LineText { text: "Your file"; font.weight: Ui.fontWeightMedium; topPadding: Ui.spacingS }
+            spacing: Style.spacingS
+            LineText { text: "Your file"; font.weight: Style.fontWeightMedium; topPadding: Style.spacingS }
             Repeater {
                 id: fileOps
                 model: [
@@ -305,16 +306,16 @@ DDialog {
                     required property var modelData
                     width: yourFile.width
                     spacing: 2
-                    DButton { variant: "tonal"; buttonHeight: Ui.buttonHeightXS; iconName: fileOp.modelData.icon; text: root.isAlbum ? fileOp.modelData.album : fileOp.modelData.track
+                    DButton { variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: fileOp.modelData.icon; text: root.isAlbum ? fileOp.modelData.album : fileOp.modelData.track
                               onClicked: { Roon.muse(fileOp.modelData.op, { kind: root.kind, oids: [root.oid] }); root.close(); } }
-                    LineText { width: parent.width; text: root.isAlbum ? fileOp.modelData.albumText : fileOp.modelData.trackText; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+                    LineText { width: parent.width; text: root.isAlbum ? fileOp.modelData.albumText : fileOp.modelData.trackText; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                 }
             }
-            DButton { id: deleteBtn; variant: "text"; buttonHeight: Ui.buttonHeightXS; iconName: "delete_forever"; text: root.isAlbum ? "Delete album" : "Delete track"
+            DButton { id: deleteBtn; variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "delete_forever"; text: root.isAlbum ? "Delete album" : "Delete track"
                       onClicked: { const k = root.kind, o = root.oid; root.close(); Roon.requestRemoveFromLibrary(k, o); } }
-            LineText { width: parent.width; text: "Permanently deletes files from your hard drive. Tracks from streaming services will be removed from your favorites on the streaming service, and will no longer appear in your Loom library."; color: Theme.onSurfaceVariant; font.pixelSize: Ui.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
+            LineText { width: parent.width; text: "Permanently deletes files from your hard drive. Tracks from streaming services will be removed from your favorites on the streaming service, and will no longer appear in your Loom library."; color: Theme.onSurfaceVariant; font.pixelSize: Style.fontSizeSmall; wrapMode: Text.WordWrap; elide: Text.ElideNone }
         }
-        DButton { variant: "text"; iconName: "undo"; text: "Revert edits..."; buttonHeight: Ui.buttonHeightXS; onClicked: revert.begin(root.info.revert || []) }
+        DButton { variant: "text"; iconName: "undo"; text: "Revert edits..."; buttonHeight: Style.buttonHeightXS; onClicked: revert.begin(root.info.revert || []) }
     }
     // Screenshot hook: each "Your file" button once (the mock log shows the calls), Delete last.
     function shotFile() { tab = "Options"; for (let i = 0; i < fileOps.count; i++) Roon.muse(fileOps.model[i].op, { kind: kind, oids: [oid] }); }
@@ -323,7 +324,7 @@ DDialog {
 
     buttons: [
         DButton { id: revBtn; visible: root.ready && root.tab !== "Options"; variant: "text"; text: "Revert edits..."; onClicked: revert.begin(root.info.revert || []) },
-        Item { width: revBtn.visible ? Math.max(0, root.availableWidth - revBtn.width - cancelBtn.width - saveBtn.width - Ui.spacingS * 3) : 0; height: 1 },
+        Item { width: revBtn.visible ? Math.max(0, root.availableWidth - revBtn.width - cancelBtn.width - saveBtn.width - Style.spacingS * 3) : 0; height: 1 },
         DButton { id: cancelBtn; variant: "text"; text: "Cancel"; onClicked: root.tryClose() },
         DButton { id: saveBtn; variant: "filled"; text: "Save"; enabled: root.valid && root.dirty; onClicked: root.save() }
     ]

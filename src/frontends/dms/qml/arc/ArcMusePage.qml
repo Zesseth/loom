@@ -1,6 +1,7 @@
 import QtQuick
 import Loom
 import "ArcFmt.js" as Fmt
+import qs.DCommon.Common
 
 // ARC's MUSE: the profile's presets, the output it plays to with its settings, then a row per block with its switch. Everything
 // runs in arcd on this device; presets sync with the account.
@@ -35,8 +36,8 @@ ArcPage {
 
     Flow {
         width: parent.width
-        spacing: Ui.spacingS
-        bottomPadding: Ui.spacingM
+        spacing: Style.spacingS
+        bottomPadding: Style.spacingM
         Repeater {
             model: page.muse.presets || []
             delegate: DChip {
@@ -47,7 +48,7 @@ ArcPage {
                 onClicked: ArcApi.call("selectDspPreset", { dspPresetId: modelData.dspPresetId })
             }
         }
-        DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; iconName: "add"; text: "New preset"; onClicked: newPreset.ask("") }
+        DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; iconName: "add"; text: "New preset"; onClicked: newPreset.ask("") }
     }
     SettingRow {
         first: true

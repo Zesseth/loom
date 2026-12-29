@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // One section of a streaming service page (Roon's desktoptidal.broo shelves): a carousel
 // with ‹ › and MORE, a three-column block of tracks with MORE, a row of genre/mood
@@ -35,7 +36,7 @@ Column {
     signal openGenre(var spec)
     signal trackMenu(string oid, Item anchor)
 
-    spacing: Ui.spacingM
+    spacing: Style.spacingM
     // Roon hides a shelf whose list is empty (unless it has its own empty line); a failed one says so.
     visible: root.failureText !== "" || !(root.bare && root.emptyText === "") || (!!root.model && root.model.loading && root.loadingText !== "")
 
@@ -58,12 +59,12 @@ Column {
         title: root.title
         showMore: root.more && !!root.model && root.model.total > 0
         onMoreClicked: root.openMore(root.moreSpec())
-        itemWidth: root.kind === "playlists" ? Math.floor((width - (Ui.compact ? 1 : 2) * Ui.spacingL) * 100 / (Ui.compact ? 2 : 3)) / 100
+        itemWidth: root.kind === "playlists" ? Math.floor((width - (Ui.compact ? 1 : 2) * Style.spacingL) * 100 / (Ui.compact ? 2 : 3)) / 100
                  : root.kind === "genres" || root.kind === "moods" ? 168 : Ui.coverCell
         itemHeight: root.bare ? 40
                   : root.kind === "playlists" ? Math.max(148, Math.round(itemWidth * 0.74))
                   : root.kind === "genres" || root.kind === "moods" ? 64
-                  : root.kind === "mixes" ? Math.ceil(mixProbe.implicitHeight) + Ui.spacingS : root.kind === "artists" ? Math.ceil(artistProbe.implicitHeight) + Ui.spacingM : Math.ceil(albumProbe.implicitHeight) + Ui.spacingL
+                  : root.kind === "mixes" ? Math.ceil(mixProbe.implicitHeight) + Style.spacingS : root.kind === "artists" ? Math.ceil(artistProbe.implicitHeight) + Style.spacingM : Math.ceil(albumProbe.implicitHeight) + Style.spacingL
         model: visible ? root.model : null
         delegate: root.kind === "playlists" ? playlistDelegate
                 : root.kind === "mixes" ? mixDelegate
@@ -72,13 +73,13 @@ Column {
         // A shelf the service answered with nothing: a line instead of a blank band (Roon's "Nothing to show").
         LineText {
             visible: root.bare && shelfRow.visible
-            y: 40 + Ui.spacingM + 8
+            y: 40 + Style.spacingM + 8
             text: root.failureText !== "" ? root.failureText : root.emptyText
             color: root.failureText !== "" ? Theme.error : Theme.onSurfaceVariant
         }
         LineText {
             visible: !!root.model && root.model.count === 0 && root.model.loading && shelfRow.visible && root.loadingText !== ""
-            y: 40 + Ui.spacingM + 8
+            y: 40 + Style.spacingM + 8
             text: root.loadingText
             color: Theme.onSurfaceVariant
         }
@@ -162,7 +163,7 @@ Column {
     }
 
     // --- nugs years grid (GetAllPerformanceYears): a decade header over a tile per year ------------
-    LineText { visible: root.kind === "years" && root.title !== ""; text: root.title; font.pixelSize: Ui.fontSizeXLarge; font.weight: Ui.fontWeightMedium; height: visible ? 40 : 0 }
+    LineText { visible: root.kind === "years" && root.title !== ""; text: root.title; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium; height: visible ? 40 : 0 }
     Repeater {
         model: root.kind === "years" ? root.model : null
         delegate: Column {
@@ -170,11 +171,11 @@ Column {
             required property int index
             readonly property var row: root.model.get(index) || ({})
             width: root.width
-            spacing: Ui.spacingS
-            LineText { text: dec.row.title || ""; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium; color: Theme.onSurfaceVariant }
+            spacing: Style.spacingS
+            LineText { text: dec.row.title || ""; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium; color: Theme.onSurfaceVariant }
             Flow {
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 Repeater {
                     model: dec.row.years || []
                     delegate: GenreTile { required property var modelData; width: 96; height: 56; text: String(modelData); onClicked: root.openYear(Number(modelData)) }
@@ -191,8 +192,8 @@ Column {
         LineText {
             anchors.verticalCenter: parent.verticalCenter
             text: root.title
-            font.pixelSize: Ui.fontSizeXLarge
-            font.weight: Ui.fontWeightMedium
+            font.pixelSize: Style.fontSizeXLarge
+            font.weight: Style.fontWeightMedium
         }
         DButton {
             anchors.right: parent.right
@@ -200,7 +201,7 @@ Column {
             visible: root.more && !!root.model && root.model.total > 0
             variant: "tonal"
             text: "More"
-            buttonHeight: Ui.buttonHeightXS
+            buttonHeight: Style.buttonHeightXS
             onClicked: root.openMore(root.moreSpec())
         }
     }
@@ -210,8 +211,8 @@ Column {
         width: parent.width
         // Roon's three columns, fewer when the page is narrow (a phone gets one) so a track line never squeezes.
         columns: width >= 720 ? 3 : width >= 480 ? 2 : 1
-        columnSpacing: Ui.spacingL
-        rowSpacing: Ui.spacingXS
+        columnSpacing: Style.spacingL
+        rowSpacing: Style.spacingXS
         readonly property real cellWidth: (width - (columns - 1) * columnSpacing) / columns
         Repeater {
             model: trackGrid.visible ? root.model : null
@@ -243,15 +244,15 @@ Column {
     LineText {
         visible: root.layout === "grid"
         text: root.title
-        font.pixelSize: Ui.fontSizeXLarge
-        font.weight: Ui.fontWeightMedium
+        font.pixelSize: Style.fontSizeXLarge
+        font.weight: Style.fontWeightMedium
         height: 40
     }
     Flow {
         id: grid
         visible: root.layout === "grid" && !root.empty
         width: parent.width
-        spacing: Ui.spacingL
+        spacing: Style.spacingL
         readonly property int columns: Math.max(Ui.compact ? 2 : 1, Math.floor((width + spacing) / (Ui.coverCell + spacing)))
         readonly property real cellWidth: (width - (columns - 1) * spacing) / columns
         Repeater {
@@ -295,7 +296,7 @@ Column {
         height: 96
         horizontalAlignment: Text.AlignHCenter
         text: root.failureText !== "" ? root.failureText : root.emptyText
-        font.weight: Ui.fontWeightMedium
+        font.weight: Style.fontWeightMedium
         color: Theme.onSurfaceVariant
     }
 }

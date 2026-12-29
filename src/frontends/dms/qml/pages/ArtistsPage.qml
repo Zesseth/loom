@@ -1,10 +1,11 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 Item {
     id: root
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
     property var artists: Roon.artists
     property string title: "My Artists"
     property string noun: "artists"
@@ -61,7 +62,7 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: root.margin - gap / 2
         anchors.rightMargin: root.margin - gap / 2
-        readonly property real gap: Ui.spacingXL
+        readonly property real gap: Style.spacingXL
         readonly property int columns: Math.max(2, Math.floor(width / (Ui.coverCell + gap)))
         cellWidth: width / columns
         cellHeight: cellWidth - gap + 48
@@ -101,8 +102,8 @@ Item {
         header: Column {
             width: grid.width
             leftPadding: grid.gap / 2
-            bottomPadding: Ui.spacingXL
-            spacing: Ui.spacingL
+            bottomPadding: Style.spacingXL
+            spacing: Style.spacingL
             property alias browserBar: bar
             PageHeader { title: root.title; subtitle: root.toggleText === "" ? root.countText : "" }
             BrowserBar {
@@ -114,13 +115,13 @@ Item {
                 empty: root.artists.count === 0 && !root.artists.loading
                 tools: Component {
                     Row {
-                        spacing: Ui.spacingS
+                        spacing: Style.spacingS
                         DButton {
                             visible: root.selectable
                             variant: root.selecting ? "filled" : "tonal"
                             iconName: "checklist"
                             text: "Select"
-                            buttonHeight: Ui.buttonHeightXS
+                            buttonHeight: Style.buttonHeightXS
                             onClicked: artistSel.toggleMode()
                         }
                         SortButton { visible: root.sortPage !== ""; page: root.sortPage }
@@ -130,20 +131,20 @@ Item {
             Item {
                 visible: (root.browserPage === "" && root.sortPage !== "") || root.toggleText !== ""
                 width: grid.width - grid.gap
-                height: Ui.buttonHeightXS
+                height: Style.buttonHeightXS
                 // Roon: "4 of 879 composers · Show all composers" on one line.
                 // The switch is an inline link (a text button's padding made the gap after "·" wider).
                 Row {
                     visible: root.toggleText !== ""
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: Ui.spacingS
+                    spacing: Style.spacingS
                     LineText { text: root.countText; color: Theme.onSurfaceVariant }
                     LineText { text: "·"; color: Theme.onSurfaceVariant }
                     LinkText {
                         objectName: "composersToggle"
                         text: root.toggleText
                         color: Theme.primary
-                        font.weight: Ui.fontWeightMedium
+                        font.weight: Style.fontWeightMedium
                         onActivated: root.toggled()
                     }
                 }
@@ -152,9 +153,9 @@ Item {
             // Roon's empty card: "You don't have any classical composers" + Show all composers.
             Column {
                 visible: root.emptyText !== "" && root.artists.count === 0 && !root.artists.loading && !bar.narrowed
-                topPadding: Ui.spacingXL
-                spacing: Ui.spacingM
-                LineText { text: root.emptyText; font.pixelSize: Ui.fontSizeLarge; color: Theme.onSurfaceVariant }
+                topPadding: Style.spacingXL
+                spacing: Style.spacingM
+                LineText { text: root.emptyText; font.pixelSize: Style.fontSizeLarge; color: Theme.onSurfaceVariant }
                 DButton { visible: root.toggleText !== ""; variant: "tonal"; text: root.toggleText; onClicked: root.toggled() }
             }
         }

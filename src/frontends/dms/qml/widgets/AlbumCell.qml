@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // One cover in a browser grid: art, bold title, artist under it (Roon's layout).
 Item {
@@ -76,7 +77,7 @@ Item {
     }
 
     implicitWidth: Ui.coverCell
-    implicitHeight: cover.height + Ui.spacingS + texts.implicitHeight
+    implicitHeight: cover.height + Style.spacingS + texts.implicitHeight
 
     // The click target sits under the content: buttons and links on top take their own
     // clicks (a root TapHandler would fire for them too).
@@ -106,14 +107,14 @@ Item {
             anchors.fill: parent
             radius: root.circle ? width / 2 : cover.radius
             color: Theme.onSurface
-            opacity: hover.hovered ? Ui.hoverOpacity : 0
-            Behavior on opacity { NumberAnimation { duration: Ui.defaultEffects } }
+            opacity: hover.hovered ? Style.stateLayerHover : 0
+            Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
         }
 
         DIconButton {
             anchors.right: parent.right   // bottom-left is the badges' corner
             anchors.bottom: parent.bottom
-            anchors.margins: Ui.spacingS
+            anchors.margins: Style.spacingS
             variant: "filled"
             icon: "play_arrow"
             iconFilled: true
@@ -129,37 +130,37 @@ Item {
         radius: (root.circle ? width / 2 : cover.radius) + 3
         color: "transparent"; border.width: root.ticked ? 3 : 0; border.color: Theme.primary
         Rectangle {
-            anchors.left: parent.left; anchors.top: parent.top; anchors.margins: Ui.spacingS + 3
+            anchors.left: parent.left; anchors.top: parent.top; anchors.margins: Style.spacingS + 3
             width: 28; height: 28; radius: 14
             color: root.ticked ? Theme.primary : Theme.withAlpha(Theme.surfaceContainerHighest, 0.92)
             border.width: root.ticked ? 0 : 2; border.color: Theme.onSurfaceVariant
-            DIcon { anchors.centerIn: parent; visible: root.ticked; name: "check"; size: Ui.iconSizeSmall; weight: 600; color: Theme.onPrimary }
+            DIcon { anchors.centerIn: parent; visible: root.ticked; name: "check"; size: Style.iconSizeSmall; weight: 600; color: Theme.onPrimary }
         }
     }
     ExplicitBadge {
         visible: (root.explicitContent && Roon.prefs.albumExplicit !== false && !root.circle) || root.rowExplicit
         anchors.left: cover.left
         anchors.top: cover.top
-        anchors.margins: Ui.spacingS
+        anchors.margins: Style.spacingS
     }
     // The Pick badge sits in the top-right corner (the explicit badge has the top-left).
     Rectangle {
         visible: root.showPick
         anchors.right: cover.right
         anchors.top: cover.top
-        anchors.margins: Ui.spacingS
+        anchors.margins: Style.spacingS
         width: 28; height: 28; radius: 14
         color: Theme.withAlpha(Theme.surfaceContainerHighest, 0.92)
         Accessible.name: "Pick"
-        DIcon { anchors.centerIn: parent; name: "workspace_premium"; filled: true; size: Ui.iconSizeSmall; color: Theme.tertiary }
+        DIcon { anchors.centerIn: parent; name: "workspace_premium"; filled: true; size: Style.iconSizeSmall; color: Theme.tertiary }
     }
     // The badges wrap inside the cover (a narrow phone cell holds fewer pills per line).
     Flow {
         anchors.left: cover.left
         anchors.bottom: cover.bottom
-        anchors.margins: Ui.spacingS
-        width: cover.width - Ui.spacingS * 2
-        spacing: Ui.spacingXS
+        anchors.margins: Style.spacingS
+        width: cover.width - Style.spacingS * 2
+        spacing: Style.spacingXS
         Rectangle {
             visible: (root.tidal && Roon.prefs.albumTidal !== false && !root.circle) || root.rowTidal
             width: 24; height: 24; radius: 12
@@ -170,28 +171,28 @@ Item {
             visible: (root.inLibrary && Roon.prefs.albumInLibrary !== false && !root.circle) || root.rowInLibrary
             width: 24; height: 24; radius: 12
             color: Theme.secondaryContainer
-            DIcon { anchors.centerIn: parent; name: "library_music"; size: Ui.iconSizeSmall; color: Theme.onSecondaryContainer }
+            DIcon { anchors.centerIn: parent; name: "library_music"; size: Style.iconSizeSmall; color: Theme.onSecondaryContainer }
         }
         Rectangle {
             visible: root.badgeFavorite
             width: 24; height: 24; radius: 12
             color: Theme.secondaryContainer
             Accessible.name: "Favorite"
-            DIcon { anchors.centerIn: parent; name: "favorite"; filled: true; size: Ui.iconSizeSmall; color: Theme.error }
+            DIcon { anchors.centerIn: parent; name: "favorite"; filled: true; size: Style.iconSizeSmall; color: Theme.error }
         }
         Rectangle {
             visible: root.badgeListenLater
             width: 24; height: 24; radius: 12
             color: Theme.secondaryContainer
             Accessible.name: "Listen Later"
-            DIcon { anchors.centerIn: parent; name: "schedule"; size: Ui.iconSizeSmall; color: Theme.onSecondaryContainer }
+            DIcon { anchors.centerIn: parent; name: "schedule"; size: Style.iconSizeSmall; color: Theme.onSecondaryContainer }
         }
         Rectangle {
             visible: root.badgeBanned
             width: 24; height: 24; radius: 12
             color: Theme.secondaryContainer
             Accessible.name: "Banned"
-            DIcon { anchors.centerIn: parent; name: "block"; size: Ui.iconSizeSmall; color: Theme.error }
+            DIcon { anchors.centerIn: parent; name: "block"; size: Style.iconSizeSmall; color: Theme.error }
         }
         Repeater {
             // Service and kind marks: a short label in a pill (Roon draws its own artwork for each).
@@ -201,16 +202,16 @@ Item {
             ].filter(b => b.on)
             delegate: Rectangle {
                 required property var modelData
-                height: 24; width: pillText.implicitWidth + Ui.spacingM * 2; radius: 12
+                height: 24; width: pillText.implicitWidth + Style.spacingM * 2; radius: 12
                 color: Theme.secondaryContainer
-                LineText { id: pillText; anchors.centerIn: parent; text: parent.modelData.label; font.pixelSize: Ui.fontSizeSmall; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
+                LineText { id: pillText; anchors.centerIn: parent; text: parent.modelData.label; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Theme.onSecondaryContainer }
             }
         }
         Rectangle {
             visible: root.compilation && !!Roon.prefs.albumCompilation && !root.circle
             width: 24; height: 24; radius: 12
             color: Theme.secondaryContainer
-            DIcon { anchors.centerIn: parent; name: "groups"; size: Ui.iconSizeSmall; color: Theme.onSecondaryContainer }
+            DIcon { anchors.centerIn: parent; name: "groups"; size: Style.iconSizeSmall; color: Theme.onSecondaryContainer }
         }
     }
 
@@ -219,19 +220,19 @@ Item {
     Column {
         id: texts
         anchors.top: cover.bottom
-        anchors.topMargin: Ui.spacingS
+        anchors.topMargin: Style.spacingS
         width: parent.width
         LineText {
             width: parent.width
             text: root.overline
             visible: root.overline !== ""
             color: Theme.onSurfaceVariant
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
         }
         LineText {
             width: parent.width
             text: root.title
-            font.weight: Ui.fontWeightMedium
+            font.weight: Style.fontWeightMedium
             horizontalAlignment: root.circle ? Text.AlignHCenter : Text.AlignLeft
         }
         LineText {
@@ -246,7 +247,7 @@ Item {
             text: root.detailText
             visible: root.detailText !== ""
             color: Theme.onSurfaceVariant
-            font.pixelSize: Ui.fontSizeSmall
+            font.pixelSize: Style.fontSizeSmall
         }
         // Roon's album stars, read-only (rate from the album page).
         StarRating {

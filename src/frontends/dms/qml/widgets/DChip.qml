@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // M3 chip. Roon's Focus chips are "input" chips (filled, with ×); its heart and
 // tag toggles are icon-only filter chips.
@@ -14,8 +15,8 @@ Rectangle {
     signal removed
 
     implicitHeight: 32
-    implicitWidth: row.implicitWidth + (text ? Ui.spacingM * 2 : Ui.spacingS * 2)
-    radius: Theme.radius("s")
+    implicitWidth: row.implicitWidth + (text ? Style.spacingM * 2 : Style.spacingS * 2)
+    radius: Style.cornerRadiusS
     color: selected ? Theme.secondaryContainer : "transparent"
     border.width: selected ? 0 : 1
     border.color: Theme.outlineVariant
@@ -26,7 +27,7 @@ Rectangle {
     Row {
         id: row
         anchors.centerIn: parent
-        spacing: Ui.spacingS
+        spacing: Style.spacingS
         DIcon {
             visible: root.iconName !== ""
             name: root.iconName
@@ -38,7 +39,7 @@ Rectangle {
         LineText {
             visible: root.text !== ""
             text: root.text
-            font.weight: Ui.fontWeightMedium
+            font.weight: Style.fontWeightMedium
             color: root.selected ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
             anchors.verticalCenter: parent.verticalCenter
         }

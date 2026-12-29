@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // A page of Loom ARC's own made of settings rows: a title with its actions, then the rows on the page's gutter.
 Flickable {
@@ -8,8 +9,8 @@ Flickable {
     property alias title: head.title
     property alias actions: actionRow.data
     default property alias body: col.data
-    readonly property real margin: Ui.spacingXL
-    contentHeight: col.y + col.height + Ui.spacingXXL
+    readonly property real margin: Style.spacingXL
+    contentHeight: col.y + col.height + (Style.spacingXL + Style.spacingS)
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: ScrollBar {}
@@ -17,17 +18,17 @@ Flickable {
 
     // Compact windows: the actions go under a title they have no room beside.
     readonly property bool stacked: Ui.compact && actionRow.width > 0
-    PageHeader { id: head; x: root.margin; bottomPadding: Ui.spacingM }
+    PageHeader { id: head; x: root.margin; bottomPadding: Style.spacingM }
     Row {
         id: actionRow
         x: root.stacked ? root.margin : root.width - root.margin - width
-        y: root.stacked ? head.height : (head.height - Ui.spacingM - height) / 2
-        spacing: Ui.spacingS
+        y: root.stacked ? head.height : (head.height - Style.spacingM - height) / 2
+        spacing: Style.spacingS
     }
     Column {
         id: col
         x: root.margin
-        y: head.height + (root.stacked ? actionRow.height + Ui.spacingM : 0)
+        y: head.height + (root.stacked ? actionRow.height + Style.spacingM : 0)
         width: root.width - root.margin * 2
         spacing: 2
     }

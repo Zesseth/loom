@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtCore
 import Loom
+import qs.DCommon.Common
 
 // Roon's table browsers (My Tracks [N5c], Compositions [N5b]): no sort dropdown, the column
 // headers sort. The active header is in the accent colour with ▲/▼; clicking it again flips the
@@ -112,22 +113,22 @@ Item {
     signal activated(var row)
     signal moreRequested(var row, var anchorItem)
 
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
     readonly property var sort: Roon.sorts[sortPage] || ({})
-    readonly property real moreWidth: (showMore ? 40 + Ui.spacingS : 0) + (selecting ? 44 : 0)
+    readonly property real moreWidth: (showMore ? 40 + Style.spacingS : 0) + (selecting ? 44 : 0)
     // The least width the active columns need: fixed ones as they are, every flex column at least 120 (260 with a cover). A wider table than
     // the page scrolls sideways (the header and the rows move together).
     readonly property real neededWidth: {
-        let w = root.moreWidth + Ui.spacingL * (root.activeColumns.length + 1);
+        let w = root.moreWidth + Style.spacingL * (root.activeColumns.length + 1);
         for (const c of root.activeColumns) w += root.colW(c) ? root.colW(c) : (c.art ? 260 : 120);   // a title column keeps room for its cover and a readable line
         return w;
     }
     // Fixed columns keep their width, the rest share what's left by flex.
     function widths(total) {
-        const gaps = Ui.spacingL * (root.activeColumns.length - 1);
+        const gaps = Style.spacingL * (root.activeColumns.length - 1);
         let fixed = 0, flex = 0;
         for (const c of root.activeColumns) { if (root.colW(c)) fixed += root.colW(c); else flex += c.flex || 1; }
-        let room = Math.max(0, total - fixed - gaps - root.moreWidth - Ui.spacingL * 2);
+        let room = Math.max(0, total - fixed - gaps - root.moreWidth - Style.spacingL * 2);
         // A column with a cover (the title) keeps at least 260; the others share what is left.
         let keep = 0, rest = flex;
         for (const c of root.activeColumns) if (!root.colW(c) && c.art && room * (c.flex || 1) / flex < 260) { keep += 260; rest -= (c.flex || 1); }
@@ -176,8 +177,8 @@ Item {
         readonly property var colWidths: root.widths(rowWidth)
         header: Column {
             width: list.rowWidth
-            bottomPadding: Ui.spacingS
-            spacing: Ui.spacingL
+            bottomPadding: Style.spacingS
+            spacing: Style.spacingL
             property alias browserBar: bar
             PageHeader {
                 title: root.title
@@ -198,27 +199,27 @@ Item {
                 empty: !!root.rows && root.rows.count === 0 && !root.rows.loading
                 tools: Component {
                     Row {
-                        spacing: Ui.spacingS
+                        spacing: Style.spacingS
                         DButton {
                             visible: root.selectRole !== ""
                             variant: root.selecting ? "filled" : "tonal"
                             iconName: "checklist"
                             text: "Select"
-                            buttonHeight: Ui.buttonHeightXS
+                            buttonHeight: Style.buttonHeightXS
                             onClicked: tableSel.toggleMode()
                         }
                         // Roon's column chooser: the defaults can go, the extra columns come in; Restore defaults.
                         DIconButton {
                             id: gear
-                            buttonSize: Ui.buttonHeightXS
-                            iconSize: Ui.iconSizeMedium
+                            buttonSize: Style.buttonHeightXS
+                            iconSize: Style.iconSizeMedium
                             variant: "tonal"
                             icon: "settings"
                             tooltip: "Choose columns"
                             onClicked: colMenu.open()
                             DMenu {
                                 id: colMenu
-                                y: gear.height + Ui.spacingXS
+                                y: gear.height + Style.spacingXS
                                 x: gear.width - width
                                 items: [{ header: true, text: "COLUMNS" }]
                                     .concat(root.columns.map(c => ({ text: c.menuTitle || c.title, toggle: true, checked: (root.colPrefs.off || []).indexOf(c.role) < 0, action: "d:" + c.role, keepOpen: true })))
@@ -235,12 +236,12 @@ Item {
             }
             Row {
                 visible: root.selectRole !== "" && root.browserPage === ""
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 DButton {
                     variant: root.selecting ? "filled" : "tonal"
                     iconName: "checklist"
                     text: "Select"
-                    buttonHeight: Ui.buttonHeightS
+                    buttonHeight: Style.buttonHeightS
                     onClicked: tableSel.toggleMode()
                 }
             }
@@ -249,9 +250,9 @@ Item {
                 width: parent.width
                 height: 36
                 Row {
-                    x: Ui.spacingL
+                    x: Style.spacingL
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: Ui.spacingL
+                    spacing: Style.spacingL
                     Repeater {
                         model: root.activeColumns
                         delegate: Item {
@@ -263,11 +264,11 @@ Item {
                             height: 32
                             Rectangle {
                                 anchors.fill: headRow
-                                anchors.margins: -Ui.spacingXS
-                                radius: Theme.radius("s")
+                                anchors.margins: -Style.spacingXS
+                                radius: Style.cornerRadiusS
                                 visible: head.modelData.sort !== ""
-                                color: headMouse.pressed ? Theme.withAlpha(Theme.onSurface, Ui.pressOpacity)
-                                     : headMouse.containsMouse ? Theme.withAlpha(Theme.onSurface, Ui.hoverOpacity) : "transparent"
+                                color: headMouse.pressed ? Theme.withAlpha(Theme.onSurface, Style.stateLayerPressed)
+                                     : headMouse.containsMouse ? Theme.withAlpha(Theme.onSurface, Style.stateLayerHover) : "transparent"
                             }
                             readonly property string fkey: modelData.filterKey || ""
                             readonly property bool searching: fkey !== "" && (root.searchOpen === fkey || !!root.colFilters[fkey])
@@ -278,15 +279,15 @@ Item {
                                 anchors.bottomMargin: 2
                                 radius: height / 2
                                 color: Theme.surfaceContainerHighest
-                                DIcon { id: fIcon; x: Ui.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: Ui.iconSizeSmall; color: Theme.primary }
+                                DIcon { id: fIcon; x: Style.spacingS; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: Style.iconSizeSmall; color: Theme.primary }
                                 TextInput {
                                     id: fInput
                                     anchors.left: fIcon.right
-                                    anchors.leftMargin: Ui.spacingXS
+                                    anchors.leftMargin: Style.spacingXS
                                     anchors.right: fClose.left
                                     anchors.verticalCenter: parent.verticalCenter
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: Ui.fontSizeMedium
+                                    font.pixelSize: Style.fontSizeMedium
                                     color: Theme.onSurface
                                     clip: true
                                     text: root.colFilters[head.fkey] || ""
@@ -301,7 +302,7 @@ Item {
                                     anchors.right: parent.right
                                     anchors.verticalCenter: parent.verticalCenter
                                     buttonSize: 24
-                                    iconSize: Ui.iconSizeSmall
+                                    iconSize: Style.iconSizeSmall
                                     icon: "close"
                                     tooltip: "Clear"
                                     onClicked: { fInput.text = ""; root.searchOpen = ""; root.setColumnFilter(head.fkey, ""); }
@@ -309,10 +310,10 @@ Item {
                             }
                             DIconButton {
                                 visible: head.fkey !== "" && !head.searching
-                                x: headRow.x + headRow.width + Ui.spacingXS
+                                x: headRow.x + headRow.width + Style.spacingXS
                                 anchors.verticalCenter: parent.verticalCenter
                                 buttonSize: 28
-                                iconSize: Ui.iconSizeSmall
+                                iconSize: Style.iconSizeSmall
                                 icon: "search"
                                 tooltip: "Search " + head.modelData.title.toLowerCase()
                                 onClicked: root.searchOpen = head.fkey
@@ -321,18 +322,18 @@ Item {
                                 id: headRow
                                 visible: !head.searching
                                 anchors.verticalCenter: parent.verticalCenter
-                                spacing: Ui.spacingXS
+                                spacing: Style.spacingXS
                                 LineText {
                                     text: head.modelData.title
                                     anchors.verticalCenter: parent.verticalCenter
-                                    font.pixelSize: Ui.fontSizeSmall
-                                    font.weight: Ui.fontWeightBold
+                                    font.pixelSize: Style.fontSizeSmall
+                                    font.weight: Style.fontWeightBold
                                     color: head.active ? Theme.primary : Theme.onSurfaceVariant
                                 }
                                 DIcon {
                                     visible: head.active
                                     name: root.sort.asc ? "arrow_drop_up" : "arrow_drop_down"
-                                    size: Ui.iconSizeMedium
+                                    size: Style.iconSizeMedium
                                     color: Theme.primary
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
@@ -340,7 +341,7 @@ Item {
                             MouseArea {
                                 id: headMouse
                                 anchors.fill: headRow
-                                anchors.margins: -Ui.spacingXS
+                                anchors.margins: -Style.spacingXS
                                 enabled: head.modelData.sort !== ""
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
@@ -348,7 +349,7 @@ Item {
                             }
                             // The drag handle on the header's edge: a drag resizes the column, the width is remembered.
                             Rectangle {
-                                x: head.width + Ui.spacingL / 2 - width / 2
+                                x: head.width + Style.spacingL / 2 - width / 2
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 2; height: 18; radius: 1
                                 color: gripMouse.containsMouse || gripMouse.pressed ? Theme.primary : Theme.outlineVariant
@@ -396,7 +397,7 @@ Item {
             DCheck {
                 visible: root.selecting
                 width: 40
-                x: list.contentX + list.width - width - (root.showMore ? 44 : 0) - Ui.spacingL * 2
+                x: list.contentX + list.width - width - (root.showMore ? 44 : 0) - Style.spacingL * 2
                 anchors.verticalCenter: parent.verticalCenter
                 checked: row.ticked
                 onToggled: root.toggleSelected(root.rows.get(row.index))
@@ -404,7 +405,7 @@ Item {
             }
             Row {
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingL
+                spacing: Style.spacingL
                 Repeater {
                     model: root.activeColumns
                     // Each cell makes only the one view its column shows (a cover and title, links, a link, a path or plain
@@ -434,7 +435,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             sourceComponent: DIconButton {
                                 readonly property var r: row.rowData
-                                buttonSize: 36; iconSize: Ui.iconSizeMedium
+                                buttonSize: 36; iconSize: Style.iconSizeMedium
                                 icon: r.banned ? "block" : "favorite"
                                 iconFilled: !!r.favorite
                                 iconColor: r.favorite ? Theme.error : Theme.onSurfaceVariant
@@ -445,13 +446,13 @@ Item {
                         Component {
                             id: artCell
                             Row {
-                                spacing: Ui.spacingM
+                                spacing: Style.spacingM
                                 Item {
                                     width: 44; height: 44
                                     CoverArt {
                                         anchors.fill: parent
                                         visible: !row.nowPlaying
-                                        radius: Theme.radius("s")
+                                        radius: Style.cornerRadiusS
                                         requestSize: 88
                                         imageKey: row.model.image || ""
                                         placeholderIcon: root.placeholderIcon
@@ -460,19 +461,19 @@ Item {
                                         anchors.fill: parent
                                         active: row.nowPlaying
                                         sourceComponent: Rectangle {
-                                            radius: Theme.radius("s")
+                                            radius: Style.cornerRadiusS
                                             color: Theme.withAlpha(Theme.secondaryContainer, 0.85)
                                             NowPlayingBars { anchors.centerIn: parent; color: Theme.onSecondaryContainer }
                                         }
                                     }
                                 }
                                 Column {
-                                    width: cell.width - 44 - Ui.spacingM - (heartLoader.item ? heartLoader.item.width + Ui.spacingXS : 0)
+                                    width: cell.width - 44 - Style.spacingM - (heartLoader.item ? heartLoader.item.width + Style.spacingXS : 0)
                                     anchors.verticalCenter: parent.verticalCenter
                                     LineText {
                                         width: parent.width
                                         text: root.cellText(row.model, cell.modelData)
-                                        font.pixelSize: Ui.fontSizeLarge
+                                        font.pixelSize: Style.fontSizeLarge
                                         maximumLineCount: 2
                                         wrapMode: Text.Wrap
                                         elide: Text.ElideRight
@@ -487,7 +488,7 @@ Item {
                                         width: parent.width
                                         textFormat: Text.StyledText
                                         text: marks.map(m => "<font color=\"" + Theme.error + "\">" + m + "</font>").concat(info).join("  ")
-                                        font.pixelSize: Ui.fontSizeSmall
+                                        font.pixelSize: Style.fontSizeSmall
                                         color: Theme.onSurfaceVariant
                                     }
                                 }
@@ -502,7 +503,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     links: cell.linkList
                                     separator: " / "
-                                    fontSize: Ui.fontSizeMedium
+                                    fontSize: Style.fontSizeMedium
                                     nameColor: Theme.onSurfaceVariant
                                     elide: Text.ElideRight
                                     onActivated: key => root.linkActivated(cell.modelData.linkKind || "artist", key)
@@ -556,7 +557,7 @@ Item {
             DIconButton {
                 id: moreButton
                 visible: root.showMore
-                x: list.contentX + list.width - width - Ui.spacingL * 2   // inside the row's own 16 px side padding
+                x: list.contentX + list.width - width - Style.spacingL * 2   // inside the row's own 16 px side padding
                 anchors.verticalCenter: parent.verticalCenter
                 icon: "more_horiz"
                 tooltip: "More"

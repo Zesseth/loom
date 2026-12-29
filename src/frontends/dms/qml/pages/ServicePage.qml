@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // A signed-in streaming service. TIDAL follows Roon's TIDAL browser (desktoptidal.broo):
 // tabs WHAT'S NEW / EXPLORE / PLAYLISTS / MY TIDAL COLLECTION, each a stack of shelves in
@@ -54,7 +55,7 @@ Flickable {
         }
         return false;
     }
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
 
     // { title, method, kind, layout?, hideEmpty?, emptyText?, genre? }; Roon's labels, top to bottom.
     // `genre` marks the Qobuz shelves that take the genre filter (docs: Streaming shelves).
@@ -174,7 +175,7 @@ Flickable {
     readonly property bool showGenreFilter: service === "qobuz" && activeSection !== "collection"
 
     onActiveSectionChanged: contentY = 0
-    contentHeight: col.height + Ui.spacingXXL
+    contentHeight: col.height + (Style.spacingXL + Style.spacingS)
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.vertical: ScrollBar {}
@@ -184,14 +185,14 @@ Flickable {
         id: col
         x: root.margin
         width: root.width - root.margin * 2
-        spacing: Ui.spacingXXL
+        spacing: (Style.spacingXL + Style.spacingS)
 
         Column {
             width: parent.width
-            spacing: Ui.spacingL
-            topPadding: Ui.spacingM
+            spacing: Style.spacingL
+            topPadding: Style.spacingM
             Row {
-                spacing: Ui.spacingL
+                spacing: Style.spacingL
                 TidalMark { visible: root.service === "tidal"; size: 42; anchors.verticalCenter: parent.verticalCenter }
                 PageHeader { title: root.serviceName }
                 DIconButton { visible: !Ui.compact; anchors.verticalCenter: parent.verticalCenter; icon: "settings"; tooltip: root.serviceName + " Settings"; onClicked: root.openPage("settings", { tab: "services" }) }
@@ -199,7 +200,7 @@ Flickable {
             // The account went away or lost its plan while the page is open.
             Row {
                 visible: root.accountText !== ""
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 LineText { anchors.verticalCenter: parent.verticalCenter; text: root.accountText; color: Theme.onSurfaceVariant }
                 DButton { variant: "tonal"; text: "Settings"; onClicked: root.openPage("settings", { tab: "services" }) }
             }
@@ -207,7 +208,7 @@ Flickable {
             Flow {
                 visible: Ui.compact
                 width: parent.width
-                spacing: Ui.spacingS
+                spacing: Style.spacingS
                 Repeater {
                     model: Ui.compact ? root.tabs : []
                     delegate: DButton {
@@ -237,31 +238,31 @@ Flickable {
             }
             Row {
                 visible: root.showGenreFilter
-                spacing: Ui.spacingM
+                spacing: Style.spacingM
                 DButton {
                     id: genreBtn
                     variant: "tonal"
-                    buttonHeight: Ui.buttonHeightXS
+                    buttonHeight: Style.buttonHeightXS
                     iconName: "filter_list"
                     maximumWidth: 360
                     text: root.genre === "" ? "All genres" : root.genre.split(",").map(id => root.genreName(id)).join(", ")
                     onClicked: genrePop.open()
                     Popup {
                         id: genrePop
-                        y: genreBtn.height + Ui.spacingXS
+                        y: genreBtn.height + Style.spacingXS
                         width: Math.min(480, root.width - root.margin * 2)
-                        padding: Ui.spacingL
-                        background: Rectangle { color: Theme.surfaceContainer; radius: Theme.radius("l") }
+                        padding: Style.spacingL
+                        background: Rectangle { color: Theme.surfaceContainer; radius: Style.cornerRadiusL }
                         contentItem: Column {
-                            spacing: Ui.spacingS
+                            spacing: Style.spacingS
                             Row {
-                                spacing: Ui.spacingS
-                                DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Select all"; onClicked: root.genre = root.genreIds().join(",") }
-                                DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Select none"; onClicked: root.genre = "" }
+                                spacing: Style.spacingS
+                                DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Select all"; onClicked: root.genre = root.genreIds().join(",") }
+                                DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Select none"; onClicked: root.genre = "" }
                             }
                             Flow {
                                 width: parent.width
-                                spacing: Ui.spacingS
+                                spacing: Style.spacingS
                                 Repeater {
                                     model: root.genreIds()
                                     delegate: DChip {

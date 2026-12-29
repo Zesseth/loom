@@ -1,5 +1,6 @@
 import QtQuick
 import Loom
+import qs.DCommon.Common
 
 // Loom ARC's Download on an album's or playlist's header: starts it, shows how far it is, and takes a finished one off again.
 DIconButton {
@@ -22,5 +23,5 @@ DIconButton {
         else
             ArcApi.removeDownload(type, itemId);
     }
-    LineText { visible: root.working; anchors.centerIn: parent; text: root.percent + "%"; font.pixelSize: Ui.fontSizeSmall - 1; font.weight: Ui.fontWeightMedium; color: Theme.onSecondaryContainer }
+    LineText { visible: root.working; anchors.centerIn: parent; text: root.percent + "%"; font.pixelSize: Style.fontSizeSmall - 1; font.weight: Style.fontWeightMedium; color: Theme.onSecondaryContainer }
 }

@@ -1,12 +1,13 @@
 import QtQuick
 import Loom
 import qs.DCommon.Common as DC
+import qs.DCommon.Common
 
 // Container of a popup that opens over the player bar or the page: one tone above the bar
 // (surfaceContainerHighest) with the M3 level-2 shadow, so its edge reads in dark too.
 Item {
     id: root
-    property real radius: Theme.radius("l")
+    property real radius: Style.cornerRadiusL
     DC.ElevationShadow {
         anchors.fill: parent
         level: DC.Style.elevationLevel2

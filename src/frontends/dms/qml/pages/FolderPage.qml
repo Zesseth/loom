@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // One folder, like Roon's folder page: breadcrumbs (All folders › Music › ...), title,
 // counts, Play now (everything under it, subfolders too) + heart, then Roon's folder table:
@@ -17,7 +18,7 @@ Item {
     signal trackMenu(string oid, var anchorItem)
     readonly property var info: Roon.folderInfo
     readonly property var items: Roon.library("folderItems")
-    readonly property real margin: Ui.spacingXL
+    readonly property real margin: Style.spacingXL
     readonly property bool showArt: Roon.prefs.folderArt === true
     property bool filtering: false
     // The shell's "/" shortcut: show the Filter field (it takes the focus when it appears).
@@ -52,7 +53,7 @@ Item {
     // the gear menu still lists all of them.
     readonly property var shownColumns: {
         if (!Ui.compact) return chosenColumns;
-        let room = list.width - Ui.spacingL * 2 - 40 - cellSpacing * 2 - 160;
+        let room = list.width - Style.spacingL * 2 - 40 - cellSpacing * 2 - 160;
         return chosenColumns.filter(c => {
             if (c.id === "Name") return true;
             const w = c.flex ? c.min : c.width;
@@ -65,10 +66,10 @@ Item {
     // run newest/most first, the rest A-Z.
     readonly property bool ascending: view.direction === 1
                                       || (view.direction === 0 && [9, 10, 12, 13].indexOf(view.sort) < 0)
-    readonly property real cellSpacing: Ui.spacingM
+    readonly property real cellSpacing: Style.spacingM
     readonly property real moreWidth: 40
     // ListRow keeps spacingL inside on both sides; header cells line up with the rows'.
-    readonly property real tableWidth: list.width - Ui.spacingL * 2
+    readonly property real tableWidth: list.width - Style.spacingL * 2
     readonly property var widths: {
         const avail = tableWidth - moreWidth - cellSpacing * shownColumns.length;
         let fixed = 0, weights = 0;
@@ -133,7 +134,7 @@ Item {
         const b = list.headerItem ? list.headerItem.gear : null;
         if (!b)
             return;
-        const p = b.mapToItem(root, b.width - columnsMenu.width, b.height + Ui.spacingXS);
+        const p = b.mapToItem(root, b.width - columnsMenu.width, b.height + Style.spacingXS);
         columnsMenu.x = p.x;
         columnsMenu.y = p.y;
         columnsMenu.open();
@@ -167,8 +168,8 @@ Item {
             id: head
             property alias gear: gearButton
             width: list.width
-            spacing: Ui.spacingL
-            bottomPadding: Ui.spacingS
+            spacing: Style.spacingL
+            bottomPadding: Style.spacingS
 
             // All folders › <storage> › ... › <this folder>. Every crumb is one height and
             // centred, so a CJK name (sans fallback, taller line) sits on the Latin crumbs' line.
@@ -176,7 +177,7 @@ Item {
                 id: crumbs
                 readonly property real crumbHeight: 24
                 width: parent.width
-                spacing: Ui.spacingXS
+                spacing: Style.spacingXS
                 LinkText {
                     height: crumbs.crumbHeight
                     text: "All folders"
@@ -191,7 +192,7 @@ Item {
                         required property int index
                         readonly property bool current: index === (root.info.crumbs || []).length - 1
                         height: crumbs.crumbHeight
-                        spacing: Ui.spacingXS
+                        spacing: Style.spacingXS
                         DIcon { name: "chevron_right"; size: 18; anchors.verticalCenter: parent.verticalCenter }
                         LinkText {
                             height: crumbs.crumbHeight
@@ -206,11 +207,11 @@ Item {
 
             Row {
                 width: parent.width
-                spacing: Ui.spacingXL
+                spacing: Style.spacingXL
                 CoverArt {
                     id: headerArt
                     width: 160; height: 160
-                    radius: Theme.radius("l")
+                    radius: Style.cornerRadiusL
                     requestSize: 320
                     imageKey: root.showArt ? root.info.image || "" : ""
                     placeholderIcon: "folder"
@@ -218,7 +219,7 @@ Item {
                 Column {
                     width: parent.width - headerArt.width - parent.spacing
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: Ui.spacingL
+                    spacing: Style.spacingL
                     // Title line probes, never shown: the serif (Latin) and sans (CJK, with its
                     // fallback font) faces at the title size; the header keeps the taller line.
                     LineText {
@@ -227,7 +228,7 @@ Item {
                         text: "Ag"
                         font.family: Ui.displayFamily(text)
                         font.weight: Ui.displayWeight(text)
-                        font.pixelSize: Ui.fontSizeDisplayLarge
+                        font.pixelSize: Style.fontSizeDisplayLarge
                         renderType: Text.QtRendering
                     }
                     LineText {
@@ -236,7 +237,7 @@ Item {
                         text: "あ漢한"
                         font.family: Ui.displayFamily(text)
                         font.weight: Ui.displayWeight(text)
-                        font.pixelSize: Ui.fontSizeDisplayLarge
+                        font.pixelSize: Style.fontSizeDisplayLarge
                         renderType: Text.QtRendering
                     }
                     PageHeader {
@@ -249,7 +250,7 @@ Item {
                     }
                     Row {
                         visible: !root.info.error && !root.info.loading
-                        spacing: Ui.spacingS
+                        spacing: Style.spacingS
                         DSplitButton {
                             text: "Play now"
                             iconName: "play_arrow"
@@ -279,7 +280,7 @@ Item {
             // plays) and the gear (which columns the table shows).
             Item {
                 width: parent.width
-                height: Ui.buttonHeightXS
+                height: Style.buttonHeightXS
                 visible: !root.info.error
                 LineText {
                     anchors.verticalCenter: parent.verticalCenter
@@ -290,23 +291,23 @@ Item {
                 Row {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: Ui.spacingXS
+                    spacing: Style.spacingXS
                     Rectangle {
                         visible: root.filtering
                         onVisibleChanged: if (visible) filterInput.forceActiveFocus()
                         width: 220
-                        height: Ui.buttonHeightXS
+                        height: Style.buttonHeightXS
                         radius: height / 2
                         color: Theme.surfaceContainerHighest
                         anchors.verticalCenter: parent.verticalCenter
                         TextInput {
                             id: filterInput
                             anchors.fill: parent
-                            anchors.leftMargin: Ui.spacingM
-                            anchors.rightMargin: Ui.spacingM
+                            anchors.leftMargin: Style.spacingM
+                            anchors.rightMargin: Style.spacingM
                             verticalAlignment: TextInput.AlignVCenter
                             font.family: Theme.fontFamily
-                            font.pixelSize: Ui.fontSizeMedium
+                            font.pixelSize: Style.fontSizeMedium
                             color: Theme.onSurface
                             clip: true
                             text: root.filterText
@@ -319,7 +320,7 @@ Item {
                         variant: root.filtering ? "filled" : "tonal"
                         text: "Filter"
                         iconName: "search"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         onClicked: {
                             root.filtering = !root.filtering;
                             if (root.filtering)
@@ -333,8 +334,8 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         icon: "settings"
                         variant: "tonal"
-                        buttonSize: Ui.buttonHeightXS
-                        iconSize: Ui.iconSizeSmall + 2
+                        buttonSize: Style.buttonHeightXS
+                        iconSize: Style.iconSizeSmall + 2
                         tooltip: "Columns"
                         onClicked: root.openColumnsMenu()
                     }
@@ -347,7 +348,7 @@ Item {
                 height: 32
                 visible: !root.info.error
                 Row {
-                    x: Ui.spacingL
+                    x: Style.spacingL
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: root.cellSpacing
                     Repeater {
@@ -367,8 +368,8 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: Math.min(implicitWidth, hcell.width - (hcell.sorted ? 18 : 0))
                                     text: hcell.modelData.label
-                                    font.pixelSize: Ui.fontSizeSmall
-                                    font.weight: Ui.fontWeightMedium
+                                    font.pixelSize: Style.fontSizeSmall
+                                    font.weight: Style.fontWeightMedium
                                     color: hcell.sorted ? Theme.primary : headMouse.containsMouse ? Theme.onSurface : Theme.onSurfaceVariant
                                 }
                                 DIcon {
@@ -445,12 +446,12 @@ Item {
                                 CoverArt {
                                     anchors.fill: parent
                                     visible: !row.nowPlaying
-                                    radius: Theme.radius("s")
+                                    radius: Style.cornerRadiusS
                                     requestSize: 88
                                     imageKey: row.isFolder && root.showArt ? row.model.image || "" : ""
                                     placeholderIcon: row.isFolder ? "folder" : row.isTrack ? "music_note" : row.kind === "skipped" ? "block" : "draft"
                                 }
-                                Rectangle { anchors.fill: parent; visible: row.nowPlaying; radius: Theme.radius("s"); color: Theme.withAlpha(Theme.secondaryContainer, 0.85) }
+                                Rectangle { anchors.fill: parent; visible: row.nowPlaying; radius: Style.cornerRadiusS; color: Theme.withAlpha(Theme.secondaryContainer, 0.85) }
                                 NowPlayingBars { anchors.centerIn: parent; visible: row.nowPlaying; color: Theme.onSecondaryContainer }
                             }
                             // Roon's favorite / ban heart on a track row (set_favorite:common-track-browser).
@@ -459,7 +460,7 @@ Item {
                                 visible: row.isTrack && (row.full.favorite !== undefined || row.full.banned !== undefined)
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                                buttonSize: 36; iconSize: Ui.iconSizeMedium
+                                buttonSize: 36; iconSize: Style.iconSizeMedium
                                 icon: row.full.banned ? "block" : "favorite"
                                 iconFilled: !!row.full.favorite
                                 iconColor: row.full.favorite ? Theme.error : Theme.onSurfaceVariant
@@ -468,13 +469,13 @@ Item {
                             }
                             Column {
                                 anchors.left: lead.right
-                                anchors.leftMargin: Ui.spacingM
+                                anchors.leftMargin: Style.spacingM
                                 anchors.right: rowHeart.visible ? rowHeart.left : parent.right
                                 anchors.verticalCenter: parent.verticalCenter
                                 LineText {
                                     width: parent.width
                                     text: row.model.name || ""
-                                    font.pixelSize: Ui.fontSizeLarge
+                                    font.pixelSize: Style.fontSizeLarge
                                     color: row.enabled ? Theme.onSurface : Theme.onSurfaceVariant
                                 }
                                 LineText {
@@ -491,7 +492,7 @@ Item {
                                     width: parent.width
                                     textFormat: Text.StyledText
                                     text: marks.map(m => "<font color=\"" + Theme.error + "\">" + m + "</font>").concat(info).join("  ")
-                                    font.pixelSize: Ui.fontSizeSmall
+                                    font.pixelSize: Style.fontSizeSmall
                                     color: Theme.onSurfaceVariant
                                 }
                                 // Artist and album as links (track_browser_track_artists, the album link).
@@ -501,7 +502,7 @@ Item {
                                     width: parent.width
                                     links: people
                                     separator: " / "
-                                    fontSize: Ui.fontSizeSmall
+                                    fontSize: Style.fontSizeSmall
                                     elide: Text.ElideRight
                                     onActivated: key => Window.window.openArtist(key, "")
                                 }
@@ -510,7 +511,7 @@ Item {
                                 visible: row.isAux && row.full.auxType === "document"
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                                variant: "tonal"; buttonHeight: Ui.buttonHeightXS; iconName: "open_in_new"
+                                variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "open_in_new"
                                 text: "Open file"
                                 onClicked: Ui.openExternal(Roon.artBase + "/auxfile/" + row.full.auxFileId)
                             }
@@ -525,7 +526,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             links: cell.linkList
                             separator: " / "
-                            fontSize: Ui.fontSizeMedium
+                            fontSize: Style.fontSizeMedium
                             nameColor: Theme.onSurfaceVariant
                             elide: Text.ElideRight
                             onActivated: key => Window.window.openArtist(key, "")
@@ -599,16 +600,16 @@ Item {
         background: Rectangle { color: Theme.withAlpha("#000000", 0.85) }
         Image {
             anchors.fill: parent
-            anchors.margins: Ui.spacingXXL * 2
+            anchors.margins: (Style.spacingXL + Style.spacingS) * 2
             fillMode: Image.PreserveAspectFit
             asynchronous: true
             source: imageViewer.images.length ? Roon.artBase + "/auxfile/" + imageViewer.images[imageViewer.at] : ""
         }
         MouseArea { anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom; width: parent.width / 3; enabled: imageViewer.at > 0; onClicked: imageViewer.at-- }
         MouseArea { anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; width: parent.width / 3; enabled: imageViewer.at < imageViewer.images.length - 1; onClicked: imageViewer.at++ }
-        DIconButton { anchors.left: parent.left; anchors.leftMargin: Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; visible: imageViewer.at > 0; icon: "arrow_back"; iconColor: "#ffffff"; tooltip: "Previous"; onClicked: imageViewer.at-- }
-        DIconButton { anchors.right: parent.right; anchors.rightMargin: Ui.spacingL; anchors.verticalCenter: parent.verticalCenter; visible: imageViewer.at < imageViewer.images.length - 1; icon: "arrow_forward"; iconColor: "#ffffff"; tooltip: "Next"; onClicked: imageViewer.at++ }
-        DIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Ui.spacingL; icon: "close"; variant: "tonal"; tooltip: "Close"; onClicked: imageViewer.close() }
+        DIconButton { anchors.left: parent.left; anchors.leftMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; visible: imageViewer.at > 0; icon: "arrow_back"; iconColor: "#ffffff"; tooltip: "Previous"; onClicked: imageViewer.at-- }
+        DIconButton { anchors.right: parent.right; anchors.rightMargin: Style.spacingL; anchors.verticalCenter: parent.verticalCenter; visible: imageViewer.at < imageViewer.images.length - 1; icon: "arrow_forward"; iconColor: "#ffffff"; tooltip: "Next"; onClicked: imageViewer.at++ }
+        DIconButton { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.spacingL; icon: "close"; variant: "tonal"; tooltip: "Close"; onClicked: imageViewer.close() }
     }
     SelectionBar { sel: folderSel; visible: folderSel.active }
 }

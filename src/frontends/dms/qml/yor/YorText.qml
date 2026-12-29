@@ -1,6 +1,7 @@
 import QtQuick
 import Loom
 import "Yor.js" as Y
+import qs.DCommon.Common
 
 // A text of a Year On Record page: a string or rich runs, wrapped, never cut. `k` is the page (YorPage: scale and colours).
 Text {
@@ -20,7 +21,7 @@ Text {
     textFormat: rich ? Text.StyledText : Text.PlainText
     color: tint
     font.family: display ? Ui.displayFamily(plainText) : Theme.fontFamily
-    font.weight: display ? Ui.displayWeight(plainText) : strong ? Ui.fontWeightBold : Theme.fontWeight
+    font.weight: display ? Ui.displayWeight(plainText) : strong ? Style.fontWeightBold : Theme.fontWeight
     font.pixelSize: Math.max(1, k.f(px * (display ? Y.shrink(plainText, Ui.hasCjk(plainText)) : 1)))
     lineHeight: display && !Ui.hasCjk(plainText) ? 0.8 : 1.08
     wrapMode: Text.Wrap

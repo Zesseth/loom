@@ -1,6 +1,7 @@
 import QtQuick
 import Loom
 import "ArcFmt.js" as Fmt
+import qs.DCommon.Common
 
 // Settings > Account in Loom ARC: the Roon Server and the account it comes from, who listens, Offline mode, and the ways out.
 Column {
@@ -22,7 +23,7 @@ Column {
         detail: [Roon.coreVersion || root.core.displayVersion || "",
                  ArcApi.offline.forced ? "Offline mode is on" : ({ connected: "Connected", connecting: "Connecting…", unreachable: "Can't be reached, trying again", error: "Error", idle: "Not connected" })[root.conn.state] || ""]
                 .filter(t => t !== "").join(" · ") + (root.conn.error ? "\n" + root.conn.error : "")
-        trailing: DButton { visible: root.conn.state !== "connected" && !ArcApi.offline.forced; buttonHeight: Ui.buttonHeightXS; variant: "tonal"; iconName: "refresh"; text: "Reconnect"; onClicked: Roon.reconnect() }
+        trailing: DButton { visible: root.conn.state !== "connected" && !ArcApi.offline.forced; buttonHeight: Style.buttonHeightXS; variant: "tonal"; iconName: "refresh"; text: "Reconnect"; onClicked: Roon.reconnect() }
     }
     ToggleRow {
         iconName: "cloud_off"
@@ -36,7 +37,7 @@ Column {
         title: "Sync now"
         detail: "Get your library's changes from the Roon Server."
         trailing: DButton {
-            buttonHeight: Ui.buttonHeightXS; variant: "tonal"; text: "Sync"
+            buttonHeight: Style.buttonHeightXS; variant: "tonal"; text: "Sync"
             enabled: root.conn.state === "connected"
             onClicked: ArcApi.request("sync", {}, (ok, r) => ArcApi.say(ok ? "Your library is syncing." : String(r)))
         }
@@ -46,7 +47,7 @@ Column {
         iconName: "link_off"
         title: "Disconnect"
         detail: "Choose a different Roon Server."
-        trailing: DButton { buttonHeight: Ui.buttonHeightXS; variant: "outlined"; text: "Disconnect"; enabled: (Roon.coreId || "") !== ""; onClicked: disconnectDialog.open() }
+        trailing: DButton { buttonHeight: Style.buttonHeightXS; variant: "outlined"; text: "Disconnect"; enabled: (Roon.coreId || "") !== ""; onClicked: disconnectDialog.open() }
     }
 
     SettingsSection { visible: root.profiles.length > 0; text: "Profile" }
@@ -89,7 +90,7 @@ Column {
         iconName: "logout"
         title: "Sign out"
         detail: "Loom ARC forgets your Roon account on this device."
-        trailing: DButton { buttonHeight: Ui.buttonHeightXS; variant: "outlined"; text: "Sign out"; onClicked: signOut.open() }
+        trailing: DButton { buttonHeight: Style.buttonHeightXS; variant: "outlined"; text: "Sign out"; onClicked: signOut.open() }
     }
 
     ConfirmDialog {

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import Loom
+import qs.DCommon.Common
 
 // The top bar's warning triangle list (docs: Alerts): background work in progress or finished, and what needs attention
 // (warning, error). Roon's own words come in the rows. An action goes to its Settings page (target) or opens its link
@@ -48,7 +49,7 @@ DDialog {
             readonly property bool open: !!root.openRow[it.id]
             readonly property bool hasMore: !!it.detail
             width: parent.width
-            height: content.height + Ui.spacingL * 2
+            height: content.height + Style.spacingL * 2
             first: index === 0
             last: index === root.items.length - 1
             restColor: Theme.surfaceContainerLow
@@ -66,10 +67,10 @@ DDialog {
             Column {
                 id: content
                 anchors.left: sev.right
-                anchors.leftMargin: Ui.spacingM
+                anchors.leftMargin: Style.spacingM
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Ui.spacingXS
+                spacing: Style.spacingXS
                 Item {
                     id: titleLine
                     width: parent.width
@@ -80,8 +81,8 @@ DDialog {
                         anchors.right: infoBtn.visible ? infoBtn.left : parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         text: row.it.title + (row.it.severity === "progress" ? ":" : "")
-                        font.pixelSize: Ui.fontSizeLarge
-                        font.weight: Ui.fontWeightMedium
+                        font.pixelSize: Style.fontSizeLarge
+                        font.weight: Style.fontWeightMedium
                     }
                     // Roon's popup_bgwork_info: a black popup with white text explains the row.
                     DIconButton {
@@ -89,9 +90,9 @@ DDialog {
                         visible: row.hasMore
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        buttonSize: Ui.buttonHeightXS
+                        buttonSize: Style.buttonHeightXS
                         icon: "info"
-                        iconSize: Ui.iconSizeMedium
+                        iconSize: Style.iconSizeMedium
                         tooltip: "More information"
                         onClicked: infoPopup.opened ? infoPopup.close() : infoPopup.open()
                     }
@@ -99,17 +100,17 @@ DDialog {
                         id: infoPopup
                         parent: infoBtn
                         x: infoBtn.width - width
-                        y: infoBtn.height + Ui.spacingXS
-                        width: Math.min(320, root.width - Ui.spacingXL * 2)
-                        padding: Ui.spacingM
+                        y: infoBtn.height + Style.spacingXS
+                        width: Math.min(320, root.width - Style.spacingXL * 2)
+                        padding: Style.spacingM
                         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-                        background: Rectangle { color: Theme.inverseSurface; radius: Theme.radius("s") }
+                        background: Rectangle { color: Theme.inverseSurface; radius: Style.cornerRadiusS }
                         contentItem: LineText {
                             text: row.it.detail || ""
                             color: Theme.inverseOnSurface
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
-                            font.pixelSize: Ui.fontSizeSmall
+                            font.pixelSize: Style.fontSizeSmall
                         }
                     }
                 }
@@ -136,17 +137,17 @@ DDialog {
                     text: row.it.detail || ""
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
-                    font.pixelSize: Ui.fontSizeSmall
+                    font.pixelSize: Style.fontSizeSmall
                     color: Theme.onSurfaceVariant
                 }
                 Row {
-                    spacing: Ui.spacingS
-                    topPadding: visible ? Ui.spacingXS : 0
+                    spacing: Style.spacingS
+                    topPadding: visible ? Style.spacingXS : 0
                     visible: !!row.it.action || row.it.kind === "bgworkStale" || row.hasMore
                     DButton {
                         visible: !!row.it.action
                         variant: "tonal"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         text: row.it.action ? row.it.action.label : ""
                         onClicked: {
                             if (row.it.action.url) { Ui.openExternal(row.it.action.url); return; }
@@ -158,7 +159,7 @@ DDialog {
                     DButton {
                         visible: row.hasMore
                         variant: "text"
-                        buttonHeight: Ui.buttonHeightXS
+                        buttonHeight: Style.buttonHeightXS
                         text: row.open ? "Show less" : "Learn more"
                         onClicked: { const o = Object.assign({}, root.openRow); o[row.it.id] = !o[row.it.id]; root.openRow = o; }
                     }
@@ -170,21 +171,21 @@ DDialog {
     // "Clean up" / "Pause all" / "Resume all"; "No current exports." when there is none.
     readonly property var ex: Roon.exportRun || ({})
     readonly property bool hasExport: !!ex.status
-    LineText { width: parent.width; topPadding: Ui.spacingL; text: "Exports"; font.pixelSize: Ui.fontSizeLarge; font.weight: Ui.fontWeightMedium }
+    LineText { width: parent.width; topPadding: Style.spacingL; text: "Exports"; font.pixelSize: Style.fontSizeLarge; font.weight: Style.fontWeightMedium }
     LineText { visible: !root.hasExport; text: "No current exports."; color: Theme.onSurfaceVariant }
     Column {
         visible: root.hasExport
         width: parent.width
-        spacing: Ui.spacingXS
-        LineText { width: parent.width; text: root.ex.title || ""; font.weight: Ui.fontWeightMedium }
+        spacing: Style.spacingXS
+        LineText { width: parent.width; text: root.ex.title || ""; font.weight: Style.fontWeightMedium }
         LineText { width: parent.width; text: (root.ex.completedTrackCount || 0) + " of " + (root.ex.trackCount || 0) + " tracks"; color: Theme.onSurfaceVariant }
         LineText { visible: (root.ex.failedTrackCount || 0) > 0; text: root.ex.failedTrackCount === 1 ? "1 track failed" : root.ex.failedTrackCount + " tracks failed"; color: Theme.error }
-        LineText { width: parent.width; text: "To get a detailed view of your completed, failed, or in-progress exports, check the exports list."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; font.pixelSize: Ui.fontSizeSmall }
+        LineText { width: parent.width; text: "To get a detailed view of your completed, failed, or in-progress exports, check the exports list."; color: Theme.onSurfaceVariant; wrapMode: Text.WordWrap; elide: Text.ElideNone; font.pixelSize: Style.fontSizeSmall }
         Row {
-            spacing: Ui.spacingS
-            DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Clean up"; enabled: !!root.ex.dest && !root.ex.running; onClicked: Roon.muse("exportCleanUp") }
-            DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Pause all"; enabled: !!root.ex.running; onClicked: Roon.muse("exportPauseAll") }
-            DButton { variant: "text"; buttonHeight: Ui.buttonHeightXS; text: "Resume all"; enabled: !root.ex.running && (root.ex.status === "Paused" || String(root.ex.status).indexOf("Fail") >= 0); onClicked: Roon.muse("exportResumeAll") }
+            spacing: Style.spacingS
+            DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Clean up"; enabled: !!root.ex.dest && !root.ex.running; onClicked: Roon.muse("exportCleanUp") }
+            DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Pause all"; enabled: !!root.ex.running; onClicked: Roon.muse("exportPauseAll") }
+            DButton { variant: "text"; buttonHeight: Style.buttonHeightXS; text: "Resume all"; enabled: !root.ex.running && (root.ex.status === "Paused" || String(root.ex.status).indexOf("Fail") >= 0); onClicked: Roon.muse("exportResumeAll") }
         }
     }
     buttons: [ DButton { variant: "text"; text: "Done"; onClicked: root.close() } ]
