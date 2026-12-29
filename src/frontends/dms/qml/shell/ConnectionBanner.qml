@@ -66,7 +66,7 @@ Rectangle {
             spacing: Style.spacingS
             LoomButton {
                 visible: !root.wasConnected
-                variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: "help"
+                variant: "tonal"; buttonHeight: Style.buttonHeightXS; iconName: content.width < 300 ? "" : "help"   // no room for it on a phone
                 text: "Need help finding your Roon Server?"
                 onClicked: root.needHelpFinding()
             }
