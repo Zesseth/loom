@@ -24,61 +24,16 @@ Item {
 
     readonly property bool animationsEnabled: !Style.reduceMotion
     readonly property bool sweep: animationsEnabled
-    readonly property bool synced: lyrics.synced
-    readonly property bool playing: lyrics.playing
+    readonly property alias synced: song.synced
+    readonly property alias playing: song.playing
     // Lead voice first, then the other singers of a duet.
     readonly property var accents: [Style.primary, Style.tertiary, Style.secondary]
 
-    // --- The follow clock (LyricsController): line groups, the sung group, and the one moving in early.
-    property var lines: []
-    property var items: []
-    property real sampleTime: -1
-    property int followIndex: -1
-    // True while a seek moves the clock, so a row can tell a jump from playback.
-    property bool jumping: false
-    readonly property bool canSeekLines: synced
-    function rebuild() {
-        lines = synced ? LyricsModel.prepare(lyrics.lines, Number(Roon.nowPlaying.length) || 0) : [];
-        items = LyricsModel.buildItems(lines, LyricsModel.breakGap);
-        resync();
-    }
-    function resync() {
-        leadIn.stop();
-        // Hidden, nothing is armed: showing the view resyncs it.
-        if (!visible)
-            return;
-        if (!synced || lines.length === 0) {
-            sampleTime = -1;
-            followIndex = -1;
-            return;
-        }
-        const at = lyrics.nowMs() / 1000;
-        const idx = LyricsModel.indexFor(at, lines);
-        // Back in time, or more than one line on: a seek.
-        const was = LyricsModel.indexFor(sampleTime, lines);
-        jumping = at < sampleTime - 0.05 || Math.abs(idx - was) > 1;
-        const upcoming = lines[idx + 1];
-        const leadInAt = upcoming ? upcoming.t - upcoming.move * LyricsModel.lineLeadIn : Infinity;
-        sampleTime = at;
-        followIndex = at >= leadInAt ? idx + 1 : idx;
-        jumping = false;
-        if (playing && Number.isFinite(leadInAt) && leadInAt > at) {
-            leadIn.interval = Math.max(1, Math.round((leadInAt - at) * 1000));
-            leadIn.start();
-        }
-    }
-    function seekToTime(t) {
-        if (!canSeekLines || !Number.isFinite(t))
-            return;
-        Roon.seekMs(Math.max(0, Math.round(t * 1000)));
-    }
-    Timer { id: leadIn; onTriggered: root.resync() }
-    Connections {
-        target: root.lyrics
-        function onChanged() { root.rebuild(); }
-        // Line and word starts, play / pause, seeks.
-        function onCurrentChanged() { root.resync(); }
-    }
+    LyricsClock { id: song; active: root.visible }
+    readonly property alias lines: song.lines
+    readonly property alias items: song.items
+    readonly property alias sampleTime: song.sampleTime
+    readonly property alias followIndex: song.followIndex
 
     // --- The view (LyricsOverlay).
     property bool following: true
@@ -129,8 +84,8 @@ Item {
     onLeadFontSizeChanged: requestFollow(false)
     readonly property real leadLineHeight: leadFontMetrics.lineHeight
     onLeadLineHeightChanged: { heightCache = {}; requestFollow(false); }
-    onVisibleChanged: if (visible) { resync(); requestFollow(false); }
-    Component.onCompleted: { rebuild(); centreItem = trackedCentre; requestFollow(false); }
+    onVisibleChanged: if (visible) requestFollow(false)
+    Component.onCompleted: { centreItem = trackedCentre; requestFollow(false); }
 
     function browse() {
         following = false;
@@ -332,7 +287,7 @@ Item {
                 width: transcript.width
                 opacity: root.edgeFade > 0 ? Math.max(0, Math.min(1, edgeDistance / root.edgeFade)) : 1
                 item: modelData
-                controller: root
+                controller: song
                 clock: line.live ? root.now : line.index < root.centreItem ? Infinity : -1
                 promoted: index === root.centreItem
                 synced: root.synced
@@ -348,7 +303,7 @@ Item {
                 breakSize: root.breakSize
                 onActivated: {
                     root.resume();
-                    root.seekToTime(line.item.kind === "break" ? line.item.t : root.lines[line.item.line].t);
+                    song.seekToTime(line.item.kind === "break" ? line.item.t : root.lines[line.item.line].t);
                 }
             }
         }

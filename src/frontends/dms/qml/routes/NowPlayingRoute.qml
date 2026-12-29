@@ -8,6 +8,7 @@ NowPlayingPage {
     artHeld: win.reveal < 1
     queueRoom: win.compact ? 0 : queuePane.width > 0 ? queuePane.width + win.inset : 0
     onClose: win.closeNowPlaying()
+    onOpenKaraoke: win.karaokeOpen = true
     onToggleQueue: player.showSide("queue")
     onOpenQueue: { win.sideTab = "queue"; win.queueOpen = true; }
     onPageChosen: p => win.npPage = p

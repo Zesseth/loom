@@ -38,6 +38,7 @@ Item {
     property bool fullScreen: false
     signal toggleFullScreen
     signal showShortcuts
+    signal openMini
     signal openAlerts
     function openProfileMenu() { profileMenu.open(); }
     function openMoreMenu() { moreMenu.open(); }
@@ -218,12 +219,14 @@ Item {
                     // Roon's app menu entries (init.broo:338-348).
                     { text: "About", icon: "info", action: "about" },
                     { text: "Keyboard shortcuts", icon: "keyboard", action: "shortcuts" },
+                    { text: "Mini player", icon: "pip", action: "mini" },
                     { text: root.fullScreen ? "Exit full screen" : "Enter full screen", icon: root.fullScreen ? "fullscreen_exit" : "fullscreen", action: "fullscreen" }
                 ])
                 onTriggered: action => {
                     if (action === "yearOnRecord") root.openYearOnRecord();
                     else if (action === "about") root.openSettingsTab("about");
                     else if (action === "shortcuts") root.showShortcuts();
+                    else if (action === "mini") root.openMini();
                     else if (action === "fullscreen") root.toggleFullScreen();
                 }
             }

@@ -33,6 +33,13 @@ Item {
     // Lead, second and further voices (duets); the view passes the theme's accents.
     property var accents: [Style.primary, Style.tertiary, Style.secondary]
     readonly property color leadAccent: accents[0]
+    // The karaoke view's: the width the text wraps at, one colour for all words still to be sung (null: a paler accent), a
+    // sharp fill with a bar and a glow at the place in the song, and no seeking.
+    property real wrapWidth: width
+    property var unsungColor: null
+    property real sweepReach: -1
+    property real markerWidth: 0
+    property bool interactive: true
     property real shift: 0
     // A line that playback moves on from keeps its highlight a moment before it dims.
     property bool lingering: false
@@ -61,14 +68,14 @@ Item {
     signal activated
 
     function relayout() {
-        if (item.kind !== "line" || width <= 0 || !leadMetrics || !backgroundMetrics) {
+        if (item.kind !== "line" || wrapWidth <= 0 || !leadMetrics || !backgroundMetrics) {
             layouts = [];
             return;
         }
-        layouts = LyricsModel.partLayouts(item.group.parts, width, leadMetrics, backgroundMetrics, Style.spacingXS);
+        layouts = LyricsModel.partLayouts(item.group.parts, wrapWidth, leadMetrics, backgroundMetrics, Style.spacingXS);
     }
 
-    onWidthChanged: relayout()
+    onWrapWidthChanged: relayout()
     onItemChanged: relayout()
     onLeadFontChanged: relayout()
     onBackgroundFontChanged: relayout()
@@ -207,7 +214,7 @@ Item {
 
             sourceComponent: DCircularWavyProgress {
                 progress: root.ringProgress
-                color: root.lit ? root.leadAccent : root.restingColor
+                color: root.lit ? root.leadAccent : root.unsungColor ?? root.restingColor
                 trackColor: root.lit && root.following ? Style.withAlpha(root.leadAccent, LyricsModel.restAlpha) : root.restingColor
                 waveSpeed: root.promoted && root.playing && root.animationsEnabled ? wavelength : 0
 
@@ -247,7 +254,7 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            enabled: !root.isPlain && root.controller.canSeekLines
+            enabled: root.interactive && !root.isPlain && root.controller.canSeekLines
             cursorShape: Qt.PointingHandCursor
             onClicked: root.activated()
         }
@@ -275,8 +282,8 @@ Item {
             return root.leadAccent;
         }
         // While browsing every line rests in the same colour, so the playing one reads by its fill alone.
-        readonly property color restColor: lit && root.following ? Style.withAlpha(accent, LyricsModel.restAlpha) : root.restingColor
-        readonly property color fillColor: lit ? accent : root.restingColor
+        readonly property color restColor: root.unsungColor ?? (lit && root.following ? Style.withAlpha(accent, LyricsModel.restAlpha) : root.restingColor)
+        readonly property color fillColor: lit || root.unsungColor !== null ? accent : root.restingColor
 
         height: layout.rows.length * layout.rowHeight
         // A background part still being sung keeps its size while the rest of its line shrinks. A lead
@@ -305,7 +312,7 @@ Item {
                 // The edge sweeps each cue over its own time with a soft lead ahead of it, wide enough
                 // to glide through a short syllable instead of flicking across it. Line timed parts
                 // have no cues, so the whole line changes colour when it starts.
-                readonly property real lead: root.sweep ? lyricsPart.layout.rowHeight * LyricsModel.sweepLead : 0
+                readonly property real lead: root.sweep && root.sweepReach >= 0 ? root.sweepReach : root.sweep ? lyricsPart.layout.rowHeight * LyricsModel.sweepLead : 0
                 readonly property real edge: {
                     if (!lyricsPart.timed || width <= 0)
                         return 0;
@@ -337,6 +344,29 @@ Item {
                     sourceItem: glyphs
                     hideSource: true
                     smooth: true
+                }
+
+                // The place in the song, on the row the fill runs through.
+                Loader {
+                    readonly property real reached: row.edge + row.feather / 2
+                    active: root.markerWidth > 0 && lyricsPart.lit && lyricsPart.timed && reached > 0 && reached < 1
+                    x: Math.round((lyricsPart.rtl ? 1 - reached : reached) * row.width - width / 2)
+                    width: row.height * 0.6
+                    height: row.height
+                    sourceComponent: Item {
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            opacity: 0.35
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0; color: Style.withAlpha(lyricsPart.fillColor, 0) }
+                                GradientStop { position: 0.5; color: lyricsPart.fillColor }
+                                GradientStop { position: 1; color: Style.withAlpha(lyricsPart.fillColor, 0) }
+                            }
+                        }
+                        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: root.markerWidth; height: parent.height; radius: width / 2; color: lyricsPart.fillColor }
+                    }
                 }
 
                 ShaderEffect {

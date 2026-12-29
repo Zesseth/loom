@@ -593,9 +593,15 @@ int main(int argc, char **argv)
             const QStringList c = xy.split(QLatin1Char(','));
             return QPointF(c.value(0).toDouble(), c.value(1).toDouble());
         };
-        auto send = [win](QEvent::Type type, QPointF at, Qt::MouseButton button, Qt::MouseButtons buttons) {
-            QMouseEvent ev(type, at, at, win->mapToGlobal(at), button, buttons, Qt::NoModifier);
-            QCoreApplication::sendEvent(win, &ev);
+        // The mini player's window while it is open (Main.qml shotWindow), or the main one.
+        auto shown = [win] {
+            auto *w = qobject_cast<QQuickWindow *>(win->property("shotWindow").value<QObject *>());
+            return w ? w : win;
+        };
+        auto send = [shown](QEvent::Type type, QPointF at, Qt::MouseButton button, Qt::MouseButtons buttons) {
+            QQuickWindow *w = shown();
+            QMouseEvent ev(type, at, at, w->mapToGlobal(at), button, buttons, Qt::NoModifier);
+            QCoreApplication::sendEvent(w, &ev);
         };
         if (p.isSet(QStringLiteral("hover")))
             QTimer::singleShot(qMax(0, p.value(QStringLiteral("delay")).toInt() - 1200), win, [send, at = pointAt(p.value(QStringLiteral("hover")))] {
@@ -696,7 +702,7 @@ int main(int argc, char **argv)
         // The shot waits past --delay while a hook is still working (Main.qml hookPending, set by hooks that open a dialog
         // once their page is up) or a popup is still fading in, checked on every rendered frame; 3 x --delay at most.
         // A fixed moment alone shot dialogs half open or not yet open on a loaded machine.
-        auto grab = [win, out = parts.value(1), perfLine, perf = p.isSet(QStringLiteral("perf-mark")) || p.isSet(QStringLiteral("perf-open")) || p.isSet(QStringLiteral("perf-scroll"))] {
+        auto grab = [win, shown, out = parts.value(1), perfLine, perf = p.isSet(QStringLiteral("perf-mark")) || p.isSet(QStringLiteral("perf-open")) || p.isSet(QStringLiteral("perf-scroll"))] {
             if (perf)
                 perfLine(QStringLiteral("shot"));
             // For the layout measurer: every open popup's surface in scene pixels (dialogs, menus, sheets), topmost last.
@@ -712,7 +718,7 @@ int main(int argc, char **argv)
                              r.height(), pi->property("leftPadding").toDouble());
                 }
             }
-            const QImage img = win->grabWindow();
+            const QImage img = shown()->grabWindow();
             QCoreApplication::exit(img.save(out) ? 0 : 2);
         };
         auto settled = [win] {

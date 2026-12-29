@@ -44,6 +44,9 @@ qt_add_qml_module(loom-dms
         qml/widgets/HeaderFocus.qml
         qml/widgets/Carousel.qml
         qml/widgets/LyricsView.qml
+        qml/widgets/LyricsClock.qml
+        qml/widgets/KaraokeLines.qml
+        qml/widgets/Karaoke.js
         qml/widgets/LyricsLine.qml
         qml/widgets/LyricsModel.js
         qml/widgets/Snackbar.qml
@@ -211,6 +214,9 @@ qt_add_qml_module(loom-dms
         qml/shell/EditorDialog.qml
         qml/shell/ShellA.qml
         qml/shell/TrayIcon.qml
+        qml/shell/KaraokeView.qml
+        qml/shell/MiniPlayer.qml
+        qml/shell/MiniQueue.qml
         qml/shell/RoonOsDialog.qml
         qml/shell/BigImageDialog.qml
         qml/shell/FolderTree.qml

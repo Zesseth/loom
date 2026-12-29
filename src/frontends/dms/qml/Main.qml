@@ -44,6 +44,23 @@ ApplicationWindow {
     // Now Playing's page (Roon's switcher), kept while the page is rebuilt or closed.
     property string npPage: ""
     readonly property bool nowPlayingOpen: current.page === "nowplaying"
+    onNowPlayingOpenChanged: if (!nowPlayingOpen) karaokeOpen = false
+    property bool karaokeOpen: false      // the karaoke view over Now Playing (shell/KaraokeView.qml)
+    // The mini player (shell/MiniPlayer.qml) takes this window's place while it is open; anything that shows the window
+    // (the tray, a second start) ends it.
+    property bool miniOpen: false
+    property int visibilityBeforeMini: Window.Windowed
+    function openMini() { if (miniOpen) return; visibilityBeforeMini = visibility; miniOpen = true; if (mini.item) hide(); }
+    function closeMini() {
+        if (visibilityBeforeMini === Window.FullScreen) showFullScreen();
+        else if (visibilityBeforeMini === Window.Maximized) showMaximized();
+        else show();
+        raise();
+        requestActivate();
+    }
+    onVisibleChanged: if (visible) miniOpen = false
+    // Screenshot hook: the window the shot and the pointer go to.
+    readonly property var shotWindow: miniOpen && mini.item ? mini.item : win
     // The page under Now Playing: it stays as it is while that covers the window.
     property var pageEntry: ({ page: "home", args: {} })
     function followPage() {
@@ -288,6 +305,9 @@ ApplicationWindow {
         case "sleep": player.openZoneDialog("sleep"); break;
         case "shortcuts": shortcutsDlg.open(); break;
         case "moremenu": topBar.openMoreMenu(); break;
+        case "karaoke": navigate("nowplaying", {}); karaokeOpen = true; break;
+        case "mini": openMini(); break;
+        case "mini-lyrics": case "mini-queue": openMini(); mini.item.panel = name.substring(5); break;
         case "zs-icons": case "zs-standby": case "zs-limits": case "zs-device": case "zs-picker": player.zoneHook(name.substring(3)); break;
         case "displays": player.openDisplays(); break;
         case "delete-summary": case "delete-items": case "delete-confirm": case "delete-result": case "delete-stream": {
@@ -1367,6 +1387,7 @@ ApplicationWindow {
         fullScreen: win.visibility === Window.FullScreen
         onToggleFullScreen: win.toggleFullScreen()
         onShowShortcuts: shortcutsDlg.open()
+        onOpenMini: win.openMini()
         // Rebuild the page: it asks the Core for its data again (streaming shelves too).
         onRefresh: { Roon.refreshShelves(); pageLoader.active = false; pageLoader.active = true; }
     }
@@ -1669,6 +1690,24 @@ ApplicationWindow {
             onLoaded: if (win.nowPlayingOpen) forceActiveFocus()
         }
     }
+    // The karaoke view, over the full view.
+    Loader {
+        z: 31
+        anchors.fill: parent
+        property real shown: win.karaokeOpen ? 1 : 0
+        Behavior on shown { enabled: !Style.reduceMotion; NumberAnimation { duration: Style.expressiveDurations.expressiveDefaultSpatial; easing.type: Easing.BezierSpline; easing.bezierCurve: win.karaokeOpen ? Ui.curves.decel : Ui.curves.accel } }
+        active: win.karaokeOpen || shown > 0
+        opacity: shown
+        enabled: win.karaokeOpen
+        sourceComponent: KaraokeView {
+            y: (1 - parent.shown) * Style.spacingXL
+            bar: player
+            open: win.karaokeOpen
+            shown: win.karaokeOpen && win.visible && win.visibility !== Window.Minimized
+            topInset: topBar.height
+            onClose: win.karaokeOpen = false
+        }
+    }
     CoverArt {
         id: flight
         z: 32
@@ -1691,6 +1730,18 @@ ApplicationWindow {
 
     function toggleFullScreen() { visibility = visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen; }
     KeyboardShortcutsDialog { id: shortcutsDlg }
+    Loader {
+        id: mini
+        active: win.miniOpen
+        sourceComponent: MiniPlayer {
+            visible: true
+            bar: player
+            shell: shellA
+            onMainRequested: win.closeMini()
+            onQuitRequested: Qt.quit()
+        }
+    }
+    Shortcut { sequence: "Ctrl+Shift+M"; onActivated: win.openMini() }
     // Roon's search popup (Ctrl+F): the header's field. A window without room for it goes to the Search page.
     function openSearchPopup() { if (nowPlayingOpen) closeNowPlaying(); if (searchPopup.visible) searchPopup.begin(); else if (current.page !== "search") navigate("search", { terms: "" }); else pageLoader.forceActiveFocus(); }
     function openSearchItem(item) {
@@ -1781,9 +1832,9 @@ ApplicationWindow {
         return !!o && o.children.some(c => c.visible && c.opacity > 0);
     }
     readonly property bool npKeys: nowPlayingOpen && !inOverlay(activeFocusItem)
-    Shortcut { sequence: "Esc"; enabled: win.npKeys; onActivated: if (!win.popupShown()) win.closeNowPlaying() }
-    Shortcut { sequence: "Left"; enabled: win.npKeys; onActivated: if (!win.popupShown()) fullView.item.step(-1) }
-    Shortcut { sequence: "Right"; enabled: win.npKeys; onActivated: if (!win.popupShown()) fullView.item.step(1) }
+    Shortcut { sequence: "Esc"; enabled: win.npKeys; onActivated: if (win.popupShown()) return; else if (win.karaokeOpen) win.karaokeOpen = false; else win.closeNowPlaying() }
+    Shortcut { sequence: "Left"; enabled: win.npKeys && !win.karaokeOpen; onActivated: if (!win.popupShown()) fullView.item.step(-1) }
+    Shortcut { sequence: "Right"; enabled: win.npKeys && !win.karaokeOpen; onActivated: if (!win.popupShown()) fullView.item.step(1) }
     TrackMenu {
         id: trackMenu
         // What page this menu came from, in Roon's words (docs: Item menus, hint.context), for rows that don't say.

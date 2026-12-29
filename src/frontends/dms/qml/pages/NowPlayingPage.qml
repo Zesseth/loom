@@ -20,6 +20,7 @@ Item {
     readonly property Item coverItem: cover
     readonly property var controls: fullControls
     signal close
+    signal openKaraoke
     signal toggleQueue
     signal openQueue
     property string page: ""                 // the page Main remembers ("" = the first one)
@@ -805,7 +806,7 @@ Item {
         y: (root.topInset - height) / 2
         spacing: Style.spacingS
         // ⌄ sits at the left of the strip.
-        readonly property real room: root.width - Style.spacingM * 2 - 2 * Style.buttonHeightS - 2 - Style.spacingL - (gear.width + spacing) * (more.visible ? 2 : 1)
+        readonly property real room: root.width - Style.spacingM * 2 - 2 * Style.buttonHeightS - 2 - Style.spacingL - (gear.width + spacing) * (1 + (more.visible ? 1 : 0) + (mic.visible ? 1 : 0))
         // Icons only when even the selected label doesn't fit; if the icons alone are still wider
         // than the strip (a small window with the queue open), they scroll instead of covering ✕.
         Flickable {
@@ -830,6 +831,14 @@ Item {
                 labelMode: measureAll.implicitWidth <= switcher.room ? "all" : measureSelected.implicitWidth <= switcher.room ? "selected" : "none"
                 onSelected: v => root.selectPage(v)
             }
+        }
+        LoomIconButton {
+            id: mic
+            visible: !!root.np.title && !!Roon.lyrics.synced
+            anchors.verticalCenter: parent.verticalCenter
+            iconName: "mic"
+            tooltipText: "Karaoke"
+            onClicked: root.openKaraoke()
         }
         LoomIconButton {
             id: gear
