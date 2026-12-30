@@ -44,3 +44,18 @@
 - Root and nested `AGENTS.md` files are shared project instructions and must remain tracked by Git. Mistral Vibe supports user-level, repository-level and directory-level files.
 - Project-local `.vibe/` configuration and state are ignored. Personal Mistral instructions belong in `~/.vibe/AGENTS.md`, outside the repository.
 - Never commit credentials, session journals, logs, tokens or real Core captures. `/tests/data/streams/` is intentionally ignored for local wire captures.
+
+## Local issue notes
+
+- Keep personal bug reports and requested changes in `.vibe/issues/`, with one Markdown file per bug or requested change. Use `.vibe/issues/TEMPLATE.md` as the starting point and `.vibe/issues/README.md` for the local workflow.
+- The whole `.vibe/` directory is ignored. Do not commit these notes or add them with `git add -f`; they are working notes, not publishable project documentation.
+- Record observations before the cause is known. Mark the upstream reproduction and suspected location as unknown until they have been investigated.
+
+## Fork workflow
+
+- Verify `git remote -v`: `origin` is the user's fork and `upstream` is the upstream project. Fetch both remotes before deciding what is current.
+- Preserve intentional changes on `dev`; never reset or clean them away. Use a separate topic branch or worktree for an upstream fix.
+- Base an upstream fix on a CI-green `upstream/senpai` commit rather than blindly taking the newest commit. Test the change before proposing it.
+- Before any push or pull request, make sure the change is complete, necessary, and ready for review. Do not publish work-in-progress merely to trigger automated Copilot review; keep it local unless the user explicitly requests a draft.
+- Investigate and classify a note before filing it. Report reproducible upstream problems as English issues in `noas-slopware/loom`; keep fork-specific notes local.
+- After explicit approval, push the topic branch to `origin` and open a pull request against upstream `senpai` from the fork. Link the upstream issue with `Fixes #...`. Do not push, open issues or pull requests, or change shared systems without explicit user approval.
