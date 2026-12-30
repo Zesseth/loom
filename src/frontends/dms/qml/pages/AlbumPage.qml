@@ -48,7 +48,7 @@ DFlickable {
     function personIn(t, key) {
         for (const k in t) {
             const v = t[k];
-            if (k === "playlists" || k === "tags" || !Array.isArray(v) || v.length === 0 || typeof v[0] !== "object" || v[0] === null || v[0].key === undefined)
+            if (k === "playlists" || k === "tags" || !Ui.isList(v) || v.length === 0 || typeof v[0] !== "object" || v[0] === null || v[0].key === undefined)
                 continue;
             for (const p of v)
                 if (String(p.key) === String(key))
