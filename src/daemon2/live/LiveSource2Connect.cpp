@@ -163,6 +163,7 @@ void LiveSource2::connectTo(const roon2::CoreInfo &core)
     m_dspZoneKey.clear();
     m_autoPairAttempted.clear();
     m_autoAuthAttempted.clear();
+    m_previewsAsked.clear();
     publishCorePrefs();   // the old Core's values go; the new one's arrive with onReady
     loadListenLaterPrefs();
     publishDisplays();
@@ -201,7 +202,7 @@ uint32_t followedKinds(const std::string &type)
     // Settings tabs, service logins, backups, device setup (LiveCoreSettings.cpp).
     if (ends({".Settings", ".Mobile", ".Accounts", ".Account", ".Transport", ".Backups", ".AutomaticBackupDestination", ".BackupStatus",
               ".ImmediateBackupDestination", ".RestoreStatus", ".Tidal", ".Qobuz", ".KKBox", ".Nugs", ".Dropbox", ".Profile", ".Endpoint",
-              ".AudioDeviceSetup", ".BackgroundWork", "Status", ".Location"})
+              ".AudioDeviceSetup", ".BackgroundWork", "Status", ".Location", ".Locations"})
         || has("BumpMachine"))
         k |= FollowCoreSettings;
     if (ends({".Library"}))
@@ -218,7 +219,7 @@ uint32_t followedKinds(const std::string &type)
         k |= FollowMuse;
     if (ends({".Updates"}))
         k |= FollowUpdates;
-    if (ends({".Location", ".StorageConfig"}) || has("DataList<Sooloos.Broker.Api.Location>"))
+    if (ends({".Location", ".Locations", ".StorageConfig"}) || has("DataList<Sooloos.Broker.Api.Location>"))
         k |= FollowStorage;
     if (ends({".Queue"}))
         k |= FollowQueue;
@@ -253,6 +254,7 @@ void LiveSource2::onReady()
     m_coreSettingsTimer.start();
     m_alertToasts.clear();
     watchAlertEvents();
+    watchContinueListening();
     watchShell();   // bookmarks, Core messages, load status, share links (LiveShell2.cpp)
     if (!m_pendingShareLink.empty())
         openShareLink(std::exchange(m_pendingShareLink, std::string()));
@@ -528,7 +530,7 @@ void LiveSource2::performerAlbums(uint64_t lite, const std::string &key, const s
                         title += group.type[i];
                     }
                 if (!grp->str("CollaboratorName").empty())
-                    title += " with " + grp->str("CollaboratorName");
+                    title = "With " + grp->str("CollaboratorName");
                 for (const RoonObject *item : g.resolveItems(il)) {
                     ids.push_back(item->oid);
                     ++group.rows;
@@ -553,7 +555,7 @@ void LiveSource2::performerAlbums(uint64_t lite, const std::string &key, const s
                 Json albums = Json::array();
                 for (const size_t end = at + group.rows; at < end; ++at)
                     if (!rows[at].is_null())
-                        albums.push_back(std::move(rows[at]));
+                        albums.push_back(openedFrom(key, group.type, std::move(rows[at])));
                 if (!albums.empty())
                     out.push_back(Json{{"type", group.type}, {"title", group.title}, {"albums", std::move(albums)}});
             }
@@ -672,11 +674,13 @@ void LiveSource2::openArtist(const std::string &key)
             return out;
         });
         section("GetOneBoxPerformerRecommendedAlbums", "ResultCallback<PerformerRecommendedAlbums>",
-                [albumsIn](const ObjectGraph &g, const Value &v, bool *complete) -> Json {
+                [albumsIn, key](const ObjectGraph &g, const Value &v, bool *complete) -> Json {
             Json out = Json::object();
             out["recommended"] = albumsIn(g, v["RecommendedAlbums"].refOid(), complete);
             out["latest"] = albumsIn(g, v["LatestAlbums"].refOid(), complete);
             out["appearsOn"] = albumsIn(g, v["AppearsOnAlbums"].refOid(), complete);
+            for (Json &row : out["appearsOn"])
+                row = openedFrom(key, "AppearanceAlbums", std::move(row));
             return out;
         });
         section("GetOneBoxSimilarPerformers", "ResultCallback<DataList<PerformerWithExtras>>",
@@ -829,29 +833,17 @@ void LiveSource2::fetchArtistHead(const std::string &key, std::function<bool()> 
                     }
                     head["born"] = born;
                 }
-                // Roon's composer facts: "Died 14 April 1759 (aged 74)" + place.
-                {
-                    std::string died;
-                    const Ymd d = ymdOf(p->field("DeathDate"));
-                    if (d.y > 0) {
-                        const Ymd b = ymdOf(p->field("BirthDate"));
-                        died = monthYear(d);
-                        if (b.y > 0) {
-                            int age = d.y - b.y;
-                            if (b.m > 0 && d.m > 0 && (d.m < b.m || (d.m == b.m && d.d > 0 && b.d > 0 && d.d < b.d)))
-                                --age;
-                            died += std::format(" (aged {})", age);
-                        }
-                    }
-                    head["died"] = died;
-                }
-                head["diedPlace"] = p->str("DeathPlace");
-                // artistdetails.broo:2864 `agedtext`: " (aged N)" after Born / Died, for an Individual with a birth date.
+                // artistdetails.broo:2864 `agedtext`: " (aged N)" after Born / Died, for an Individual with a birth date (a band
+                // that split up has no age).
                 {
                     const int age = performerAge(*p);
+                    const std::string aged = age >= 0 ? std::format(" (aged {})", age) : std::string();
+                    const Ymd d = ymdOf(p->field("DeathDate"));
+                    head["died"] = d.y > 0 ? monthYear(d) + aged : std::string();
                     head["age"] = age;
-                    head["agedText"] = age >= 0 ? std::format(" (aged {})", age) : std::string();
+                    head["agedText"] = aged;
                 }
+                head["diedPlace"] = p->str("DeathPlace");
                 // artist_detail.tag_genre_row: the performer's tags (PerformerLite.PerformerTags; ComposerTags for the composer
                 // page), and roon_performer_id.
                 head["tags"] = tagChips(g, p->ref("PerformerTags"));
@@ -1221,10 +1213,9 @@ void LiveSource2::trackAction(uint64_t oid, const std::string &action)
             sheet["albumTitle"] = albumTitle(*al);
             Json release = Json::array();
             std::vector<std::string> labels;
-            if (const RoonObject *ll = g.object(al->ref("Labels")))
-                for (const Value &l : ll->items)
-                    if (!l.toString().empty())
-                        labels.push_back(l.toString());
+            for (const Value &l : g.listItems(al->field("Labels")))
+                if (!l.toString().empty())
+                    labels.push_back(l.toString());
             for (const std::string &l : labels)
                 release.push_back(Json{{"role", "Label"}, {"name", l}, {"label", true}});
             const RoonObject *full = m_albumOid ? g.object(m_albumOid) : nullptr;

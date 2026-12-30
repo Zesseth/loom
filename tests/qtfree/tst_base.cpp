@@ -1420,6 +1420,26 @@ TEST_CASE(newerRelease)
     CHECK_EQ(told("", 200, newest, 200), std::string("nothing"));
     CHECK_EQ(told("../../x", 200, newest, 200), std::string("nothing"));
     CHECK_EQ(asked, 0);
+
+    // Loom Legacy's releases are in the same list and are no news here.
+    const auto toldPast = [&asked](const std::string &current, int legacy) {
+        std::string out = "nothing";
+        asked = 0;
+        checkRelease(current, [&](const std::string &url, auto done) {
+            ++asked;
+            if (url == kReleaseByTagUrl + current)
+                done(200, "{}");
+            else if (url == (asked == 1 ? kNewestReleaseUrl : kNewestReleaseUrl + ("&page=" + std::to_string(asked))))
+                done(200, asked <= legacy ? R"([{"tag_name":"legacy-v1.0.0-beta.9"}])" : R"([{"tag_name":"v1.0.0-beta.9"}])");
+        }, [&out](Json news) { out = jstr(news, "newest"); });
+        return out;
+    };
+    CHECK_EQ(toldPast("v1.0.0-beta.9", 1), std::string());
+    CHECK_EQ(asked, 2);
+    CHECK_EQ(toldPast("v1.0.0-beta.8", 2), std::string("v1.0.0-beta.9"));
+    CHECK_EQ(asked, 4);
+    CHECK_EQ(toldPast("v1.0.0-beta.8", 9), std::string("nothing"));
+    CHECK_EQ(asked, 5);
 }
 
 TEST_CASE(shareComposePages)

@@ -541,6 +541,9 @@ Json record(const std::string &binary, std::string *log, const std::vector<Step>
     {   // what an `open` starts: a stand-in, never the Loom installed on this machine
         std::ofstream(dir + "/bin/loom-dms") << "#!/bin/sh\n";
         ::chmod((dir + "/bin/loom-dms").c_str(), 0700);
+        // poppler's page drawing, so a document's preview does not depend on what is installed here
+        std::ofstream(dir + "/bin/pdftoppm") << "#!/bin/sh\nfor last; do :; done\nprintf 'a page' > \"$last.jpg\"\n";
+        ::chmod((dir + "/bin/pdftoppm").c_str(), 0700);
     }
     {
         IniSettings s(dir + "/config/noa.codes/Loom.conf");
@@ -747,7 +750,8 @@ void diff(const Json &a, const Json &b, const std::string &path, std::vector<std
 //     props and the home, genre and history keys listed below
 const std::set<std::string> &loomd2Additions()
 {
-    static const std::set<std::string> names{"rating", "ratingMine", "isPick", "text", "year", "albumPick", "albumRating", "prefs/albumPick",
+    static const std::set<std::string> names{"coreFeatures", "continueListening", "issues", "hidesDiscMetadata", "preview",   // docs "Newer Core features"
+                                             "rating", "ratingMine", "isPick", "text", "year", "albumPick", "albumRating", "prefs/albumPick",
                                              "prefs/albumRating", "libraryObject", "localFiles", "contentService", "identified",
                                              "exportSupported", "libraryCopy", "roonPerformerId", "readOnly",
                                              "playlistType", "menu", "partCount", "viewParts", "oid",
@@ -857,7 +861,7 @@ const std::set<std::string> &loomd2Additions()
                                              "isRoonFolder", "subPlaylists", "subFolders", "fileSize", "relativePath", "bpp",
                                              "imageType", "frontCover", "tooLarge", "performedByPeople", "composedBy",
                                              "conductedBy", "featuring", "ensembles", "mainPerformers", "performedLabel",
-                                             "performedText", "recordingDate", "releaseDate", "dateText", "appearsOn",
+                                             "performedText", "recordingDate", "releaseDate", "dateText", "appearsOn", "openFrom",
                                              "productManualUrl", "bridgeManualUrl", "shown", "hiddenCount", "shownCount", "location",
                                              "nextScheduled", "mainPerformerCount", "mainPerformerCountIncludingHidden", "hiddenTrackCount",
                                              "hiddenAlbumCount", "hiddenWorkCount", "localizedNamesEnabled", "profile", "profileName", "mine",
@@ -1594,6 +1598,9 @@ TEST_CASE(loomd2PageCalls)
         {"page menu", callArgs("itemMenu", Json{{"kind", "album"}, {"oid", ""}, {"hint", Json{{"context", "albumPage"}}}})},
         {"edit nothing", callArgs("editLoad", Json{{"kind", "album"}, {"oid", "99999"}})},
         {"open album again", callArgs("openAlbum", Json{{"key", "7001"}})},
+        {"from Lee Morgan's page", callArgs("openAlbum", Json{{"key", "7001"}, {"performer", "15"}})},
+        {"from John Coltrane's page", callArgs("openAlbum", Json{{"key", "7001"}, {"performer", "11"}})},
+        {"an artist", callArgs("openArtist", Json{{"key", "11"}})},
     };
     std::string log;
     const Json rec = record(LOOMD2_PATH, &log, steps);
@@ -1640,6 +1647,23 @@ TEST_CASE(loomd2PageCalls)
     const Json &again = jget(jget(state(14), "props"), "album");
     CHECK_EQ(jstr(again, "status"), std::string("Loaded"));
     CHECK(jget(again, "reviews").is_array() && !jget(again, "reviews").empty());
+    // Opened from the page of somebody who only plays on it, the album starts with a Focus on them; from its main performer's
+    // or from anywhere else it doesn't.
+    const Json &guest = jget(jget(jget(state(15), "props"), "album"), "openFocus");
+    CHECK_EQ(jstr(guest, "key"), std::string("15"));
+    CHECK_EQ(jstr(guest, "name"), std::string("Lee Morgan"));
+    CHECK_EQ(jstr(guest, "oid"), std::string("5231"));
+    CHECK(jget(again, "openFocus").is_null());
+    CHECK_EQ(jstr(jget(jget(state(16), "props"), "album"), "status"), std::string("Loaded"));
+    CHECK(jget(jget(jget(state(16), "props"), "album"), "openFocus").is_null());
+    // The artist page's rows say so themselves: Appears on names the artist, their own albums don't.
+    const Json &person = jget(jget(state(17), "props"), "artist");
+    REQUIRE(!jget(person, "appearsOn").empty());
+    for (const Json &row : jget(person, "appearsOn"))
+        CHECK_EQ(jstr(row, "openFrom"), jstr(person, "key"));
+    for (const Json &group : jget(person, "libraryGroups"))
+        for (const Json &row : jget(group, "albums"))
+            CHECK_EQ(jstr(row, "openFrom"), jstr(group, "type") == "MainAlbums" || jstr(group, "type") == "OtherAlbums" ? std::string() : jstr(person, "key"));
 }
 
 // Headphone EQ opens on the manufacturers: loading the database sends them, before anything is looked for.
@@ -1699,6 +1723,99 @@ TEST_CASE(loomd2HeadphoneDatabase)
 {
     for (const bool late : {false, true})
         headphoneDatabase(late);
+}
+
+// Closing a list of mappings drops the list, not what the Core supports: the settings page behind it shows its rows by that.
+TEST_CASE(loomd2MappingsClearKeepsSupported)
+{
+    if (!privateNetwork()) {
+        CHECK(!std::getenv("LOOM_NETNS"));
+        std::printf("    (skipped: not in a private network namespace; run through tests/qtfree/netns-run.sh)\n");
+        return;
+    }
+    const std::vector<Step> steps = {{"connected", nullptr},
+                                     {"open the page", Json{{"cmd", "call"}, {"method", "libraryMappingsLoad"}, {"args", Json::object()}}},
+                                     {"close a list", Json{{"cmd", "call"}, {"method", "libraryMappingsClear"}, {"args", Json::object()}}}};
+    std::string log;
+    const Json rec = record(LOOMD2_PATH, &log, steps, [](FakeCore &) {});
+    if (rec.is_null())
+        std::fprintf(stderr, "%s\n", log.c_str());
+    CHECK(g_cleanExit);
+    REQUIRE(rec.is_array());
+    REQUIRE(rec.size() >= steps.size());
+    for (const int at : {1, 2})
+        CHECK(jget(jget(jget(jget(rec[size_t(at)], "state"), "props"), "libraryMappings"), "supported").is_object());
+}
+
+// A person's death date has their age; the date a band split up doesn't.
+TEST_CASE(loomd2ArtistAge)
+{
+    if (!privateNetwork()) {
+        CHECK(!std::getenv("LOOM_NETNS"));
+        std::printf("    (skipped: not in a private network namespace; run through tests/qtfree/netns-run.sh)\n");
+        return;
+    }
+    const Step open{"open artist", Json{{"cmd", "call"}, {"method", "openArtist"}, {"args", Json{{"key", "11"}}}}};
+    const auto artist = [&](const std::function<void(FakeCore &)> &extend) {
+        const std::vector<Step> steps = {{"connected", nullptr}, open};
+        std::string log;
+        const Json rec = record(LOOMD2_PATH, &log, steps, extend);
+        if (!rec.is_array() || rec.size() < steps.size()) {
+            std::fprintf(stderr, "%s\n", log.c_str());
+            return Json();
+        }
+        return jget(jget(jget(rec[1], "state"), "props"), "artist");
+    };
+    const Json person = artist([](FakeCore &) {});
+    CHECK_EQ(jstr(person, "died"), std::string("17 July 1967 (aged 40)"));
+    CHECK_EQ(jstr(person, "agedText"), std::string(" (aged 40)"));
+    const Json band = artist([](FakeCore &core) {
+        core.onFirst("Library::GetPerformer(", [&core](const FakeCore::Call &) {
+            const auto date = [](int64_t y, int64_t m, int64_t d) { return Value(Bytes(BinaryWriter().flexInt((y << 16) | (m << 8) | d).data())); };
+            FakeCore::Reply r;
+            r.before = core.pushObject(600100, "Sooloos.Broker.Api.Performer", {{"PerformerId", Value(uint64_t(11))}, {"Name", "The Example Band"}, {"Type", 2},
+                                                                                {"BirthDate", date(1960, 3, 27)}, {"DeathDate", date(1970, 4, 10)}})
+                + FakeCore::flush();
+            r.payload = BinaryWriter().flexLong(600100).data();
+            return r;
+        });
+    });
+    CHECK(jbool(band, "isGroup"));
+    CHECK_EQ(jstr(band, "died"), std::string("10 April 1970"));
+    CHECK_EQ(jstr(band, "agedText"), std::string());
+}
+
+// Roon 1732 renamed the flag for the Essentials strip. A Core with the new one has them, one with neither isn't asked.
+TEST_CASE(loomd2Essentials)
+{
+    if (!privateNetwork()) {
+        CHECK(!std::getenv("LOOM_NETNS"));
+        std::printf("    (skipped: not in a private network namespace; run through tests/qtfree/netns-run.sh)\n");
+        return;
+    }
+    for (const bool has : {false, true}) {
+        int asked = 0;
+        const Step open{"open artist", Json{{"cmd", "call"}, {"method", "openArtist"}, {"args", Json{{"key", "11"}}}}};
+        const std::vector<Step> steps = {
+            {"connected", nullptr},
+            Step{"the flag", nullptr, [has](FakeCore &core, const View &) {
+                 if (has)
+                     core.send(core.updateObject(10, "Sooloos.Broker.Api.Library", {{"AlbumCount", 3}, {"SupportsEssentials", true}}) + FakeCore::flush());
+             }},
+            open,
+            Step{"look", nullptr, [&asked](FakeCore &core, const View &) {
+                 for (const FakeCore::Call &c : core.calls())
+                     asked += loom::base::contains(c.signature, "Library::GetArtistDrops(");
+             }}};
+        std::string log;
+        const Json rec = record(LOOMD2_PATH, &log, steps, [](FakeCore &) {});
+        if (!rec.is_array())
+            std::fprintf(stderr, "%s\n", log.c_str());
+        REQUIRE(rec.is_array());
+        REQUIRE(rec.size() >= steps.size());
+        CHECK_EQ(asked, has ? 1 : 0);
+        CHECK_EQ(jbool(jget(jget(jget(jget(rec[2], "state"), "props"), "artistExtras"), "essentials"), "supported"), has);
+    }
 }
 
 // Audeze's Mix is 0..100 on the Core and Radiance's 0..1; clients see and set 0..1 for both.
@@ -1886,7 +2003,17 @@ TEST_CASE(loomd2QueueRows)
     using PT = PropType;
     const std::string api = "Sooloos.Broker.Api.";
     auto items = std::make_shared<std::vector<uint64_t>>(std::vector<uint64_t>{2610, 2615, 2620, 2625, 2630});
-    auto extend = [api, items](FakeCore &core) {
+    auto credit = std::make_shared<InlineType>();
+    auto credits = std::make_shared<int>();
+    auto extend = [api, items, credit, credits](FakeCore &core) {
+        credit->members = {{"Performer", PT::Object}, {"Role", PT::String}, {"Type", PT::Int}};
+        credit->id = core.simpleType(api + "QueueCredit", credit->members);
+        *credits = core.dataListType(api + "QueueCredit");
+        core.simpleType(api + "QueueSinger", {{"PerformerId", PT::Long}, {"Name", PT::String}, {"IsVariousArtists", PT::Bool}});
+        core.dataListType(api + "QueueSinger");
+        core.simpleType(api + "QueueCompilation", {{"Title", PT::String}, {"PerformedBy", PT::String}, {"MainPerformers", PT::Object}});
+        core.simpleType(api + "QueueCredited", {{"Title", PT::String}, {"LengthSeconds", PT::Int}, {"Album", PT::Object}, {"Performance", PT::Object},
+                                                {"Credits", PT::Object}});
         core.simpleType(api + "PartWorkLite", {{"Title", PT::String}, {"IsWorkInteresting", PT::Bool}});
         core.simpleType(api + "PartTrackLite", {{"Title", PT::String}, {"LengthSeconds", PT::Int}, {"Album", PT::Object},
                                                 {"Performance", PT::Object}});
@@ -1957,6 +2084,22 @@ TEST_CASE(loomd2QueueRows)
             return core.updateObject(9722, api + "TransportTrack", {{"Track", ObjRef{9723}}})
                  + core.updateObject(9712, api + "TransportTrack", {{"Track", ObjRef{9713}}, {"IsCurrent", true}}) + queue(core, 0, 4);
         }),
+        // A track of a compilation says who sings it, not whose album it is; Various Artists goes once somebody has a name.
+        step("credits", [=](FakeCore &core) {
+            BinaryWriter w;
+            w.flexLong(9801).flexInt(*credits).integer(2)
+             .raw(inlineValue(*credit, {{"Performer", ObjRef{9803}}, {"Role", "Vocals"}, {"Type", 3}}))
+             .raw(inlineValue(*credit, {{"Performer", ObjRef{9804}}, {"Role", "Composer"}, {"Type", 1}}));
+            return core.pushObject(9802, api + "QueueSinger", {{"PerformerId", Value(uint64_t(20))}, {"Name", "Various Artists"}, {"IsVariousArtists", true}})
+                 + core.pushObject(9803, api + "QueueSinger", {{"PerformerId", Value(uint64_t(21))}, {"Name", "Petit Rabbit's"}, {"IsVariousArtists", false}})
+                 + core.pushObject(9804, api + "QueueSinger", {{"PerformerId", Value(uint64_t(22))}, {"Name", "A Composer"}, {"IsVariousArtists", false}})
+                 + core.pushList(9805, api + "DataList<" + api + "QueueSinger>", {9802})
+                 + loom::intern2::encodeRequest(loom::intern2::SrvPushObj, w.data(), std::nullopt)
+                 + core.pushObject(9806, api + "QueueCompilation", {{"Title", "Compilation"}, {"PerformedBy", "[[20|Various Artists]]"}, {"MainPerformers", ObjRef{9805}}})
+                 + core.updateObject(9713, api + "QueueCredited", {{"Title", "Suite in D: I. Prelude"}, {"LengthSeconds", 120}, {"Album", ObjRef{9806}},
+                                                                   {"Performance", ObjRef{9703}}, {"Credits", ObjRef{9801}}})
+                 + queue(core, 0, 4);
+        }),
         step("cleared", [=](FakeCore &core) {
             items->clear();
             return queue(core, 0, 0);
@@ -2014,7 +2157,10 @@ TEST_CASE(loomd2QueueRows)
     CHECK(rows(9) == rows(8));
     CHECK_EQ(column(10, "thumbsUp"), std::string("false | true | true | false"));
     CHECK_EQ(column(11, "currentPart"), std::string("1 | 0 | 0 | 0"));
-    CHECK_EQ(rows(12).size(), size_t(0));
+    CHECK_EQ(jstr(rows(11)[0], "artist"), std::string("Example Artist"));
+    CHECK_EQ(jstr(rows(12)[0], "artist"), std::string("Petit Rabbit's"));
+    CHECK_EQ(jget(rows(12)[0], "artists").dump(), std::string(R"([{"key":"21","name":"Petit Rabbit's"}])"));
+    CHECK_EQ(rows(13).size(), size_t(0));
 }
 
 // ---- loomd2 only: Home keeps the parts whose objects are the same ---------------------------------------------------------
@@ -2658,7 +2804,13 @@ TEST_CASE(loomd2Zones)
                        + update(core, 20, {{"Mode", 1}, {"Channel", ObjRef{29}}, {"NowPlaying", ObjRef{0}}}) + FakeCore::flush());
          }},
         keep("live radio"),
-        {"drop", Json{{"fake", "dropBroker"}}},                                                // 24
+        {"details", callArgs("nowPlayingDetails", Json{{"on", true}})},                        // 24
+        {"a track", nullptr, zone({{"Mode", 0}, {"NowPlaying", ObjRef{2620}}})},               // 25
+        keep("a track"),
+        // The station again. The Core goes on naming the queue's track, which isn't what plays.
+        {"live radio over a queue", nullptr, zone({{"Mode", 1}})},                             // 27
+        keep("live radio over a queue"),
+        {"drop", Json{{"fake", "dropBroker"}}},                                                // 29
     };
     std::string log;
     const Json rec = record(LOOMD2_PATH, &log, steps, extend);
@@ -2715,9 +2867,16 @@ TEST_CASE(loomd2Zones)
     CHECK_EQ(jstr(radio, "artist"), std::string("Slow Tide"));
     CHECK_EQ(jstr(radio, "album"), std::string("Ana Reed"));
     CHECK_EQ(jint(radio, "length"), 200);
+    const View &track = (*seen)["a track"], &over = (*seen)["live radio over a queue"];
+    CHECK_EQ(jstr(jget(track.props, "nowPlayingInfo"), "oid"), std::string("2623"));
+    CHECK(!jstr(jget(track.props, "nowPlayingFile"), "trackKey").empty());
+    CHECK_EQ(jstr(jget(zone0(over), "nowPlaying"), "title"), std::string("Harbor FM"));
+    CHECK(jget(over.props, "nowPlayingInfo").empty());
+    CHECK(jget(over.props, "nowPlayingFile").empty());
+    CHECK(jget(over.props, "nowPlayingArtist").empty());
 
     // The link drops and comes back: so do the zones, and the selected one is the same.
-    const Json &back = jget(step(24), "props");
+    const Json &back = jget(step(29), "props");
     CHECK_EQ(jget(back, "zones").size(), size_t(1));
     CHECK_EQ(jstr(back, "currentZoneId"), kZoneIdHex);
 }
@@ -3232,5 +3391,6 @@ TEST_CASE(loomd2Batches7_11_13Pages)
 #include "tst_live2_F.inc"
 #include "tst_live2_account.inc"
 #include "tst_live2_profile.inc"
+#include "tst_live2_features.inc"
 
 HARNESS_MAIN()

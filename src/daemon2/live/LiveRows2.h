@@ -53,6 +53,9 @@ std::string plainCredits(const std::string &s);
 std::string markdownCredits(const std::string &s);
 bool hasName(const RoonObject &o);
 Json albumRow(const ObjectGraph &g, const RoonObject &a);
+// An album row of a group on an artist's page: with `openFrom` (the artist's key) where the artist is a guest, which openAlbum
+// takes as `performer`.
+Json openedFrom(const std::string &artist, const std::string &group, Json row);
 Json decodeNamedList(const ObjectGraph &g, const Bytes &payload);
 Json artistRow(const ObjectGraph &g, const RoonObject &p);
 int yearOfBlob(const Value &v);
@@ -71,6 +74,13 @@ Json peopleIn(const ObjectGraph &g, uint64_t list, bool *complete);
 Json recordingRow(const ObjectGraph &g, const RoonObject &browser, const RoonObject &group, const std::string &workTitle, bool *complete);
 Json workRow(const ObjectGraph &g, const RoonObject &w);
 Json creditsOf(const ObjectGraph &g, const RoonObject &t, bool *complete);
+// Who a queued track is by, as Roon's $format_track_secondary_line has it: its performers summary, or the track's and then
+// the album's PerformedBy while none of those people are there.
+struct TrackArtists {
+    std::string text;
+    Json links = Json::array();   // [{key, name}] in order
+};
+TrackArtists trackArtists(const ObjectGraph &g, const RoonObject &t, bool *complete = nullptr);
 Json historyRow(const ObjectGraph &g, const RoonObject &play);
 std::string deleteSummary(int local, int tidal, int qobuz, int kkbox);
 

@@ -36,6 +36,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -110,8 +111,8 @@ private:
     void resetRecents();
     void addRecentSearch(const Json &item);
     void removeRecentSearches(const std::vector<std::string> &ids);
-    void openAlbum(const std::string &key);
-    void showAlbum(uint64_t albumOid, const Json &base);
+    void openAlbum(const std::string &key, const std::string &performer = {});   // performer: whose page it is opened from
+    void showAlbum(uint64_t albumOid, const Json &base, const std::string &performer = {});
     void updateServices();
     void loadShelf(const Json &args);
     void followZone();
@@ -175,8 +176,21 @@ private:
     struct QueueRow {
         uint64_t item = 0, state = 0;
         int index = 0;
+        bool complete = false;   // nothing in it is still on its way
     };
     std::vector<QueueRow> m_queueRows;
+    // One look through the queue: thousands of rows are too much for one turn of the loop on a slow machine, so it stops
+    // when the turn has had enough and goes on in the next. What the queue shows stays as it was until all of it is done.
+    struct QueuePass {
+        std::vector<QueueRow> rows;
+        std::unordered_map<std::string, std::string> profiles;
+        std::unordered_map<uint64_t, size_t> places;   // an item's row of the last time, made when it is needed
+        uint64_t common = 0;   // what every row depends on besides its own objects
+        size_t at = 0, old = 0;   // the next item, and the row of the last time that is probably its own
+        int current = 0;
+        bool complete = true;
+    };
+    std::optional<QueuePass> m_queuePass;
     int m_queueCurrent = 0;
     std::unordered_map<std::string, std::string> m_queueProfiles;   // ProfileId -> name
     Json queueRow(size_t row) const;
@@ -208,7 +222,8 @@ private:
     // ranked by the user's editorial-source order ({text, source, name, url, author}).
     void entityText(const Bytes &external, uint64_t id, const std::string &kind, const std::vector<std::string> &sources,
                     std::function<void(const Json &)> done);
-    void fillQueue();
+    void fillQueue();        // looks through the whole queue again
+    void goOnWithQueue();    // the rest of m_queuePass, or as much as one turn takes
     void publishPlaylists();
     uint64_t profileObjectOid() const;
     void loadTags(std::function<void()> then = {});
@@ -435,6 +450,26 @@ private:
     Timer m_yorVolumeSave;
     ScopedConnection m_yorFlushConn;   // only while the music is there: a zone starting on this device
     bool m_yorZoneHere = false;
+
+    // ---- LiveFeatures2.cpp (docs "Newer Core features") ----
+    bool handleFeatureCommand(const std::string &command, const Json &args);
+    void publishFeatures();
+    void watchContinueListening();
+    void askContinueListening();
+    void showContinueListening(int seq, const Json &session);
+    void publishContinueListening();
+    void dropContinueListening();
+    void storeDocumentPreview(uint64_t oid);
+    bool refreshDocumentPreview(uint64_t oid);
+    bool refreshAlbumPlays();
+    void exportMaintenance(const std::string &dir);   // LiveShare2.cpp
+    bool m_continueOffered = false, m_continueOn = false;
+    int m_continueSeq = 0;
+    std::string m_continueZone;             // the zone that asked
+    Json m_continueShown;                   // the tile's session, null when there is nothing to continue
+    std::vector<uint64_t> m_continueHeld;
+    Timer m_continueTimer;                  // events and zone changes come in bursts
+    std::set<uint64_t> m_previewsAsked;     // documents (AuxFileId) this session drew a preview for
 
     void publishAlerts();
     void watchAlertEvents();
@@ -773,6 +808,9 @@ private:
     void loadArtistShows(bool more);
     void loadAlbumSections(uint64_t album, std::function<void(const Json &)> apply);
     void loadDiscVersions(int disc, const std::string &memberKey);
+    // Which of the box set's discs are albums that can be opened, asked once for each `asked` (what was asked last).
+    void askDiscAlbums(const RoonObject &album, std::string &asked);
+    std::string discAlbumKey(uint64_t metadataAlbum) const;   // "" when it can't be opened, or isn't known yet
     void watchFolderCounts();
     void dropDiscography();   // the session closed: forget its oids (LiveDiscography2.cpp)
     static void versionFacts(const ObjectGraph &g, const ValueMap &v, const RoonObject &album, Json &row);

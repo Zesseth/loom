@@ -27,22 +27,21 @@ class DmsTheme : public QObject {
 
     Q_PROPERTY(QColor primary READ primary NOTIFY paletteChanged)
     Q_PROPERTY(QColor onPrimary READ onPrimary NOTIFY paletteChanged)
-    Q_PROPERTY(QColor primaryContainer READ primaryContainer NOTIFY paletteChanged)
-    Q_PROPERTY(QColor onPrimaryContainer READ onPrimaryContainer NOTIFY paletteChanged)
+    Q_PROPERTY(QColor primaryContainer READ primaryContainer NOTIFY containersChanged)
+    Q_PROPERTY(QColor onPrimaryContainer READ onPrimaryContainer NOTIFY containersChanged)
     Q_PROPERTY(QColor secondary READ secondary NOTIFY paletteChanged)
     Q_PROPERTY(QColor onSecondary READ onSecondary NOTIFY paletteChanged)
-    Q_PROPERTY(QColor secondaryContainer READ secondaryContainer NOTIFY paletteChanged)
-    Q_PROPERTY(QColor onSecondaryContainer READ onSecondaryContainer NOTIFY paletteChanged)
+    Q_PROPERTY(QColor secondaryContainer READ secondaryContainer NOTIFY containersChanged)
+    Q_PROPERTY(QColor onSecondaryContainer READ onSecondaryContainer NOTIFY containersChanged)
     Q_PROPERTY(QColor tertiary READ tertiary NOTIFY paletteChanged)
     Q_PROPERTY(QColor onTertiary READ onTertiary NOTIFY paletteChanged)
-    Q_PROPERTY(QColor tertiaryContainer READ tertiaryContainer NOTIFY paletteChanged)
-    Q_PROPERTY(QColor onTertiaryContainer READ onTertiaryContainer NOTIFY paletteChanged)
+    Q_PROPERTY(QColor tertiaryContainer READ tertiaryContainer NOTIFY containersChanged)
+    Q_PROPERTY(QColor onTertiaryContainer READ onTertiaryContainer NOTIFY containersChanged)
     Q_PROPERTY(QColor error READ error NOTIFY paletteChanged)
     Q_PROPERTY(QColor onError READ onError NOTIFY paletteChanged)
     Q_PROPERTY(QColor errorContainer READ errorContainer NOTIFY paletteChanged)
     Q_PROPERTY(QColor onErrorContainer READ onErrorContainer NOTIFY paletteChanged)
     Q_PROPERTY(QColor background READ background NOTIFY paletteChanged)
-    Q_PROPERTY(QColor onBackground READ onBackground NOTIFY paletteChanged)
     Q_PROPERTY(QColor surface READ surface NOTIFY paletteChanged)
     Q_PROPERTY(QColor onSurface READ onSurface NOTIFY paletteChanged)
     Q_PROPERTY(QColor surfaceVariant READ surfaceVariant NOTIFY paletteChanged)
@@ -60,11 +59,12 @@ class DmsTheme : public QObject {
     Q_PROPERTY(QColor inverseOnSurface READ inverseOnSurface NOTIFY paletteChanged)
     Q_PROPERTY(QColor inversePrimary READ inversePrimary NOTIFY paletteChanged)
     Q_PROPERTY(QColor shadow READ shadow NOTIFY paletteChanged)
-    Q_PROPERTY(QColor scrim READ scrim NOTIFY paletteChanged)
     Q_PROPERTY(QColor surfaceTint READ surfaceTint NOTIFY paletteChanged)
-    Q_PROPERTY(QColor sourceColor READ sourceColor NOTIFY paletteChanged)
 
-    Q_PROPERTY(bool isLight READ isLight NOTIFY paletteChanged)
+    // The shell doesn't use the palette's container roles as they are: it derives them, and their text, from the surfaces they
+    // stand on (its Common/Theme.qml). DuxBackends.qml does the same with the library's code and hands them over here.
+    Q_PROPERTY(QVariantMap containers READ containers WRITE setContainers NOTIFY containersChanged)
+
     Q_PROPERTY(bool fromShell READ fromShell NOTIFY paletteChanged)
     // "shell" follows Dux Modular Shell's light/dark, or "light" / "dark".
     Q_PROPERTY(QString preference READ preference WRITE setPreference NOTIFY paletteChanged)
@@ -72,38 +72,63 @@ class DmsTheme : public QObject {
     Q_PROPERTY(QString fontFamily READ fontFamily NOTIFY typographyChanged)
     Q_PROPERTY(QString monoFontFamily READ monoFontFamily NOTIFY typographyChanged)
     Q_PROPERTY(QString displayFontFamily READ displayFontFamily NOTIFY typographyChanged)
-    Q_PROPERTY(QString iconFontFamily READ iconFontFamily CONSTANT)
     Q_PROPERTY(qreal fontScale READ fontScale NOTIFY typographyChanged)
     Q_PROPERTY(int fontWeight READ fontWeight NOTIFY typographyChanged)
 
     Q_PROPERTY(qreal shapeScale READ shapeScale NOTIFY shapeChanged)
     Q_PROPERTY(qreal fixedRadius READ fixedRadius NOTIFY shapeChanged)
-    Q_PROPERTY(qreal popupTransparency READ popupTransparency NOTIFY shapeChanged)
     // The shell's Theme.reduceMotion: settings.json reduceMotion, or motion turned off (motionDuration < 0).
     Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY shapeChanged)
+
+
+    // As dux-qml-common's Style reads its theme (DuxBackends.qml hands it this object): DMS's names for three roles, the
+    // type scale, and springs. Whatever isn't here, Style derives from the roles. Its popupTransparency is left out on
+    // purpose: the shell's see-through popups count on the compositor's blur, and a menu inside a window has none.
+    Q_PROPERTY(bool isLightMode READ isLight NOTIFY paletteChanged)
+    Q_PROPERTY(QColor primaryText READ onPrimary NOTIFY paletteChanged)
+    Q_PROPERTY(QColor surfaceText READ onSurface NOTIFY paletteChanged)
+    Q_PROPERTY(QColor surfaceVariantText READ onSurfaceVariant NOTIFY paletteChanged)
+    Q_PROPERTY(QColor scrimColor READ scrim NOTIFY paletteChanged)
+    Q_PROPERTY(bool blurLayersActive READ no CONSTANT)
+    Q_PROPERTY(bool connectedSurfaceBlurEnabled READ no CONSTANT)
+    Q_PROPERTY(qreal fontSizeXSmall READ fontSizeXSmall NOTIFY typographyChanged)
+    Q_PROPERTY(qreal fontSizeSmall READ fontSizeSmall NOTIFY typographyChanged)
+    Q_PROPERTY(qreal fontSizeMedium READ fontSizeMedium NOTIFY typographyChanged)
+    Q_PROPERTY(qreal fontSizeLarge READ fontSizeLarge NOTIFY typographyChanged)
+    Q_PROPERTY(qreal fontSizeXLarge READ fontSizeXLarge NOTIFY typographyChanged)
+    Q_PROPERTY(qreal fontSizeXXLarge READ fontSizeXXLarge NOTIFY typographyChanged)
+    Q_PROPERTY(qreal fontSizeDisplay READ fontSizeDisplay NOTIFY typographyChanged)
+    Q_PROPERTY(qreal fontSizeDisplayLarge READ fontSizeDisplayLarge NOTIFY typographyChanged)
+    // Loom's own preferences, set by DuxBackends.qml: Settings > General "Text size" and Settings > Appearance "Tooltips".
+    Q_PROPERTY(qreal textScale READ textScale WRITE setTextScale NOTIFY typographyChanged)
+    Q_PROPERTY(int tooltipDelay READ tooltipDelay WRITE setTooltipDelay NOTIFY tooltipDelayChanged)
+    // The shell's settings.json, only the keys Style reads that mean something inside a window.
+    Q_PROPERTY(QVariantMap shellSettings READ shellSettings NOTIFY shapeChanged)
 
 public:
     explicit DmsTheme(QObject *parent = nullptr);
 
-    QColor color(const QString &role) const;
+    // A role as it is in the palette.
+    Q_INVOKABLE QColor color(const QString &role) const;
+    QVariantMap containers() const { return m_containers; }
+    void setContainers(const QVariantMap &containers);
     QColor primary() const { return color(QStringLiteral("primary")); }
     QColor onPrimary() const { return color(QStringLiteral("on_primary")); }
-    QColor primaryContainer() const { return color(QStringLiteral("primary_container")); }
-    QColor onPrimaryContainer() const { return color(QStringLiteral("on_primary_container")); }
+    QColor primaryContainer() const { return m_containers.value(QStringLiteral("primaryContainer"), color(QStringLiteral("primary_container"))).value<QColor>(); }
+    QColor onPrimaryContainer() const { return m_containers.value(QStringLiteral("onPrimaryContainer"), color(QStringLiteral("on_primary_container"))).value<QColor>(); }
     QColor secondary() const { return color(QStringLiteral("secondary")); }
     QColor onSecondary() const { return color(QStringLiteral("on_secondary")); }
-    QColor secondaryContainer() const { return color(QStringLiteral("secondary_container")); }
-    QColor onSecondaryContainer() const { return color(QStringLiteral("on_secondary_container")); }
+    QColor secondaryContainer() const { return m_containers.value(QStringLiteral("secondaryContainer"), color(QStringLiteral("secondary_container"))).value<QColor>(); }
+    QColor onSecondaryContainer() const { return m_containers.value(QStringLiteral("onSecondaryContainer"), color(QStringLiteral("on_secondary_container"))).value<QColor>(); }
     QColor tertiary() const { return color(QStringLiteral("tertiary")); }
     QColor onTertiary() const { return color(QStringLiteral("on_tertiary")); }
-    QColor tertiaryContainer() const { return color(QStringLiteral("tertiary_container")); }
-    QColor onTertiaryContainer() const { return color(QStringLiteral("on_tertiary_container")); }
+    QColor tertiaryContainer() const { return m_containers.value(QStringLiteral("tertiaryContainer"), color(QStringLiteral("tertiary_container"))).value<QColor>(); }
+    QColor onTertiaryContainer() const { return m_containers.value(QStringLiteral("onTertiaryContainer"), color(QStringLiteral("on_tertiary_container"))).value<QColor>(); }
     QColor error() const { return color(QStringLiteral("error")); }
     QColor onError() const { return color(QStringLiteral("on_error")); }
     QColor errorContainer() const { return color(QStringLiteral("error_container")); }
     QColor onErrorContainer() const { return color(QStringLiteral("on_error_container")); }
     QColor background() const { return color(QStringLiteral("background")); }
-    QColor onBackground() const { return color(QStringLiteral("on_background")); }
     QColor surface() const { return color(QStringLiteral("surface")); }
     QColor onSurface() const { return color(QStringLiteral("on_surface")); }
     QColor surfaceVariant() const { return color(QStringLiteral("surface_variant")); }
@@ -123,39 +148,44 @@ public:
     QColor shadow() const { return color(QStringLiteral("shadow")); }
     QColor scrim() const { return color(QStringLiteral("scrim")); }
     QColor surfaceTint() const { return color(QStringLiteral("surface_tint")); }
-    QColor sourceColor() const { return color(QStringLiteral("source_color")); }
 
     bool isLight() const { return m_isLight; }
     bool fromShell() const { return m_fromShell; }
     QString fontFamily() const { return m_fontFamily; }
     QString monoFontFamily() const { return m_monoFontFamily; }
     QString displayFontFamily() const { return m_displayFontFamily; }
-    QString iconFontFamily() const { return m_iconFontFamily; }
     qreal fontScale() const { return m_fontScale; }
     int fontWeight() const { return m_fontWeight; }
     qreal shapeScale() const { return m_shapeScale; }
     qreal fixedRadius() const { return m_fixedRadius; }
-    qreal popupTransparency() const { return m_popupTransparency; }
     bool reduceMotion() const { return m_reduceMotion; }
-
-    // Shape.js radius(token): xxs 2, xs 4, s 8, m 12, l 16, lIncreased 20, xl 28, xlIncreased 32, xxl 48.
-    Q_INVOKABLE qreal radius(const QString &token) const;
-    // Shape.js fullRadius(): half the short side, scaled.
-    Q_INVOKABLE qreal fullRadius(qreal width, qreal height) const;
-    // Shape.js buttonCorner() + radius().
-    Q_INVOKABLE qreal buttonRadius(qreal width, qreal height, qreal sizeHeight, bool pressed, bool round) const;
-    Q_INVOKABLE QColor withAlpha(const QColor &c, qreal alpha) const;
+    bool no() const { return false; }
+    qreal fontSizeXSmall() const { return scaled(10); }
+    qreal fontSizeSmall() const { return scaled(12); }
+    qreal fontSizeMedium() const { return scaled(14); }
+    qreal fontSizeLarge() const { return scaled(16); }
+    qreal fontSizeXLarge() const { return scaled(20); }
+    qreal fontSizeXXLarge() const { return scaled(28); }
+    qreal fontSizeDisplay() const { return scaled(36); }
+    qreal fontSizeDisplayLarge() const { return scaled(57); }
+    qreal textScale() const { return m_textScale; }
+    void setTextScale(qreal scale);
+    int tooltipDelay() const { return m_tooltipDelay; }
+    void setTooltipDelay(int ms);
+    QVariantMap shellSettings() const { return m_shellSettings; }
+    Q_INVOKABLE QVariantMap springPreset(const QString &name) const;
 
     // For screenshots/tests: force a mode instead of following the shell.
     void setForcedMode(const QString &mode);
     QString preference() const;
     void setPreference(const QString &pref);
-    static void setIconFontFamily(const QString &family);
 
 signals:
     void paletteChanged();
+    void containersChanged();
     void typographyChanged();
     void shapeChanged();
+    void tooltipDelayChanged();
 
 private:
     void watch();
@@ -169,18 +199,21 @@ private:
     QFileSystemWatcher m_watcher;
     QTimer m_debounce;
     QHash<QString, QColor> m_palette;
+    QVariantMap m_containers;
     QString m_forcedMode;
     bool m_isLight = true;
     bool m_fromShell = false;
     QString m_fontFamily;
     QString m_monoFontFamily;
     QString m_displayFontFamily;
-    QString m_iconFontFamily;
     qreal m_fontScale = 1.0;
     int m_fontWeight = 400;
     qreal m_shapeScale = 1.0;
     qreal m_fixedRadius = -1;
-    qreal m_popupTransparency = 1.0;
+    qreal scaled(qreal px) const { return qRound(px * m_fontScale * m_textScale); }
+    qreal m_textScale = 1;
+    int m_tooltipDelay = 400;
+    QVariantMap m_shellSettings;
     bool m_reduceMotion = false;
 };
 

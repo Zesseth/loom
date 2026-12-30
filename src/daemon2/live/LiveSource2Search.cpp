@@ -562,20 +562,20 @@ void LiveSource2::removeRecentSearches(const std::vector<std::string> &ids)
 
 // --- album page ----------------------------------------------------------------------
 
-void LiveSource2::openAlbum(const std::string &key)
+void LiveSource2::openAlbum(const std::string &key, const std::string &performer)
 {
     // Find the AlbumLite we already show; otherwise ask the Library for it by id.
     const ObjectGraph &g = m_session->graph();
     for (const RoonObject *a : g.byType("AlbumLite")) {
         if (std::to_string(a->field("AlbumId").toULongLong()) == key) {
-            showAlbum(a->oid, albumRow(g, *a));
+            showAlbum(a->oid, albumRow(g, *a), performer);
             return;
         }
     }
     const auto life = m_life.guard();
     m_session->call(m_session->serviceOid("Library"), "Library", "GetAlbumLite",
                     {"long", "ResultCallback<AlbumLite>"}, Args().int64(loom::base::parseUInt64(key).value_or(0)).data(),
-                    [this, life](const CallResult &r) {
+                    [this, life, performer](const CallResult &r) {
         if (!life || !r.success)
             return;
         const Value v = m_session->graph().decodeReturnValue(r.payload);
@@ -583,7 +583,7 @@ void LiveSource2::openAlbum(const std::string &key)
             return;
         const RoonObject *a = m_session->graph().object(v.refOid());
         if (a)
-            showAlbum(a->oid, albumRow(m_session->graph(), *a));
+            showAlbum(a->oid, albumRow(m_session->graph(), *a), performer);
     });
 }
 
@@ -666,7 +666,7 @@ void LiveSource2::addWorkCounts(Json &row) const
             row[k] = val;
 }
 
-void LiveSource2::showAlbum(uint64_t albumLiteOid, const Json &base)
+void LiveSource2::showAlbum(uint64_t albumLiteOid, const Json &base, const std::string &performer)
 {
     if (m_albumOid)
         m_session->release(m_albumOid);
@@ -678,7 +678,7 @@ void LiveSource2::showAlbum(uint64_t albumLiteOid, const Json &base)
     const auto life = m_life.guard();
     m_session->call(m_session->serviceOid("Library"), "Library", "GetAlbum",
                     {"AlbumBase", "ResultCallback<Album>"}, Args().ref(albumLiteOid).data(),
-                    [this, life, base, albumLiteOid](const CallResult &r) {
+                    [this, life, base, albumLiteOid, performer](const CallResult &r) {
         if (!life)
             return;
         if (!r.success) {   // Roon's album_status texts (docs "Detail pages")
@@ -751,9 +751,10 @@ void LiveSource2::showAlbum(uint64_t albumLiteOid, const Json &base)
             size_t at = 0;                          // the next row to look at; a FLUSH starts over
             bool made = false;                      // a row since the page was last shown
             bool shown = false;
+            std::string discAlbums;                 // askDiscAlbums()
         };
         const auto page = std::make_shared<Page>();
-        auto fill = [this, life, base, page, session = m_session.get()] {
+        auto fill = [this, life, base, page, performer, session = m_session.get()] {
             if (!life || !m_session || m_session.get() != session)   // the Core may have gone since the last turn
                 return true;
             const ObjectGraph &g = m_session->graph();
@@ -766,7 +767,9 @@ void LiveSource2::showAlbum(uint64_t albumLiteOid, const Json &base)
                 return true;   // not all here yet; the next FLUSH tries again
             std::set<int> discs;
             std::map<int, std::string> discTitles;
-            if (const RoonObject *discList = g.object(al->ref("Discs"))) {
+            // "Disc metadata: Hide": Roon's plain "Disc N" headers, whatever the files or Roon say about the discs.
+            const bool plainDiscs = al->field("HidesDiscMetadata").toBool();
+            if (const RoonObject *discList = plainDiscs ? nullptr : g.object(al->ref("Discs"))) {
                 for (const Value &dm : discList->items) {
                     const int num = dm.get("MediaNumber").toInt();
                     const std::string dt = loom::base::trimmed(dm.get("Title").toString());
@@ -780,7 +783,7 @@ void LiveSource2::showAlbum(uint64_t albumLiteOid, const Json &base)
                 discs.insert(dn);
                 discTrackCounts[dn] += 1;
                 discLengths[dn] += t->field("LengthSeconds").toInt();
-                if (!discTitles.contains(dn)) {
+                if (!plainDiscs && !discTitles.contains(dn)) {
                     const std::string mt = loom::base::trimmed(t->str("MediaTitle"));
                     if (!mt.empty())
                         discTitles[dn] = mt;
@@ -977,6 +980,7 @@ void LiveSource2::showAlbum(uint64_t albumLiteOid, const Json &base)
                 album["genres"] = genres;
                 album["discs"] = int(discs.size());
                 album["multiDisc"] = multiDisc;
+                album["hidesDiscMetadata"] = plainDiscs;
                 Json discHeaders = Json::object();
                 for (int dn : discs) {
                     Json h = Json::object();
@@ -1042,6 +1046,19 @@ void LiveSource2::showAlbum(uint64_t albumLiteOid, const Json &base)
                 Json creditedArray = Json::array();
                 for (Json &e : credited)
                     creditedArray.push_back(std::move(e));
+                // Opened from the page of somebody who isn't one of its main performers ("With David Bowie", Appearances,
+                // Compilations): Roon starts with a Focus on them.
+                if (!performer.empty()) {
+                    const RoonObject *main = g.object(al->ref("MainPerformers"));
+                    const auto stars = g.resolveItems(main);
+                    if (al->ref("MainPerformers") && (!main || stars.size() < main->items.size()))
+                        complete = false;
+                    else if (const auto theirs = std::find_if(creditedArray.begin(), creditedArray.end(), [&](const Json &c) { return jstr(c, "key") == performer; });
+                             theirs != creditedArray.end()) {
+                        if (std::none_of(stars.begin(), stars.end(), [&](const RoonObject *p) { return std::to_string(p->field("PerformerId").toULongLong()) == performer; }))
+                            album["openFocus"] = Json{{"key", performer}, {"oid", jstr(*theirs, "oid")}, {"name", jstr(*theirs, "name")}};
+                    }
+                }
                 album["credited"] = std::move(creditedArray);
             }
             // Header artists: Roon's own string with each linked name clickable, joiners kept.
@@ -1063,6 +1080,7 @@ void LiveSource2::showAlbum(uint64_t albumLiteOid, const Json &base)
             album["statusText"] = "";
             // Into the page: the sections that have come by now stay.
             m_roon.props().merge("album", std::move(album));
+            askDiscAlbums(*al, page->discAlbums);
             page->shown = true;
             page->made = false;
             if (complete)   // credits' people and other versions come in a batch later; refill then

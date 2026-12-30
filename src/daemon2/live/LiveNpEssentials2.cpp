@@ -86,8 +86,8 @@ std::vector<uint64_t> NpEssentialsImpl::trackPerformersSummary(const ObjectGraph
                      || (t.ref("Credits") && !g.object(t.ref("Credits")))))
         *complete = false;
     bool classical = false;
-    if (const RoonObject *gl = album ? g.object(album->ref("Genres")) : nullptr)
-        for (const Value &v : gl->items)
+    if (album)
+        for (const Value &v : g.listItems(album->field("Genres")))
             if (v.toString() == "Classical")
                 classical = true;
     std::vector<uint64_t> all;
@@ -356,8 +356,7 @@ void NpEssentialsImpl::resolveNext(LiveSource2 &s)
     const int seq = st.deckSeq;
     const auto alive = s.m_life.guard();
     LiveSource2 *self = &s;
-    const Call c = calls::getDropsTrack(roonTrackId);
-    s.m_session->call(s.m_session->serviceOid("Library"), c.service, c.method, c.types, c.args, [self, alive, seq, i](const CallResult &r) {
+    const auto answered = [self, alive, seq, i](const CallResult &r) {
         if (!alive || !self->m_session || state(*self).deckSeq != seq)
             return;
         LiveSource2 &s = *self;
@@ -388,6 +387,15 @@ void NpEssentialsImpl::resolveNext(LiveSource2 &s)
         }
         publishDeck(s);
         resolveNext(s);
+    };
+    const Call c = calls::getDropsTrack(roonTrackId, jstr(card.item, "dropTrackId"));
+    s.m_session->call(s.m_session->serviceOid("Library"), c.service, c.method, c.types, c.args, [self, alive, roonTrackId, answered](const CallResult &r) {
+        if (r.status != "MissingMethod" || !alive || !self->m_session) {
+            answered(r);
+            return;
+        }
+        const Call older = calls::getDropsTrack(roonTrackId);
+        self->m_session->call(self->m_session->serviceOid("Library"), older.service, older.method, older.types, older.args, answered, 20000);
     }, 20000);
 }
 

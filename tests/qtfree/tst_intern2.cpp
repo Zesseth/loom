@@ -267,6 +267,27 @@ TEST_CASE(markingInSlices)
     CHECK(!g.object(2005) && g.object(2004));
 }
 
+TEST_CASE(packedListsKeepTheirObjects)   // Channel.Streams: the references are inside the bytes of an IList<T> member
+{
+    ObjectGraph g;
+    feed(g, defType(22, "Node", {{"Node::Next", PropType::Object}}));
+    feed(g, defType(23, "Channel", {{"System.Collections.Generic.IList<string> Channel::Keywords", PropType::LengthPrefixed},
+                                    {"System.Collections.Generic.IList<Sooloos.Broker.Api.ChannelStream> Channel::Streams", PropType::LengthPrefixed}}));
+    const Bytes words = BinaryWriter().flexInt(1).string("jazz").data(), streams = BinaryWriter().flexInt(2).flexLong(11).flexLong(12).data();
+    feed(g, encodeRequest(SrvPushObj, BinaryWriter().flexLong(10).flexInt(23).flexInt(1).integer(int64_t(words.size())).raw(words)
+                                          .flexInt(2).integer(int64_t(streams.size())).raw(streams).flexInt(0).data(), std::nullopt));
+    pushNode(g, 11, 13);
+    for (uint64_t i : {12, 13, 14})
+        pushNode(g, i, 0);
+    CHECK_EQ(g.reachableFrom({10}).size(), size_t(4));
+    g.startMarking({10});
+    CHECK(g.mark(UINT64_MAX));
+    const auto dead = g.unmarked();
+    REQUIRE(dead.size() == 1);
+    REQUIRE(dead.begin()->second.size() == 1);
+    CHECK_EQ(dead.begin()->second[0].oid, 14ull);
+}
+
 TEST_CASE(readLog)
 {
     ObjectGraph g;
@@ -414,6 +435,22 @@ TEST_CASE(dataListInlineValues)   // ref: DataList<TopSearchResult>
     const Value &m = o->items[0];
     CHECK_EQ(m.get("$type").toString(), "Sooloos.Broker.Api.TopSearchResult");
     CHECK_EQ(refOf(m.get("Album")), 901ull);
+}
+
+TEST_CASE(inlineDataListMember)   // AlbumLite.Labels and .Genres: [Inline] DataList<string>, against one with an object of its own
+{
+    ObjectGraph g;
+    feed(g, defType(20, "Sooloos.Broker.Api.DataList<string>", {}));
+    feed(g, defType(21, "Sooloos.Broker.Api.AlbumLite", {{"AlbumLite::Labels", PropType::Object}, {"AlbumLite::Title", PropType::String}}));
+    feed(g, encodeRequest(SrvPushObj, fromHex("6315" "01" "01" "14" "05" "0201410142" "02" "0154" "00"), std::nullopt));
+    const RoonObject *o = g.object(99);
+    REQUIRE(o);
+    CHECK(g.listItems(o->field("Labels")) == (ValueList{"A", "B"}));
+    CHECK_EQ(o->str("Title"), "T");
+    feed(g, encodeRequest(SrvPushObj, fromHex("6414010143"), std::nullopt));
+    feed(g, encodeRequest(SrvPushObj, fromHex("6515" "01" "64" "00"), std::nullopt));
+    CHECK(g.listItems(g.object(101)->field("Labels")) == (ValueList{"C"}));
+    CHECK(g.listItems(g.object(101)->field("Title")).empty());
 }
 
 TEST_CASE(stubKeepsPopulatedObject)   // ref
@@ -782,7 +819,7 @@ TEST_CASE(pageCallsMatchCatalog)
         alphaNavNextChars("VirtualPerformerLiteQuery", "a"), numericIndexOf("VirtualWorkLiteQuery", 3),
         dismissRecommendations("NewReleasesForYou", {901}), getRecentsV2(7, "played", {"en"}),
         getNewReleasesForYouLocalized(prof, "Wikipedia:en"), getOneBoxGenresForYou(prof), getOneBoxRecommendedPerformers(prof, {"en"}),
-        profileListeningDetails(3, 9), getMix(prof, {"en"}), performersByKeyName("x"), streamingAlbum("Tidal", 5),
+        profileListeningDetails(3, 9), getMix(prof, {"en"}), streamingAlbum("Tidal", 5),
         streamingAlbum("Qobuz", 5), favoriteOrBanFolder(prof, 901, FavBan::Ban), favoriteOrBanOne(prof, "AlbumBase", 901, FavBan::Ban),
         getPlaylistFolder(folder), moveFolder(folder, dest), updatePlaylist(rem, 50, {{"ClearCoverImage", Value(true)}}),
         addImage(Bytes("png")), commitImprovements({901}), checkDuplicate(rem, 50, "media", {1523250})};
@@ -1341,6 +1378,15 @@ TEST_CASE(gapSignaturesMatchTypeDirectory)
         {libraryRefsCall("ReScan", "AlbumBase", {1}), api + "Library::ReScan(" + en + api + "AlbumBase>, " + res + ")"},
         {libraryRefsCall("ReScan", "TrackBase", {1}), api + "Library::ReScan(" + en + api + "TrackBase>, " + res + ")"},
         {setProfileRating(prof, 1, 7), api + "Library::SetProfileRating(System.Sooid, " + api + "AlbumBase, int?, " + res + ")"},
+        {setProfilePlayCount(prof, 1, 7), api + "Library::SetProfilePlayCount(System.Sooid, " + api + "TrackBase, int?, " + res + ")"},
+        {copyAlbumEdits(1, 2), api + "Library::CopyAlbumEdits(" + api + "AlbumBase, " + api + "AlbumBase, " + res + "<System.Collections.Generic.IList<string>>)"},
+        {exportMaintenanceAlbums(), api + "Library::ExportMaintenanceAlbums(" + res + "<" + api + "DumpToExcelResult>)"},
+        {setAuxFilePreview(1, "x"), api + "Library::SetAuxFilePreview(" + api + "AuxFile, System.Byte[], " + res + ")"},
+        {getContinueListening(prof, "z"), api + "Transport::GetContinueListening(System.Sooid, string, " + res + "<string>)"},
+        {playContinueListening(1, prof, "z"), api + "Transport::PlayContinueListening(" + api + "Zone, System.Sooid, string, " + res + ")"},
+        {dismissContinueListening(prof, "z", 1), api + "Transport::DismissContinueListening(System.Sooid, string, System.DateTime, " + res + ")"},
+        {settingsSetContinueListeningEnabled(true), api + "Settings::SetContinueListeningEnabled(bool)"},
+        {locationsSnoozeStorageIssue("k"), api + "Locations::SnoozeStorageIssue(string)"},
         {getAlternateAlbumVersions({1}), api + "Library::GetAlternateAlbumVersions(" + en + api + "AlbumBase>, " + res + "<System.Collections.Generic.IList<" + api + "AlternateAlbumVersion>>)"},
         {deleteHistory({1}), api + "Library::DeleteHistory(" + en + api + "HistoryPlayBase>)"},
         {moveHistory({1}, 2), api + "Library::MoveHistory(" + en + api + "HistoryPlayBase>, " + api + "Profile, " + res + ")"},
@@ -1379,6 +1425,7 @@ TEST_CASE(gapSignaturesMatchTypeDirectory)
         {libraryEditSettings(rem, Json{{"UseLocalGenres", true}}), api + "Library::EditSettings(" + api + "LibrarySettingsEdit, " + res + ")"},
         {unifiedAutocomplete(rem, prof, "x", 8, false, "k", 8000), api + "Library::UnifiedAutocomplete(" + api + "AutocompleteParameters, " + res + "<" + api + "UnifiedAutocompleteSearchResults>)"},
         {getArtistDrops(1, prof), api + "Library::GetArtistDrops(long, System.Sooid, " + res + "<" + api + "ArtistDrops>)"},
+        {getDropsTrack("x", "y"), api + "Library::GetDropsTrack(string, string, " + res + "<" + api + "TrackLite>)"},
         {getDropsTrack("x"), api + "Library::GetDropsTrack(string, " + res + "<" + api + "TrackLite>)"},
         {setListenLaterOne(prof, "TrackBase", 1, 1), api + "Library::SetListenLaterState(System.Sooid, " + api + "TrackBase, " + api + "ListenLaterState, " + res + ")"},
         {setListenLaterOne(prof, "AlbumBase", 1, 0), api + "Library::SetListenLaterState(System.Sooid, " + api + "AlbumBase, " + api + "ListenLaterState, " + res + ")"},
@@ -1405,6 +1452,16 @@ TEST_CASE(gapSignaturesMatchTypeDirectory)
     CHECK(setupCommit().reply && setProfileRating(prof, 1, {}).reply && moveHistory({1}, 2).reply);
 }
 
+// An entry of struct-schemas-extra.json replaces the catalog's whole type: none may hide a member the catalog has.
+TEST_CASE(newerMembersAreKnown)
+{
+    for (const char *type : {"AlbumEdit", "AlbumEditInfo", "LibrarySettingsEdit", "LibrarySettingsInfo"}) {
+        const auto *schema = structSchema(std::string("Sooloos.Broker.Api.") + type);
+        REQUIRE(schema);
+        CHECK_MSG(std::ranges::any_of(*schema, [](const auto &m) { return m.shortName == "DisplayDiscMetadata"; }), type);
+    }
+}
+
 TEST_CASE(gapArgumentBytes)
 {
     using namespace calls;
@@ -1412,6 +1469,10 @@ TEST_CASE(gapArgumentBytes)
     // 901 = 0x8705.
     CHECK_EQ(setProfileRating(prof, 901, 7).args, Args().sooid(prof).data() + fromHex("8705" "01" "07"));
     CHECK_EQ(setProfileRating(prof, 901, std::nullopt).args, Args().sooid(prof).data() + fromHex("8705" "00"));
+    CHECK_EQ(setProfilePlayCount(prof, 901, 7).args, Args().sooid(prof).data() + fromHex("8705" "01" "07"));
+    CHECK_EQ(setProfilePlayCount(prof, 901, std::nullopt).args, Args().sooid(prof).data() + fromHex("8705" "00"));
+    CHECK_EQ(toHex(copyAlbumEdits(901, 7).args), "8705" "07");
+    CHECK(!settingsSetContinueListeningEnabled(true).reply && !locationsSnoozeStorageIssue("k").reply);
     CHECK_EQ(toHex(libraryRefsCall("ReScan", "AlbumBase", {901, 902}).args), "05" "02" "8705" "8706");
     CHECK_EQ(toHex(deleteHistory({901}).args), "03" "01" "8705");
     CHECK_EQ(toHex(moveHistory({901}, 7).args), "03" "01" "8705" "07");
@@ -1533,7 +1594,7 @@ TEST_CASE(gapLibraryEditEncoding)
         const Bytes point = wrap(typeId(dup), BinaryWriter().flexInt(5).flexLong(901).flexInt(0));
         auto ae = [&](uint64_t id, const Bytes &u) {
             BinaryWriter b;
-            b.flexInt(1).flexLong(id).flexInt(25).raw(u).flexInt(0);
+            b.flexInt(1).flexLong(id).flexInt(26).raw(u).flexInt(0);   // DuplicateOf
             return wrap(typeId(api + "AlbumEdit"), b);
         };
         BinaryWriter le;
@@ -1587,17 +1648,17 @@ TEST_CASE(gapStructsAndShelves)
     BinaryWriter lcrit;
     lcrit.flexInt(1).flexInt(1).flexInt(7).boolean(true).integer(100).flexInt(0);
     CHECK_EQ(toHex(bl.args), toHex(Args().sooid(prof).data() + wrap(typeId(api + "RadioBrowseCriteria"), lcrit)));
-    // All 44 members of LibrarySettingsEdit (TypeDirectory.cs:8582), the Disc* ones included.
-    CHECK_EQ(structSchema(api + "LibrarySettingsEdit")->size(), size_t(44));
+    // All 45 members of LibrarySettingsEdit (TypeDirectory.cs of build 1732), DisplayDiscMetadata and the Disc* ones included.
+    CHECK_EQ(structSchema(api + "LibrarySettingsEdit")->size(), size_t(45));
     const Call bs = beginSetup(rem, "RaatAudioDevice", true);
     CHECK_EQ(toHex(bs.args), toHex(wrap(typeId(api + "BeginSetupParameters"), BinaryWriter().flexInt(1).boolean(true).flexInt(0))));
     const Call pm = libraryPerformMaintenance(rem, true, false, true);
     CHECK_EQ(toHex(pm.args), toHex(wrap(typeId(api + "LibraryMaintenance"),
                                         BinaryWriter().flexInt(1).boolean(true).flexInt(2).boolean(false).flexInt(3).boolean(true).flexInt(0))));
-    // LibrarySettingsEdit: only what changed, schema order (UseLocalGenres 2, TrackPreferLocalLyrics 19, ArtistTagDelimiters 43: all 44 members of TypeDirectory.cs:8582).
+    // LibrarySettingsEdit: only what changed, schema order (UseLocalGenres 2, TrackPreferLocalLyrics 20, ArtistTagDelimiters 44 in build 1732).
     const Call es = libraryEditSettings(rem, Json{{"ArtistTagDelimiters", ";"}, {"TrackPreferLocalLyrics", true}, {"UseLocalGenres", false}});
     CHECK_EQ(toHex(es.args), toHex(wrap(typeId(api + "LibrarySettingsEdit"),
-                                        BinaryWriter().flexInt(2).optionalBoolean(false).flexInt(19).optionalBoolean(true).flexInt(43).string(";").flexInt(0))));
+                                        BinaryWriter().flexInt(2).optionalBoolean(false).flexInt(20).optionalBoolean(true).flexInt(44).string(";").flexInt(0))));
     // Autocomplete: Sooid, Terms, MaxCount, IncludeHidden, CancelKey, RequestTimeoutInMs 8000.
     const Call ac = unifiedAutocomplete(rem, prof, "yuru", 12, false, "guid", 8000);
     CHECK_EQ(toHex(ac.args), toHex(wrap(typeId(api + "AutocompleteParameters"),
@@ -2634,7 +2695,7 @@ TEST_CASE(detailBrowseCalls)
     std::set<std::string> catalog;
     for (const Json &v : loom::base::jget(doc, "signatures"))
         catalog.insert(loom::base::jstr(v));
-    CHECK_EQ(catalog.size(), size_t(12));
+    CHECK_EQ(catalog.size(), size_t(13));
     using namespace calls;
     const Bytes prof = fromHex("00112233445566778899aabbccddeeff");
     const std::vector<Call> all{browsePerformerTracks(7, 901, Bytes("x")), browsePerformerAlbums(7, 901, Bytes("x")),
@@ -2642,7 +2703,8 @@ TEST_CASE(detailBrowseCalls)
                                 browserLoad("PerformerTracksGroup", 0, 5), browserLoad("PerformerAlbumsGroup", 0, 5),
                                 nugsArtistAlbums("GetArtistReleases", 901, 0, 30), nugsArtistAlbums("GetArtistRecentReleases", 901, 0, 30),
                                 nugsArtistAlbums("GetPopularArtistReleases", 901, 0, 30), nugsSimilarReleases(901, 0, 100),
-                                oneBoxMoreFromGenre(901, prof), getAlbumById(7211)};
+                                oneBoxMoreFromGenre(901, prof), getAlbumById(7211),
+                                openableAlbums({7211, 1ull << 40}, {"One", "Two"})};
     for (const Call &c : all) {
         CHECK_MSG(catalog.contains(c.signature()), c.signature());
         CHECK_MSG(Session::isReadOnlyMethod(c.method), c.method);   // all of them only read
@@ -2653,6 +2715,8 @@ TEST_CASE(detailBrowseCalls)
     CHECK_EQ(browsePerformerTracks(7, 901, Bytes("x")).args, Args().ref(7).ref(901).raw("x").data());
     CHECK_EQ(oneBoxMoreFromGenre(901, prof).args, Args().ref(901).sooid(prof).data());
     CHECK_EQ(getAlbumById(7211).args, Args().int64(7211).data());
+    CHECK_EQ(openableAlbums({7211, 1ull << 40}, {"One", "Two"}).args,
+             Args().collection({Args().int64(7211).data(), Args().int64(1ull << 40).data()}).collection({Args().str("One").data(), Args().str("Two").data()}).data());
 
     // Focus values -> *BrowserFilter members: each column's Require / Exclude list, Match any as <stem>Mode Or (1); a column
     // the browser's filter lacks (Group on tracks, Works on albums) sends nothing; a Match-all column sends no mode.
@@ -2710,6 +2774,9 @@ TEST_CASE(detailBrowseCalls)
     CHECK_EQ(mediaSourceText(1), std::string());
     CHECK_EQ(discographyGroupText("OtherAlbums"), std::string("Singles and EPs"));
     CHECK_EQ(discographyGroupText("DeemphasizedMainAlbums"), std::string("More from"));
+    CHECK_EQ(discographyGroupTitle("DeemphasizedMainAlbums", "", "The Beatles"), std::string("More from The Beatles"));
+    CHECK_EQ(discographyGroupTitle("WithCollaboratorAlbums", "Cream", "Eric Clapton"), std::string("With Cream"));
+    CHECK_EQ(discographyGroupTitle("MainAlbums", "", "The Beatles"), std::string("Main albums"));
     CHECK_EQ(discographyViewAllText("OtherAlbums"), std::string("All singles and EPs"));
     CHECK_EQ(discographyViewAllText("AppearanceAlbums", "Miles Davis"), std::string("All with Miles Davis"));
     CHECK_EQ(discographyViewAllText("AppearanceAlbums"), std::string("All appearances"));
