@@ -714,6 +714,7 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             visible: page.loaded && page.tab === "versions"
             versions: page.versions
+            oid: page.a.oid || ""
             narrow: page.narrow
             selected: page.versionSel
             onSelectedChanged: page.versionSel = selected
