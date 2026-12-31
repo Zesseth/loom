@@ -8,6 +8,7 @@ URL:            https://github.com/noas-slopware/loom
 Source0:        %{name}-%{version}.tar.gz
 
 BuildArch:      noarch
+BuildRequires:  redhat-rpm-config
 
 Requires:       arcd
 Recommends:     loom-gtk
@@ -23,28 +24,29 @@ Use "Loom ARC" to play your Roon library on this device, at home or away.
 %autosetup -n %{name}-%{version}
 
 %build
-# Nothing to build: this package only ships desktop entries and a trigger script.
+# Nothing to build: this package only ships desktop entries and a helper script.
 
 %install
-install -Dm644 -t %{buildroot}%{_datadir}/loom-arc/applications codes.noa.*.Arc.desktop
-install -Dm755 packaging/fedora/loom-arc-entries %{buildroot}%{_datadir}/loom-arc/loom-arc-entries
+install -Dm644 -t %{buildroot}%{_datadir}/loom-arc/applications \
+    codes.noa.LoomGtk.Arc.desktop \
+    codes.noa.LoomKirigami.Arc.desktop \
+    codes.noa.LoomTui.Arc.desktop
+install -Dm755 packaging/fedora/loom-arc-entries \
+    %{buildroot}%{_datadir}/loom-arc/loom-arc-entries
 install -Dm644 LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
 
-# RPM file triggers: update launcher entries when frontends are installed/removed
-mkdir -p %{buildroot}%{_datadir}/loom-arc
-cat > %{buildroot}%{_datadir}/loom-arc/loom-arc.files <<'EOF'
-/usr/bin/loom-gtk
-/usr/bin/loom-kirigami
-/usr/bin/loom-tui
-EOF
-
-%transfiletriggerin -- %{_datadir}/loom-arc/loom-arc.files
+# Converge the launcher entries with the frontends currently installed.
+# %post covers "loom-arc installed while frontends are already present";
+# the file trigger covers frontends being installed or removed later.
+%post
 %{_datadir}/loom-arc/loom-arc-entries install
 
-%transfiletriggerun -- %{_datadir}/loom-arc/loom-arc.files
-%{_datadir}/loom-arc/loom-arc-entries remove
+%preun
+if [ "$1" -eq 0 ]; then
+    %{_datadir}/loom-arc/loom-arc-entries remove
+fi
 
-%transfiletriggerpostun -- %{_datadir}/loom-arc/loom-arc.files
+%transfiletriggerpostun -- %{_bindir}/loom-gtk %{_bindir}/loom-kirigami %{_bindir}/loom-tui
 %{_datadir}/loom-arc/loom-arc-entries install
 
 %files
@@ -52,7 +54,6 @@ EOF
 %dir %{_datadir}/loom-arc
 %{_datadir}/loom-arc/applications/
 %{_datadir}/loom-arc/loom-arc-entries
-%{_datadir}/loom-arc/loom-arc.files
 
 %changelog
 * %(date "+%a %b %d %Y") Noa Himesaka <himesaka@noa.codes> - 1.0.0~beta9-1

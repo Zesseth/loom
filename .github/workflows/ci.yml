@@ -95,20 +95,21 @@ jobs:
       - name: Install build tools
         run: |
           dnf install -y git cmake ninja-build gcc-c++ pkgconf-pkg-config \
-            rpm-build rpm-sign createrepo_c gnupg
+            rpm-build rpm-sign createrepo_c gnupg dnf-plugins-core redhat-rpm-config
 
       - name: Checkout Loom
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      # The version comes from git describe (tags) or the Arch PKGBUILD's pkgver
+      # (forks without tags); build-in-mock.sh normalizes it to a valid RPM Version.
+      # Build dependencies are installed per package with dnf builddep.
       - name: Build Fedora RPMs
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          chmod +x packaging/fedora/build-in-mock.sh
           OUTDIR="$GITHUB_WORKSPACE/dist-fedora-${{ matrix.arch }}" \
-            LOOM_VERSION="${GITHUB_REF_NAME#v}" \
-            ./packaging/fedora/build-in-mock.sh loomd arcd loom-arc loom-cli loom-tui loom-gtk loom-qt
+            bash packaging/fedora/build-in-mock.sh loomd arcd loom-arc loom-cli loom-tui loom-gtk loom-qt
 
       - name: Upload Fedora RPMs (${{ matrix.arch }})
         uses: actions/upload-artifact@v4

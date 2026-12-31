@@ -11,6 +11,7 @@ BuildRequires:  cmake >= 3.28
 BuildRequires:  ninja-build
 BuildRequires:  gcc-c++
 BuildRequires:  pkgconf-pkg-config
+BuildRequires:  redhat-rpm-config
 BuildRequires:  gtk4-devel
 BuildRequires:  libadwaita-devel
 BuildRequires:  json-glib-devel
@@ -18,12 +19,6 @@ BuildRequires:  libsoup3-devel
 BuildRequires:  glib2-devel
 
 Requires:       loomd
-Requires:       gtk4
-Requires:       libadwaita
-Requires:       json-glib
-Requires:       libsoup3
-Requires:       glib2
-
 Provides:       loom-frontend
 
 %description
@@ -34,8 +29,9 @@ Follows your system theme and adapts to your desktop.
 %autosetup -n %{name}-%{version}
 
 %build
-%cmake -G Ninja \
+cmake -S . -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DCMAKE_INSTALL_PREFIX=/usr \
     -DLOOM_BUILD_DAEMON=OFF \
     -DLOOM_BUILD_ARC=OFF \
     -DLOOM_BUILD_DMS_FRONTEND=OFF \
@@ -45,10 +41,10 @@ Follows your system theme and adapts to your desktop.
     -DLOOM_BUILD_TUI_FRONTEND=OFF \
     -DLOOM_BUILD_TOOLS=OFF \
     -DLOOM_BUILD_TESTS=OFF
-%cmake_build
+cmake --build build
 
 %install
-%cmake_install
+DESTDIR=%{buildroot} cmake --install build
 
 install -Dm644 LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
 
@@ -56,7 +52,6 @@ install -Dm644 LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
 %license %{_licensedir}/%{name}/LICENSE
 %{_bindir}/loom-gtk
 %{_datadir}/applications/codes.noa.LoomGtk.desktop
-%{_datadir}/applications/codes.noa.LoomGtk.Arc.desktop
 
 %changelog
 * %(date "+%a %b %d %Y") Noa Himesaka <himesaka@noa.codes> - 1.0.0~beta9-1

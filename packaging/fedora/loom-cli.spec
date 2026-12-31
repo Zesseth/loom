@@ -11,11 +11,11 @@ BuildRequires:  cmake >= 3.28
 BuildRequires:  ninja-build
 BuildRequires:  gcc-c++
 BuildRequires:  pkgconf-pkg-config
+BuildRequires:  redhat-rpm-config
 BuildRequires:  systemd-devel
 BuildRequires:  nlohmann-json-devel
 
 Requires:       loomd
-Requires:       systemd-libs
 
 %description
 The Loom command-line client: loom status, loom play album ..., loom volume +5,
@@ -25,8 +25,9 @@ loom watch, --json for scripts. Completions for fish, bash and zsh, man page loo
 %autosetup -n %{name}-%{version}
 
 %build
-%cmake -G Ninja \
+cmake -S . -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DCMAKE_INSTALL_PREFIX=/usr \
     -DLOOM_BUILD_DAEMON=OFF \
     -DLOOM_BUILD_ARC=OFF \
     -DLOOM_BUILD_DMS_FRONTEND=OFF \
@@ -36,10 +37,10 @@ loom watch, --json for scripts. Completions for fish, bash and zsh, man page loo
     -DLOOM_BUILD_TUI_FRONTEND=OFF \
     -DLOOM_BUILD_TOOLS=OFF \
     -DLOOM_BUILD_TESTS=OFF
-%cmake_build
+cmake --build build
 
 %install
-%cmake_install
+DESTDIR=%{buildroot} cmake --install build
 
 install -Dm644 LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
 

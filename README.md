@@ -118,19 +118,26 @@ From then on Loom updates with the rest of your system (`sudo dnf upgrade`).
 
 ### Building the packages yourself
 
-SPEC files live in `packaging/fedora/`. Build on Fedora:
+SPEC files live in `packaging/fedora/`. Build on Fedora (latest):
 
 ```sh
 git clone https://github.com/noas-slopware/loom
 cd loom
-sudo dnf install rpm-build cmake ninja-build gcc-c++ pkgconf-pkg-config git
+sudo dnf install rpm-build dnf-plugins-core git
 ./packaging/fedora/build-in-mock.sh          # builds all packages
 ./packaging/fedora/build-in-mock.sh loomd    # or just one
 ```
 
+The script installs each package's build dependencies itself with `dnf builddep` (set
+`LOOM_BUILDEP=0` to skip, or run `sudo dnf builddep packaging/fedora/<pkg>.spec` manually).
+`arcd` accepts both Fedora's `ffmpeg-free-devel` and RPM Fusion's `ffmpeg-devel`. The version
+comes from `git describe` (tags) or the Arch PKGBUILD's `pkgver` when the fork has no tags;
+override with `LOOM_VERSION`. RPMs land in `./dist-fedora/`.
+
 The `loomd` package builds and ships `libraat-endpoint.so`, so the built-in audio output works out of
 the box. CI builds x86_64 and aarch64 RPMs alongside Arch, Flatpak and AppImage bundles
-(`.github/workflows/ci.yml`).
+(`.github/workflows/ci.yml`). Forks publishing their own DNF repo set `LOOM_REPO_BASEURL` when
+running `packaging/repos/publish-fedora.sh`.
 
 ## Flatpak and AppImage
 

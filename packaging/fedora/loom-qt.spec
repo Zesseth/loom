@@ -11,6 +11,7 @@ BuildRequires:  cmake >= 3.28
 BuildRequires:  ninja-build
 BuildRequires:  gcc-c++
 BuildRequires:  pkgconf-pkg-config
+BuildRequires:  redhat-rpm-config
 BuildRequires:  qt6-qtbase-devel >= 6.8
 BuildRequires:  qt6-qtdeclarative-devel >= 6.8
 BuildRequires:  kf6-kirigami-devel
@@ -23,16 +24,11 @@ BuildRequires:  kf6-kiconthemes-devel
 BuildRequires:  libglvnd-devel
 
 Requires:       loomd
-Requires:       qt6-qtbase >= 6.8
-Requires:       qt6-qtdeclarative >= 6.8
+# QML module imports are loaded at runtime, not ELF-linked: rpm's automatic
+# dependency generation cannot see them, so they are listed explicitly.
 Requires:       kf6-kirigami
 Requires:       kf6-kirigami-addons
 Requires:       kf6-qqc2-desktop-style
-Requires:       kf6-kconfig
-Requires:       kf6-kconfigwidgets
-Requires:       kf6-kcolorscheme
-Requires:       kf6-kiconthemes
-
 Recommends:     qt6-qtmultimedia
 
 Provides:       loom-frontend
@@ -45,8 +41,9 @@ Follows Breeze and your color scheme, adapts to phones.
 %autosetup -n %{name}-%{version}
 
 %build
-%cmake -G Ninja \
+cmake -S . -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DCMAKE_INSTALL_PREFIX=/usr \
     -DLOOM_BUILD_DAEMON=OFF \
     -DLOOM_BUILD_ARC=OFF \
     -DLOOM_BUILD_DMS_FRONTEND=OFF \
@@ -56,10 +53,10 @@ Follows Breeze and your color scheme, adapts to phones.
     -DLOOM_BUILD_TUI_FRONTEND=OFF \
     -DLOOM_BUILD_TOOLS=OFF \
     -DLOOM_BUILD_TESTS=OFF
-%cmake_build
+cmake --build build
 
 %install
-%cmake_install
+DESTDIR=%{buildroot} cmake --install build
 
 install -Dm644 LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
 
@@ -67,7 +64,6 @@ install -Dm644 LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
 %license %{_licensedir}/%{name}/LICENSE
 %{_bindir}/loom-kirigami
 %{_datadir}/applications/codes.noa.LoomKirigami.desktop
-%{_datadir}/applications/codes.noa.LoomKirigami.Arc.desktop
 
 %changelog
 * %(date "+%a %b %d %Y") Noa Himesaka <himesaka@noa.codes> - 1.0.0~beta9-1

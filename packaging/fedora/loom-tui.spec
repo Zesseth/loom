@@ -11,6 +11,7 @@ BuildRequires:  cmake >= 3.28
 BuildRequires:  ninja-build
 BuildRequires:  gcc-c++
 BuildRequires:  pkgconf-pkg-config
+BuildRequires:  redhat-rpm-config
 BuildRequires:  systemd-devel
 BuildRequires:  nlohmann-json-devel
 BuildRequires:  chafa-devel
@@ -18,10 +19,6 @@ BuildRequires:  libjpeg-turbo-devel
 BuildRequires:  glib2-devel
 
 Requires:       loomd
-Requires:       systemd-libs
-Requires:       chafa
-Requires:       libjpeg-turbo
-Requires:       glib2
 
 %description
 Full-screen terminal app with cover art over the Kitty graphics protocol
@@ -32,8 +29,9 @@ Unicode blocks everywhere else.
 %autosetup -n %{name}-%{version}
 
 %build
-%cmake -G Ninja \
+cmake -S . -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DCMAKE_INSTALL_PREFIX=/usr \
     -DLOOM_BUILD_DAEMON=OFF \
     -DLOOM_BUILD_ARC=OFF \
     -DLOOM_BUILD_DMS_FRONTEND=OFF \
@@ -43,10 +41,10 @@ Unicode blocks everywhere else.
     -DLOOM_BUILD_TUI_FRONTEND=ON \
     -DLOOM_BUILD_TOOLS=OFF \
     -DLOOM_BUILD_TESTS=OFF
-%cmake_build
+cmake --build build
 
 %install
-%cmake_install
+DESTDIR=%{buildroot} cmake --install build
 
 install -Dm644 LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
 
@@ -55,7 +53,6 @@ install -Dm644 LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
 %{_bindir}/loom-tui
 %{_mandir}/man1/loom-tui.1*
 %{_datadir}/applications/codes.noa.LoomTui.desktop
-%{_datadir}/applications/codes.noa.LoomTui.Arc.desktop
 
 %changelog
 * %(date "+%a %b %d %Y") Noa Himesaka <himesaka@noa.codes> - 1.0.0~beta9-1

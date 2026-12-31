@@ -11,11 +11,16 @@ BuildRequires:  cmake >= 3.28
 BuildRequires:  ninja-build
 BuildRequires:  gcc-c++
 BuildRequires:  pkgconf-pkg-config
+BuildRequires:  redhat-rpm-config
+BuildRequires:  systemd-rpm-macros
 BuildRequires:  systemd-devel
 BuildRequires:  nlohmann-json-devel
 BuildRequires:  libsodium-devel
-BuildRequires:  libcurl-devel
-BuildRequires:  ffmpeg-devel
+# Both Fedora's ffmpeg-free-devel and RPM Fusion's ffmpeg-devel provide these.
+BuildRequires:  pkgconfig(libavformat)
+BuildRequires:  pkgconfig(libavcodec)
+BuildRequires:  pkgconfig(libswresample)
+BuildRequires:  pkgconfig(libavutil)
 BuildRequires:  pipewire-devel
 BuildRequires:  alsa-lib-devel
 BuildRequires:  libsoxr-devel
@@ -23,20 +28,8 @@ BuildRequires:  libbs2b-devel
 BuildRequires:  openssl-devel
 BuildRequires:  zlib-devel
 
-Requires:       systemd-libs
-Requires:       libsodium
-Requires:       libcurl
-Requires:       ffmpeg-libs
-Requires:       pipewire-libs
-Requires:       alsa-lib
-Requires:       libsoxr
-Requires:       libbs2b
-Requires:       openssl-libs
-Requires:       zlib
+# Runtime library dependencies are generated automatically from ELF headers.
 Requires:       xdg-utils
-Requires:       libgcc
-Requires:       glibc
-
 Recommends:     loom-arc
 Recommends:     loom-cli
 
@@ -51,8 +44,9 @@ ALAC and FLAC decode with Apple's and Xiph's own decoders.
 %autosetup -n %{name}-%{version}
 
 %build
-%cmake -G Ninja \
+cmake -S . -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DCMAKE_INSTALL_PREFIX=/usr \
     -DLOOM_BUILD_DAEMON=OFF \
     -DLOOM_BUILD_ARC=ON \
     -DLOOM_BUILD_DMS_FRONTEND=OFF \
@@ -62,10 +56,10 @@ ALAC and FLAC decode with Apple's and Xiph's own decoders.
     -DLOOM_BUILD_TUI_FRONTEND=OFF \
     -DLOOM_BUILD_TOOLS=OFF \
     -DLOOM_BUILD_TESTS=OFF
-%cmake_build
+cmake --build build
 
 %install
-%cmake_install
+DESTDIR=%{buildroot} cmake --install build
 
 install -Dm644 LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
 install -Dm644 third_party/alac/LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE.alac
