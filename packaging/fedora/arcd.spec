@@ -23,7 +23,7 @@ BuildRequires:  pkgconfig(libswresample)
 BuildRequires:  pkgconfig(libavutil)
 BuildRequires:  pipewire-devel
 BuildRequires:  alsa-lib-devel
-BuildRequires:  libsoxr-devel
+BuildRequires:  soxr-devel
 BuildRequires:  libbs2b-devel
 BuildRequires:  openssl-devel
 BuildRequires:  zlib-devel

@@ -16,7 +16,7 @@ BuildRequires:  qt6-qtbase-devel >= 6.8
 BuildRequires:  qt6-qtdeclarative-devel >= 6.8
 BuildRequires:  kf6-kirigami-devel
 BuildRequires:  kf6-kirigami-addons-devel
-BuildRequires:  kf6-qqc2-desktop-style-devel
+BuildRequires:  kf6-qqc2-desktop-style
 BuildRequires:  kf6-kconfig-devel
 BuildRequires:  kf6-kconfigwidgets-devel
 BuildRequires:  kf6-kcolorscheme-devel

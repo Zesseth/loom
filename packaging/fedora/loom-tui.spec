@@ -16,6 +16,7 @@ BuildRequires:  systemd-devel
 BuildRequires:  nlohmann-json-devel
 BuildRequires:  chafa-devel
 BuildRequires:  libjpeg-turbo-devel
+BuildRequires:  turbojpeg-devel
 BuildRequires:  glib2-devel
 
 Requires:       loomd
