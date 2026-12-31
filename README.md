@@ -95,6 +95,43 @@ The `loomd` package builds and ships `libraat-endpoint.so`, so the built-in audi
 the box. CI builds x86_64 and aarch64 (Arch Linux Ports ARMv8.2) packages alongside Flatpak and
 AppImage bundles (`.github/workflows/ci.yml`).
 
+## Install (Fedora Linux, x86_64 and aarch64)
+
+### From the package repository
+
+Every release goes into a signed DNF repository for x86_64 and aarch64. Add the repository:
+
+```sh
+sudo dnf config-manager --add-repo https://noas-slopware.github.io/loom/fedora/loom.repo
+```
+
+And install the backend plus your frontend:
+
+```sh
+sudo dnf install loomd loom-gtk    # GNOME: GTK4 / libadwaita
+sudo dnf install loomd loom-qt     # KDE: Kirigami / Plasma
+sudo dnf install loom-cli loom-tui # command line and terminal
+sudo dnf install arcd loom-arc     # optional: Loom ARC
+```
+
+From then on Loom updates with the rest of your system (`sudo dnf upgrade`).
+
+### Building the packages yourself
+
+SPEC files live in `packaging/fedora/`. Build on Fedora:
+
+```sh
+git clone https://github.com/noas-slopware/loom
+cd loom
+sudo dnf install rpm-build cmake ninja-build gcc-c++ pkgconf-pkg-config git
+./packaging/fedora/build-in-mock.sh          # builds all packages
+./packaging/fedora/build-in-mock.sh loomd    # or just one
+```
+
+The `loomd` package builds and ships `libraat-endpoint.so`, so the built-in audio output works out of
+the box. CI builds x86_64 and aarch64 RPMs alongside Arch, Flatpak and AppImage bundles
+(`.github/workflows/ci.yml`).
+
 ## Flatpak and AppImage
 
 `loom-dms` stays native (Arch) because it reads DMS's host theme files and connects to DMS's runtime socket for Dux
