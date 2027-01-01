@@ -95,10 +95,57 @@ The `loomd` package builds and ships `libraat-endpoint.so`, so the built-in audi
 the box. CI builds x86_64 and aarch64 (Arch Linux Ports ARMv8.2) packages alongside Flatpak and
 AppImage bundles (`.github/workflows/ci.yml`).
 
+## Install (Fedora, openSUSE, Debian, Ubuntu)
+
+The same packages as on Arch, for x86_64 and aarch64, built by each distro's own build service. Every command installs
+Loom for KDE Plasma; put `loom-gtk` (GNOME), `loom-dms`, `loom-cli` or `loom-tui` there for the others, and add
+`loom-arc` for Loom ARC. Updates come with the rest of your system.
+
+Fedora 44 and newer ([COPR](https://copr.fedorainfracloud.org/coprs/noahimesaka1873/loom/)):
+
+```sh
+sudo dnf copr enable noahimesaka1873/loom
+sudo dnf install loom-qt
+```
+
+Ubuntu 26.04 LTS and 26.10 ([PPA](https://launchpad.net/~noahimesaka1873/+archive/ubuntu/loom)):
+
+```sh
+sudo add-apt-repository ppa:noahimesaka1873/loom
+sudo apt install loom-qt
+```
+
+openSUSE Tumbleweed ([OBS](https://build.opensuse.org/project/show/home:NoaHimesaka1873:loom)), and Leap with `16.1` or
+`16.0` instead of `openSUSE_Tumbleweed`:
+
+```sh
+sudo zypper addrepo --refresh https://download.opensuse.org/repositories/home:/NoaHimesaka1873:/loom/openSUSE_Tumbleweed/home:NoaHimesaka1873:loom.repo
+sudo zypper install loom-qt
+```
+
+Debian 13 ([OBS](https://build.opensuse.org/project/show/home:NoaHimesaka1873:loom)), and unstable with
+`Debian_Unstable` instead of `Debian_13`:
+
+```sh
+sudo apt install curl
+sudo curl -fsSL https://download.opensuse.org/repositories/home:/NoaHimesaka1873:/loom/Debian_13/Release.key -o /etc/apt/keyrings/loom.asc
+echo 'deb [signed-by=/etc/apt/keyrings/loom.asc] https://download.opensuse.org/repositories/home:/NoaHimesaka1873:/loom/Debian_13/ /' | sudo tee /etc/apt/sources.list.d/loom.list
+sudo apt update
+sudo apt install loom-qt
+```
+
+There is no `loom-gtk` for Leap and Debian 13: their libadwaita is too old. The Flatpak works there.
+
+Debian 13's PipeWire (1.4.2) has [a bug](https://gitlab.freedesktop.org/pipewire/pipewire/-/issues/4619) that can keep an
+output at 48 kHz when Loom ARC asks for bit-perfect playback. The PipeWire in `trixie-backports` doesn't have it.
+
+The packaging lives in `packaging/rpm/` and `packaging/debian/`; `.github/workflows/distros.yml` sends each release to
+the three services.
+
 ## Flatpak and AppImage
 
-`loom-dms` stays native (Arch) because it reads DMS's host theme files and connects to DMS's runtime socket for Dux
-Lyrical Engine. The GNOME (`loom-gtk`) and KDE (`loom-kirigami`) frontends come as Flatpak and AppImage too.
+`loom-dms` only comes as a distro package because it reads DMS's host theme files and connects to DMS's runtime socket
+for Dux Lyrical Engine. The GNOME (`loom-gtk`) and KDE (`loom-kirigami`) frontends come as Flatpak and AppImage too.
 
 ### Flatpak
 
