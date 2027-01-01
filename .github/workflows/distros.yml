@@ -18,7 +18,7 @@ on:
         description: Release tag, like v1.0.0-beta.11
         required: true
       deb_revision:
-        description: Ubuntu revision (a PPA takes each version only once)
+        description: Debian and Ubuntu revision (the same version again needs a higher one)
         default: '1'
       service:
         description: Which service
@@ -79,6 +79,7 @@ jobs:
           SSH_KEY: ${{ secrets.LOOM_OBS_SSH_KEY }}
           OBS_USER: ${{ vars.LOOM_OBS_USER }}
           PROJECT: ${{ vars.LOOM_OBS_PROJECT }}
+          DEB_REVISION: ${{ inputs.deb_revision || '1' }}
         run: |
           test -n "$SSH_KEY" || { echo "secret LOOM_OBS_SSH_KEY is not set" >&2; exit 1; }
           git config --global --add safe.directory "$GITHUB_WORKSPACE"

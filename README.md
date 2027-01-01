@@ -97,8 +97,8 @@ AppImage bundles (`.github/workflows/ci.yml`).
 
 ## Install (Fedora, openSUSE, Debian, Ubuntu)
 
-The same packages as on Arch, for x86_64 and aarch64, built by each distro's own build service. Every command installs
-Loom for KDE Plasma; put `loom-gtk` (GNOME), `loom-dms`, `loom-cli` or `loom-tui` there for the others, and add
+The same packages as on Arch, for x86_64 and aarch64, built by COPR, Launchpad and OBS. Every command installs Loom
+for KDE Plasma; put `loom-gtk` (GNOME), `loom-dms`, `loom-cli` or `loom-tui` there for the others, and add
 `loom-arc` for Loom ARC. Updates come with the rest of your system.
 
 Fedora 44 and newer ([COPR](https://copr.fedorainfracloud.org/coprs/noahimesaka1873/loom/)):
@@ -136,8 +136,10 @@ sudo apt install loom-qt
 
 There is no `loom-gtk` for Leap and Debian 13: their libadwaita is too old. The Flatpak works there.
 
-Debian 13's PipeWire (1.4.2) has [a bug](https://gitlab.freedesktop.org/pipewire/pipewire/-/issues/4619) that can keep an
-output at 48 kHz when Loom ARC asks for bit-perfect playback. The PipeWire in `trixie-backports` doesn't have it.
+In Loom ARC's tests, Debian 13's PipeWire (1.4.2) didn't switch to the rate Loom ARC asks for in exclusive mode, and the
+one in `trixie-backports` (1.6.9) did. It looks like
+[this PipeWire bug](https://gitlab.freedesktop.org/pipewire/pipewire/-/issues/4619). That was with a virtual output;
+nobody has tried it on a real DAC.
 
 The packaging lives in `packaging/rpm/` and `packaging/debian/`; `.github/workflows/distros.yml` sends each release to
 the three services.

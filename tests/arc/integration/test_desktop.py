@@ -71,6 +71,10 @@ class PrivatePipeWire:
         self.procs = []
         self.procs.append(subprocess.Popen(["pipewire"], env=self.env, stdout=self.log, stderr=subprocess.STDOUT))
         wait_for_file(os.path.join(self.run, "pipewire-0"), 15)
+        deadline = time.monotonic() + 15   # the socket's file is there before PipeWire answers on it
+        while not subprocess.run(["pw-dump"], env=self.env, capture_output=True, timeout=20).stdout.strip():
+            assert time.monotonic() < deadline, "PipeWire doesn't answer"
+            time.sleep(0.05)
         self.procs.append(subprocess.Popen(["wireplumber"], env=self.env, stdout=self.log, stderr=subprocess.STDOUT))
 
     def stop(self):
