@@ -22,12 +22,16 @@ At session start run `git -C /c/Repos/Omat/ai-memory pull --ff-only`.
 After saving notes there, always commit and push ai-memory. Never store
 API keys or other secrets in any repository.
 
-## Pull requests — ALWAYS draft
+## Pull requests — fork drafts, upstream ready
 
-- **Every PR is created as a draft** (`gh pr create --draft ...`). No exceptions.
-- **Never mark a PR "Ready for review"** without the owner's explicit, per-PR
-  approval. GitHub Copilot automatically reviews all non-draft PRs; the owner
-  gates that step personally. Draft PRs are not touched by Copilot review.
-- If asked to open a PR, always open it as draft and tell the owner it is
+- **PRs within this fork** (targeting `senpai`) **are created as drafts**
+  (`gh pr create --draft ...`). Never mark a fork PR "Ready for review"
+  without the owner's explicit, per-PR approval. GitHub Copilot automatically
+  reviews all non-draft PRs; the owner gates that step personally. Draft PRs
+  are not touched by Copilot review.
+- **PRs against upstream** (`noas-slopware/loom`) are opened as **ready,
+  complete PRs** that respect upstream's CI and review process. Upstream's own
+  rules and checks apply there — the fork's protections do not extend upstream.
+- If asked to open a fork PR, always open it as draft and tell the owner it is
   waiting for their review. If asked to mark it ready, confirm first:
   "Marking this ready triggers automatic Copilot review — confirm?"
