@@ -111,6 +111,7 @@ jobs:
           test -n "$GPG_KEY" || { echo "secret LOOM_PPA_GPG_PRIVATE_KEY is not set" >&2; exit 1; }
           printf '%s\n' "$GPG_KEY" | gpg --batch --import
           DEB_SIGN_KEY="$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')"
+          test -n "$DEB_SIGN_KEY" || { echo "the signing key was not imported" >&2; exit 1; }
           export DEB_SIGN_KEY
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           packaging/source/make-source.sh "$TAG" /tmp/source

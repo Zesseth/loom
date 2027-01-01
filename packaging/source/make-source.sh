@@ -27,6 +27,6 @@ fetch "$(git config --blob "$TAG:.gitmodules" "submodule.$DUX.url")" "$(git rev-
 RAAT="$(git show "$TAG:packaging/arch/loomd/PKGBUILD" | sed -n 's/^_raatcommit=//p')"
 fetch https://github.com/noas-slopware/raat-endpoint.git "$RAAT" "$WORK/$NAME/raat-endpoint"
 
-tar -C "$WORK" --sort=name --mtime="@$(git log -1 --format=%ct "$TAG")" --owner=0 --group=0 --numeric-owner \
+tar -C "$WORK" --sort=name --mtime="@$(git log -1 --format=%ct "$TAG")" --owner=0 --group=0 --numeric-owner --mode=u=rwX,go=rX \
     --pax-option=exthdr.name=%d/PaxHeaders/%f,delete=atime,delete=ctime -cf - "$NAME" | xz -T1 -6 > "$OUT/$NAME.tar.xz"
 echo "$OUT/$NAME.tar.xz"
