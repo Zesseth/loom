@@ -1,5 +1,11 @@
 # Loom coding agent instructions
 
+## Project purpose
+
+A native Linux remote for Roon. Small backend that speaks the Core's
+internal protocol, plus frontends for desktop and terminal. Unofficial and
+not made by Roon Labs. See `ROADMAP.md` and `docs/` before making changes.
+
 ## Scope and style
 
 - Write all publishable project material in English: source-code comments, documentation, UI strings, commit messages, pull-request descriptions and release notes. Chat with the user may use the user's language.
@@ -8,6 +14,19 @@
 - Inspect `git status` and `git remote -v` before Git operations. Remotes vary between clones; do not assume that `origin` is the upstream project.
 - Use topic branches for new work. When working from a fork, fetch upstream and choose a CI-green base instead of blindly pulling the newest commit.
 - Do not push, tag, publish a release, rewrite shared history, install system packages or change shared systems without explicit user approval.
+
+## Central AI memory
+
+All notes, documentation, learnings and logs for this project are stored in
+the central memory repository:
+
+```
+C:\Repos\Omat\ai-memory\projects\loom\
+```
+
+At session start run `git -C /c/Repos/Omat/ai-memory pull --ff-only`.
+After saving notes there, always commit and push ai-memory. Never store
+API keys or other secrets in any repository.
 
 ## Build and tests
 
@@ -56,9 +75,9 @@
 - Verify `git remote -v`: `origin` is the user's fork and `upstream` is the upstream project. Fetch both remotes before deciding what is current.
 - Preserve intentional changes on `dev`; never reset or clean them away. Use a separate topic branch or worktree for an upstream fix.
 - Base an upstream fix on a CI-green `upstream/senpai` commit rather than blindly taking the newest commit. Test the change before proposing it.
-- Before pushing changes for a ready (non-draft) pull request, make sure the change is complete, necessary, and ready for review. Do not publish incomplete work as a ready PR merely to trigger automated Copilot review.
-- **Pull requests within this fork** (targeting `senpai`) **are created as drafts** (`gh pr create --draft ...`). Never open a fork PR as ready for review, and never mark one ready, without the owner's explicit per-PR approval — the owner personally gates the step that triggers automatic Copilot code review. Draft PRs are not reviewed automatically.
-- **Pull requests against upstream** (`noas-slopware/loom`) are opened as **ready, complete PRs** that respect upstream's CI and review process. Upstream's own rules and checks apply there — the fork's protections do not extend upstream. The owner decides each upstream PR case by case.
-- Draft pull requests may be pushed and opened online with explicit user approval when automated review of drafts is disabled. Use them for intentional early feedback; other incomplete work stays local.
+- **Every pull request is created as a draft** (`gh pr create --draft ...`), in this fork and against upstream. Never open a PR as ready for review, and never mark a PR ready, without the owner's explicit per-PR approval — the owner personally gates the step that triggers automatic Copilot code review. Draft PRs are not reviewed automatically. This overrides any other workflow guidance in this file.
+- Before pushing a pull request, make sure the change is complete, necessary and tested. Do not publish incomplete work merely to trigger automated review; other incomplete work stays local.
+- Draft pull requests may be pushed and opened online with explicit user approval when automated review of drafts is disabled. Use them for intentional early feedback.
+- If asked to mark a PR ready, confirm first: "Marking this ready triggers automatic Copilot review — confirm?"
 - Investigate and classify a note before filing it. Report reproducible upstream problems as English issues in `noas-slopware/loom`; keep fork-specific notes local.
-- After explicit approval, push the topic branch to `origin` and open a pull request against upstream `senpai` from the fork. Link the upstream issue with `Fixes #...`. Do not push, open issues or pull requests, or change shared systems without explicit user approval.
+- After explicit approval, push the topic branch to `origin` and open a draft pull request against upstream `senpai` from the fork. Link the upstream issue with `Fixes #...`. Do not push, open issues or pull requests, or change shared systems without explicit user approval.
