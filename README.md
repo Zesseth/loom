@@ -160,6 +160,7 @@ And install the backend plus your frontend:
 
 ```sh
 sudo dnf install loomd loom-gtk    # GNOME: GTK4 / libadwaita
+sudo dnf install loomd loom-dms    # Dux Modular Shell
 sudo dnf install loomd loom-qt     # KDE: Kirigami / Plasma
 sudo dnf install loom-cli loom-tui # command line and terminal
 sudo dnf install arcd loom-arc     # optional: Loom ARC
@@ -181,7 +182,9 @@ sudo dnf install rpm-build dnf-plugins-core git
 
 The script installs each package's build dependencies itself with `dnf builddep` (set
 `LOOM_BUILDEP=0` to skip, or run `sudo dnf builddep packaging/fedora/<pkg>.spec` manually).
-`arcd` accepts both Fedora's `ffmpeg-free-devel` and RPM Fusion's `ffmpeg-devel`. The version
+It vendors `raat-endpoint` and `dux-qml-common` at the commits recorded by the source tree, so a
+recursive submodule checkout is not required. `arcd` accepts both Fedora's `ffmpeg-free-devel`
+and RPM Fusion's `ffmpeg-devel`. The version
 comes from `git describe` (tags) or the Arch PKGBUILD's `pkgver` when the fork has no tags;
 override with `LOOM_VERSION`. RPMs land in `./dist-fedora/`.
 

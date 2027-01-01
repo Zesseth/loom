@@ -37,6 +37,13 @@ install -Dm755 packaging/fedora/loom-arc-entries \
     %{buildroot}%{_datadir}/loom-arc/loom-arc-entries
 install -Dm644 LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
 
+# Ghost entries are converged on the live system by the scriptlets below.
+# RPM's desktop provides generator still reads them from the buildroot.
+install -d %{buildroot}%{_datadir}/applications
+for e in Loom LoomGtk LoomKirigami LoomTui; do
+    touch %{buildroot}%{_datadir}/applications/codes.noa.$e.Arc.desktop
+done
+
 # Converge the launcher entries with the frontends currently installed.
 # %post covers "loom-arc installed while frontends are already present";
 # the file trigger covers frontends being installed or removed later.
