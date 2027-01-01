@@ -1135,6 +1135,8 @@ def test_downloads_network():
             c.call("removeAllDownloads")
             wait_model(c, "downloads", lambda rs: not rs)
             e.mock.wait_log(lambda log: log.count('"downloadRemoved"') >= 2)
+            c.drain(1)   # the Core's answer to the smart request comes after it was turned off: nothing is downloaded any more
+            assert downloads(c) == {}, downloads(c)
     finally:
         bus.stop()
 
