@@ -138,6 +138,7 @@ const std::vector<std::string> kArtistRoles = {"key", "oid", "name", "image", "s
 std::vector<std::string> g_nameLanguages = {std::string("en")};
 // Settings > General > Customize album display: what the line under a cover shows.
 bool g_albumShowFormat = true;     // "Show album format" (album_format)
+bool g_albumShowVersion = false;   // "Show album version" (album_version)
 bool g_albumShowLoudness = true;   // "Show album dynamic range" (album_loudness_range)
 // The profile whose ProfileData album rows read (ProfileRating): Session::profileId(), refreshed by restartLibrary().
 Bytes g_profileId;
@@ -267,7 +268,7 @@ Json albumRow(const ObjectGraph &g, const RoonObject &a)
                 names.push_back(performerName(*p));
         return join(names, " / ");
     }();
-    // Roon's album-display line, per Customize album display: "FLAC 44/16 | ∫4".
+    // Roon's album-display line, per Customize album display: "FLAC 44/16 | Deluxe | ∫4".
     const std::string format = [&] {
         std::vector<std::string> parts;
         if (g_albumShowFormat && fmt && !fmt->str("FormatString").empty()) {
@@ -275,6 +276,8 @@ Json albumRow(const ObjectGraph &g, const RoonObject &a)
             // ones, "FLAC 48/24" (44.1 kHz as 44).
             parts.push_back(shortFormat(fmt->str("FormatString")));
         }
+        if (g_albumShowVersion && !a.str("Version").empty())
+            parts.push_back(a.str("Version"));
         const Value lr = a.field("LoudnessRange");
         if (g_albumShowLoudness && lr.isValid() && lr.toDouble() > 0)
             parts.push_back("∫ " + std::to_string(qRound(lr.toDouble())));   // thin space: ∫ sat on the digit
@@ -1247,6 +1250,7 @@ void LiveSource2::applyPrefs()
     const Json p = m_roon.prefs();
     m_browse = BrowsePrefs::fromMap(p);
     g_albumShowFormat = loom::base::jboolOr(p, "albumFormat", true);
+    g_albumShowVersion = loom::base::jboolOr(p, "albumVersion", false);
     g_albumShowLoudness = loom::base::jboolOr(p, "albumLoudness", true);
 }
 

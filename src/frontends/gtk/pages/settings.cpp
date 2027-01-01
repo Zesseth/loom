@@ -296,6 +296,8 @@ std::string albumDisplaySummary()
     Store &s = st();
     if (s.pref("albumFormat", false))
         on.push_back("Format");
+    if (s.pref("albumVersion", false))
+        on.push_back("Version");
     if (s.pref("albumLoudness", false))
         on.push_back("Dynamic range");
     if (s.pref("albumPick", false))

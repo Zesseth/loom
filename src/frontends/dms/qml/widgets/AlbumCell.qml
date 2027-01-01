@@ -17,7 +17,7 @@ Item {
     property bool tidal: false         // TIDAL mark in the badge corner
     property bool inLibrary: false     // streaming album also in the user's library
     // The album row the cell shows: its Customize album display badges (favorite, listen later, banned, Qobuz,
-    // KKBOX, nugs, MQA, live, bootleg, version) read from it, each behind its own switch (the album... prefs).
+    // KKBOX, nugs, MQA, live, bootleg) read from it, each behind its own switch (the album... prefs).
     property var row: null
     readonly property var badgeRow: row || ({})
     readonly property bool plain: !circle
@@ -33,8 +33,6 @@ Item {
     readonly property bool rowTidal: plain && badgeRow.isTidal === true && Roon.prefs.albumTidal !== false
     readonly property bool rowInLibrary: plain && badgeRow.inLibrary === true && Roon.prefs.albumInLibrary !== false
     readonly property bool rowExplicit: plain && badgeRow.explicit === true && Roon.prefs.albumExplicit !== false
-    // "Show album version": the version text follows the format line.
-    readonly property string detailText: root.detail + (plain && !!Roon.prefs.albumVersion && !!badgeRow.version ? (root.detail !== "" ? " | " : "") + badgeRow.version : "")
     // Roon's album rating (this profile's, else the editorial one; half stars 0..10, -1 none) and the album Pick: drawn
     // when Customize album display has "Show album rating" / "Show album pick badge" on (both off by default, like Roon).
     // The profile's own stars take the accent, editorial ones stay grey (the row's ratingMine), as in Roon's cell.
@@ -269,8 +267,8 @@ Item {
         }
         LineText {
             width: parent.width
-            text: root.detailText
-            visible: root.detailText !== ""
+            text: root.detail
+            visible: root.detail !== ""
             color: root.inkDim
             font.pixelSize: Style.fontSizeSmall
         }

@@ -752,6 +752,8 @@ std::string albumDetail()
     std::vector<std::string> p;
     if (st().pref("albumFormat", false))
         p.push_back("FLAC 48/24");
+    if (st().pref("albumVersion", false))
+        p.push_back("Album version");
     if (st().pref("albumLoudness", false))
         p.push_back("\u222b 6");
     std::string out;

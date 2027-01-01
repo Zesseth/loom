@@ -241,7 +241,7 @@ void LiveSource2::handleCommand(const std::string &command, const Json &args)
         const std::string key = jstr(args, "key");
         static const std::set<std::string> drawnOnly{"albumCompilation", "albumPick", "albumRating", "albumListenLater", "albumFavorite",
                                                      "albumBanned", "albumQobuz", "albumKkbox", "albumNugs", "albumMqa", "albumLive",
-                                                     "albumBootleg", "albumVersion", "dropsCreationSuggestions", "radioNotifications",
+                                                     "albumBootleg", "dropsCreationSuggestions", "radioNotifications",
                                                      "nowPlayingRotateArt", "nowPlayingRotateArtSpeed"};
         if (drawnOnly.contains(key))
             return;   // badges / stars / notices are drawn from prefs by the frontends; rows don't change
@@ -260,7 +260,7 @@ void LiveSource2::handleCommand(const std::string &command, const Json &args)
             criteria.emplace_back("RequireGenres", Value(stringListMember({m_genreName})));
             m_genreAlbums->start(m_session.get(), withPrefs("Album", std::move(criteria)));
         }
-        if (key == "albumFormat" || key == "albumLoudness")
+        if (key == "albumFormat" || key == "albumVersion" || key == "albumLoudness")
             loadHome();   // Home's album cards carry the same line
         return;
     }

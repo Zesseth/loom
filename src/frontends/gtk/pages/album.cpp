@@ -840,7 +840,8 @@ GtkWidget *versionsTab(JsonObject *a)
             GtkWidget *row = adw_action_row_new();
             adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
             adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), jstr(v, "title").c_str());
-            adw_action_row_set_subtitle(ADW_ACTION_ROW(row), jstr(v, "artist").c_str());
+            const std::string named = jstr(v, "version");
+            adw_action_row_set_subtitle(ADW_ACTION_ROW(row), (named + (named.empty() ? "" : " \u00b7 ") + jstr(v, "artist")).c_str());
             const std::string aoid = jstr(v, "oid"), key = jstr(v, "key");
             const bool current = jbool(v, "current"), grouped = jbool(v, "grouped");
             if (lib && canGroup) {
@@ -866,7 +867,7 @@ GtkWidget *versionsTab(JsonObject *a)
                 gtk_box_append(GTK_BOX(meta), label("Currently viewing", {"accent", "caption"}, 1.0f));
             else if (jint(v, "tracks", 0))
                 gtk_box_append(GTK_BOX(meta), label(std::to_string(jint(v, "tracks", 0)) + " tracks", {"dim-label", "caption"}, 1.0f));
-            gtk_box_append(GTK_BOX(meta), label(jstr(v, "format"), {"dim-label", "caption"}, 1.0f));
+            gtk_box_append(GTK_BOX(meta), label(jstr(v, "formatName"), {"dim-label", "caption"}, 1.0f));
             if (jbool(v, "mixedFormats"))
                 gtk_box_append(GTK_BOX(meta), label("Mixed track formats", {"dim-label", "caption"}, 1.0f));
             if (GtkWidget *vx = albumVersionExtras(v))
