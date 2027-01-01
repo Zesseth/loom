@@ -22,6 +22,7 @@ Source0:        %{url}/releases/download/v%{tag}/loom-%{tag}.tar.xz
 Patch0:         gtk-libadwaita-1.9.patch
 Patch1:         arcd-dsf-without-planar-decoders.patch
 Patch2:         arcd-pipewire-1.4.patch
+Patch3:         gcc-14-range-for.patch
 
 BuildRequires:  cmake >= 3.28
 BuildRequires:  desktop-file-utils

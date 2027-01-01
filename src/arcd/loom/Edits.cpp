@@ -778,7 +778,8 @@ void Edits::showDelete()
         const bool local = from == "local", album = i.type == "album";
         const auto name = names.find(from);
         Json artists = Json::array();
-        for (const Json &a : album ? jget(i.object, "mainArtists") : jget(creditsOf(i.object), "performedBy"))
+        const Json people = album ? jget(i.object, "mainArtists") : jget(creditsOf(i.object), "performedBy");
+        for (const Json &a : people)
             artists.push_back(jget(a, "name"));
         rows.push_back({{"index", n}, {"action", local ? 2 : from == "qobuz" ? 4 : from == "kkbox" ? 5 : 3}, {"selectable", !local}, {"selected", bool(m_ticked[n])}, {"title", i.title()},
                         {"album", album ? i.title() : jstr(jget(i.object, "album"), "title")}, {"reason", local ? "ARC can't delete files" : ""}, {"kind", i.type},

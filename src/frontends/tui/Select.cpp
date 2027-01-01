@@ -105,7 +105,8 @@ void App::selChanged()
         return;
     }
     Json a = Json{{"surface", m_markSurface}, {"kind", m_markKind}, {"hint", Json{{"smallscreen", false}}}};
-    for (auto &[k, v] : selTarget().items())
+    const Json target = selTarget();
+    for (auto &[k, v] : target.items())
         a[k] = v;
     m_ipc.call("selectionBar", a);
     scheduleRender();
@@ -170,7 +171,8 @@ bool App::selKey(const InputEvent &e)
     auto kindArg = [&] { return m_markKind == "composer" ? std::string("artist") : m_markKind == "playlistItem" ? std::string("track") : m_markKind; };
     const std::string menuContext = m_markSurface == "listenLater" ? "listenLater" : m_markKind == "track" ? (m_markSurface == "album" ? "albumTrack" : "tracks") : m_markKind == "playlistItem" ? "playlistItem" : "grid";
     auto withTarget = [&](Json a) {
-        for (auto &[kk, v] : selTarget().items())
+        const Json target = selTarget();
+        for (auto &[kk, v] : target.items())
             a[kk] = v;
         return a;
     };
