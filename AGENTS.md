@@ -57,6 +57,7 @@
 - Preserve intentional changes on `dev`; never reset or clean them away. Use a separate topic branch or worktree for an upstream fix.
 - Base an upstream fix on a CI-green `upstream/senpai` commit rather than blindly taking the newest commit. Test the change before proposing it.
 - Before pushing changes for a ready (non-draft) pull request, make sure the change is complete, necessary, and ready for review. Do not publish incomplete work as a ready PR merely to trigger automated Copilot review.
+- **Every pull request is created as a draft** (`gh pr create --draft ...`), in this fork and against upstream. Never open a PR as ready for review, and never mark a PR ready, without the owner's explicit per-PR approval — the owner personally gates the step that triggers automatic Copilot code review. Draft PRs are not reviewed automatically. This overrides any other workflow guidance in this file.
 - Draft pull requests may be pushed and opened online with explicit user approval when automated review of drafts is disabled. Use them for intentional early feedback; other incomplete work stays local.
 - Investigate and classify a note before filing it. Report reproducible upstream problems as English issues in `noas-slopware/loom`; keep fork-specific notes local.
 - After explicit approval, push the topic branch to `origin` and open a pull request against upstream `senpai` from the fork. Link the upstream issue with `Fixes #...`. Do not push, open issues or pull requests, or change shared systems without explicit user approval.
