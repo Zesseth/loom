@@ -46,7 +46,7 @@ done
 
 # Converge the launcher entries with the frontends currently installed.
 # %post covers "loom-arc installed while frontends are already present";
-# the file trigger covers frontends being installed or removed later.
+# package triggers cover frontends being installed or removed later.
 %post
 %{_datadir}/loom-arc/loom-arc-entries install
 
@@ -55,8 +55,11 @@ if [ "$1" -eq 0 ]; then
     %{_datadir}/loom-arc/loom-arc-entries remove
 fi
 
-%transfiletriggerpostun -- %{_bindir}/loom-dms %{_bindir}/loom-gtk %{_bindir}/loom-kirigami %{_bindir}/loom-tui
-%{_datadir}/loom-arc/loom-arc-entries install
+%triggerin -n loom-arc -- loom-dms, loom-gtk, loom-qt, loom-tui
+%{_datadir}/loom-arc/loom-arc-entries install || :
+
+%triggerpostun -n loom-arc -- loom-dms, loom-gtk, loom-qt, loom-tui
+%{_datadir}/loom-arc/loom-arc-entries install || :
 
 %files
 %license %{_licensedir}/%{name}/LICENSE

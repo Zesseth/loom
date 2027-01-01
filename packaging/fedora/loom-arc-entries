@@ -1,6 +1,6 @@
 #!/bin/sh
 # Loom ARC's launcher entries: one for each frontend that is installed.
-# Called from loom-arc's %post and %transfiletriggerpostun with "install"
+# Called from loom-arc's %post, %triggerin and %triggerpostun with "install"
 # to converge the entries with the current system state, and from %preun
 # with "remove" when loom-arc itself is erased.
 action=${1:-install}
