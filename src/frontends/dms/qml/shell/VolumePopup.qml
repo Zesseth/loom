@@ -234,7 +234,7 @@ LoomPopup {
             LoomButton {
                 visible: Roon.features.audioDevices
                 width: (parent.width - parent.spacing) / 2
-                variant: root.anyDisplayActive ? "filled" : "tonal"
+                variant: root.anyDisplayActive ? "filled" : "tonal"; quiet: true
                 iconName: "tv"
                 text: "Displays"
                 tooltipText: "Display zone"
@@ -243,7 +243,7 @@ LoomPopup {
             }
             LoomButton {
                 width: Roon.features.audioDevices ? (parent.width - parent.spacing) / 2 : parent.width
-                variant: (Roon.arcMode ? ArcApi.museOn : !!Roon.zoneDsp.config && !Roon.zoneDsp.config.isBypass) ? "filled" : "tonal"
+                variant: (Roon.arcMode ? ArcApi.museOn : !!Roon.zoneDsp.config && !Roon.zoneDsp.config.isBypass) ? "filled" : "tonal"; quiet: true
                 iconName: "tune"
                 text: "MUSE"
                 tooltipText: "MUSE (Ctrl+/)"

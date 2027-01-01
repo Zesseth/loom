@@ -158,8 +158,8 @@ DFlickable {
                             Rectangle {
                                 width: 48; height: 48; radius: 24
                                 anchors.verticalCenter: parent.verticalCenter
-                                color: Style.secondaryContainer
-                                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: tile.modelData.icon; color: Style.onSecondaryContainer }
+                                color: Style.chipSurfaceNested
+                                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: tile.modelData.icon; color: Style.onSurface }
                             }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
@@ -328,7 +328,7 @@ DFlickable {
             readonly property bool wanted: Roon.listenLaterOnHome
             onWantedChanged: if (wanted) Roon.loadList("listenlater")
             Component.onCompleted: { if (Roon.listenLaterOnHome) Roon.loadList("listenlater"); count(); }
-            Heading { text: "Listen Later"; LoomButton { visible: llCard.pending > 0; variant: "tonal"; text: "View all"; buttonHeight: Style.buttonHeightXS; onClicked: root.navigateTo("listenlater") } }
+            Heading { text: "Listen Later"; LoomButton { visible: llCard.pending > 0; variant: "tonal"; quiet: true; text: "View all"; buttonHeight: Style.buttonHeightXS; onClicked: root.navigateTo("listenlater") } }
             // Empty: "Your musical to do list"; nothing unplayed left: "You're all caught up".
             Rectangle {
                 visible: llCard.pending === 0

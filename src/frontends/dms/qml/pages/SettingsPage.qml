@@ -770,7 +770,7 @@ DFlickable {
                     },
                     LoomButton {
                         buttonHeight: Style.buttonHeightXS
-                        variant: extRow.wantsEnable || extRow.wantsPair ? "filled" : "tonal"
+                        variant: extRow.wantsEnable || extRow.wantsPair ? "filled" : "tonal"; quiet: true
                         text: extRow.wantsEnable ? "Enable" : extRow.wantsPair ? "Pair" : "Disable"
                         onClicked: {
                             if (extRow.wantsEnable) Roon.authorizeExtension(extRow.modelData.oid);

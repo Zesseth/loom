@@ -37,7 +37,7 @@ StyledButton {
         width: root.mix(Style.navigationIndicatorWidth, root.width)
         height: root.mix(Style.navigationIndicatorHeight, root.plainHeight)
         radius: Style.fullRadius(width, height)
-        color: root.active ? Ui.windowSelected : "transparent"
+        color: root.active ? Style.selectedContainer : "transparent"
         StateLayer {
             control: root
             stateColor: root.active ? Style.onSelectedContainer : Style.onSurface

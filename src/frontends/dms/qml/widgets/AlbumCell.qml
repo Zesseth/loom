@@ -17,7 +17,7 @@ Item {
     property bool tidal: false         // TIDAL mark in the badge corner
     property bool inLibrary: false     // streaming album also in the user's library
     // The album row the cell shows: its Customize album display badges (favorite, listen later, banned, Qobuz,
-    // KKBOX, nugs, MQA, live, bootleg, version) read from it, each behind its own switch (the album... prefs).
+    // KKBOX, nugs, MQA, live, bootleg) read from it, each behind its own switch (the album... prefs).
     property var row: null
     readonly property var badgeRow: row || ({})
     readonly property bool plain: !circle
@@ -33,8 +33,6 @@ Item {
     readonly property bool rowTidal: plain && badgeRow.isTidal === true && Roon.prefs.albumTidal !== false
     readonly property bool rowInLibrary: plain && badgeRow.inLibrary === true && Roon.prefs.albumInLibrary !== false
     readonly property bool rowExplicit: plain && badgeRow.explicit === true && Roon.prefs.albumExplicit !== false
-    // "Show album version": the version text follows the format line.
-    readonly property string detailText: root.detail + (plain && !!Roon.prefs.albumVersion && !!badgeRow.version ? (root.detail !== "" ? " | " : "") + badgeRow.version : "")
     // Roon's album rating (this profile's, else the editorial one; half stars 0..10, -1 none) and the album Pick: drawn
     // when Customize album display has "Show album rating" / "Show album pick badge" on (both off by default, like Roon).
     // The profile's own stars take the accent, editorial ones stay grey (the row's ratingMine), as in Roon's cell.
@@ -134,6 +132,7 @@ Item {
                 buttonSize: Style.buttonHeightXS
                 iconSize: Style.iconSizeMedium
                 variant: "tonal"
+                containerColor: Style.cardSurface   // the neutral fill is the missing cover's
                 iconName: "more_vert"
                 tooltipText: "More"
                 onClicked: { const p = mapToItem(surface, 0, height); surface.openMenu(p.x, p.y); }
@@ -188,33 +187,33 @@ Item {
         Rectangle {
             visible: (root.tidal && Roon.prefs.albumTidal !== false && !root.circle) || root.rowTidal
             width: 24; height: 24; radius: 12
-            color: Style.secondaryContainer
+            color: Style.chipSurfaceNested
             TidalMark { anchors.centerIn: parent; size: 14 }
         }
         Rectangle {
             visible: (root.inLibrary && Roon.prefs.albumInLibrary !== false && !root.circle) || root.rowInLibrary
             width: 24; height: 24; radius: 12
-            color: Style.secondaryContainer
-            DIcon { anchors.centerIn: parent; name: "library_music"; size: Style.iconSizeSmall; color: Style.onSecondaryContainer }
+            color: Style.chipSurfaceNested
+            DIcon { anchors.centerIn: parent; name: "library_music"; size: Style.iconSizeSmall; color: Style.onSurface }
         }
         Rectangle {
             visible: root.badgeFavorite
             width: 24; height: 24; radius: 12
-            color: Style.secondaryContainer
+            color: Style.chipSurfaceNested
             Accessible.name: "Favorite"
             DIcon { anchors.centerIn: parent; name: "favorite"; filled: true; size: Style.iconSizeSmall; color: Style.error }
         }
         Rectangle {
             visible: root.badgeListenLater
             width: 24; height: 24; radius: 12
-            color: Style.secondaryContainer
+            color: Style.chipSurfaceNested
             Accessible.name: "Listen Later"
-            DIcon { anchors.centerIn: parent; name: "schedule"; size: Style.iconSizeSmall; color: Style.onSecondaryContainer }
+            DIcon { anchors.centerIn: parent; name: "schedule"; size: Style.iconSizeSmall; color: Style.onSurface }
         }
         Rectangle {
             visible: root.badgeBanned
             width: 24; height: 24; radius: 12
-            color: Style.secondaryContainer
+            color: Style.chipSurfaceNested
             Accessible.name: "Banned"
             DIcon { anchors.centerIn: parent; name: "block"; size: Style.iconSizeSmall; color: Style.error }
         }
@@ -227,15 +226,15 @@ Item {
             delegate: Rectangle {
                 required property var modelData
                 height: 24; width: pillText.implicitWidth + Style.spacingM * 2; radius: 12
-                color: Style.secondaryContainer
-                LineText { id: pillText; anchors.centerIn: parent; text: parent.modelData.label; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Style.onSecondaryContainer }
+                color: Style.chipSurfaceNested
+                LineText { id: pillText; anchors.centerIn: parent; text: parent.modelData.label; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Style.onSurface }
             }
         }
         Rectangle {
             visible: root.compilation && !!Roon.prefs.albumCompilation && !root.circle
             width: 24; height: 24; radius: 12
-            color: Style.secondaryContainer
-            DIcon { anchors.centerIn: parent; name: "groups"; size: Style.iconSizeSmall; color: Style.onSecondaryContainer }
+            color: Style.chipSurfaceNested
+            DIcon { anchors.centerIn: parent; name: "groups"; size: Style.iconSizeSmall; color: Style.onSurface }
         }
     }
 
@@ -269,8 +268,8 @@ Item {
         }
         LineText {
             width: parent.width
-            text: root.detailText
-            visible: root.detailText !== ""
+            text: root.detail
+            visible: root.detail !== ""
             color: root.inkDim
             font.pixelSize: Style.fontSizeSmall
         }

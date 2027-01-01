@@ -71,6 +71,10 @@ class PrivatePipeWire:
         self.procs = []
         self.procs.append(subprocess.Popen(["pipewire"], env=self.env, stdout=self.log, stderr=subprocess.STDOUT))
         wait_for_file(os.path.join(self.run, "pipewire-0"), 15)
+        deadline = time.monotonic() + 15   # the socket's file is there before PipeWire answers on it
+        while not subprocess.run(["pw-dump"], env=self.env, capture_output=True, timeout=20).stdout.strip():
+            assert time.monotonic() < deadline, "PipeWire doesn't answer"
+            time.sleep(0.05)
         self.procs.append(subprocess.Popen(["wireplumber"], env=self.env, stdout=self.log, stderr=subprocess.STDOUT))
 
     def stop(self):
@@ -326,8 +330,8 @@ def test_exclusive():
             c.wait_prop(lambda p: p["player"]["index"] == 1 and p["player"]["state"] == "paused", 10)
             c.call("resume")
             c.wait_prop(lambda p: device(p).get("rate") == 96000 and stage(p).get("bitPerfect"), 10)
-            rec = subprocess.Popen(["pw-record", "--target", "0", "--rate", "96000", "--channels", "2", "--format", "f32", "-P", "node.name=arc-test-rec", "--raw", raw],
-                                   env=pw.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            rec = subprocess.Popen(["pw-record", "--target", "0", "--rate", "96000", "--channels", "2", "--format", "f32", "-P", "node.name=arc-test-rec", "--raw", "-"],
+                                   env=pw.env, stdout=open(raw, "wb"), stderr=subprocess.DEVNULL)   # 1.4's --raw only knows stdout
             for _ in range(50):
                 if "arc-test-rec" in graph(pw)[0]:
                     break
@@ -395,7 +399,9 @@ def test_dsd():
                 " api.alsa.path = arcdac audio.position = [ FL FR ] priority.driver = 1100 priority.session = 1100 } }\n")
         os.environ["ALSA_CONFIG_PATH"] = conf
         pw = PrivatePipeWire(e.tmp, [("context.objects = [\n", "context.objects = [\n" + sink),
-                                     ("support.* = support/libspa-support", "support.* = support/libspa-support api.alsa.* = alsa/libspa-alsa")])
+                                     ("support.* = support/libspa-support", "support.* = support/libspa-support api.alsa.* = alsa/libspa-alsa"),
+                                     # a graph that stays at 48 kHz while the DAC runs at the DSD's rate
+                                     ("default.clock.allowed-rates = [ 44100 48000 88200 96000 176400 192000 ]", "default.clock.allowed-rates = [ 48000 ]")])
         try:
             e.arcd.stop()
             dsf = os.path.abspath(fixture("dsd64-tones.dsf"))

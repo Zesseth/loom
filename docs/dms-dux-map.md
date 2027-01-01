@@ -30,7 +30,7 @@ toggles never flip themselves. A DSlider writes its own `value`, so that is set 
 
 | Loom | pattern |
 |---|---|
-| Main, ShellA | window, page pane and side pane as in MainWindow: `Ui.windowSurface`, `Ui.paneSurface` |
+| Main, ShellA | window, page pane and side pane as in MainWindow: `Ui.windowSurface`, `Ui.paneSurface`. In light the surfaces are Calendar's and Files': the pane is the card, rows and tiles on it are `surfaceContainerLow`, what sits on those is the palette's step furthest from both (`DuxBackends.qml`, `paneSurfaces`). The secondary container is for what is selected and for labelled actions; toolbar buttons (`quiet`) and icon buttons are neutral at rest |
 | page components in Main and ShellA | done: one file per page in `qml/routes/`, loaded by name. Main's static object tree must stay well under 524,288 objects, or Qt 6.8 crashes at startup |
 | TopBar, SearchPopup | done: `WindowHeader` with the search field in the middle and Roon's popup under it; every top bar button is there, whatever the rail shows; the compositor keeps drawing the frame |
 | NavRail, RailItem | done: DExpandedRail's look and motion with every Roon destination, section, playlist, sort and new menu, Settings apart at the bottom; phone: the library's DNavigationBar with Home, Search, Albums, Playlists, More (the rail as a drawer) |

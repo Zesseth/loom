@@ -199,7 +199,7 @@ Column {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             visible: root.more && !!root.model && root.model.total > 0
-            variant: "tonal"
+            variant: "tonal"; quiet: true
             text: "More"
             buttonHeight: Style.buttonHeightXS
             onClicked: root.openMore(root.moreSpec())

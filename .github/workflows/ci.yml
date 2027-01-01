@@ -301,10 +301,30 @@ jobs:
           name: loom-android
           path: dist-android/*.apk
 
+  # Everything Loom is built from in one tarball (with dux-qml-common and raat-endpoint), for the distro packages.
+  source:
+    name: Source tarball
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Loom
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Make the tarball
+        run: packaging/source/make-source.sh "$GITHUB_REF_NAME" dist-source
+
+      - name: Upload the tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: loom-source
+          path: dist-source/*.tar.xz
+
   release:
     name: Publish Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [arch-packages, flatpak, appimage, arc-tests, android]
+    needs: [arch-packages, flatpak, appimage, arc-tests, android, source]
     runs-on: ubuntu-24.04
     steps:
       - name: Download all artifacts
@@ -320,6 +340,18 @@ jobs:
           files: release-assets/*
           prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: true
+
+  # Fedora COPR, openSUSE OBS and the Ubuntu PPA (see distros.yml).
+  distros:
+    name: Distros
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [release]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/distros.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit
 
   # Package repositories for managed upgrades (pacman -Syu / flatpak update), rebuilt on every release tag and served
   # from GitHub Pages: https://noas-slopware.github.io/loom/{arch,flatpak}. Signed with the repo key from the secrets

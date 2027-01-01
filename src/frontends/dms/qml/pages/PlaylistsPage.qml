@@ -137,7 +137,7 @@ DFlickable {
             height: Ui.compact ? Style.buttonHeightXS * 2 + Style.spacingS : Style.buttonHeightXS
             LoomButton {
                 id: sortButton
-                variant: "tonal"
+                variant: "tonal"; quiet: true
                 text: "By " + root.sortNames[root.sort.key].toLowerCase()
                 iconName: "arrow_drop_down"
                 iconTrailing: true
@@ -172,7 +172,7 @@ DFlickable {
                 }
                 LoomButton {
                     id: newButton
-                    variant: "tonal"; text: "New"; iconName: "add"; buttonHeight: Style.buttonHeightXS
+                    variant: "tonal"; quiet: true; text: "New"; iconName: "add"; buttonHeight: Style.buttonHeightXS
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: {
                         const p = newButton.mapToItem(root, 0, newButton.height + Style.spacingXS);
@@ -182,7 +182,7 @@ DFlickable {
                     }
                 }
                 LoomButton {
-                    variant: root.selecting ? "filled" : "tonal"
+                    variant: root.selecting ? "filled" : "tonal"; quiet: true
                     text: "Select"
                     iconName: "checklist"
                     buttonHeight: Style.buttonHeightXS
@@ -190,7 +190,7 @@ DFlickable {
                     onClicked: plSel.toggleMode()
                 }
                 LoomButton {
-                    variant: root.filtering ? "filled" : "tonal"
+                    variant: root.filtering ? "filled" : "tonal"; quiet: true
                     text: "Filter"
                     iconName: "search"
                     buttonHeight: Style.buttonHeightXS
@@ -229,14 +229,14 @@ DFlickable {
                         radius: Style.cornerRadiusM
                         // The icon by folderType (desktopplaylistbrowser.broo:148-217): Tidal, Qobuz, KKBox, Imported, iTunes, else a folder.
                         readonly property int ftype: frow.modelData.folderType !== undefined ? frow.modelData.folderType : (frow.modelData.tidal ? 5 : 0)
-                        color: ftype === 5 ? Style.chipSurfaceNested : Style.secondaryContainer
+                        color: Style.chipSurfaceNested
                         TidalMark { anchors.centerIn: parent; visible: ficon.ftype === 5; size: 22 }
                         DIcon {
                             size: Style.iconSize
                             anchors.centerIn: parent
                             visible: ficon.ftype !== 5
                             name: ficon.ftype === 6 ? "cloud" : ficon.ftype === 7 ? "cloud_queue" : ficon.ftype === 3 ? "download" : ficon.ftype === 4 ? "library_music" : "folder"
-                            color: Style.onSecondaryContainer
+                            color: Style.onSurface
                         }
                     }
                     Column {
@@ -341,8 +341,8 @@ DFlickable {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 56; height: 56
                         radius: Style.cornerRadiusM
-                        color: pl.smart ? Style.tertiaryContainer : Style.secondaryContainer
-                        DIcon { size: Style.iconSize; anchors.centerIn: parent; name: pl.smart ? "auto_awesome_motion" : "queue_music"; color: pl.smart ? Style.onTertiaryContainer : Style.onSecondaryContainer }
+                        color: pl.smart ? Style.tertiaryContainer : Style.chipSurfaceNested
+                        DIcon { size: Style.iconSize; anchors.centerIn: parent; name: pl.smart ? "auto_awesome_motion" : "queue_music"; color: pl.smart ? Style.onTertiaryContainer : Style.onSurface }
                         CoverArt { anchors.fill: parent; visible: pl.image !== "" && !pl.collage; imageKey: pl.image; radius: Style.cornerRadiusM; requestSize: 112 }
                         // No custom cover and not exactly one image: Roon's four-quarter collage.
                         Grid {

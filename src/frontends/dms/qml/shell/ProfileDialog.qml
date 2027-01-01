@@ -75,7 +75,7 @@ LoomDialog {
         spacing: Style.spacingL
         Rectangle {
             width: 72; height: 72; radius: 36
-            color: Style.secondaryContainer
+            color: Style.chipSurfaceNested
             clip: true
             Image {
                 anchors.fill: parent
@@ -83,7 +83,7 @@ LoomDialog {
                 fillMode: Image.PreserveAspectCrop
                 source: root.imagePath !== "" ? "file://" + root.imagePath : !root.removeImage && root.profile && root.profile.image ? Ui.imageSource(Roon.artUrl(root.profile.image, 144)) : ""
             }
-            LineText { anchors.centerIn: parent; visible: !root.profile || !root.profile.image || root.removeImage; text: Ui.initials(nameField.text); font.pixelSize: Style.fontSizeXLarge; color: Style.onSecondaryContainer }
+            LineText { anchors.centerIn: parent; visible: !root.profile || !root.profile.image || root.removeImage; text: Ui.initials(nameField.text); font.pixelSize: Style.fontSizeXLarge; color: Style.onSurface }
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter

@@ -1,0 +1,5 @@
+usr/bin/loomd
+usr/lib/*/libraat-endpoint.so
+usr/lib/systemd/user/loomd.service
+usr/share/applications/loomd-open.desktop
+usr/share/icons

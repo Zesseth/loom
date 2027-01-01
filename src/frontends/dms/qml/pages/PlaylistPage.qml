@@ -82,7 +82,7 @@ LibraryListPage {
               }
               LoomButton {
                   visible: !!root.info.editable && !root.info.smart && Roon.features.playlistTools
-                  variant: "tonal"
+                  variant: "tonal"; quiet: true
                   buttonHeight: Style.buttonHeightS
                   iconName: "auto_fix_high"
                   text: (root.improver.total || 0) > 0 ? "Improve (" + root.improver.total + ")" : "Improve"
@@ -90,7 +90,7 @@ LibraryListPage {
               }
               LoomButton {
                   Accessible.name: "Select"
-                  variant: root.selecting ? "filled" : "tonal"
+                  variant: root.selecting ? "filled" : "tonal"; quiet: true
                   buttonHeight: Style.buttonHeightS
                   iconName: "checklist"
                   text: !Ui.compact ? "Select" : ""

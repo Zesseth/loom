@@ -66,7 +66,7 @@ Item {
         spacing: Style.spacingS
         Rectangle {
             width: 40; height: 40; radius: who.round ? 20 : Style.cornerRadiusXS; clip: true
-            color: Style.secondaryContainer
+            color: Style.chipSurfaceNested
             anchors.verticalCenter: parent.verticalCenter
             Image { anchors.fill: parent; source: who.o && who.o.image ? Ui.imageSource(Roon.artUrl(who.o.image, 80)) : ""; fillMode: Image.PreserveAspectCrop; visible: status === Image.Ready }
         }

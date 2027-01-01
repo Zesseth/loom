@@ -111,7 +111,7 @@ void setupScenario(FakeCore &core)
     core.simpleType(api + "AlbumFormat", {{"FormatString", PT::String}});
     core.simpleType(api + "AlbumLite", membersWith("AlbumLite", {{"AlbumId", PT::Long}, {"Title", PT::String}, {"PerformedBy", PT::String},
                                         {"IsCompilation", PT::Bool}, {"Image", PT::Object}, {"AlbumFormat", PT::Object},
-                                        {"LoudnessRange", PT::Double}}));
+                                        {"LoudnessRange", PT::Double}, {"Version", PT::String}}));
     core.simpleType(api + "PerformerLite", membersWith("PerformerLite", {{"PerformerId", PT::Long}, {"Name", PT::String}}));
     core.simpleType(api + "VirtualQueryElement", {{"Data", PT::Object}});
     for (const char *kind : {"Album", "Performer", "Track", "Work", "HistoryPlay"})
@@ -1417,7 +1417,7 @@ TEST_CASE(loomd2Additions)
              core.send(core.updateObject(obj, api + "AlbumLite", {{"AlbumId", Value(uint64_t(7002))}, {"Title", "Kind of Blue"},
                                                                   {"PerformedBy", "[[12|Miles Davis]]"}, {"IsCompilation", false},
                                                                   {"Image", ObjRef{obj + 2}}, {"AlbumFormat", ObjRef{obj + 3}},
-                                                                  {"LoudnessRange", 11.0}, {"ProfileRating", profileRating(6)}})
+                                                                  {"LoudnessRange", 11.0}, {"Version", "Deluxe"}, {"ProfileRating", profileRating(6)}})
                        + FakeCore::flush());
          }},
         {"alert", nullptr, [add](FakeCore &core, const View &) {
@@ -1432,6 +1432,21 @@ TEST_CASE(loomd2Additions)
                                   {"args", Json{{"service", "tidal"}, {"method", "GetFavoriteArtists"}, {"key", "tidal/GetFavoriteArtists"}}}}},
         {"discover", Json{{"cmd", "call"}, {"method", "discoverLoad"}, {"args", Json::object()}}},
         {"rating pref", Json{{"cmd", "call"}, {"method", "setSetting"}, {"args", Json{{"key", "prefs.albumRating"}, {"value", true}}}}},
+        // "Show album version" is part of the rows' format line: switching it refreshes them (issue #30).
+        {"version pref", Json{{"cmd", "call"}, {"method", "setSetting"}, {"args", Json{{"key", "prefs.albumVersion"}, {"value", true}}}}},
+        {"format pref", Json{{"cmd", "call"}, {"method", "setSetting"}, {"args", Json{{"key", "prefs.albumFormat"}, {"value", true}}}}},
+        {"dynamic range pref", Json{{"cmd", "call"}, {"method", "setSetting"}, {"args", Json{{"key", "prefs.albumLoudness"}, {"value", true}}}}},
+        {"fetch albums with versions", Json{{"cmd", "fetchRows"}, {"id", "albums"}, {"start", 0}, {"count", 50}}},
+        {"album with a version", nullptr, [api](FakeCore &core, const View &view) {
+             const auto it = view.rows.find("albums");
+             const uint64_t obj = it == view.rows.end() || !it->second.contains(1) ? 0
+                                  : parseUInt64(jstr(it->second.at(1), "oid")).value_or(0);
+             core.send(core.updateObject(obj, api + "AlbumLite", {{"AlbumId", Value(uint64_t(7002))}, {"Title", "Kind of Blue"},
+                                                                  {"PerformedBy", "[[12|Miles Davis]]"}, {"IsCompilation", false},
+                                                                  {"Image", ObjRef{obj + 2}}, {"AlbumFormat", ObjRef{obj + 3}},
+                                                                  {"LoudnessRange", 11.0}, {"Version", "Deluxe"}})
+                       + FakeCore::flush());
+         }},
     };
     std::string log;
     const Json rec = record(LOOMD2_PATH, &log, steps, [add](FakeCore &core) { extendForAdditions(core, add); });
@@ -1490,6 +1505,12 @@ TEST_CASE(loomd2Additions)
     CHECK(jbool(jget(jget(state(6), "props"), "prefs"), "albumRating"));
     CHECK(jget(state(6), "calls").empty());
     CHECK_EQ(jint(state(6), "rowEvents"), 0);
+
+    // The version shows only with its switch on, between the format and the dynamic range as in Roon.
+    CHECK_EQ(jstr(jget(rowsOf(state(2), "albums"), "1"), "version"), std::string("Deluxe"));
+    CHECK_EQ(jstr(jget(rowsOf(state(2), "albums"), "1"), "format"), std::string());
+    CHECK(!jget(state(7), "calls").empty());
+    CHECK_EQ(jstr(jget(rowsOf(state(11), "albums"), "1"), "format"), std::string("FLAC 96/24 | Deluxe | ∫\u2009" "11"));
 }
 
 // ---- loomd2 only: item menus (docs "Item menus (Roon's entries and order)") ----------------------------------------------
@@ -2934,7 +2955,7 @@ TEST_CASE(loomd2DeviceSetupAndSettings)
         {"scan", callArgs("audioDeviceRefresh", Json{{"server", "2301"}})},
         {"retry", callArgs("retryAudioDevice", Json{{"oid", "2304"}})},
         {"streaming pref", callArgs("corePreferredStreamingService", Json{{"value", "Qobuz"}})},
-        {"badge pref", callArgs("setSetting", Json{{"key", "prefs.albumVersion"}, {"value", true}})},
+        {"badge pref", callArgs("setSetting", Json{{"key", "prefs.albumLive"}, {"value", true}})},
         {"arc port", callArgs("arcSetPort", Json{{"port", 55000}})},
         {"scrobble radio", callArgs("profileScrobbleRadio", Json{{"service", "lastfm"}, {"on", true}})},
         {"cancel", callArgs("zoneSetupCancel", Json::object())},
@@ -2986,7 +3007,7 @@ TEST_CASE(loomd2DeviceSetupAndSettings)
     CHECK(contains(calls(7), "RaatServer::Refresh(Base.ResultCallback)"));
     CHECK(contains(calls(8), "RaatServerAudioDevice::Retry(Base.ResultCallback)"));
     CHECK(contains(calls(9), "Library::SetPreferredStreamingService(string, Base.ResultCallback)"));
-    CHECK(jbool(jget(jget(state(10), "props"), "prefs"), "albumVersion"));
+    CHECK(jbool(jget(jget(state(10), "props"), "prefs"), "albumLive"));
     CHECK(jget(state(10), "calls").empty());
     CHECK(contains(calls(11), "Mobile::SetCurrentPort(int?, Base.ResultCallback)"));
     CHECK(contains(calls(12), "Profile::SetScrobbleRadioTracksLastFm(bool, Base.ResultCallback)"));

@@ -11,7 +11,7 @@ Popup {
     property bool dialog: false
     property bool sheet: !dialog && Ui.compact && !!Overlay.overlay
     property bool placesItself: false   // a panel with its own x and y
-    property color surfaceColor: dialog ? Style.hostSurface : Style.cardSurface
+    property color surfaceColor: dialog && !Style.lightSurfaces ? Style.hostSurface : Style.cardSurface
     property real surfaceRadius: dialog || sheet ? Style.cornerRadiusXL : Style.cornerRadiusL
 
     property real rightRadius: surfaceRadius   // 0 for a side sheet: its right edge is the window's

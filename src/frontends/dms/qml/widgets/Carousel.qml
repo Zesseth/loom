@@ -50,7 +50,7 @@ Item {
             Item { width: Style.spacingS - 2; height: 1; visible: root.showMore }
             LoomButton {
                 visible: root.showMore
-                variant: "tonal"
+                variant: "tonal"; quiet: true
                 text: "More"
                 buttonHeight: Style.buttonHeightXS
                 anchors.verticalCenter: parent.verticalCenter

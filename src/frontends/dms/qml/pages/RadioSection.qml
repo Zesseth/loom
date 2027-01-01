@@ -62,7 +62,7 @@ Column {
                 }
             }
             LoomIconButton { visible: root.sortOptions.length > 0; buttonSize: Style.buttonHeightXS; iconName: root.flipped ? "arrow_upward" : "arrow_downward"; tooltipText: root.flipped ? "Ascending" : "Descending"; onClicked: root.flip() }
-            LoomButton { visible: root.showMore && root.maxRows > 0 && root.rows.length > root.shown.length; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "More"; onClicked: root.more() }
+            LoomButton { visible: root.showMore && root.maxRows > 0 && root.rows.length > root.shown.length; variant: "tonal"; quiet: true; buttonHeight: Style.buttonHeightXS; text: "More"; onClicked: root.more() }
         }
     }
     Flow {

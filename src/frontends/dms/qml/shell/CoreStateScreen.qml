@@ -22,7 +22,7 @@ Rectangle {
     readonly property bool failed: ["failed", "incompatible", "cannotOpen", "corrupt", "storageUnavailable"].indexOf(ls.state) >= 0
     readonly property bool shown: mismatch || (Roon.internalLink === "connected" && (busy || failed))
     visible: shown
-    color: Style.hostSurface
+    color: Style.lightSurfaces ? Ui.paneSurface : Style.hostSurface
     // Roon asks the refused Core for its update state when the window shows (and on "Retry now").
     onMismatchChanged: if (mismatch) Roon.muse("coreVersionCheck", {})
     Component.onCompleted: if (mismatch) Roon.muse("coreVersionCheck", {})

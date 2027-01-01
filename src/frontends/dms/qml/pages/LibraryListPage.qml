@@ -147,8 +147,8 @@ Item {
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: 64; height: 64; radius: 32
-                        color: Style.secondaryContainer
-                        DIcon { anchors.centerIn: parent; name: root.emptyIcon; size: Style.iconSizeLarge; color: Style.onSecondaryContainer }
+                        color: Style.chipSurfaceNested
+                        DIcon { anchors.centerIn: parent; name: root.emptyIcon; size: Style.iconSizeLarge; color: Style.onSurface }
                     }
                     Item { width: 1; height: Style.spacingXS }
                     LineText { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.emptyTitle; font.pixelSize: Style.fontSizeXLarge; font.weight: Style.fontWeightMedium }

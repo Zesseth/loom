@@ -28,18 +28,18 @@ Item {
         height: width
         scale: 1 - surface.drawIn * 2 / width
         radius: Style.cornerRadiusL
-        color: Style.secondaryContainer
+        color: Style.hostChipSurface
         clip: true
         DIcon {
             anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: -Style.spacingM
             name: root.s.radio ? "sensors" : "play_arrow"; filled: true; size: 112
-            color: Style.withAlpha(Style.onSecondaryContainer, 0.07)
+            color: Style.withAlpha(Style.onSurface, 0.07)
         }
         LineText {
             x: Style.spacingM; y: Style.spacingM
             text: "CONTINUE"
             font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; font.letterSpacing: 1
-            color: Style.onSecondaryContainer
+            color: Style.onSurface
         }
         Item {
             id: dial
@@ -51,7 +51,7 @@ Item {
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     fillColor: "transparent"; strokeWidth: 4; capStyle: ShapePath.RoundCap
-                    strokeColor: root.s.radio ? Style.primary : Style.withAlpha(Style.onSecondaryContainer, 0.18)
+                    strokeColor: root.s.radio ? Style.primary : Style.withAlpha(Style.onSurface, 0.18)
                     strokeStyle: root.s.radio ? ShapePath.DashLine : ShapePath.SolidLine
                     dashPattern: [0.5, 2]
                     PathAngleArc { centerX: 48; centerY: 48; radiusX: 46; radiusY: 46; startAngle: 0; sweepAngle: 360 }
@@ -71,7 +71,7 @@ Item {
                     readonly property int n: Math.max(1, root.portraits.length)
                     width: n === 1 ? 80 : n === 2 ? 48 : 42
                     height: width; radius: width / 2
-                    color: Style.secondaryContainer
+                    color: Style.hostChipSurface
                     x: n === 1 ? 8 : n === 2 ? 4 + index * 40 : index === 0 ? 27 : index === 1 ? 7 : 47
                     y: n === 1 ? 8 : n === 2 ? 24 : index === 0 ? 9 : 43
                     z: -index
@@ -95,18 +95,18 @@ Item {
                 width: parent.width; horizontalAlignment: Text.AlignHCenter
                 text: root.s.countText || ""
                 font.weight: Style.fontWeightMedium
-                color: Style.onSecondaryContainer
+                color: Style.onSurface
             }
             Row {
                 visible: root.from !== ""
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Style.spacingXS
-                DIcon { visible: !!root.s.arc; name: "smartphone"; size: Style.fontSizeMedium; color: Style.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
+                DIcon { visible: !!root.s.arc; name: "smartphone"; size: Style.fontSizeMedium; color: Style.onSurface; anchors.verticalCenter: parent.verticalCenter }
                 LineText {
                     width: Math.min(implicitWidth, card.width - Style.spacingS * 2 - (root.s.arc ? Style.fontSizeMedium + Style.spacingXS : 0))
                     text: root.from
                     font.pixelSize: Style.fontSizeSmall
-                    color: Style.onSecondaryContainer
+                    color: Style.onSurface
                 }
             }
         }
@@ -115,7 +115,7 @@ Item {
             buttonSize: Style.buttonHeightXS
             iconSize: Style.iconSizeMedium
             iconName: "close"
-            iconColor: Style.onSecondaryContainer
+            iconColor: Style.onSurface
             tooltipText: "Dismiss"
             onClicked: Roon.muse("continueListeningDismiss")
         }

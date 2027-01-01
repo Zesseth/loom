@@ -8,8 +8,16 @@ import qs.DCommon.Widgets
 DButton {
     id: root
     property bool iconTrailing: false
+    // A control of a page's toolbar (sort, Select, Filter, More): a neutral fill at rest, as in DMS's Files, so the accent
+    // is left to what is selected and to the page's actions. Only for "tonal"; switched on, such a button is "filled".
+    property bool quiet: false
+    readonly property bool resting: quiet && variant === "tonal" && !danger
 
     maximumWidth: text === "" ? buttonHeight : Infinity
+    backgroundColor: resting ? Style.chipSurfaceNested : variant === "tonal" ? (danger ? Style.errorContainer : Style.secondaryContainer)
+        : variant === "filled" ? (danger ? Style.error : Style.buttonBg) : "transparent"
+    textColor: resting ? Style.onSurface : variant === "tonal" ? (danger ? Style.onErrorContainer : Style.onSecondaryContainer)
+        : variant === "filled" ? (danger ? Style.onError : Style.buttonText) : danger ? Style.error : Style.primary
     LayoutMirroring.enabled: iconTrailing !== I18n.isRtl
     TouchArea { button: root }
     TooltipOnce { button: root }

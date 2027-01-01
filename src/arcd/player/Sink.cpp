@@ -246,8 +246,13 @@ size_t fillDsd(PipeWireSink::Impl *impl, pw_buffer *b, PcmFormat *next)
     const bool planar = impl->interleave == 0;
     const size_t stride = planar ? 1 : channels * group;
     size_t units = buf->datas[0].maxsize / stride;
-    if (b->requested && b->requested < units)
-        units = size_t(b->requested);
+    // The request counts in the graph's clock, which needn't run at the DSD's rate (48 kHz against 88.2 kHz for DSD64 in
+    // 32-bit words): taken as it is, every few rounds would miss one.
+    pw_time t {};
+    if (b->requested && pw_stream_get_time_n(impl->stream, &t, sizeof t) >= 0 && t.rate.denom > 0) {
+        const uint64_t perSecond = uint64_t(impl->format.rate) * 2 / group * t.rate.num;
+        units = std::min(units, size_t((b->requested * perSecond + t.rate.denom - 1) / t.rate.denom));
+    }
     size_t bytes = units * group;   // per channel
     bytes -= bytes % std::max<size_t>(2, group);
     impl->words.assign(bytes / 2 * channels, 0x69696900);   // DSD's silence
@@ -314,10 +319,14 @@ void onDrained(void *data)
     auto *impl = static_cast<PipeWireSink::Impl *>(data);
     if (impl->formatChangePosted) {
         // The graph has it all, the device not yet: with the format it would drop what it still holds.
+        // Our node is asynchronous, so the last round reaches the device one later; PipeWire 1.4's delay leaves that out.
         pw_time t {};
         int ms = 0;
-        if (pw_stream_get_time_n(impl->stream, &t, sizeof t) >= 0 && t.rate.denom > 0)
-            ms = int(std::clamp<int64_t>(std::max<int64_t>(t.delay, 0) * 1000 * t.rate.num / t.rate.denom + 1, 0, 2000));
+        if (pw_stream_get_time_n(impl->stream, &t, sizeof t) >= 0 && t.rate.denom > 0) {
+            const double tick = double(t.rate.num) / t.rate.denom;
+            const double round = double(t.size) * (impl->format.dop ? tick : 1.0 / impl->format.rate);   // PCM's is in our own frames
+            ms = int(std::clamp((double(std::max<int64_t>(t.delay, 0)) * tick + round) * 1000, 0.0, 2000.0)) + 1;
+        }
         pipeWireFormatChange(impl, impl->next, ms);
     }
     else if (impl->ended && impl->draining)
@@ -579,9 +588,14 @@ void PipeWireSink::applyVolume()
     m_impl->volumeSet = m_target.volume;
     m_impl->mutedSet = m_target.muted;
     m_impl->volumeSettled = std::abs(m_impl->volume - m_impl->volumeSet) < 1e-4 && m_impl->muted == m_impl->mutedSet;
+    // Not pw_stream_set_control: right after connecting, PipeWire 1.4's stream has no controls yet and drops what is set.
     std::vector<float> each(size_t(m_impl->format.channels), float(m_target.volume));
-    float mute = m_target.muted ? 1.0f : 0.0f;
-    pw_stream_set_control(m_impl->stream, SPA_PROP_channelVolumes, uint32_t(each.size()), each.data(), SPA_PROP_mute, 1, &mute, 0);
+    uint8_t buf[512];
+    spa_pod_builder b = SPA_POD_BUILDER_INIT(buf, sizeof buf);
+    pw_stream_set_param(m_impl->stream, SPA_PARAM_Props,
+                        static_cast<const spa_pod *>(spa_pod_builder_add_object(&b, SPA_TYPE_OBJECT_Props, SPA_PARAM_Props,
+                                                                                SPA_PROP_channelVolumes, SPA_POD_Array(sizeof(float), SPA_TYPE_Float, uint32_t(each.size()), each.data()),
+                                                                                SPA_PROP_mute, SPA_POD_Bool(m_target.muted))));
 }
 
 void pipeWireLost(PipeWireSink::Impl *impl, const std::string &error)

@@ -117,7 +117,7 @@ Column {
             spacing: Style.spacingS
             LoomButton {
                 visible: root.hasFocus
-                variant: root.focusOpen ? "filled" : "tonal"
+                variant: root.focusOpen ? "filled" : "tonal"; quiet: true
                 text: "Focus"
                 iconName: root.focusOpen ? "expand_more" : "chevron_right"
                 buttonHeight: Style.buttonHeightXS
@@ -126,7 +126,7 @@ Column {
             }
             LoomButton {
                 visible: root.hasHeart
-                variant: root.view.favorites ? "filled" : "tonal"
+                variant: root.view.favorites ? "filled" : "tonal"; quiet: true
                 iconName: "favorite"
                 buttonHeight: Style.buttonHeightXS
                 Accessible.name: "Favorites"
@@ -210,7 +210,7 @@ Column {
             Loader { sourceComponent: root.tools; active: root.tools !== null }
             LoomButton {
                 visible: root.hasFilter
-                variant: root.filtering ? "filled" : "tonal"
+                variant: root.filtering ? "filled" : "tonal"; quiet: true
                 text: "Filter"
                 iconName: "search"
                 buttonHeight: Style.buttonHeightXS

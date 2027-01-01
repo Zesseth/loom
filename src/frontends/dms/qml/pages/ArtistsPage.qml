@@ -118,7 +118,7 @@ Item {
                         spacing: Style.spacingS
                         LoomButton {
                             visible: root.selectable
-                            variant: root.selecting ? "filled" : "tonal"
+                            variant: root.selecting ? "filled" : "tonal"; quiet: true
                             iconName: "checklist"
                             text: "Select"
                             buttonHeight: Style.buttonHeightXS

@@ -423,7 +423,8 @@ class H(http.server.BaseHTTPRequestHandler):
         quality = qs.get("quality") if qs.get("quality") in ("cd", "lossyHigh", "lossy") else "original"
         size = os.path.getsize(os.path.join(FIX, "sine-12s.flac"))
         if path == "/download/smart" and self.command == "POST":
-            S.log.write("SMART " + json.dumps(req, ensure_ascii=False)[:300] + "\n")
+            S.log.write("SMART " + json.dumps(req, ensure_ascii=False)[:300] + "\n"); S.log.flush()
+            time.sleep(0.3)   # a test that saw the line can act before the answer
             return self.sealed_json(U.download_smart(req, S.sync_seq, size))
         if path == "/download/album/all/info" and self.command == "POST":
             if not isinstance(req.get("albumIds"), list): return self.send(500)

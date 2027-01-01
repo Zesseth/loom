@@ -211,7 +211,7 @@ DFlickable {
                     model: Ui.compact ? root.tabs : []
                     delegate: LoomButton {
                         required property var modelData
-                        variant: modelData.value === root.activeSection ? "filled" : "tonal"
+                        variant: modelData.value === root.activeSection ? "filled" : "tonal"; quiet: true
                         text: modelData.text
                         onClicked: root.sectionSelected(modelData.value)
                     }
@@ -239,7 +239,7 @@ DFlickable {
                 spacing: Style.spacingM
                 LoomButton {
                     id: genreBtn
-                    variant: "tonal"
+                    variant: "tonal"; quiet: true
                     buttonHeight: Style.buttonHeightXS
                     iconName: "filter_list"
                     maximumWidth: 360

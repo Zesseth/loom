@@ -304,6 +304,8 @@ Json albumRow(const Json &a, const Json &prefs)
     std::string shown;
     if (jboolOr(prefs, "albumFormat", true))
         shown = !mixed && rate > 0 && bits > 0 ? std::format("{} {}/{}", mqa ? "MQA" : codec, (mqa ? mqa : rate) / 1000, bits) : full;
+    if (const std::string version = jstr(a, "version"); jboolOr(prefs, "albumVersion", false) && !version.empty())
+        shown += (shown.empty() ? "" : " | ") + version;
     if (const double lr = jdouble(a, "loudnessRange"); jboolOr(prefs, "albumLoudness", true) && lr > 0)
         shown += (shown.empty() ? "" : " | ") + std::format("∫\u2009{}", int(lr + 0.5));
     Json row = {{"key", id}, {"oid", id}, {"title", jget(a, "title")}, {"artist", jget(a, "albumArtist")}, {"format", shown}, {"formatName", full},

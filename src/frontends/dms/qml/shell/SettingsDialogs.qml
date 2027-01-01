@@ -60,6 +60,7 @@ Item {
             readonly property string previewDetail: {
                 const p = [];
                 if (Roon.prefs.albumFormat) p.push("FLAC 48/24");
+                if (Roon.prefs.albumVersion) p.push("Album version");
                 if (Roon.prefs.albumLoudness) p.push("∫ 6");
                 return p.join(" | ");
             }

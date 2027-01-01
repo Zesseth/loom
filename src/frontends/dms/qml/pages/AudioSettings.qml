@@ -96,9 +96,9 @@ Column {
                 topPadding: Style.spacingL
                 Rectangle {
                     width: 48; height: 48; radius: Style.cornerRadiusL
-                    color: Style.secondaryContainer
+                    color: Style.chipSurfaceNested
                     anchors.verticalCenter: parent.verticalCenter
-                    DIcon { size: Style.iconSize; anchors.centerIn: parent; name: srv.modelData.isCore ? "dns" : "computer"; color: Style.onSecondaryContainer }
+                    DIcon { size: Style.iconSize; anchors.centerIn: parent; name: srv.modelData.isCore ? "dns" : "computer"; color: Style.onSurface }
                 }
                 Column {
                     width: parent.width - 48 - scan.width - Style.spacingM * 2

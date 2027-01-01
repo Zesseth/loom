@@ -712,11 +712,11 @@ DFlickable {
                         id: dateBadge
                         x: Style.spacingM; anchors.verticalCenter: parent.verticalCenter
                         width: 48; height: 48; radius: Style.cornerRadiusM
-                        color: Style.secondaryContainer
+                        color: Style.chipSurfaceNested
                         Column {
                             anchors.centerIn: parent
-                            LineText { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(new Date(crow.modelData.date), "MMM").toUpperCase(); font.pixelSize: Style.fontSizeSmall; color: Style.onSecondaryContainer }
-                            LineText { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(new Date(crow.modelData.date), "d"); font.weight: Style.fontWeightMedium; color: Style.onSecondaryContainer }
+                            LineText { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(new Date(crow.modelData.date), "MMM").toUpperCase(); font.pixelSize: Style.fontSizeSmall; color: Style.onSurface }
+                            LineText { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(new Date(crow.modelData.date), "d"); font.weight: Style.fontWeightMedium; color: Style.onSurface }
                         }
                     }
                     Column {
@@ -887,7 +887,7 @@ DFlickable {
                 LoomButton {
                     id: viewAllBtn
                     visible: !!root.artist.oid
-                    variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "View all"; iconName: "arrow_drop_down"; iconTrailing: true
+                    variant: "tonal"; quiet: true; buttonHeight: Style.buttonHeightXS; text: "View all"; iconName: "arrow_drop_down"; iconTrailing: true
                     onClicked: viewAllMenu.open()
                     ActionMenu {
                         id: viewAllMenu

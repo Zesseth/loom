@@ -1004,6 +1004,13 @@ def test_home():
         c.call("homeStatsMore", {"kind": "albums"})   # the card's own period: already here
         c.wait_prop(lambda p: p["homeStatsMore"].get("rows"))
         assert homes() == asked and len(c.props["homeStatsMore"]["rows"]) == len(page["what_youve_been_listening_to"]["topAlbums"])
+        # The line under a cover: format, version, dynamic range, each behind its own switch (issue #30).
+        line = lambda: next(r["format"] for r in c.props["homeStatsMore"]["rows"] if r["version"] == "Copper Staircase 8493")
+        for name, want in (("albumVersion", "Copper Staircase 8493"), ("albumFormat", "FLAC 44/16 | Copper Staircase 8493"),
+                           ("albumLoudness", "FLAC 44/16 | Copper Staircase 8493 | \u222b\u20093")):
+            c.call("setPref", {"key": name, "value": True})
+            c.call("homeStatsMore", {"kind": "albums"})
+            c.wait_prop(lambda p: p["homeStatsMore"].get("rows") and line() == want)
         c.call("homeStatsMore", {"kind": "genres", "period": "year"})
         c.wait_prop(lambda p: p["homeStatsMore"].get("rows") and p["homeStatsMore"]["kind"] == "genres")
         assert homes() == asked + 1 and c.props["home"]["stats7"]["period"] == "week"

@@ -669,7 +669,7 @@ uint64_t LiveSource2::homeKey() const
     for (const std::string &language : g_nameLanguages)
         add(language);
     add(g_profileId);
-    for (const bool on : {g_albumShowFormat, g_albumShowLoudness, g_librarySupportsListenLater, g_librarySupportsGlobalBans})
+    for (const bool on : {g_albumShowFormat, g_albumShowVersion, g_albumShowLoudness, g_librarySupportsListenLater, g_librarySupportsGlobalBans})
         key = key * 2 + on;
     return key;
 }

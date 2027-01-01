@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+# configure: loom-arc came; triggered: a frontend came or went
+/usr/share/loom-arc/loom-arc-entries
+#DEBHELPER#

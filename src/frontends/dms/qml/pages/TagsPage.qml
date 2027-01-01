@@ -80,7 +80,7 @@ Item {
                     anchors.verticalCenter: Ui.compact ? undefined : parent.verticalCenter
                     anchors.top: Ui.compact ? parent.top : undefined
                     anchors.topMargin: 0
-                    variant: "tonal"
+                    variant: "tonal"; quiet: true
                     text: root.scopeTitle
                     iconName: "arrow_drop_down"
                     iconTrailing: true
@@ -110,7 +110,7 @@ Item {
                     LoomButton {
                         id: sortButton
                         Component.onCompleted: root.sortAnchor = sortButton
-                        variant: "tonal"
+                        variant: "tonal"; quiet: true
                         text: "By " + root.sortText.toLowerCase()
                         iconName: "arrow_drop_down"
                         iconTrailing: true
@@ -118,14 +118,14 @@ Item {
                         onClicked: root.openSortMenu()
                     }
                     LoomButton {
-                        variant: root.selecting ? "filled" : "tonal"
+                        variant: root.selecting ? "filled" : "tonal"; quiet: true
                         text: "Select"
                         iconName: "checklist"
                         buttonHeight: Style.buttonHeightXS
                         onClicked: tagSel.toggleMode()
                     }
                     LoomButton {
-                        variant: root.filtering ? "filled" : "tonal"
+                        variant: root.filtering ? "filled" : "tonal"; quiet: true
                         text: "Filter"
                         iconName: "search"
                         buttonHeight: Style.buttonHeightXS
@@ -192,9 +192,9 @@ Item {
                 Rectangle {
                     width: 44; height: 44
                     radius: Style.cornerRadiusS
-                    color: Style.secondaryContainer
+                    color: Style.chipSurfaceNested
                     anchors.verticalCenter: parent.verticalCenter
-                    DIcon { size: Style.iconSize; anchors.centerIn: parent; name: (row.model.subtitle || "").indexOf("Smart") === 0 ? "auto_awesome" : "sell"; color: Style.onSecondaryContainer }
+                    DIcon { size: Style.iconSize; anchors.centerIn: parent; name: (row.model.subtitle || "").indexOf("Smart") === 0 ? "auto_awesome" : "sell"; color: Style.onSurface }
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter

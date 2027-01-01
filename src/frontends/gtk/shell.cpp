@@ -35,6 +35,8 @@ struct ShellState {
 };
 ShellState g_shell;
 
+GtkWidget *playlistsSuffix();
+
 AdwSidebarItem *sidebarItem(const char *title, const char *icon, const NavArgs &args)
 {
     AdwSidebarItem *it = adw_sidebar_item_new(title);
@@ -95,8 +97,25 @@ void rebuildBrowse()
 void rebuildPlaylists()
 {
     AdwSidebarSection *s = g_shell.playlists;
+#if ADW_CHECK_VERSION(1, 10, 0)
     adw_sidebar_section_remove_all(s);
     adw_sidebar_section_append(s, sidebarItem("My Playlists", "view-list-symbolic", {"playlists", {}}));
+#else
+    // libadwaita 1.9 has no section suffix: New and Sort sit on the My Playlists row. That row stays, so a rebuild (picking a
+    // sort order causes one) never takes their open menu away.
+    GListModel *items = adw_sidebar_section_get_items(s);
+    if (g_list_model_get_n_items(items) == 0) {
+        AdwSidebarItem *mine = sidebarItem("My Playlists", "view-list-symbolic", {"playlists", {}});
+        adw_sidebar_item_set_suffix(mine, playlistsSuffix());
+        adw_sidebar_section_append(s, mine);
+    }
+    while (g_list_model_get_n_items(items) > 1) {
+        auto *last = ADW_SIDEBAR_ITEM(g_list_model_get_item(items, g_list_model_get_n_items(items) - 1));
+        adw_sidebar_section_remove(s, last);
+        g_object_unref(last);
+    }
+    g_object_unref(items);
+#endif
     if (!S().propBool("playlistsInRail", true))
         return;
     Model *m = S().model("railPlaylists");
@@ -862,7 +881,9 @@ void buildShell(App &a)
     adw_sidebar_section_set_title(g_shell.library, "My Library");
     g_shell.playlists = adw_sidebar_section_new();
     adw_sidebar_section_set_title(g_shell.playlists, "Playlists");
+#if ADW_CHECK_VERSION(1, 10, 0)
     adw_sidebar_section_set_suffix(g_shell.playlists, playlistsSuffix());
+#endif
     struct L {
         const char *title, *icon, *page;
     };

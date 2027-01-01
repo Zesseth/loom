@@ -4,6 +4,7 @@ import Loom
 import qs.DCommon.Common as DC
 import "../../qs/DCommon/Common/Contrast.js" as Contrast
 import "../../qs/DCommon/Common/Tonal.js" as Tonal
+import "../../qs/DCommon/Common/Hct.js" as Hct
 
 // What dux-qml-common asks its host for: colours, type and shape (Theme), the shell's look settings, its log and its cache.
 Item {
@@ -16,6 +17,7 @@ Item {
     Binding { target: DC.Style; property: "theme"; value: Theme }
     Binding { target: DC.Style; property: "settings"; value: Theme.shellSettings }
     Binding { target: Theme; property: "containers"; value: root.containers }
+    Binding { target: Theme; property: "paneSurfaces"; value: root.paneSurfaces }
     Binding { target: DC.Log; property: "backend"; value: log }
     Binding { target: DC.Paths; property: "backend"; value: paths }
 
@@ -36,6 +38,20 @@ Item {
             secondaryContainer: secondary, onSecondaryContainer: text(secondary, "on_secondary_container"),
             tertiaryContainer: tertiary, onTertiaryContainer: text(tertiary, "on_tertiary_container")
         };
+    }
+
+    // In light a pane is the card, the brightest surface, so what stands on it steps down in the palette's own colour, as the
+    // rows and groups of DMS's Calendar do (surfaceContainerLow). What sits on those, or on the pane itself, takes the step
+    // that is furthest from both: a custom theme's steps don't have to go from light to dark.
+    readonly property var paneSurfaces: {
+        const s = DC.Style;
+        if (!s.lightSurfaces)
+            return {};
+        const tone = c => Hct.toHct(c).tone;
+        const pane = tone(s.cardSurface), item = tone(s.surfaceContainerLow);
+        const apart = c => Math.min(Math.abs(tone(c) - pane), Math.abs(tone(c) - item));
+        const nested = [s.surfaceContainerHighest, s.surfaceContainerHigh, s.surfaceContainer].reduce((best, c) => apart(c) > apart(best) ? c : best);
+        return { item: s.surfaceContainerLow, nested: nested };
     }
 
     QtObject {

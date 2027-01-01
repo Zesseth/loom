@@ -133,9 +133,9 @@ LoomDialog {
             spacing: Style.spacingM
             Rectangle {
                 width: 48; height: 48; radius: 24
-                color: Style.secondaryContainer
+                color: Style.chipSurfaceNested
                 anchors.verticalCenter: parent.verticalCenter
-                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: icons.symbol(zoneIconKey); color: Style.onSecondaryContainer }
+                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: icons.symbol(zoneIconKey); color: Style.onSurface }
             }
             Column {
                 width: parent.width - 48 - Style.spacingM - iconBtn.width - Style.spacingM
@@ -225,8 +225,8 @@ LoomDialog {
                         spacing: Style.spacingM
                         Rectangle {
                             width: 40; height: 40; radius: Style.cornerRadiusM
-                            color: Style.secondaryContainer
-                            DIcon { size: Style.iconSize; anchors.centerIn: parent; name: "speaker"; color: Style.onSecondaryContainer }
+                            color: Style.hostChipSurface
+                            DIcon { size: Style.iconSize; anchors.centerIn: parent; name: "speaker"; color: Style.onSurface }
                         }
                         Column {
                             width: parent.width - 40 - Style.spacingM

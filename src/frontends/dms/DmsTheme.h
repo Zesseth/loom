@@ -65,6 +65,11 @@ class DmsTheme : public QObject {
     // stand on (its Common/Theme.qml). DuxBackends.qml does the same with the library's code and hands them over here.
     Q_PROPERTY(QVariantMap containers READ containers WRITE setContainers NOTIFY containersChanged)
 
+    // The two surfaces that stand on a pane, where DuxBackends.qml has its own for them (light). Undefined leaves the library's.
+    Q_PROPERTY(QVariantMap paneSurfaces READ paneSurfaces WRITE setPaneSurfaces NOTIFY paneSurfacesChanged)
+    Q_PROPERTY(QVariant hostChipSurface READ hostChipSurface NOTIFY paneSurfacesChanged)
+    Q_PROPERTY(QVariant chipSurfaceNested READ chipSurfaceNested NOTIFY paneSurfacesChanged)
+
     Q_PROPERTY(bool fromShell READ fromShell NOTIFY paletteChanged)
     // "shell" follows Dux Modular Shell's light/dark, or "light" / "dark".
     Q_PROPERTY(QString preference READ preference WRITE setPreference NOTIFY paletteChanged)
@@ -112,6 +117,10 @@ public:
     Q_INVOKABLE QColor color(const QString &role) const;
     QVariantMap containers() const { return m_containers; }
     void setContainers(const QVariantMap &containers);
+    QVariantMap paneSurfaces() const { return m_paneSurfaces; }
+    void setPaneSurfaces(const QVariantMap &surfaces);
+    QVariant hostChipSurface() const { return m_paneSurfaces.value(QStringLiteral("item")); }
+    QVariant chipSurfaceNested() const { return m_paneSurfaces.value(QStringLiteral("nested")); }
     QColor primary() const { return color(QStringLiteral("primary")); }
     QColor onPrimary() const { return color(QStringLiteral("on_primary")); }
     QColor primaryContainer() const { return m_containers.value(QStringLiteral("primaryContainer"), color(QStringLiteral("primary_container"))).value<QColor>(); }
@@ -183,6 +192,7 @@ public:
 signals:
     void paletteChanged();
     void containersChanged();
+    void paneSurfacesChanged();
     void typographyChanged();
     void shapeChanged();
     void tooltipDelayChanged();
@@ -200,6 +210,7 @@ private:
     QTimer m_debounce;
     QHash<QString, QColor> m_palette;
     QVariantMap m_containers;
+    QVariantMap m_paneSurfaces;
     QString m_forcedMode;
     bool m_isLight = true;
     bool m_fromShell = false;

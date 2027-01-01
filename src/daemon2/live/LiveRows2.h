@@ -38,6 +38,7 @@ inline constexpr int kRetryMs[] = {1000, 2000, 5000, 15000, 60000};
 extern std::vector<std::string> g_nameLanguages;
 // Settings > General > Customize album display.
 extern bool g_albumShowFormat;
+extern bool g_albumShowVersion;
 extern bool g_albumShowLoudness;
 // The profile album rows read their ProfileData (rating) for; set by LiveSource2::restartLibrary().
 extern Bytes g_profileId;

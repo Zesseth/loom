@@ -12,6 +12,10 @@ DIconButton {
     property string placeholderIcon: ""
 
     width: buttonSize
+    // At rest a neutral fill, as in DMS's Files: the accent is for one that is switched on.
+    readonly property bool resting: variant === "tonal" && !(checkable && checked)
+    containerColor: resting ? Style.chipSurfaceNested : variant === "filled" ? Style.primary : Style.secondaryContainer
+    contentColor: resting ? Style.onSurface : variant === "filled" ? Style.onPrimary : Style.onSecondaryContainer
     iconName: picture.item && picture.item.ready ? "" : placeholderIcon
     TouchArea { button: root }
     TooltipOnce { button: root }

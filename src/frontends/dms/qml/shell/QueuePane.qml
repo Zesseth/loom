@@ -204,7 +204,7 @@ Rectangle {
                 LoomButton {
                     id: sizeChoice
                     readonly property var sizes: [{ value: "normal", label: "Normal text size" }, { value: "medium", label: "Large text size" }, { value: "big", label: "Extra-large text size" }]
-                    variant: "tonal"
+                    variant: "tonal"; quiet: true
                     buttonHeight: Style.buttonHeightXS
                     iconName: "arrow_drop_down"
                     iconTrailing: true
@@ -841,7 +841,7 @@ Rectangle {
             width: parent.width
             height: root.tab === "queue" ? radioCol.implicitHeight + Style.spacingM * 2 : 0
             radius: Style.cornerRadiusL
-            color: Style.hostSurface
+            color: Style.lightSurfaces ? Style.hostChipSurface : Style.hostSurface
             Column {
                 id: radioCol
                 anchors.left: parent.left
