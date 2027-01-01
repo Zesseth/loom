@@ -144,6 +144,52 @@ nobody has tried it on a real DAC.
 The packaging lives in `packaging/rpm/` and `packaging/debian/`; `.github/workflows/distros.yml` sends each release to
 the three services.
 
+## Fork Fedora RPM workflow (alternative to upstream COPR)
+
+Choose either upstream COPR or this fork's DNF repository; do not enable both.
+
+### From the package repository
+
+Every release goes into a signed DNF repository for x86_64 and aarch64. Add the repository:
+
+```sh
+sudo dnf config-manager --add-repo https://noas-slopware.github.io/loom/fedora/loom.repo
+```
+
+And install the backend plus your frontend:
+
+```sh
+sudo dnf install loomd loom-gtk    # GNOME: GTK4 / libadwaita
+sudo dnf install loomd loom-qt     # KDE: Kirigami / Plasma
+sudo dnf install loom-cli loom-tui # command line and terminal
+sudo dnf install arcd loom-arc     # optional: Loom ARC
+```
+
+From then on Loom updates with the rest of your system (`sudo dnf upgrade`).
+
+### Building the packages yourself
+
+SPEC files live in `packaging/fedora/`. Build on Fedora (latest):
+
+```sh
+git clone https://github.com/noas-slopware/loom
+cd loom
+sudo dnf install rpm-build dnf-plugins-core git
+./packaging/fedora/build-in-mock.sh          # builds all packages
+./packaging/fedora/build-in-mock.sh loomd    # or just one
+```
+
+The script installs each package's build dependencies itself with `dnf builddep` (set
+`LOOM_BUILDEP=0` to skip, or run `sudo dnf builddep packaging/fedora/<pkg>.spec` manually).
+`arcd` accepts both Fedora's `ffmpeg-free-devel` and RPM Fusion's `ffmpeg-devel`. The version
+comes from `git describe` (tags) or the Arch PKGBUILD's `pkgver` when the fork has no tags;
+override with `LOOM_VERSION`. RPMs land in `./dist-fedora/`.
+
+The `loomd` package builds and ships `libraat-endpoint.so`, so the built-in audio output works out of
+the box. CI builds x86_64 and aarch64 RPMs alongside Arch, Flatpak and AppImage bundles
+(`.github/workflows/ci.yml`). Forks publishing their own DNF repo set `LOOM_REPO_BASEURL` when
+running `packaging/repos/publish-fedora.sh`.
+
 ## Flatpak and AppImage
 
 `loom-dms` only comes as a distro package because it reads DMS's host theme files and connects to DMS's runtime socket

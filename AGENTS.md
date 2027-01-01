@@ -54,6 +54,8 @@ API keys or other secrets in any repository.
 
 ## Packaging
 
+- The fork's Fedora RPM goal lives in `packaging/fedora/` (`build-in-mock.sh` and the spec files) and `packaging/repos/publish-fedora.sh`. Upstream COPR uses `packaging/rpm/`; treat these as alternative package sources and do not install both in the same test VM.
+- When changing Fedora specs or workflow files, build the affected RPMs on Fedora 45 and test upgrade, reboot, systemd user units, the RAAT library and desktop launchers before publishing.
 - Flatpak manifests and the AppImage build script use the local source tree.
 - Manual Arch `PKGBUILD` builds default to the upstream Git repository and are not the local Fedora workflow. The AppImage script is Debian-13-oriented; do not improvise a Fedora AppImage build.
 - Release update checks and About links currently point to the upstream project. Changes to fork branding or release ownership need an explicit decision.
