@@ -1,6 +1,6 @@
 # Loom for Fedora (COPR) and openSUSE (OBS). One source package, one binary package per program, as on Arch.
 # Sources: packaging/source/make-source.sh. A release changes `tag` and Version, and drops the patches it already has.
-%global tag 1.0.0-beta.11
+%global tag 1.0.0-beta.12
 
 # loom-gtk needs libadwaita 1.9. openSUSE Leap 16 has 1.7: no loom-gtk there, the Flatpak runs.
 %if 0%{?suse_version} && 0%{?suse_version} < 1699
@@ -13,16 +13,12 @@
 %global _lto_cflags %{nil}
 
 Name:           loom
-Version:        1.0.0~beta11
+Version:        1.0.0~beta12
 Release:        1%{?dist}
 Summary:        Unofficial Roon remote for Linux
 License:        GPL-3.0-or-later AND LGPL-3.0-only AND Apache-2.0 AND MIT AND ISC AND OFL-1.1
 URL:            https://github.com/noas-slopware/loom
 Source0:        %{url}/releases/download/v%{tag}/loom-%{tag}.tar.xz
-Patch0:         gtk-libadwaita-1.9.patch
-Patch1:         arcd-dsf-without-planar-decoders.patch
-Patch2:         arcd-pipewire-1.4.patch
-Patch3:         gcc-14-range-for.patch
 
 BuildRequires:  cmake >= 3.28
 BuildRequires:  desktop-file-utils
@@ -318,5 +314,8 @@ readelf -d %{buildroot}%{_bindir}/loomd | grep -q 'NEEDED.*libraat-endpoint.so'
 %ghost %{_datadir}/applications/codes.noa.LoomTui.Arc.desktop
 
 %changelog
+* Fri Jan 01 2027 Noa Himesaka <himesaka@noa.codes> - 1.0.0~beta12-1
+- Loom 1.0.0-beta.12
+
 * Fri Jan 01 2027 Noa Himesaka <himesaka@noa.codes> - 1.0.0~beta11-1
 - First package for Fedora and openSUSE

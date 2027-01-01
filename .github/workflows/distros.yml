@@ -103,7 +103,7 @@ jobs:
       - name: Install the packaging tools
         run: |
           apt-get -q update
-          apt-get -qy install --no-install-recommends git ca-certificates xz-utils gnupg dpkg-dev debhelper dput
+          apt-get -qy install --no-install-recommends git ca-certificates xz-utils gnupg dpkg-dev debhelper dput curl jq
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -121,4 +121,15 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           packaging/source/make-source.sh "$TAG" /tmp/source
           packaging/debian/make-source-package.sh /tmp/source/*.tar.xz /tmp/deb resolute stonking
-          dput "ppa:$PPA" /tmp/deb/*/*_source.changes
+          # One series at a time: Launchpad's FTP server fails now and then, and refuses a version it already has.
+          for changes in /tmp/deb/*/*_source.changes; do
+            version="$(sed -n 's/^Version: //p' "$changes")"
+            have="$(curl -fsS -G "https://api.launchpad.net/devel/~${PPA%/*}/+archive/ubuntu/${PPA#*/}" \
+              -d ws.op=getPublishedSources -d source_name=loom -d exact_match=true --data-urlencode "version=$version" | jq '.entries | length')"
+            if [ "$have" != 0 ]; then echo "$version is in the PPA already"; continue; fi
+            for try in 1 2 3; do
+              dput "ppa:$PPA" "$changes" && break
+              [ "$try" != 3 ] || exit 1
+              sleep 20
+            done
+          done
