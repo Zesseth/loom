@@ -1,9 +1,10 @@
 Name:           arcd
-Version:        1.0.0~beta9
+Version:        1.0.0~beta12
 Release:        1%{?dist}
+%{?systemd_requires}
 Summary:        Loom ARC backend daemon: your Roon library on this device, at home or away
 
-License:        GPL-3.0-or-later
+License:        GPL-3.0-or-later AND Apache-2.0
 URL:            https://github.com/noas-slopware/loom
 Source0:        %{name}-%{version}.tar.gz
 
@@ -16,6 +17,7 @@ BuildRequires:  systemd-rpm-macros
 BuildRequires:  systemd-devel
 BuildRequires:  nlohmann-json-devel
 BuildRequires:  libsodium-devel
+BuildRequires:  pkgconfig(libcurl)
 # Both Fedora's ffmpeg-free-devel and RPM Fusion's ffmpeg-devel provide these.
 BuildRequires:  pkgconfig(libavformat)
 BuildRequires:  pkgconfig(libavcodec)
@@ -30,8 +32,8 @@ BuildRequires:  zlib-devel
 
 # Runtime library dependencies are generated automatically from ELF headers.
 Requires:       xdg-utils
-Recommends:     loom-arc
-Recommends:     loom-cli
+Suggests:       loom-arc
+Suggests:       loom-cli
 
 %description
 arcd is the Loom ARC backend daemon. It signs in to your Roon account,
@@ -44,9 +46,11 @@ ALAC and FLAC decode with Apple's and Xiph's own decoders.
 %autosetup -n %{name}-%{version}
 
 %build
+export CFLAGS="%{optflags}" CXXFLAGS="%{optflags}" LDFLAGS="%{?build_ldflags}"
 cmake -S . -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
     -DLOOM_BUILD_DAEMON=OFF \
     -DLOOM_BUILD_ARC=ON \
     -DLOOM_BUILD_DMS_FRONTEND=OFF \
@@ -63,6 +67,15 @@ DESTDIR=%{buildroot} cmake --install build
 
 install -Dm644 LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
 install -Dm644 third_party/alac/LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE.alac
+
+%post
+%systemd_user_post arcd.service
+
+%preun
+%systemd_user_preun arcd.service
+
+%postun
+%systemd_user_postun arcd.service
 
 %files
 %license %{_licensedir}/%{name}/LICENSE

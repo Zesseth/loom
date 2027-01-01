@@ -1,5 +1,5 @@
 Name:           loom-arc
-Version:        1.0.0~beta9
+Version:        1.0.0~beta12
 Release:        1%{?dist}
 Summary:        Loom ARC launcher entries for Loom frontends
 
@@ -10,10 +10,11 @@ Source0:        %{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildRequires:  redhat-rpm-config
 
-Requires:       arcd
-Recommends:     loom-gtk
-Recommends:     loom-qt
-Recommends:     loom-tui
+Requires:       arcd = %{version}-%{release}
+Suggests:       loom-dms
+Suggests:       loom-gtk
+Suggests:       loom-qt
+Suggests:       loom-tui
 
 %description
 Loom ARC launcher entries: one per frontend. The entries appear in the
@@ -28,6 +29,7 @@ Use "Loom ARC" to play your Roon library on this device, at home or away.
 
 %install
 install -Dm644 -t %{buildroot}%{_datadir}/loom-arc/applications \
+    codes.noa.Loom.Arc.desktop \
     codes.noa.LoomGtk.Arc.desktop \
     codes.noa.LoomKirigami.Arc.desktop \
     codes.noa.LoomTui.Arc.desktop
@@ -46,7 +48,7 @@ if [ "$1" -eq 0 ]; then
     %{_datadir}/loom-arc/loom-arc-entries remove
 fi
 
-%transfiletriggerpostun -- %{_bindir}/loom-gtk %{_bindir}/loom-kirigami %{_bindir}/loom-tui
+%transfiletriggerpostun -- %{_bindir}/loom-dms %{_bindir}/loom-gtk %{_bindir}/loom-kirigami %{_bindir}/loom-tui
 %{_datadir}/loom-arc/loom-arc-entries install
 
 %files
@@ -54,6 +56,10 @@ fi
 %dir %{_datadir}/loom-arc
 %{_datadir}/loom-arc/applications/
 %{_datadir}/loom-arc/loom-arc-entries
+%ghost %{_datadir}/applications/codes.noa.Loom.Arc.desktop
+%ghost %{_datadir}/applications/codes.noa.LoomGtk.Arc.desktop
+%ghost %{_datadir}/applications/codes.noa.LoomKirigami.Arc.desktop
+%ghost %{_datadir}/applications/codes.noa.LoomTui.Arc.desktop
 
 %changelog
 * %(date "+%a %b %d %Y") Noa Himesaka <himesaka@noa.codes> - 1.0.0~beta9-1

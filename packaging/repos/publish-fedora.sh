@@ -3,7 +3,7 @@
 # Usage: LOOM_REPO_GPG_KEY_ID=<fingerprint> publish-fedora.sh <artifacts dir> <site dir>
 #   <artifacts dir>/loom-fedora-<arch>/*.rpm  ->  <site dir>/fedora/<arch>/ (packages, repodata, repo file)
 # Users: dnf config-manager --add-repo https://noas-slopware.github.io/loom/fedora/loom.repo
-#   then `sudo dnf install loomd loom-gtk` (or loom-qt, loom-cli, loom-tui, arcd, loom-arc)
+#   then `sudo dnf install loomd loom-gtk` (or loom-dms, loom-qt, loom-cli, loom-tui, arcd, loom-arc)
 #
 # Environment:
 #   LOOM_REPO_GPG_KEY_ID   fingerprint of the repo key (required, must be in the GnuPG keyring)
@@ -22,10 +22,12 @@ for dir in "$IN"/loom-fedora-*/; do
     arch="${arch#loom-fedora-}"
     d="$OUT/fedora/$arch"
     mkdir -p "$d/Packages"
-    cp "$dir"*.rpm "$d/Packages/"
+    find "$dir" -maxdepth 1 -type f -name '*.rpm' ! -name '*.src.rpm' \
+        -exec cp {} "$d/Packages/" \;
 
     # Sign each package (embedded RPM signature, verified with gpgcheck=1).
     for p in "$d/Packages"/*.rpm; do
+        [[ "$p" == *.src.rpm ]] && continue
         rpmsign --define "_gpg_name $KEY" \
                 --define "_gpg_sign_cmd_extra_args --batch --yes --pinentry-mode loopback" \
                 --addsign "$p"

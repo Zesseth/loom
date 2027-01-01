@@ -6,17 +6,20 @@
 #   Run on Fedora (or in a fedora:latest container) with rpm-build installed.
 #   Build dependencies are installed automatically via 'dnf builddep'
 #   (needs dnf-plugins-core; set LOOM_BUILDEP=0 to skip).
-#   The raat-endpoint dependency is vendored into the source tarball for loomd.
+#   raat-endpoint and dux-qml-common are vendored into every source tarball.
 #
 # Environment:
-#   LOOM_VERSION   override the version (e.g. "1.0.0-beta.11" from a git tag)
+#   LOOM_VERSION   override the version (e.g. "1.0.0-beta.12" from a git tag)
 #   OUTDIR         where to copy the built RPMs (default: ./dist-fedora)
 #   LOOM_BUILDEP   1 (default) to run dnf builddep per package, 0 to skip
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-RAAT_COMMIT="131afb7ce64c864bc219889aac403a2e477f6b06"
+RAAT_COMMIT=$(git -C "$REPO_ROOT" show HEAD:packaging/arch/loomd/PKGBUILD | sed -n 's/^_raatcommit=//p')
+DUX_PATH=third_party/dux-qml-common
+DUX_COMMIT=$(git -C "$REPO_ROOT" rev-parse "HEAD:$DUX_PATH")
+DUX_URL=$(git -C "$REPO_ROOT" config --blob HEAD:.gitmodules "submodule.$DUX_PATH.url")
 OUTDIR="${OUTDIR:-$PWD/dist-fedora}"
 
 # Turn a git tag / describe string into a valid RPM Version:
@@ -59,7 +62,7 @@ fi
 
 PACKAGES=("$@")
 if [ ${#PACKAGES[@]} -eq 0 ]; then
-    PACKAGES=(loomd arcd loom-arc loom-cli loom-tui loom-gtk loom-qt)
+    PACKAGES=(loomd arcd loom-arc loom-cli loom-tui loom-gtk loom-qt loom-dms)
 fi
 
 WORK=$(mktemp -d)
@@ -74,16 +77,24 @@ SRC="$WORK/loom-src"
 mkdir -p "$SRC"
 git -C "$REPO_ROOT" archive --format=tar HEAD | tar -xf - -C "$SRC"
 
-# Vendor raat-endpoint into third_party/ (needed by loomd.spec).
+# git archive omits submodule contents and does not include raat-endpoint.
+# Vendor both at the exact commits recorded by this source tree.
 if [ ! -d "$SRC/third_party/raat-endpoint" ]; then
     echo "==> Vendoring raat-endpoint@$RAAT_COMMIT"
-    mkdir -p "$WORK/raat-endpoint"
-    git -C "$WORK/raat-endpoint" init -q
-    git -C "$WORK/raat-endpoint" remote add origin https://github.com/noas-slopware/raat-endpoint.git
-    git -C "$WORK/raat-endpoint" fetch -q --depth 1 origin "$RAAT_COMMIT"
-    git -C "$WORK/raat-endpoint" archive FETCH_HEAD src | tar -xf - -C "$WORK/raat-endpoint"
-    mkdir -p "$SRC/third_party/raat-endpoint"
-    cp -r "$WORK/raat-endpoint/src" "$SRC/third_party/raat-endpoint/src"
+    git init -q "$WORK/raat-git"
+    git -C "$WORK/raat-git" fetch -q --depth 1 https://github.com/noas-slopware/raat-endpoint.git "$RAAT_COMMIT"
+    mkdir -p "$WORK/raat-src" "$SRC/third_party/raat-endpoint"
+    git -C "$WORK/raat-git" archive FETCH_HEAD | tar -xf - -C "$WORK/raat-src"
+    cp -r "$WORK/raat-src"/. "$SRC/third_party/raat-endpoint/"
+fi
+
+if [ ! -f "$SRC/$DUX_PATH/LICENSE" ]; then
+    echo "==> Vendoring dux-qml-common@$DUX_COMMIT"
+    git init -q "$WORK/dux-git"
+    git -C "$WORK/dux-git" fetch -q --depth 1 "$DUX_URL" "$DUX_COMMIT"
+    mkdir -p "$WORK/dux-src" "$SRC/$DUX_PATH"
+    git -C "$WORK/dux-git" archive FETCH_HEAD | tar -xf - -C "$WORK/dux-src"
+    cp -r "$WORK/dux-src"/. "$SRC/$DUX_PATH/"
 fi
 
 run_builddep() {

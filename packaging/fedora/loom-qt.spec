@@ -1,5 +1,5 @@
 Name:           loom-qt
-Version:        1.0.0~beta9
+Version:        1.0.0~beta12
 Release:        1%{?dist}
 Summary:        Loom Roon remote, frontend for KDE Plasma and Plasma Mobile (Kirigami)
 
@@ -21,15 +21,19 @@ BuildRequires:  kf6-kconfig-devel
 BuildRequires:  kf6-kconfigwidgets-devel
 BuildRequires:  kf6-kcolorscheme-devel
 BuildRequires:  kf6-kiconthemes-devel
+BuildRequires:  kf6-ki18n-devel
 BuildRequires:  libglvnd-devel
 
-Requires:       loomd
+Requires:       loomd%{?_isa} = %{version}-%{release}
 # QML module imports are loaded at runtime, not ELF-linked: rpm's automatic
 # dependency generation cannot see them, so they are listed explicitly.
-Requires:       kf6-kirigami
-Requires:       kf6-kirigami-addons
+Requires:       kf6-kirigami%{?_isa}
+Requires:       kf6-kirigami-addons%{?_isa}
 Requires:       kf6-qqc2-desktop-style
-Recommends:     qt6-qtmultimedia
+Requires:       qt6-qtdeclarative%{?_isa}
+Requires:       qt6-qtsvg%{?_isa}
+Recommends:     qt6-qtmultimedia%{?_isa}
+Recommends:     qt6-qtwayland%{?_isa}
 
 Provides:       loom-frontend
 
@@ -41,9 +45,11 @@ Follows Breeze and your color scheme, adapts to phones.
 %autosetup -n %{name}-%{version}
 
 %build
+export CFLAGS="%{optflags}" CXXFLAGS="%{optflags}" LDFLAGS="%{?build_ldflags}"
 cmake -S . -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
     -DLOOM_BUILD_DAEMON=OFF \
     -DLOOM_BUILD_ARC=OFF \
     -DLOOM_BUILD_DMS_FRONTEND=OFF \

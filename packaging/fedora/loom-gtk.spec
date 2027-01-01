@@ -1,5 +1,5 @@
 Name:           loom-gtk
-Version:        1.0.0~beta9
+Version:        1.0.0~beta12
 Release:        1%{?dist}
 Summary:        Loom Roon remote, frontend for GNOME (GTK4 / libadwaita)
 
@@ -18,7 +18,7 @@ BuildRequires:  json-glib-devel
 BuildRequires:  libsoup3-devel
 BuildRequires:  glib2-devel
 
-Requires:       loomd
+Requires:       loomd%{?_isa} = %{version}-%{release}
 Provides:       loom-frontend
 
 %description
@@ -29,9 +29,11 @@ Follows your system theme and adapts to your desktop.
 %autosetup -n %{name}-%{version}
 
 %build
+export CFLAGS="%{optflags}" CXXFLAGS="%{optflags}" LDFLAGS="%{?build_ldflags}"
 cmake -S . -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_SKIP_INSTALL_RPATH=ON \
     -DLOOM_BUILD_DAEMON=OFF \
     -DLOOM_BUILD_ARC=OFF \
     -DLOOM_BUILD_DMS_FRONTEND=OFF \
