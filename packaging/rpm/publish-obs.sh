@@ -19,5 +19,6 @@ cp "$HERE"/../patches/*.patch . 2>/dev/null || true
 cp "$WORK"/deb/*/*.debian.tar.xz "$WORK"/deb/*.orig.tar.xz .
 cp "$WORK"/deb/trixie/*.dsc loom-Debian_13.dsc
 cp "$WORK"/deb/sid/*.dsc loom-Debian_Unstable.dsc
+osc -A https://api.opensuse.org meta prjconf "$PROJECT" -F "$HERE/obs-prjconf"
 osc addremove
 osc commit -m "Loom ${TAG#v}"
