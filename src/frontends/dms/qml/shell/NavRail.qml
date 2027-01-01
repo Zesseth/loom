@@ -93,7 +93,7 @@ Item {
         anchors.fill: parent
         topRightRadius: Style.cornerRadiusXL
         bottomRightRadius: Style.cornerRadiusXL
-        color: Style.hostChipSurface
+        color: Style.lightSurfaces ? Ui.paneSurface : Style.hostChipSurface
         MouseArea { anchors.fill: parent }   // the page under it gets no clicks
     }
     DFlickable {

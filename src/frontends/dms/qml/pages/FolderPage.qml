@@ -303,7 +303,7 @@ Item {
                         Timer { id: filterDelay; interval: 300; onTriggered: root.applyFilter(filterInput.text) }
                     }
                     LoomButton {
-                        variant: root.filtering ? "filled" : "tonal"
+                        variant: root.filtering ? "filled" : "tonal"; quiet: true
                         text: "Filter"
                         iconName: "search"
                         buttonHeight: Style.buttonHeightXS

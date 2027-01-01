@@ -78,7 +78,7 @@ LibraryListPage {
             Component.onCompleted: root.bar = llBar
             function openFilter() { ff.open = true; }
             FilterField { id: ff; anchors.verticalCenter: parent.verticalCenter; text: root.filterText; onChanged: t => root.filterText = t }
-            LoomButton { anchors.verticalCenter: parent.verticalCenter; variant: root.selecting ? "filled" : "tonal"; iconName: "checklist"; text: "Select"; buttonHeight: Style.buttonHeightXS; onClicked: root.sel.toggleMode() }
+            LoomButton { anchors.verticalCenter: parent.verticalCenter; variant: root.selecting ? "filled" : "tonal"; quiet: true; iconName: "checklist"; text: "Select"; buttonHeight: Style.buttonHeightXS; onClicked: root.sel.toggleMode() }
             LoomIconButton {
                 id: llMore
                 iconName: "more_horiz"

@@ -63,7 +63,7 @@ LibraryListPage {
             Component.onCompleted: root.bar = historyBar
             tools: Component {
                 LoomButton {
-                    variant: root.selecting ? "filled" : "tonal"
+                    variant: root.selecting ? "filled" : "tonal"; quiet: true
                     iconName: "checklist"
                     text: "Select"
                     buttonHeight: Style.buttonHeightXS

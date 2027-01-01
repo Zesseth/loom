@@ -65,7 +65,7 @@ Item {
                     Row {
                         spacing: Style.spacingS
                         LoomButton {
-                            variant: genSel.active ? "filled" : "tonal"
+                            variant: genSel.active ? "filled" : "tonal"; quiet: true
                             iconName: "checklist"; text: "Select"; buttonHeight: Style.buttonHeightXS
                             onClicked: genSel.toggleMode()
                         }

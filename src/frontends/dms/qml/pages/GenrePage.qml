@@ -250,14 +250,14 @@ DFlickable {
                         width: badge.implicitWidth + Style.spacingS * 2
                         height: badge.implicitHeight + 4
                         radius: height / 2
-                        color: Style.secondaryContainer
+                        color: Style.chipSurfaceNested
                         LineText {
                             id: badge
                             anchors.centerIn: parent
                             text: card.modelData.source === "qobuz" ? "Qobuz" : "TIDAL"
                             font.pixelSize: Style.fontSizeSmall
                             font.weight: Style.fontWeightMedium
-                            color: Style.onSecondaryContainer
+                            color: Style.onSurface
                         }
                     }
                     LineText {
@@ -289,20 +289,20 @@ DFlickable {
                     width: Ui.compact ? parent.width : (parent.width - Style.spacingM) / 2
                     height: 72
                     first: true; last: true
-                    restColor: Style.secondaryContainer
+                    restColor: Style.chipSurfaceNested
                     onClicked: {
                         const f = [{ column: "genres", id: root.name, text: root.name, exclude: false }];
                         if (tile.modelData.page === "albums") Roon.setAlbumsView(Object.assign({}, Roon.albumsView, { focus: f }));
                         else Roon.setBrowserView("artists", Object.assign({}, (Roon.browserViews || ({})).artists || ({}), { focus: f }));
                         Window.window.navigate(tile.modelData.page, {});
                     }
-                    DIcon { id: tIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: tile.modelData.icon; color: Style.onSecondaryContainer }
+                    DIcon { id: tIcon; size: Style.iconSize; anchors.verticalCenter: parent.verticalCenter; name: tile.modelData.icon; color: Style.onSurface }
                     Column {
                         anchors.left: tIcon.right; anchors.leftMargin: Style.spacingM
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        LineText { width: parent.width; text: tile.modelData.text; font.weight: Style.fontWeightMedium; color: Style.onSecondaryContainer }
-                        LineText { visible: tile.modelData.n > 0; width: parent.width; text: Ui.countOf(tile.modelData.n, tile.modelData.page); color: Style.onSecondaryContainer }
+                        LineText { width: parent.width; text: tile.modelData.text; font.weight: Style.fontWeightMedium; color: Style.onSurface }
+                        LineText { visible: tile.modelData.n > 0; width: parent.width; text: Ui.countOf(tile.modelData.n, tile.modelData.page); color: Style.onSurfaceVariant }
                     }
                 }
             }

@@ -235,12 +235,12 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 x: edge.isBack ? Style.spacingS : parent.width - width - Style.spacingS
                 width: Style.buttonHeightM; height: width; radius: width / 2
-                color: Style.secondaryContainer
+                color: Style.chipSurfaceNested
                 opacity: edgeHover.hovered ? 0.95 : 0
                 scale: edgeHover.hovered ? 1 : 0.8
                 Behavior on opacity { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
                 Behavior on scale { NumberAnimation { duration: Style.expressiveDurations.expressiveEffects } }
-                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: edge.modelData.icon; color: Style.onSecondaryContainer }
+                DIcon { size: Style.iconSize; anchors.centerIn: parent; name: edge.modelData.icon; color: Style.onSurface }
                 Accessible.role: Accessible.Button
                 Accessible.name: edge.modelData.tip
                 StateLayer {

@@ -46,7 +46,7 @@ Row {
 
     LoomButton {
         id: btn
-        variant: "tonal"
+        variant: "tonal"; quiet: true
         text: root.selected.button || ""
         iconName: "arrow_drop_down"
         iconTrailing: true

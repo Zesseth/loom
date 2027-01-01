@@ -213,7 +213,7 @@ Item {
                         spacing: Style.spacingS
                         LoomButton {
                             visible: root.selectRole !== ""
-                            variant: root.selecting ? "filled" : "tonal"
+                            variant: root.selecting ? "filled" : "tonal"; quiet: true
                             iconName: "checklist"
                             text: "Select"
                             buttonHeight: Style.buttonHeightXS
@@ -249,7 +249,7 @@ Item {
                 visible: root.selectRole !== "" && root.browserPage === ""
                 spacing: Style.spacingS
                 LoomButton {
-                    variant: root.selecting ? "filled" : "tonal"
+                    variant: root.selecting ? "filled" : "tonal"; quiet: true
                     iconName: "checklist"
                     text: "Select"
                     buttonHeight: Style.buttonHeightS

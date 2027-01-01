@@ -743,13 +743,13 @@ Item {
                 width: parent.width
                 height: 48
                 radius: Style.cornerRadiusL
-                color: Style.secondaryContainer
+                color: Style.chipSurfaceNested
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
                     x: Style.spacingL
                     spacing: Style.spacingM
-                    DIcon { size: Style.iconSize; name: "cloud_off"; color: Style.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
-                    LineText { text: "Can't connect to Roon Search. Library results only."; color: Style.onSecondaryContainer; anchors.verticalCenter: parent.verticalCenter }
+                    DIcon { size: Style.iconSize; name: "cloud_off"; color: Style.onSurface; anchors.verticalCenter: parent.verticalCenter }
+                    LineText { text: "Can't connect to Roon Search. Library results only."; color: Style.onSurface; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
             // Top result: the one the Core picked (its library pick with Library only on).
@@ -795,12 +795,12 @@ Item {
                         width: kindText.implicitWidth + Style.spacingM * 2
                         height: 28
                         radius: Style.cornerRadiusS
-                        color: Style.secondaryContainer
+                        color: Style.chipSurfaceNested
                         LineText {
                             id: kindText
                             anchors.centerIn: parent
                             text: [root.topHit.label, root.topHit.kind === "artist" || root.topHit.kind === "composer" ? "" : root.topHit.subtitle].filter(s => !!s).join(" · ")
-                            color: Style.onSecondaryContainer
+                            color: Style.onSurface
                             font.weight: Style.fontWeightMedium
                         }
                     }
@@ -834,7 +834,7 @@ Item {
                             onSelected: v => root.nugsTab = v
                         }
                     }
-                    LoomButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; buttonHeight: Style.buttonHeightXS; text: "More"; onClicked: root.openPage("nugssearch", { terms: input.text.trim(), tab: root.nugsTab }) }
+                    LoomButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; variant: "tonal"; quiet: true; buttonHeight: Style.buttonHeightXS; text: "More"; onClicked: root.openPage("nugssearch", { terms: input.text.trim(), tab: root.nugsTab }) }
                 }
                 Flow {
                     width: parent.width

@@ -1704,7 +1704,7 @@ ApplicationWindow {
         width: win.width + (player.width - win.width) * rest
         height: win.height + (player.height - win.height) * rest
         radius: player.radius * rest
-        color: Style.blend(player.color, Ui.windowSurface, win.reveal)
+        color: Style.blend(player.color, Style.lightSurfaces ? Ui.paneSurface : Ui.windowSurface, win.reveal)
         clip: win.reveal < 1
         Loader {
             id: fullView

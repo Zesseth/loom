@@ -30,8 +30,8 @@ Rectangle {
             width: root.compact ? 48 : 72
             height: width
             radius: width / 2
-            color: Style.secondaryContainer
-            DIcon { anchors.centerIn: parent; name: root.icon; size: root.compact ? Style.iconSize : Style.iconSizeLarge; color: Style.onSecondaryContainer }
+            color: Style.chipSurfaceNested
+            DIcon { anchors.centerIn: parent; name: root.icon; size: root.compact ? Style.iconSize : Style.iconSizeLarge; color: Style.onSurface }
         }
         LineText {
             width: parent.width

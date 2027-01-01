@@ -186,33 +186,33 @@ Item {
         Rectangle {
             visible: (root.tidal && Roon.prefs.albumTidal !== false && !root.circle) || root.rowTidal
             width: 24; height: 24; radius: 12
-            color: Style.secondaryContainer
+            color: Style.chipSurfaceNested
             TidalMark { anchors.centerIn: parent; size: 14 }
         }
         Rectangle {
             visible: (root.inLibrary && Roon.prefs.albumInLibrary !== false && !root.circle) || root.rowInLibrary
             width: 24; height: 24; radius: 12
-            color: Style.secondaryContainer
-            DIcon { anchors.centerIn: parent; name: "library_music"; size: Style.iconSizeSmall; color: Style.onSecondaryContainer }
+            color: Style.chipSurfaceNested
+            DIcon { anchors.centerIn: parent; name: "library_music"; size: Style.iconSizeSmall; color: Style.onSurface }
         }
         Rectangle {
             visible: root.badgeFavorite
             width: 24; height: 24; radius: 12
-            color: Style.secondaryContainer
+            color: Style.chipSurfaceNested
             Accessible.name: "Favorite"
             DIcon { anchors.centerIn: parent; name: "favorite"; filled: true; size: Style.iconSizeSmall; color: Style.error }
         }
         Rectangle {
             visible: root.badgeListenLater
             width: 24; height: 24; radius: 12
-            color: Style.secondaryContainer
+            color: Style.chipSurfaceNested
             Accessible.name: "Listen Later"
-            DIcon { anchors.centerIn: parent; name: "schedule"; size: Style.iconSizeSmall; color: Style.onSecondaryContainer }
+            DIcon { anchors.centerIn: parent; name: "schedule"; size: Style.iconSizeSmall; color: Style.onSurface }
         }
         Rectangle {
             visible: root.badgeBanned
             width: 24; height: 24; radius: 12
-            color: Style.secondaryContainer
+            color: Style.chipSurfaceNested
             Accessible.name: "Banned"
             DIcon { anchors.centerIn: parent; name: "block"; size: Style.iconSizeSmall; color: Style.error }
         }
@@ -225,15 +225,15 @@ Item {
             delegate: Rectangle {
                 required property var modelData
                 height: 24; width: pillText.implicitWidth + Style.spacingM * 2; radius: 12
-                color: Style.secondaryContainer
-                LineText { id: pillText; anchors.centerIn: parent; text: parent.modelData.label; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Style.onSecondaryContainer }
+                color: Style.chipSurfaceNested
+                LineText { id: pillText; anchors.centerIn: parent; text: parent.modelData.label; font.pixelSize: Style.fontSizeSmall; font.weight: Style.fontWeightMedium; color: Style.onSurface }
             }
         }
         Rectangle {
             visible: root.compilation && !!Roon.prefs.albumCompilation && !root.circle
             width: 24; height: 24; radius: 12
-            color: Style.secondaryContainer
-            DIcon { anchors.centerIn: parent; name: "groups"; size: Style.iconSizeSmall; color: Style.onSecondaryContainer }
+            color: Style.chipSurfaceNested
+            DIcon { anchors.centerIn: parent; name: "groups"; size: Style.iconSizeSmall; color: Style.onSurface }
         }
     }
 

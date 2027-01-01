@@ -155,6 +155,14 @@ void DmsTheme::setContainers(const QVariantMap &containers)
     emit containersChanged();
 }
 
+void DmsTheme::setPaneSurfaces(const QVariantMap &surfaces)
+{
+    if (surfaces == m_paneSurfaces)
+        return;
+    m_paneSurfaces = surfaces;
+    emit paneSurfacesChanged();
+}
+
 void DmsTheme::setTextScale(qreal scale)
 {
     if (qFuzzyCompare(scale, m_textScale))

@@ -232,7 +232,7 @@ Item {
     // --- background ---------------------------------------------------------------------------
     Rectangle {
         anchors.fill: parent
-        color: Ui.windowSurface
+        color: Style.lightSurfaces ? Ui.paneSurface : Ui.windowSurface
         transform: [Translate { x: -root.flyTo.x; y: -root.flyTo.y }, Scale { xScale: 1 / root.flyScale; yScale: 1 / root.flyScale }]
     }
     NowPlayingBackdrop {

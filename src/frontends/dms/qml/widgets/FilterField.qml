@@ -29,7 +29,7 @@ Row {
         Timer { id: delay; interval: 300; onTriggered: root.changed(input.text) }
     }
     LoomButton {
-        variant: root.open ? "filled" : "tonal"
+        variant: root.open ? "filled" : "tonal"; quiet: true
         text: "Filter"
         iconName: "search"
         buttonHeight: Style.buttonHeightXS

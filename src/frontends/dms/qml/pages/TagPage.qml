@@ -104,10 +104,10 @@ Item {
                     id: badge
                     width: Ui.compact ? 96 : 184; height: width
                     radius: Style.cornerRadiusXL
-                    color: Style.secondaryContainer
+                    color: Style.chipSurfaceNested
                     clip: true
                     readonly property var samples: root.info.sampleImages || []
-                    DIcon { visible: badge.samples.length === 0; anchors.centerIn: parent; name: root.info.smart ? "auto_awesome" : "sell"; size: 72; color: Style.onSecondaryContainer }
+                    DIcon { visible: badge.samples.length === 0; anchors.centerIn: parent; name: root.info.smart ? "auto_awesome" : "sell"; size: 72; color: Style.onSurface }
                     // Roon's header mosaic: up to four covers of what the tag holds.
                     Grid {
                         visible: badge.samples.length > 0
@@ -166,7 +166,7 @@ Item {
                                                                 ["composers", "View all composers", c.composer], ["compositions", "View all compositions", c.work]].filter(e => (e[2] || 0) > 0)
                                 visible: entries.length > 0
                                 anchors.verticalCenter: parent.verticalCenter
-                                variant: "tonal"
+                                variant: "tonal"; quiet: true
                                 text: "View all"
                                 iconName: "arrow_drop_down"
                                 iconTrailing: true
@@ -216,7 +216,7 @@ Item {
                                 Keys.onEscapePressed: { root.filter = ""; root.filtering = false; }
                             }
                             LoomButton {
-                                variant: root.filtering ? "filled" : "tonal"
+                                variant: root.filtering ? "filled" : "tonal"; quiet: true
                                 text: "Filter"
                                 iconName: "search"
                                 buttonHeight: Style.buttonHeightXS
@@ -352,13 +352,13 @@ Item {
                                         visible: !(row.kind === "track" || row.kind === "playlist")
                                         width: 44; height: 44
                                         radius: Style.cornerRadiusS
-                                        color: Style.secondaryContainer
+                                        color: Style.chipSurfaceNested
                                         anchors.verticalCenter: parent.verticalCenter
                                         DIcon {
                                             size: Style.iconSize
                                             anchors.centerIn: parent
                                             name: row.kind === "genre" ? "category" : row.kind === "work" ? "library_music" : "sell"
-                                            color: Style.onSecondaryContainer
+                                            color: Style.onSurface
                                         }
                                     }
                                     Column {

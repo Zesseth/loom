@@ -31,8 +31,8 @@ LoomDialog {
         spacing: Style.spacingM
         Rectangle {
             width: 44; height: 44; radius: 22
-            color: Style.secondaryContainer
-            DIcon { size: Style.iconSize; anchors.centerIn: parent; name: icons.symbol(root.zone.iconKey || "default"); color: Style.onSecondaryContainer }
+            color: Style.chipSurfaceNested
+            DIcon { size: Style.iconSize; anchors.centerIn: parent; name: icons.symbol(root.zone.iconKey || "default"); color: Style.onSurface }
         }
         Column {
             width: parent.width - 44 - Style.spacingM

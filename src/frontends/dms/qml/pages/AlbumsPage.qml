@@ -191,7 +191,7 @@ Item {
                     spacing: Style.spacingS
                     LoomButton {
                         id: focusButton
-                        variant: root.focusOpen ? "filled" : "tonal"
+                        variant: root.focusOpen ? "filled" : "tonal"; quiet: true
                         text: "Focus"
                         iconName: root.focusOpen ? "expand_more" : "chevron_right"
                         buttonHeight: Style.buttonHeightXS
@@ -199,7 +199,7 @@ Item {
                         onClicked: toolbar.narrow ? miniFocus.get().open() : root.focusOpen = !root.focusOpen
                     }
                     LoomButton {
-                        variant: root.view.favorites ? "filled" : "tonal"
+                        variant: root.view.favorites ? "filled" : "tonal"; quiet: true
                         iconName: "favorite"
                         buttonHeight: Style.buttonHeightXS
                         Accessible.name: "Favorites"
@@ -266,14 +266,14 @@ Item {
                     }
                     SortButton { id: sortButton; page: "albums" }
                     LoomButton {
-                        variant: root.selecting ? "filled" : "tonal"
+                        variant: root.selecting ? "filled" : "tonal"; quiet: true
                         text: "Select"
                         iconName: "checklist"
                         buttonHeight: Style.buttonHeightXS
                         onClicked: albumSel.toggleMode()
                     }
                     LoomButton {
-                        variant: root.filtering ? "filled" : "tonal"
+                        variant: root.filtering ? "filled" : "tonal"; quiet: true
                         text: "Filter"
                         iconName: "search"
                         buttonHeight: Style.buttonHeightXS

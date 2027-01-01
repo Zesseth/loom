@@ -38,7 +38,7 @@ Popup {
     focus: true
     padding: 0
     closePolicy: Popup.NoAutoClose
-    background: Rectangle { color: Style.hostSurface }
+    background: Rectangle { color: Style.lightSurfaces ? Ui.paneSurface : Style.hostSurface }
 
     component Para: LineText {
         width: parent ? parent.width : 0
