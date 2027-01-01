@@ -1,8 +1,8 @@
 name: Distro packages
 
-# Loom for Fedora (COPR), openSUSE (OBS) and Ubuntu (PPA). CI only sends the sources: the three services build, sign and
-# publish the packages themselves. ci.yml calls this for every release tag; "Run workflow" publishes a tag again with the
-# packaging of the chosen branch. A service without its repository variable is skipped.
+# Loom for Fedora (COPR), openSUSE and Debian (OBS) and Ubuntu (PPA). CI only sends the sources: the three services
+# build, sign and publish the packages themselves. ci.yml calls this for every release tag; "Run workflow" publishes a tag
+# again with the packaging of the chosen branch. A service without its repository variable is skipped.
 #   COPR: variable LOOM_COPR (owner/project), secret LOOM_COPR_WEBHOOK (the project's custom webhook URL, with the package)
 #   OBS:  variables LOOM_OBS_PROJECT and LOOM_OBS_USER, secret LOOM_OBS_SSH_KEY (its public half is in the OBS account)
 #   PPA:  variable LOOM_PPA (owner/ppa), secret LOOM_PPA_GPG_PRIVATE_KEY (its public half is in the Launchpad account)
@@ -58,15 +58,19 @@ jobs:
           curl -fsS -X POST --data "$TAG $(git rev-parse HEAD)" "$WEBHOOK"
 
   obs:
-    name: openSUSE (OBS)
+    name: openSUSE and Debian (OBS)
     needs: check
     if: vars.LOOM_OBS_PROJECT != '' && contains(fromJSON('["", "all", "obs"]'), inputs.service || '')
     runs-on: ubuntu-24.04
     container:
-      image: opensuse/tumbleweed
+      image: ubuntu:26.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
     steps:
-      - name: Install osc
-        run: zypper -qn --gpg-auto-import-keys in --no-recommends osc openssh-clients git tar xz gzip findutils
+      - name: Install osc and the packaging tools
+        run: |
+          apt-get -q update
+          apt-get -qy install --no-install-recommends osc openssh-client git ca-certificates xz-utils dpkg-dev debhelper
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0

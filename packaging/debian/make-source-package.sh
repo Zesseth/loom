@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Debian source packages for the Ubuntu PPA, one per Ubuntu series, all on the same orig tarball.
-# Usage: make-source-package.sh <loom-<version>.tar.xz> <output dir> <series>...      e.g. resolute stonking
+# Debian source packages for Ubuntu (PPA) and Debian (OBS), one per series, all on the same orig tarball.
+# Usage: make-source-package.sh <loom-<version>.tar.xz> <output dir> <series>...      e.g. resolute stonking, trixie sid
 #   DEB_REVISION=2            a second upload of the same Loom version (default 1)
 #   DEB_SIGN_KEY=<fingerprint>  sign for Launchpad; without it the packages are unsigned (local builds)
 # Then: dput ppa:<owner>/<ppa> <output dir>/*_source.changes
@@ -18,10 +18,13 @@ cp "$TARBALL" "$OUT/loom_$VERSION.orig.tar.xz"
 if [ -n "${DEB_SIGN_KEY:-}" ]; then sign=("-k$DEB_SIGN_KEY"); else sign=(-us -uc); fi
 
 for series in "$@"; do
+    gtk=1
     case "$series" in
-        resolute) release=26.04 ;;
-        stonking) release=26.10 ;;
-        *) echo "make-source-package.sh: which Ubuntu version is $series?" >&2; exit 1 ;;
+        resolute) release="~ubuntu26.04.1" ;;
+        stonking) release="~ubuntu26.10.1" ;;
+        trixie) release="~deb13.1"; gtk= ;;     # Debian 13 has libadwaita 1.7, loom-gtk needs 1.9: the Flatpak runs there
+        sid) release= ;;
+        *) echo "make-source-package.sh: which Debian or Ubuntu version is $series?" >&2; exit 1 ;;
     esac
     src="$OUT/$series/loom-$TAG"
     mkdir -p "$OUT/$series"
@@ -29,6 +32,10 @@ for series in "$@"; do
     ln -f "$OUT/loom_$VERSION.orig.tar.xz" "$OUT/$series/"
     cp -r "$HERE" "$src/debian"
     rm "$src/debian/make-source-package.sh"
+    if [ -z "$gtk" ]; then      # debian/rules leaves the frontend out when its .install file is gone
+        rm "$src/debian/loom-gtk.install"
+        sed -i -E '/^ lib(adwaita-1|gtk-4|json-glib|soup-3\.0)-dev/d; /^Package: loom-gtk$/,/^$/d' "$src/debian/control"
+    fi
     # the fixes this version doesn't have yet
     if compgen -G "$HERE/../patches/*.patch" > /dev/null; then
         mkdir "$src/debian/patches"
@@ -36,7 +43,7 @@ for series in "$@"; do
         (cd "$src/debian/patches" && ls -- *.patch > series)
     fi
     cat > "$src/debian/changelog" <<EOF
-loom ($VERSION-$REV~ubuntu$release.1) $series; urgency=medium
+loom ($VERSION-$REV$release) $series; urgency=medium
 
   * Loom $TAG, see
     https://github.com/noas-slopware/loom/releases/tag/v$TAG

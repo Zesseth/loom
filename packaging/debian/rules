@@ -3,6 +3,7 @@
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
 include /usr/share/dpkg/architecture.mk
 RAAT := raat-endpoint/src
+GTK := $(if $(wildcard debian/loom-gtk.install),ON,OFF)
 JOBS := $(or $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS))),1)
 
 %:
@@ -13,7 +14,7 @@ override_dh_auto_configure:
 	LDFLAGS="$(shell dpkg-buildflags --get LDFLAGS)" $(MAKE) -C $(RAAT) -j$(JOBS) \
 	    OPT="$(shell dpkg-buildflags --get CFLAGS) $(shell dpkg-buildflags --get CPPFLAGS)" PIPEWIRE=1 RAATFLECTOR=1 lib
 	dh_auto_configure -- -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_SKIP_INSTALL_RPATH=ON \
-	    -DLOOM_BUILD_TESTS=OFF -DRAAT_ENDPOINT_DIR=$(CURDIR)/$(RAAT)
+	    -DLOOM_BUILD_GTK_FRONTEND=$(GTK) -DLOOM_BUILD_TESTS=OFF -DRAAT_ENDPOINT_DIR=$(CURDIR)/$(RAAT)
 
 override_dh_auto_clean:
 	rm -rf build $(RAAT)/build
