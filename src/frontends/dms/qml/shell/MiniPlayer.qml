@@ -56,6 +56,7 @@ Window {
         buttonSize: Style.buttonHeightS
         variant: on ? "tonal" : "standard"
         iconFilled: on
+        containerColor: Style.secondaryContainer   // tonal is its switched-on state
         iconColor: on ? Style.onSecondaryContainer : Style.onSurfaceVariant
     }
 

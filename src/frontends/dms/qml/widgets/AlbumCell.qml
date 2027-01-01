@@ -132,6 +132,7 @@ Item {
                 buttonSize: Style.buttonHeightXS
                 iconSize: Style.iconSizeMedium
                 variant: "tonal"
+                containerColor: Style.cardSurface   // the neutral fill is the missing cover's
                 iconName: "more_vert"
                 tooltipText: "More"
                 onClicked: { const p = mapToItem(surface, 0, height); surface.openMenu(p.x, p.y); }
