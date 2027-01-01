@@ -1,0 +1,118 @@
+name: Distro packages
+
+# Loom for Fedora (COPR), openSUSE (OBS) and Ubuntu (PPA). CI only sends the sources: the three services build, sign and
+# publish the packages themselves. ci.yml calls this for every release tag; "Run workflow" publishes a tag again with the
+# packaging of the chosen branch. A service without its repository variable is skipped.
+#   COPR: variable LOOM_COPR (owner/project), secret LOOM_COPR_WEBHOOK (the project's custom webhook URL, with the package)
+#   OBS:  variables LOOM_OBS_PROJECT and LOOM_OBS_USER, secret LOOM_OBS_SSH_KEY (its public half is in the OBS account)
+#   PPA:  variable LOOM_PPA (owner/ppa), secret LOOM_PPA_GPG_PRIVATE_KEY (its public half is in the Launchpad account)
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, like v1.0.0-beta.11
+        required: true
+      deb_revision:
+        description: Ubuntu revision (a PPA takes each version only once)
+        default: '1'
+      service:
+        description: Which service
+        type: choice
+        options: [all, copr, obs, ppa]
+        default: all
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag }}
+
+jobs:
+  check:
+    name: Versions
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: The spec is for this tag
+        run: |
+          grep -qx "%global tag ${TAG#v}" packaging/rpm/loom.spec
+          grep -qE "^Version: +$(sed -E 's/^v//; s/-(alpha|beta|rc)\./~\1/' <<<"$TAG")$" packaging/rpm/loom.spec
+
+  copr:
+    name: Fedora (COPR)
+    needs: check
+    if: vars.LOOM_COPR != '' && contains(fromJSON('["", "all", "copr"]'), inputs.service || '')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the COPR build
+        env:
+          WEBHOOK: ${{ secrets.LOOM_COPR_WEBHOOK }}
+        run: |
+          test -n "$WEBHOOK" || { echo "secret LOOM_COPR_WEBHOOK is not set" >&2; exit 1; }
+          curl -fsS -X POST --data "$TAG $(git rev-parse HEAD)" "$WEBHOOK"
+
+  obs:
+    name: openSUSE (OBS)
+    needs: check
+    if: vars.LOOM_OBS_PROJECT != '' && contains(fromJSON('["", "all", "obs"]'), inputs.service || '')
+    runs-on: ubuntu-24.04
+    container:
+      image: opensuse/tumbleweed
+    steps:
+      - name: Install osc
+        run: zypper -qn --gpg-auto-import-keys in --no-recommends osc openssh-clients git tar xz gzip findutils
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Commit to OBS
+        env:
+          SSH_KEY: ${{ secrets.LOOM_OBS_SSH_KEY }}
+          OBS_USER: ${{ vars.LOOM_OBS_USER }}
+          PROJECT: ${{ vars.LOOM_OBS_PROJECT }}
+        run: |
+          test -n "$SSH_KEY" || { echo "secret LOOM_OBS_SSH_KEY is not set" >&2; exit 1; }
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          umask 077
+          mkdir -p ~/.ssh ~/.config/osc
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/obs
+          printf '[general]\napiurl = https://api.opensuse.org\n[https://api.opensuse.org]\nuser = %s\npass =\nsshkey = %s\n' \
+            "$OBS_USER" ~/.ssh/obs > ~/.config/osc/oscrc
+          packaging/rpm/publish-obs.sh "$TAG" "$PROJECT"
+
+  ppa:
+    name: Ubuntu (PPA)
+    needs: check
+    if: vars.LOOM_PPA != '' && contains(fromJSON('["", "all", "ppa"]'), inputs.service || '')
+    runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:26.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install the packaging tools
+        run: |
+          apt-get -q update
+          apt-get -qy install --no-install-recommends git ca-certificates xz-utils gnupg dpkg-dev debhelper dput
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Upload the source packages
+        env:
+          GPG_KEY: ${{ secrets.LOOM_PPA_GPG_PRIVATE_KEY }}
+          DEB_REVISION: ${{ inputs.deb_revision || '1' }}
+          PPA: ${{ vars.LOOM_PPA }}
+        run: |
+          test -n "$GPG_KEY" || { echo "secret LOOM_PPA_GPG_PRIVATE_KEY is not set" >&2; exit 1; }
+          printf '%s\n' "$GPG_KEY" | gpg --batch --import
+          DEB_SIGN_KEY="$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')"
+          export DEB_SIGN_KEY
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          packaging/source/make-source.sh "$TAG" /tmp/source
+          packaging/debian/make-source-package.sh /tmp/source/*.tar.xz /tmp/deb resolute stonking
+          dput "ppa:$PPA" /tmp/deb/*/*_source.changes

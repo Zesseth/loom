@@ -1,0 +1,5 @@
+usr/bin/loom
+usr/share/man/man1/loom.1
+usr/share/bash-completion
+usr/share/fish
+usr/share/zsh

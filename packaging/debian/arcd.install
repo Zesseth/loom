@@ -1,0 +1,3 @@
+usr/bin/arcd
+usr/lib/systemd/user/arcd.service
+usr/share/applications/arcd.desktop

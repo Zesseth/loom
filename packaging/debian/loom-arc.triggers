@@ -1,0 +1,4 @@
+interest-noawait /usr/bin/loom-dms
+interest-noawait /usr/bin/loom-gtk
+interest-noawait /usr/bin/loom-kirigami
+interest-noawait /usr/bin/loom-tui
