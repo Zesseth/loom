@@ -128,7 +128,8 @@ Json AlbumPage::trackRows(const Json &page, const std::string &id) const
         Json credited = o;
         if (!jget(t, "credits").empty())
             credited["credits"] = t["credits"];
-        for (const auto &[k, v] : creditsOf(credited).items())
+        const Json names = creditsOf(credited);   // a name of its own: before GCC 15 the loop wouldn't keep it alive
+        for (const auto &[k, v] : names.items())
             row[k] = v;
         Json librettists = Json::array(), conductors = Json::array(), ensembles = Json::array();
         for (const Json &c : jget(credited, "credits")) {

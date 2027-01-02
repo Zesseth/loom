@@ -166,7 +166,11 @@ SceneFields extensionFields(const ExtSpec &e, bool needsAuth, bool needsPairing)
 SceneMembers extraMembers(const std::string &t)
 {
     if (t == "Library")
-        return {{"PreferEditedVersions", PT::NullableBool}, {"MqaPreference", PT::String}, {"IsStreamingContentPreferencesSupportedV2", PT::Bool}};
+        return {{"PreferEditedVersions", PT::NullableBool}, {"MqaPreference", PT::String}, {"IsStreamingContentPreferencesSupportedV2", PT::Bool},
+                {"SupportsEssentials", PT::Bool},    // declared, never set in the scenario (loomd2Essentials does)
+                // the same: what the Core gained up to 2.76 (loomd2NewerFeatures)
+                {"SupportsCopyAlbumEdits", PT::Bool}, {"SupportsDisplayDiscMetadata", PT::Bool}, {"SupportsMaintenanceExport", PT::Bool},
+                {"SupportsSetAuxFilePreview", PT::Bool}, {"SupportsSetProfilePlayCount", PT::Bool}};
     if (t == "Transport")
         return {{"ZoneDisplays", PT::Object},
                 {"RaatServers", PT::Object},
@@ -420,7 +424,8 @@ void defineBrowseTypes(Br &b)
                     {"AlbumFormat", PT::Object}, {"MainPerformers", PT::Object}, {"GenreObjects", PT::Object}, {"LoudnessRange", PT::Double},
                     {"Type", PT::Int}, {"OriginalReleaseDate", PT::ByteArray}, {"ImportDate", PT::DateTime}, {"ExternalAlbumId", PT::Sooid},
                     {"Source", PT::Int}, {"IsFavorite", PT::ByteArray}, {"Rating", PT::Int}, {"ProfileRating", PT::ByteArray}, {"IsPick", PT::Bool},
-                    {"IsHidden", PT::Bool}, {"IsDuplicate", PT::Bool}, {"Discs", PT::Object}, {"AlternateAlbumVersions", PT::Object}});
+                    {"IsHidden", PT::Bool}, {"IsDuplicate", PT::Bool}, {"Discs", PT::Object}, {"AlternateAlbumVersions", PT::Object},
+                    {"AlternateVersionsReady", PT::Bool}, {"HidesDiscMetadata", PT::Bool}, {"AssociatedDocuments", PT::Object}});
     b.def("Disc", {{"MediaNumber", PT::Int}, {"Title", PT::String}});
     // AlternateAlbumVersion as Roon_Broker_Api_AlternateAlbumVersion_Adapter reads it (Formats, ContentSources and
     // ContentLocations are LengthPrefixed lists; a ContentLocation is an inline object).
@@ -445,7 +450,8 @@ void defineBrowseTypes(Br &b)
                         {"BirthPlace", PT::String}, {"BirthDate", PT::ByteArray}, {"DeathDate", PT::ByteArray}, {"DeathPlace", PT::String},
                         {"ExternalPerformerId", PT::Sooid}, {"Genres", PT::Object}, {"AlsoPerformedAs", PT::Object}, {"MemberOf", PT::Object},
                         {"RelatedUrls", PT::Object}, {"Members", PT::Object}, {"Ensembleness", PT::Double}, {"AvatarCount", PT::Int},
-                        {"PhotoCount", PT::Int}, {"IsClassicalComposer", PT::Bool}, {"Classicalness", PT::Double}, {"LocalizedName", PT::Object}});
+                        {"PhotoCount", PT::Int}, {"IsClassicalComposer", PT::Bool}, {"Classicalness", PT::Double}, {"LocalizedName", PT::Object},
+                        {"Type", PT::Enum}});
     b.def("PerformerAlbumsBrowser", {{"Groups", PT::Object}});
     b.def("PerformerAlbumsGroup", {{"Type", PT::String}, {"Items", PT::Object}, {"CollaboratorName", PT::String}});
     b.def("AlbumBrowserItem", {{"Album", PT::Object}, {"LoadState", PT::Enum}});
@@ -834,7 +840,8 @@ static void addBrowse(FakeCore &core)
     });
 
     // ---- album: Library::GetAlbum(AlbumBase) -> Album, Album::GetWorkCounts, the album's one-box sections ----
-    core.on("Library::GetAlbum(", [b](const FakeCore::Call &) {
+    const auto versionsLater = std::make_shared<Bytes>();
+    core.on("Library::GetAlbum(", [&core, b, versionsLater](const FakeCore::Call &c) {
         // ProfileData blobs: the same value for both profiles of the scenario, so the one the daemon picks does not matter.
         auto both = [](auto &&each) {
             BinaryWriter w;
@@ -901,19 +908,27 @@ static void addBrowse(FakeCore &core)
                                                     {"ContentLocations", Value(lpElements({b->inl("ContentLocation",
                                                         {{"RelativePath", "Jazz/Coltrane/Blue Train (Remaster)"}})}))}})});
         o += b->inlineList(5276, "AlbumVersion", {b->inl("AlbumVersion", {{"Album", ObjRef{5273}}, {"TrackCount", 3}})});
-        o += b->obj(5200, "Album", {{"AlbumId", Value(uint64_t(7001))}, {"Title", "Blue Train"}, {"PerformedBy", "[[11|John Coltrane]]"},
-                                    {"Tracks", ObjRef{5201}}, {"Image", ObjRef{5203}}, {"AlbumFormat", ObjRef{5204}}, {"MainPerformers", ObjRef{5205}},
-                                    {"GenreObjects", ObjRef{5206}}, {"LoudnessRange", 12.4}, {"Type", 0},
-                                    {"OriginalReleaseDate", dateBlob(1957, 9, 15)}, {"ImportDate", Value(dotnetUtc(1670241600))},
-                                    {"ExternalAlbumId", Value(sooid16(0x70))}, {"Source", 1}, {"IsFavorite", favorite}, {"Rating", 7}, {"ProfileRating", rating},
-                                    {"IsPick", true}, {"Discs", ObjRef{5207}},
-                                    {"AlternateAlbumVersions", Value(b->inl("AlternateAlbumVersions", {{"LibraryGroupVersions", ObjRef{5274}},
-                                                                                                      {"LibraryOtherVersions", ObjRef{5275}},
-                                                                                                      {"StreamingVersions", ObjRef{5276}}}))}});
-        return Br::answer(std::move(o), 5200);
+        SceneFields album = {{"AlbumId", Value(uint64_t(7001))}, {"Title", "Blue Train"}, {"PerformedBy", "[[11|John Coltrane]]"},
+                             {"Tracks", ObjRef{5201}}, {"Image", ObjRef{5203}}, {"AlbumFormat", ObjRef{5204}}, {"MainPerformers", ObjRef{5205}},
+                             {"GenreObjects", ObjRef{5206}}, {"LoudnessRange", 12.4}, {"Type", 0},
+                             {"OriginalReleaseDate", dateBlob(1957, 9, 15)}, {"ImportDate", Value(dotnetUtc(1670241600))},
+                             {"ExternalAlbumId", Value(sooid16(0x70))}, {"Source", 1}, {"IsFavorite", favorite}, {"Rating", 7}, {"ProfileRating", rating},
+                             {"IsPick", true}, {"Discs", ObjRef{5207}}};
+        album.insert(album.end(), core.albumExtra.begin(), core.albumExtra.end());
+        if (core.versionsLate)
+            o += b->obj(5200, "Album", album);
+        album.push_back({"AlternateAlbumVersions", Value(b->inl("AlternateAlbumVersions", {{"LibraryGroupVersions", ObjRef{5274}},
+                                                                                           {"LibraryOtherVersions", ObjRef{5275}},
+                                                                                           {"StreamingVersions", ObjRef{5276}}}))});
+        album.push_back({"AlternateVersionsReady", true});
+        (core.versionsLate ? *versionsLater : o) += b->obj(5200, "Album", album);
+        FakeCore::Reply reply = Br::answer(std::move(o), 5200);
+        if (c.signature.find("GetAlbum(long") != std::string::npos)
+            reply.after += std::exchange(*versionsLater, Bytes()) + FakeCore::flush();
+        return reply;
     });
-    core.on("Album::GetWorkCounts(", [b](const FakeCore::Call &) {
-        Bytes o;
+    core.on("Album::GetWorkCounts(", [b, versionsLater](const FakeCore::Call &) {
+        Bytes o = std::exchange(*versionsLater, Bytes());
         o += b->obj(5250, "WorkLite", {{"Title", "Moment's Notice"}, {"WorkId", Value(uint64_t(9301))}});
         o += b->inlineList(5270, "WorkCounts", {b->inl("WorkCounts", {{"Work", ObjRef{5250}}, {"LibraryCount", 2}, {"TotalCount", 9},
                                                                      {"LibraryCompleteCount", 1}, {"TotalCompleteCount", 5}})});
@@ -967,7 +982,7 @@ static void addBrowse(FakeCore &core)
         o += b->strings(5305, {"https://example.invalid/coltrane", "not a link"});
         o += b->obj(5306, "PerformerLite", {{"PerformerId", Value(uint64_t(14))}, {"Name", "Trane"}});
         o += b->refs(5307, "PerformerLite", {5306});
-        o += b->obj(5301, "Performer", {{"PerformerId", Value(uint64_t(11))}, {"Name", "John Coltrane"}, {"Photo", ObjRef{5302}}, {"Avatar", ObjRef{5303}},
+        o += b->obj(5301, "Performer", {{"PerformerId", Value(uint64_t(11))}, {"Name", "John Coltrane"}, {"Type", 1}, {"Photo", ObjRef{5302}}, {"Avatar", ObjRef{5303}},
                                         {"AvatarCount", 1}, {"PhotoCount", 1}, {"Country", "United States"}, {"BirthPlace", "Hamlet, North Carolina"},
                                         {"BirthDate", dateBlob(1926, 9, 23)}, {"DeathDate", dateBlob(1967, 7, 17)}, {"DeathPlace", "Huntington, New York"},
                                         {"ExternalPerformerId", Value(sooid16(0x80))}, {"Genres", ObjRef{5304}}, {"RelatedUrls", ObjRef{5305}},
@@ -1126,7 +1141,7 @@ void addCoreObjects(FakeCore &core, std::vector<uint64_t> &rootRefs)
                        {"Progress", PT::Double},
                        {"WasJustUpdated", PT::Bool},
                        {"HasChangeLog", PT::Bool}});
-    s.type("Locations", {{"Locations", PT::Object}, {"DefaultIgnorePatterns", PT::LengthPrefixed}});
+    s.type("Locations", {{"Locations", PT::Object}, {"DefaultIgnorePatterns", PT::LengthPrefixed}, {"StorageIssues", PT::LengthPrefixed}});
     s.type("Location", {{"Category", PT::Int},
                         {"Config", PT::Object},
                         {"LocationId", PT::Sooid},
@@ -1159,7 +1174,9 @@ void addCoreObjects(FakeCore &core, std::vector<uint64_t> &rootRefs)
                                {"IsRoot", PT::Bool},
                                {"IsRestrictedAccess", PT::Bool},
                                {"IsReadOnly", PT::Bool}});
-    s.type("Settings", {{"MachineNameBase", PT::String},
+    s.type("Settings", {{"ContinueListeningSupported", PT::Bool},   // both never set in the scenario
+                        {"ContinueListeningEnabled", PT::Bool},
+                        {"MachineNameBase", PT::String},
                         {"MachineNameDefault", PT::String},
                         {"DeviceClass", PT::Enum},
                         {"DeviceType", PT::Int},

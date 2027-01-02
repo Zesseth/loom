@@ -17,6 +17,7 @@
 #include "daemon2/Models.h"
 #include "daemon2/PropStore.h"
 #include "daemon2/RaatEndpointManager2.h"
+#include "daemon2/live/FeatureTexts2.h"
 #include "daemon2/live/ItemMenu2.h"
 #include "daemon2/live/LiveRows2.h"
 
@@ -1468,6 +1469,89 @@ TEST_CASE(sortSurvivesSettingsWatch)
     while (Loop::nowUsec() < deadline)
         Loop::instance().processEvents(50);
     CHECK_EQ(jstr(state.props.get("sorts")["albums"]["key"]), std::string("title"));
+}
+
+// A compilation's play names who sings (Roon's track_performers_summary), not "Various Artists", with a link for each.
+TEST_CASE(historyNamesThePerformers)
+{
+    using namespace loom::intern2;
+    ObjectGraph g;
+    const auto feed = [&g](const Bytes &bytes) {
+        FrameParser p;
+        for (const Frame &f : p.push(bytes))
+            g.ingest(f);
+    };
+    const auto type = [&](int id, const std::string &name, const std::vector<std::pair<std::string, PropType>> &members) {
+        BinaryWriter w;
+        w.flexInt(id).string(name).flexInt(int64_t(members.size()));
+        for (const auto &[member, kind] : members)
+            w.string(name + "::" + member).flexInt(int(kind));
+        feed(encodeRequest(SrvDefType, w.data(), std::nullopt));
+    };
+    const auto push = [&](const BinaryWriter &w) { feed(encodeRequest(SrvPushObj, w.data(), std::nullopt)); };
+    const auto singer = [&](int oid, const std::string &name, bool various) {
+        BinaryWriter w;
+        w.flexLong(oid).flexInt(23).flexInt(1).flexLong(oid + 100).flexInt(2).string(name);
+        if (various)
+            w.flexInt(3).boolean(true);
+        push(w.flexInt(0));
+    };
+    type(20, "HistoryPlay", {{"Track", PropType::Object}, {"SecondsPlayed", PropType::Int}});
+    type(21, "TrackLite", {{"Title", PropType::String}, {"PerformedBy", PropType::String}, {"Album", PropType::Object}});
+    type(22, "AlbumLite", {{"Title", PropType::String}, {"PerformedBy", PropType::String}, {"MainPerformers", PropType::Object}});
+    type(23, "PerformerLite", {{"PerformerId", PropType::Long}, {"Name", PropType::String}, {"IsVariousArtists", PropType::Bool}});
+    type(24, "Sooloos.Broker.Api.DataList<PerformerLite>", {});
+    push(BinaryWriter().flexLong(3).flexInt(22).flexInt(1).string("Compilation").flexInt(2).string("[[111|Various Artists]]").flexInt(3).flexLong(4).flexInt(0));
+    push(BinaryWriter().flexLong(2).flexInt(21).flexInt(1).string("A Song").flexInt(2).string("[[112|One]]").flexInt(3).flexLong(3).flexInt(0));
+    push(BinaryWriter().flexLong(1).flexInt(20).flexInt(1).flexLong(2).flexInt(0));
+    Json row = live::historyRow(g, *g.object(1));
+    CHECK(jbool(row, "_incomplete"));   // the album's people aren't here yet
+    push(BinaryWriter().flexLong(4).flexInt(24).integer(3).flexLong(11).flexLong(12).flexLong(13));
+    singer(11, "Various Artists", true);
+    singer(12, "One", false);
+    singer(13, "Two", false);
+    row = live::historyRow(g, *g.object(1));
+    CHECK(!jbool(row, "_incomplete"));
+    CHECK_EQ(jstr(row, "subtitle"), std::string("One, Two"));
+    CHECK_EQ(jstr(row, "artist"), std::string("One, Two"));
+    CHECK_EQ(jstr(row, "artistKey"), std::string("112"));
+    CHECK_EQ(jget(row, "artists").dump(), std::string(R"([{"key":"112","name":"One"},{"name":", "},{"key":"113","name":"Two"}])"));
+}
+
+// The words of docs/ipc-protocol.md "Newer Core features".
+TEST_CASE(featureTexts)
+{
+    using namespace features;
+    const auto text = [](const char *json) { return plainLine(continueLine(Json::parse(json))); };
+    CHECK_EQ(text(R"({"line":{"form":"with","names":["A","B"]}})"), std::string("With A, B"));
+    CHECK_EQ(text(R"({"line":{"form":"withMore","names":["A"]}})"), std::string("With A and more"));
+    CHECK_EQ(text(R"({"line":{"form":"radio","names":["A"]}})"), std::string("A Radio"));
+    CHECK_EQ(text(R"({"lineArtists":["A","B","C"]})"), std::string("With A, B, and more"));
+    CHECK_EQ(text("{}"), std::string());
+    const auto count = [](const char *json) { return continueCount(Json::parse(json)); };
+    CHECK_EQ(count(R"({"kind":"queue","trackIds":["1:1:1","1:1:2"],"playedCount":1})"), std::string("1 track left"));
+    CHECK_EQ(count(R"({"kind":"radio","title":"Miles Davis"})"), std::string("Miles Davis Radio"));
+    CHECK_EQ(count(R"({"kind":"radio","title":"X","radioSeed":{"type":"playArtist"},"trackIds":["1:1:1","1:1:2"]})"), std::string("2 tracks left"));
+    CHECK(continueProgress(Json::parse(R"({"trackIds":["1:1:1"],"playedCount":4})")) == 1.0);
+    CHECK(tinyId("50:9:1234") == std::optional<uint64_t>(1234));
+    CHECK(!tinyId("50:1234") && !tinyId("50:9:x"));
+    // Ticks: 1970-01-01 is 621355968000000000; the kind (UTC) sits in the top two bits.
+    const uint64_t epoch = 621355968000000000ULL | (1ULL << 62);
+    CHECK(dotnetBinaryOf("1970-01-01T00:00:00Z") == std::optional<uint64_t>(epoch));
+    CHECK(dotnetBinaryOf("1970-01-01T00:00:01.0000001Z") == std::optional<uint64_t>(epoch + 10000001));
+    CHECK(dotnetBinaryOf("1970-01-01T09:00:00.5+09:00") == std::optional<uint64_t>(epoch + 5000000));
+    CHECK(!dotnetBinaryOf("yesterday"));
+    CHECK_EQ(copiedEditsText({"IsLive", "OriginalReleaseDate", "IsLive"}), std::string("Edits copied: live, original release date"));
+    CHECK(copiedEditsText({}).starts_with("There were no edits to copy"));
+    StorageProblem p;
+    p.key = "k";
+    p.kind = 5;
+    p.critical = true;
+    CHECK_EQ(jstr(storageProblemRow(p), "title"), std::string("Internal storage is almost out of storage space"));
+    CHECK(contains(jstr(storageProblemRow(p), "text"), "almost full"));
+    p.kind = 6;
+    p.fsType = "apfs";
+    CHECK(contains(jstr(storageProblemRow(p), "text"), "(APFS)"));
 }
 
 HARNESS_MAIN()

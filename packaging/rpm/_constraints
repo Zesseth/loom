@@ -1,0 +1,8 @@
+<!-- openSUSE Build Service: which workers may build Loom (the Qt frontends need memory) -->
+<constraints>
+  <hardware>
+    <processors>4</processors>
+    <physicalmemory><size unit="G">8</size></physicalmemory>
+    <disk><size unit="G">12</size></disk>
+  </hardware>
+</constraints>

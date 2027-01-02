@@ -423,6 +423,15 @@ std::string discographyGroupText(const std::string &type)
     return it == t.end() ? type : it->second;
 }
 
+std::string discographyGroupTitle(const std::string &type, const std::string &with, const std::string &artist)
+{
+    if (type == "WithCollaboratorAlbums" && !with.empty())
+        return "With " + with;
+    if (type == "DeemphasizedMainAlbums" && !artist.empty())
+        return "More from " + artist;
+    return discographyGroupText(type);
+}
+
 std::string discographyViewAllText(const std::string &type, const std::string &withArtists)
 {
     if (type == "MainAlbums")
@@ -511,6 +520,16 @@ Call oneBoxMoreFromGenre(uint64_t album, const Bytes &profileId)
 Call getAlbumById(uint64_t albumId)
 {
     return mk("Library", "GetAlbum", {"long", "ResultCallback<Album>"}, Args().int64(albumId).data());
+}
+
+Call openableAlbums(const std::vector<uint64_t> &metadataAlbums, const std::vector<std::string> &titles)
+{
+    std::vector<Bytes> names;
+    names.reserve(titles.size());
+    for (const std::string &t : titles)
+        names.push_back(Args().str(t).data());
+    return mk("Library", "GetOpenableAlbumsForMetadataAlbums", {"IList<long>", "IList<string>", "ResultCallback<IList<OpenableAlbum>>"},
+              Args().refCollection(metadataAlbums).collection(names).data());   // a long is written as an oid is
 }
 
 } // namespace calls

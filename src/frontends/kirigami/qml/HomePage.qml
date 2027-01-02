@@ -138,7 +138,7 @@ Kirigami.ScrollablePage {
         detailsLoader.item.openFor(first, last, tab || "Genres");
     }
     // Screenshot hooks ("home@shotListening", "home@shotMovePlays").
-    function shotListening(tab) { page.openDetails(0, 7, tab || "Genres"); }
+    function shotListening(tab) { page.openDetails(0, 6, tab || "Genres"); }
     Loader {
         id: moveLoader
         active: false
@@ -361,8 +361,20 @@ Kirigami.ScrollablePage {
             readonly property var played: (page.h.recents && page.h.recents.played) ? page.h.recents.played : (page.h.recentPlayed || [])
             readonly property var added: (page.h.recents && page.h.recents.added) ? page.h.recents.added : (page.h.recentAdded || [])
             model: page.recentTab === "added" ? added : played
-            // Hidden when both lists are empty.
-            visible: played.length + added.length > 0
+            // Roon's Continue Listening goes before the first cover of Played.
+            readonly property var cl: Roon.continueListening || ({})
+            readonly property bool goOn: !Roon.arcMode && cl.supported === true && cl.enabled === true && !!cl.session
+            // Hidden when there is nothing in either tab.
+            visible: played.length + added.length > 0 || goOn
+            lead: goOn && page.recentTab !== "added" ? goOnComp : null
+            Component {
+                id: goOnComp
+                Item {
+                    implicitWidth: recent.itemWidth + recent.list.spacing
+                    implicitHeight: goOnCell.implicitHeight
+                    ContinueCell { id: goOnCell; width: recent.itemWidth; selectMode: homeSel.active }
+                }
+            }
             onMore: root.openHomeMore(page.recentTab === "added" ? "recentAdded" : "recentPlayed", "Recent activity")
             PageTabs {
                 currentId: page.recentTab === "added" ? "added" : "played"
@@ -919,7 +931,7 @@ Kirigami.ScrollablePage {
                             text: page.fmtHm(listeningCard.l ? listeningCard.l.total : 0)
                             color: totalButton.hovered ? Kirigami.Theme.linkColor : Kirigami.Theme.textColor
                         }
-                        onClicked: page.openDetails(0, listeningCard.dayCount, "Genres")
+                        onClicked: page.openDetails(0, listeningCard.dayCount - 1, "Genres")
                         Accessible.name: "Listening details, all four weeks"
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
                     }
@@ -948,7 +960,7 @@ Kirigami.ScrollablePage {
                             readonly property var week: listeningCard.weeks[w]
                             Layout.fillWidth: true
                             implicitHeight: Kirigami.Units.gridUnit * 1.6
-                            onClicked: page.openDetails(listeningCard.starts[w], listeningCard.starts[w + 1], "Genres")
+                            onClicked: page.openDetails(listeningCard.starts[w], listeningCard.starts[w + 1] - 1, "Genres")
                             Controls.ToolTip.visible: ClientOptions.tooltips && hovered
                             Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
                             Controls.ToolTip.text: listeningCard.weekNames[Math.min(wk.index, 3)] + ": " + page.fmtHm(wk.week.minutes)
@@ -1021,7 +1033,7 @@ Kirigami.ScrollablePage {
                                     readonly property real size: f <= 0 ? Kirigami.Units.smallSpacing : listeningCard.dot * (f < 0.34 ? 0.45 : f < 0.67 ? 0.7 : 0.95)
                                     implicitWidth: listeningCard.dot * 1.5
                                     implicitHeight: listeningCard.dot
-                                    onClicked: page.openDetails(dayIndex, dayIndex + 1, "Genres")
+                                    onClicked: page.openDetails(dayIndex, dayIndex, "Genres")
                                     Controls.ToolTip.visible: ClientOptions.tooltips && hovered
                                     Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
                                     Controls.ToolTip.text: Qt.formatDate(listeningCard.dayDate(dayIndex), "dddd, MMMM d") + ": " + page.fmtHm(modelData)

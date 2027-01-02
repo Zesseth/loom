@@ -150,7 +150,7 @@ void LiveSource2::handleCommand(const std::string &command, const Json &args)
         return;
     // Backend batches 7, 11, 13 (LiveCatalog2.cpp, LiveShell2.cpp, LiveShare2.cpp).
     if (handleCatalogCommand(command, args) || handleShellCommand(command, args) || handleShareCommand(command, args)
-        || handleYearOnRecordCommand(command, args))
+        || handleYearOnRecordCommand(command, args) || handleFeatureCommand(command, args))
         return;
     // Parity round 2, agent H (LiveLink2.cpp, LiveImport2.cpp, LiveExport2.cpp).
     if (handleLinkCommand(command, args) || handleImportCommand(command, args) || handleExportCommand(command, args)
@@ -241,7 +241,7 @@ void LiveSource2::handleCommand(const std::string &command, const Json &args)
         const std::string key = jstr(args, "key");
         static const std::set<std::string> drawnOnly{"albumCompilation", "albumPick", "albumRating", "albumListenLater", "albumFavorite",
                                                      "albumBanned", "albumQobuz", "albumKkbox", "albumNugs", "albumMqa", "albumLive",
-                                                     "albumBootleg", "albumVersion", "dropsCreationSuggestions", "radioNotifications",
+                                                     "albumBootleg", "dropsCreationSuggestions", "radioNotifications",
                                                      "nowPlayingRotateArt", "nowPlayingRotateArtSpeed"};
         if (drawnOnly.contains(key))
             return;   // badges / stars / notices are drawn from prefs by the frontends; rows don't change
@@ -260,7 +260,7 @@ void LiveSource2::handleCommand(const std::string &command, const Json &args)
             criteria.emplace_back("RequireGenres", Value(stringListMember({m_genreName})));
             m_genreAlbums->start(m_session.get(), withPrefs("Album", std::move(criteria)));
         }
-        if (key == "albumFormat" || key == "albumLoudness")
+        if (key == "albumFormat" || key == "albumVersion" || key == "albumLoudness")
             loadHome();   // Home's album cards carry the same line
         return;
     }
@@ -1825,6 +1825,11 @@ void LiveSource2::handleCommand(const std::string &command, const Json &args)
         publishPlaylists();
         followZone();
         m_coreSettingsTimer.start();
+        if (m_continueOn) {   // the other profile's tile goes at once
+            dropContinueListening();
+            publishContinueListening();
+            m_continueTimer.start();
+        }
         reloadPages();
         return;
     }
@@ -1844,7 +1849,7 @@ void LiveSource2::handleCommand(const std::string &command, const Json &args)
         return;
     }
     if (command == "openAlbum")
-        openAlbum(jstr(args, "key"));
+        openAlbum(jstr(args, "key"), jstr(args, "performer"));
 }
 
 // The PerformerId openArtist takes for an object a menu or a credit link carries: a PerformerLite / Performer (album main

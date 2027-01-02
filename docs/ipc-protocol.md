@@ -17,7 +17,7 @@ Client sends:
 
 Daemon replies:
 ```json
-{"v": 1, "event": "hello", "version": "0.1.0", "protocol": 1, "apiLevel": 2}
+{"v": 1, "event": "hello", "version": "0.1.0", "protocol": 1, "apiLevel": 4}
 ```
 followed immediately by a `snapshot` (for `"full"`) or `state` (for `"mini"`).
 
@@ -25,6 +25,7 @@ followed immediately by a `snapshot` (for `"full"`) or `state` (for `"mini"`).
 on; `protocol` only changes when the wire format itself does. A frontend built for a higher level than the loomd it
 reaches (a loomd without `apiLevel` counts as 1) warns: "loomd is older than this app expects. Update loomd and restart
 it." with both levels. Level 2: everything in this document as of 2026-12-02.
+Level 4: [Newer Core features](#newer-core-features-loomd2) as well.
 
 An upgrade replaces loomd's file on disk while the loomd a frontend started keeps running (it outlives its clients), so
 the old program would keep serving the new frontends until logout. A frontend that may start the user's own loomd (the
@@ -127,7 +128,7 @@ The endpoint picker (MU-04, settings_dsp.broo:4247-4289): when `groupedZone` (th
 
 Editing any control: `call dspSet {oid, prop, value}`. loomd turns it into `Set<prop>(<declared type>)` on that object (`IsEnabled` uses `SetEnabled`), only for objects under the loaded config. Only items in group `items` can be moved; `canRemove` comes from the Core.
 
-Kinds and their payload (besides `controls`): `headroom`, `src` (`rules:[{oid, input, value, options}]` -> `dspSet {oid: rule, prop: "OutputSampleRate", value: int|null}`), `crossfeed` (cut / feed controls always listed, `sensitive` only while the Core supports them, i.e. the custom preset), `speakerSetup` (`speakers:[{oid, name, gainDb, distanceCm, delayMs, invertPhase}]`, edit with `dspSet` props `GainDb`, `DistanceCm`, `InvertPhase`), `convolution` (`filterName`, `extensions`), `radiance` (`licensed`), `audezePresets`, `audezeSpatializer`, `sonarworks` (title + switch only, like Roon), `parametricEq` (`spec {gainDb, yMinDb, yMaxDb, bands:[{type, q, gainDb, frequency, order, enabled}]}`), `peq` (`filters:[{oid, subOid, kind, title, enabled, channels:[{oid,name,channel,enabled,hidden}], ...}]`, `addFilterTypes:[{value,label}]`), `headphoneEq` (`loadStatus`, `vendorCount`, `selected {oid, author, product, vendor}`, `hasUpdate`, `customUrl`).
+Kinds and their payload (besides `controls`): `headroom`, `src` (`rules:[{oid, input, value, options}]` -> `dspSet {oid: rule, prop: "OutputSampleRate", value: int|null}`), `crossfeed` (cut / feed controls always listed, `sensitive` only while the Core supports them, i.e. the custom preset), `speakerSetup` (`speakers:[{oid, name, gainDb, distanceCm, delayMs, invertPhase}]`, edit with `dspSet` props `GainDb`, `DistanceCm`, `InvertPhase`), `convolution` (`filterName`, `extensions`), `radiance` (`licensed`), `audezePresets` (its `Mix` is 0..1 here like Radiance's; the Core keeps it as 0..100), `audezeSpatializer`, `sonarworks` (title + switch only, like Roon), `parametricEq` (`spec {gainDb, yMinDb, yMaxDb, bands:[{type, q, gainDb, frequency, order, enabled}]}`), `peq` (`filters:[{oid, subOid, kind, title, enabled, channels:[{oid,name,channel,enabled,hidden}], ...}]`, `addFilterTypes:[{value,label}]`), `headphoneEq` (`loadStatus`, `vendorCount`, `selected {oid, author, product, vendor}`, `hasUpdate`, `customUrl`).
 
 Roon's texts and the extras the editors need (settings_dsp.broo):
 - `description` is Roon's text verbatim (paragraphs split by a blank line) for headroom, crossfeed, speaker setup, convolution and Radiance; `descriptionLinks: [{text, url}]` names the words to link (crossfeed's "see here" to the bs2b project; Roon's own help links are not offered).
@@ -303,7 +304,7 @@ Everything here is a `call` that goes out as one `Library::Edit` / `ReScan` / `S
 
 Album rows that loomd builds from an Album or AlbumLite object (the `albums` model and the other paged album browsers, album lists, tag items, shelves, Home, Search and Discover sections, artist and genre pages) carry `rating` (Roon's `AlbumLite` `rating`, brooexposure property_get_rating: this profile's rating, `AlbumLite.ProfileRating`, or else the editorial `AlbumLite.Rating`; half stars 0..10, -1 for none; what the album cell's stars show), `ratingMine` (true when `rating` is the profile's own) and `isPick` (`AlbumLite.IsPick`). Mind the names: on a row `rating` is what the cell shows, while the `album` prop keeps `rating` for the editorial one and `profileRating` for the profile's. Rows of the paged browsers (`albums`, `library:*`, genre albums, ...) are mapped again when the Core updates their object (the Core recomputes the album after `SetProfileRating`, Library.NotifyRatingDataChanged, and pushes it; Roon's client shows its own value only until the call returns), at the end of that batch, so a frontend gets a `modelRows` for that one row without a new query; other lists follow on their next load.
 
-The same rows carry the album cell's badges, each one what Roon's cell tests (componentlibrary.broo:24376-24441, brooexposure_BROKERAlbumLite), for the Customize album display switches (the `album...` prefs): `favorite` (this profile's IsFavorite), `banned` (IsBanned; false unless the Core's Library.SupportsGlobalBans), `listenLater` (IsListenLater; false unless Library.SupportsListenLater), `isTidal` / `isQobuz` / `isKkbox` (the ContentSource flags 0x80 / 0x100 / 0x800), `isShow` (the nugs badge: AlbumType Show or a ShowPerformanceDate), `isMqa` (Roon's test is "the compact format starts with MQA": the AlbumFormat has an MQASampleRate and isn't "Mixed Formats"), `isLive`, `isBootleg`, `explicit` (ContainsExplicitContent), `inLibrary` (the "in library" badge Roon draws outside the library pages: source Local or a LibraryAlbumId), `version` (shown after the format when "Show album version" is on: Roon's line is format, version, then the rating stars). A badge shows when its pref is on and its field is true. The paged album models list these names (and `rating`, `ratingMine`, `isPick`) in their roles, so a delegate reads them as roles.
+The same rows carry the album cell's badges, each one what Roon's cell tests (componentlibrary.broo:24376-24441, brooexposure_BROKERAlbumLite), for the Customize album display switches (the `album...` prefs): `favorite` (this profile's IsFavorite), `banned` (IsBanned; false unless the Core's Library.SupportsGlobalBans), `listenLater` (IsListenLater; false unless Library.SupportsListenLater), `isTidal` / `isQobuz` / `isKkbox` (the ContentSource flags 0x80 / 0x100 / 0x800), `isShow` (the nugs badge: AlbumType Show or a ShowPerformanceDate), `isMqa` (Roon's test is "the compact format starts with MQA": the AlbumFormat has an MQASampleRate and isn't "Mixed Formats"), `isLive`, `isBootleg`, `explicit` (ContainsExplicitContent), `inLibrary` (the "in library" badge Roon draws outside the library pages: source Local or a LibraryAlbumId), `version` (also part of the row's `format` line while "Show album version" is on, so a frontend draws `format` as it is: Roon's line is format, version, the rating stars, dynamic range). A badge shows when its pref is on and its field is true. The paged album models list these names (and `rating`, `ratingMine`, `isPick`) in their roles, so a delegate reads them as roles.
 
 **Album versions.** The album prop's `versions` rows (library ones have `library: true`, those already grouped with this album `grouped: true`, `current` marks the open album) already existed. `versionsMakePrimary {oid, set?}`: `oid` becomes the primary of `set` (default: the rows of the open album's `versions` with `grouped: true`, its version group; ungrouped library versions are never pulled in), the others point at it. `versionsRemove {oid}` takes one album out of its group. `versionsGroup {oids}` (two or more selected albums): the Core's version set is asked first, its first album becomes primary. Failure text "Warning: Grouping duplicate albums failed.". Texts: "Group alternate versions" - "Groups multiple versions of the same album so they appear as a single cover in Roon. You can still access every version of the album by clicking Other versions of this album"; tab "Other versions", row menu "Make primary" / "Remove from group", marker "Primary version", "Currently viewing", "Mixed track formats", "Group all", "No other versions".
 
@@ -572,7 +573,95 @@ Every page has `kind`, `eyebrow` (its small heading) and `fact` (its one-line su
 
 - Album `versions` rows carry `primary` (the "Primary version" marker: a row of the version group that is not a duplicate of another; `show_is_primary` is not readable, so this is `AlbumLite.IsDuplicate` inverted: inferred) and `isDuplicate`.
 - `oid` (the PerformerLite object, what item menus take) is now on: the album page's `credited` tiles, the `performedBy` / `composedBy` / `lyricsBy` / `arrangedBy` / `mainPerformers` entries of track credits (now playing, album tracks, trackSheet, Home `featured.people`) and `album.artists` parts (only when the album's `MainPerformers` list has arrived; a part without an `oid` has only its `key`, the PerformerId, which is not an object id and must not be used for menus).
+- `openAlbum {key, performer?}`: `performer` is the PerformerId (`artist.key`) of the artist page the album is opened from. When they are credited on the album but aren't one of its main performers (the "With ...", Appearances, Production and Compilations groups), the album prop gets `openFocus: {key, oid, name}`, and the page starts with a Focus on them: their tracks, "N tracks with <name>" and "View complete album". Seen in Roon 1732: John Lennon's page opens Young Americans and Abbey Road that way, Double Fantasy without. The artist page's album rows (`libraryGroups`, `discography`, `appearsOn`) of those groups carry `openFrom`, the value to pass as `performer`; rows without it open whole.
 - `saveDailyMix(oid, name?)`: Home daily mix menu "Save daily mix": `Mix::GetItems`, then `Playlists::CreatePlaylistFromMediaIds` named "Daily Mix: <genre>" (the client's `mix_name_for_playlist`; a performer mix uses the performer's name the same way: inferred, the script's own call isn't readable).
+
+## Newer Core features (loomd2)
+
+What the Core gained up to 2.76. Each feature hangs on a flag the Core sends; without it loomd asks and sends nothing, and
+a frontend shows nothing of it. `src/daemon2/live/LiveFeatures2.cpp` unless named otherwise.
+
+`coreFeatures` (prop, always there; all `false` without a session): `{continueListening, copyAlbumEdits, displayDiscMetadata,
+maintenanceExport, auxFilePreview, profilePlayCount}`. A frontend looks here before it offers an entry, a button or a row.
+
+### Continue Listening
+
+What the profile played elsewhere (another zone, or Roon ARC) and did not finish, to go on with in the selected zone.
+
+`continueListening` (prop): `{supported, enabled, session}`. `session` is `null` (nothing to show) or
+
+| Key | Value |
+|---|---|
+| `zoneId`, `zoneName`, `arc` | where it played; `arc`: Roon ARC on a phone (show its logo with the name) |
+| `startedAt`, `state`, `kind`, `title` | as the Core sent them |
+| `line`, `text` | the line under the title: `[{text, strong}]` (artists strong) and the same as one string, "With A, B, and more" or "A Radio" |
+| `countText` | "12 tracks left", "1 track left" or "Miles Davis Radio" |
+| `radio` | it stands for a radio: no progress ring, a radio look |
+| `progress` | 0 to 1, what has played |
+| `portraits` | at most three `{name, image}`; an empty `image` means initials |
+| `image` | a cover, for when there are no portraits |
+
+loomd asks again when the Core says so, and when the profile or the selected zone changes (the Core leaves out a session of
+the zone that asks while it still plays). The tile is published once its pictures are known.
+
+- `continueListeningPlay`: goes on in the selected zone. A failure is a `message`.
+- `continueListeningDismiss`: the tile goes at once.
+- `continueListeningSet {on}`: the Core's switch, for every profile and for Roon ARC too.
+
+The tile is the first one of Home's recently played row, with the title "Continue Listening" and `line` under it. The switch is in
+Settings > General: "Show Continue Listening on Home", "For every profile on this Roon Server, in Roon and Roon ARC".
+
+### Copy edits to another version
+
+`albumCopyEdits {from, to}` (album oids: the open album and one of its `versions` with `library: true`) answers with
+`callResult {call: "albumCopyEdits", ok, status, text}`, `text` ready to show ("Edits copied: artist, credits, genres", or that there
+was nothing to copy). The dialog says: "Choose the version to copy this version's edits to. Title, artist, original release and
+recording dates, performers, credits, genres, tags and flags are copied. Edits the other version already has are kept. The version
+name, its release date, label, catalogue number, images and track edits are not copied."
+
+### Disc metadata
+
+Whether an album's discs show their own title, cover, date and "Other versions" link.
+
+- `album.hidesDiscMetadata`: on, and `discHeaders` hold the disc numbers only. The page is sent again when it changes.
+- One album: the editor field `displayDiscMetadata` ("Disc metadata", a bool that can go back to the default), in `editInfo` only where the
+  Core has it, and the revert row of the same key.
+- Several albums: `editSave`'s `prefs.displayDiscMetadata`: `"display"` or `"hide"`.
+- The library's default: `libraryMaintenance.import.DisplayDiscMetadata` (absent or `null` where the Core lacks it), changed with
+  `importSettingsSet {changes: {DisplayDiscMetadata: true | false}}`. The Core's own default is `true`, and it ignores `null`: "reset" sends `true`.
+
+### Library maintenance
+
+`maintenanceLoad` also fills `libraryMaintenance.cleanUp`:
+
+- `rows`: always three, `{key: "deleted" | "unconfigured" | "disabled", count, label, detail, split}`; `split` tells tracks from images and
+  PDFs ("3 tracks, 2 images or PDFs"), empty where there is nothing to tell. The clean-up itself is still `libraryCleanUp`.
+- `albums`: `{key, title, artist, text, tracks, more}`, the albums those files belong to ("Albums with deleted or unavailable files"); `tracks` are
+  the first titles, `more` is "and 3 more" or empty.
+- `note`: that the list is cut off, or empty.
+
+`maintenanceExport {dir?}` ("Export to Excel"; LiveShare2.cpp) saves the list as `LibraryMaintenance-<ticks>.xlsx` in `dir` (the desktop folder without
+one). `libraryMaintenance.export`: `{busy, state: "busy" | "saved" | "failed", text, path}`.
+
+### Storage problems
+
+What Roon OS says about its drives (LiveStorage2.cpp). `storage.issues`: `{key, kind, severity: "warning" | "error", drive, title, text, snoozed}`, `storage.issuesUrl`: Roon
+OS' own storage page, there with the first issue. `storageIssueSnooze {key}` or `{keys: [...]}` is "Remind me tomorrow".
+
+`alerts.items` has one entry for all that are not snoozed: `{id: "storage-problems", kind: "storageProblems", ..., action: {label: "View details", target:
+"settings/storage"}, snooze: {label: "Remind me tomorrow", call: {command, args}}}`. `snooze` is a second button that sends `call`.
+
+### Document previews
+
+`album.documents[]` have `preview`, the image key of the first page, or empty. The Core draws none itself: Roon makes one when
+somebody opens the document. So a frontend sends `documentOpened {id}` (the row's `id`; a folder row's `oid`) when it opens one; loomd draws the page with
+poppler's `pdftoppm` and stores it, once, if the Core takes previews and has none. Without `pdftoppm` nothing is stored.
+
+### A profile's play count
+
+`trackMenu.menu` has `{id: "setPlayCount", label: "Set play count", oid, plays}` for a track of the library, before "Edit...". The dialog has a number field and
+"Use recorded plays". `trackPlayCount {oid, count}` sets it for the profile in use; `count: null` goes back to the recorded plays. The answer is
+`callResult {call: "trackPlayCount", ok, status, text}`, `text` being what to show under the field when it failed. The open album's `plays` follow.
 
 ## A newer Loom
 
@@ -1248,7 +1337,7 @@ FuzzyStringCompare, which isn't in the decompiled sources). `badLength`: 5 s or 
 in order, click Save." / "N tracks don't match. ...".
 
 Disc (`dialog_identify_disc`, with the album's editor open): `discIdentifyStart {mediaNumber}` -> `identify {mode: "disc", title: "Identify disc
-N of M", text: "<album> stays as it is and no tracks move.", phase, suggestions: [album row + linkedElsewhere | {isSet: true}], noSuggestions,
+N of M", text: "“<album>” stays as it is and no tracks move.", phase, suggestions: [album row + linkedElsewhere | {isSet: true}], noSuggestions,
 albumHint, artistHint, useFileTags, showingResults?, results?, searchPhase?, error?}`: AutomaticSearch over that disc's files ("Suggested from
 this disc's track layout", "No albums match this disc's track layout", "Couldn't look up suggestions"); `discIdentifySearch {album, artist}`
 (UserSearch; "Search results", "No albums found. Try fewer words.", "The search failed."), `discIdentifyBack` ("Back to suggestions"),
@@ -1327,7 +1416,7 @@ docs/roon-parity.md "Prioritised gap list", batch 4. loomd2 only; every new prop
 - `home.dailyPicksBoxes`: the whole `DailyPicksBox`: `{id, oneBoxType, itemType, reason, date, albums (the full list, each with releaseDays), displayAlbums, performers, tracks, genres, displayArtists, seedAlbum?, seedPerformer?, releaseLine?, viewAllTitle}`. `oneBoxType` picks Roon's template (`album_with_albums`, `new_release`, `performer_with_performers`, `performer_with_albums`, `album_with_performers`); `releaseLine` is "New release today" / "New release 1 day ago" / "New release N days ago" for `new_release` boxes; `viewAllTitle` is "Your Daily Picks (N)" (the view-all page's title; its grid is `albums`). Which `Reason` gets which of Roon's "Because you ..." lines is not readable: frontends show the Core's `reason`. The Home reloads itself at the next local midnight (one single-shot timer per load; Roon's `dp_last_day` rollover).
 - `home.stats7.genresDonut: [{title, minutes, isOther?}]`: the donut with Roon's "Other" slice (the first five genres, the rest folded; the limit of `profile_stats_limit_genres` is inferred). `home.stats7.isProfileEmpty` (Roon hides the cards). `home.stats7.albums` rows carry `formatLine` (`AlbumFormat.FormatString`, "FLAC 44/16") and `inLibrary`.
 - `home.genresForYou: [{name, oid, image, performers}]` ("Genres for you", a tile opens the genre page) and `home.recommendedArtists: [person rows + touchstones, subtitle "If you like A, B, and C"]` ("Recommended artists").
-- `listeningDetails {first, last, tab?}` -> prop `listeningDetails {first, last, tab, loading, status, timeSpanType, header, range, firstDay, lastDay, genres, performers, albums, maxPerformer, maxAlbum}`: dialog_profile_listening_details for a span of the calendar (`ProfileListening::GetDetails(firstdayidx, lastdayidx)` on Home's `GetProfileListening` answer; the indexes are positions in `home.listening.weeks[*].days`, oldest first). `header` is "Since " + date / the date / "Week of " + date by `TimeSpanType`; rows carry `minutes`. `listeningDetailsClear` closes it.
+- `listeningDetails {first, last, tab?}` -> prop `listeningDetails {first, last, tab, loading, status, timeSpanType, header, range, firstDay, lastDay, genres, performers, albums, maxPerformer, maxAlbum}`: dialog_profile_listening_details for a span of the calendar (`ProfileListening::GetDetails(firstdayidx, lastdayidx)` on Home's `GetProfileListening` answer; the indexes are positions in `home.listening.weeks[*].days`, oldest first, `last` included). `header` is "Since " + date / the date / "Week of " + date by `TimeSpanType`; rows carry `minutes`. `listeningDetailsClear` closes it.
 - "Dismiss from this list" (item menu #31): `itemMenu` with `hint.dismissList` = the recommendation list the album is shown in offers it for albums. The Core's lists: `NewReleasesForYou` (Home), `GenreNewReleases`, `PerformerNewReleases`, `AlbumNewReleases`, `PerformerRecommendedAlbums`, `PerformerLatestAlbums`, `PerformerAppearsOnAlbums`. The entry calls `dismissRecommendations {list, oids}`: `Library::DismissRecommendations(rectype, albums)`. The Core keeps an album out of that list for 180 days (`Database.DismissRecommendation(..., Now + 180 days)`) and only takes albums.
 - `discover` shelf rows carry `caption`, the box's line in Roon's words: "Featured Artist" (mainPerformers), "Featured Performer" (collaborators), "Featured Composition" (works), "You’ve been listening to a lot of <style>, try this", "Blast from your past", "Released This Week in <year>" / "Released This Month in <year>", "Added Today" / "Added Yesterday" / "Added N days ago" (with `daysAgo`), "Released <short date>", "<decade>s" (decades), "Hot Track", "Featured Collaboration", and "Genre" for the genre boxes with `genreTitle` (the genre, or "<decade>s <genre>").
 - Home's streaming playlist rows (Roon's Home boxes `qobuz` and `tidal`, home.broo:2266-2301): while Qobuz is signed in (`services`
@@ -1345,7 +1434,7 @@ docs/roon-parity.md "Prioritised gap list", batch 4. loomd2 only; every new prop
 
 **Load states.** `album`, `artist` and `work` carry `status` (InProgress, Loaded, NotFound, NetworkError, NotLoggedIn, Deleted, Error) and `statusText`, Roon's words: album "Loading album..." / "This album was not found." / "There was a Network error in accessing this album. Please check your internet and try again." / "Album unavailable. Check your Internet connection or your streaming services settings." / "Unexpected error loading album. Please try again later. (<status>)" (shows: "show" for "album"; "Show unavailable. ..."); artist "Loading artist..." / "This performer was not found" / "There was a Network error in accessing this performer. Please check your internet and try again" / "Performer unavailable. ..." / "Unexpected error loading artist. Please try again later. (<status>)"; work "Loading composition..." / "This composition was not found" / "There was a Network error in accessing this work. ..." / "This composition was not found." (not logged in) / "Unexpected error loading work. Please try again later. (<status>)".
 
-**Album page.** `album` adds: `version`, `releaseDate`, `originalReleaseDate`, `recordingStartDate`, `recordingEndDate` (words: "5 December 2022", "December 2022" or "2022"), `catalogNumber`, `productCode`, `country`, `labels`, `explicit`, `identified` ("Unidentified" when false), `available`, `isLive`, `isBootleg`, `isCompilation`, `isShow`, `isVariousArtists`, `type`, `typeLine` (Roon's "Type" row: Show, Single, Soundtrack, EP, Other, then Live, Bootleg, Compilation, joined ", "), `loudnessRange` (raw, for "Dynamic range"), `source` (local | tidal | qobuz | kkbox | nugs), `banned`, `listenLater`, `inLibrary`, `missingTracks` and `completeAlbum: [{service, id, text}]` ("View complete album on TIDAL / Qobuz / KKBOX"; `openStreamingAlbum {service, id}` opens it for TIDAL and Qobuz: `Tidal::GetAlbum` / `Qobuz::GetAlbum(long)`), `imageCount` ("N Images") and `documents: [{id, auxFileId, url, title, subtitle, fileName, relativePath}]` ("1 PDF" / "N PDFs" and popup_document_picker; `url` is the Core's /auxfile/<id>, the "Open file" target). `discHeaders[n]` add `image` (the disc cover: dialog_disc_cover), `date`, `year`, `memberAlbumKey`, `memberAlbumTitle`, `memberAlbumArtist` (a disc that is an album of its own: "Other versions" opens that album's versions). Track rows add `librettistsBy`, `conductedBy`, `ensembles` ([{key, oid, name}]), `location`, `performanceDate`, `performanceEndDate`, `isLive`, `explicit`, `hasLyrics`, `hasLrc`, `available`, `playable`, `corrupt`, `banned`, `listenLater`, `source`, `kbps` (lossy), `sectionName`, `partName`. New sections under the track list: `moreFromCollaborators {people, albums}` (`GetOneBoxAlbumMoreFromCollaborators`) and `similarPerformers` (`GetOneBoxAlbumSimilarPerformers`). Every Roon text (`reviews`, `bioSources`, work `texts`) entry carries `language`, `sourceId` (`<source>:<language>`, Roon's text picker) and `mentions: [{kind: artist | album, key, name}]` ("Mentioned in this review", from the text's [[id|name]] links; artists and albums apart by the id's type byte).
+**Album page.** `album` adds: `version`, `releaseDate`, `originalReleaseDate`, `recordingStartDate`, `recordingEndDate` (words: "5 December 2022", "December 2022" or "2022"), `catalogNumber`, `productCode`, `country`, `labels`, `explicit`, `identified` ("Unidentified" when false), `available`, `isLive`, `isBootleg`, `isCompilation`, `isShow`, `isVariousArtists`, `type`, `typeLine` (Roon's "Type" row: Show, Single, Soundtrack, EP, Other, then Live, Bootleg, Compilation, joined ", "), `loudnessRange` (raw, for "Dynamic range"), `source` (local | tidal | qobuz | kkbox | nugs), `banned`, `listenLater`, `inLibrary`, `missingTracks` and `completeAlbum: [{service, id, text}]` ("View complete album on TIDAL / Qobuz / KKBOX"; `openStreamingAlbum {service, id}` opens it for TIDAL and Qobuz: `Tidal::GetAlbum` / `Qobuz::GetAlbum(long)`), `imageCount` ("N Images") and `documents: [{id, auxFileId, url, title, subtitle, fileName, relativePath}]` ("1 PDF" / "N PDFs" and popup_document_picker; `url` is the Core's /auxfile/<id>, the "Open file" target). `discHeaders[n]` add `image` (the disc cover: dialog_disc_cover), `date`, `year`, `memberAlbumKey`, `memberAlbumTitle`, `memberAlbumArtist` (a disc that is an album of its own: "Other versions" opens that album's versions; the key is the album to open for it, from `Library::GetOpenableAlbumsForMetadataAlbums`, and "" when there is none). Track rows add `librettistsBy`, `conductedBy`, `ensembles` ([{key, oid, name}]), `location`, `performanceDate`, `performanceEndDate`, `isLive`, `explicit`, `hasLyrics`, `hasLrc`, `available`, `playable`, `corrupt`, `banned`, `listenLater`, `source`, `kbps` (lossy), `sectionName`, `partName`. New sections under the track list: `moreFromCollaborators {people, albums}` (`GetOneBoxAlbumMoreFromCollaborators`) and `similarPerformers` (`GetOneBoxAlbumSimilarPerformers`). Every Roon text (`reviews`, `bioSources`, work `texts`) entry carries `language`, `sourceId` (`<source>:<language>`, Roon's text picker) and `mentions: [{kind: artist | album, key, name}]` ("Mentioned in this review", from the text's [[id|name]] links; artists and albums apart by the id's type byte).
 - `albumAction` gains `ban` / `unban` (`FavoriteOrBan(Sooid, AlbumBase, Ban | None)`), `removeListenLater` (`SetListenLaterState(.., None)`) and `addLibrary` (`Library::AddToLibrary(Profile, AlbumBase)`, "Add to Library").
 - Track credits (`trackAction {action: "credits"}`): `trackSheet.credits` rows add `oid`, `type` and `section` ("Composers and performers" or "Production"); the sheet adds `albumKey`, `albumTitle`, `mainPerformers` and `releaseInformation: [{role, name, label?}]` (the album's labels, and its country, product code and catalog number when it is the open album page; a `label` row opens the album browser with the label Focus, Roon's DT-28). Lyrics sheets add `author`, `publisher`, `byline` ("-" author " (" publisher ")"), `licensedBy` ("Lyrics Licensed & Provided by LyricFind") and `licenseUrl`. The file info sheet adds `file` (below).
 - `file` (dialog_extended_track_info, from `GetExtendedTrackInfo`): `{source, inLibrary, viewOnServiceUrl, path, localPath, directory, format, formatText, sampleRate, bitsPerSample, channels, bitrate, mqaSampleRate, lossless, corrupt, loudnessRange, created, modified, added, volumeLeveling {label, trackGainDb, albumGainDb, trackPeakDb, albumPeakDb}, fileTags: [{key, value}], comment}`. `volumeLeveling.label` is Roon's "Volume leveling (file tags)" / "(legacy Roon analyzer)" / "(R128)" by the data's source.
@@ -1353,7 +1442,7 @@ docs/roon-parity.md "Prioritised gap list", batch 4. loomd2 only; every new prop
 **Now Playing.** While `nowPlayingDetails` is on, prop `nowPlayingFile` follows the playing track: `{trackKey, source, isLive, albumKey, isShow, albumInLibrary ("In my library"), showDate, showLocation, showLine (Roon's second label under a show, verbatim: "<date as words> · <city> <state>"; see NP-29), file (as above: the format line, bitrate, MQA, "CORRUPT", dynamic range), performers: [{key, oid, name, photo, avatar}] (the Artist photo page's images), credits: [{key, oid, name, role, type, section}] (the Credits page), discNumber, discImage (the Disc art page), album (the Review page's metadata block: the album fields above plus oid (what `albumImages` wants), rating, profileRating, isPick, isDuplicate, lengthSeconds, added, documents), releaseInformation: [{label, value}]}`. `nowPlayingFile {}` (the call) asks again.
 
 **Artist page.** `artist` (and `nowPlayingArtist`) add `relatives: [{field, heading, people}]` (Roon's "Married to", "Grandchild of", "Grandparent of", "Parent of", "Child of", "Sibling of", "Relative of", "Studied with", "Member of", "Members of <name>") and `related: [{field, heading, people}]` (the related artists view-all: "Influences" (`Followed`: whom the artist followed), "Followers" (`Influenced`), "Collaborated with <name>", "Associated with <name>", "Studied with <name>", "<name> conducted", "<name> founded", "<name> founders"). New one-boxes: `heyday {title "In their prime", startYear, endYear, subtitle, albums}` (`GetOneBoxHeydayAlbums`), `alsoFrom {location, groupsOnly, title "Groups formed in <place>" | "Artists born in <place>", people}` (`GetOneBoxPerformerAlsoFrom`), `featuredCollaboration {people, tracks}` (`GetOneBoxPerformerFeaturedCollaboration`), `coveredPerformer {title "Performing the music of <name>", performer, tracks}` (`GetOneBoxPerformerFeaturedCoveredPerformer`). The view-all pages are these lists (and the existing `popularTracks` / `libraryTracks`: "Popular tracks by" / "Top tracks in my library by" + name).
-- `artistPicker {filter}` -> prop `artistPicker {filter, loading, rows}` (popup_artist_picker: `Library::GetPerformersByKeyNameMatchRequest`); `artistPickerClear`.
+- `artistPicker {filter}` -> prop `artistPicker {filter, loading, total, rows: [{key, oid, name, title, image}]}` (popup_artist_picker: the first 100 artists of Roon's people browser by name, narrowed by the text; no filter = all of them); `artistPickerClear`. `editPicker {kind: "artists"}` is the same as a paged model.
 
 **Composition page.** `work` adds `topConductors` and `topEnsembles` (`GetOneBoxWorkTopConductors` / `GetOneBoxWorkTopEnsembles(WorkLite, Sooid)`), `parts: [{title, role, firstLine, sequence, alternate, section}]` (`Work.Parts`) and `tags: [{key, oid, name}]` (`work_detail.tag_link.tag`).
 
@@ -1393,7 +1482,7 @@ sets the flip that way in Roon); `text` is trimmed; `library` = RequireInLibrary
 streaming service the spec also has IncludeHidden = Show hidden and DisableEquivalenceBasedDuplicateHandling (Roon's
 `!has_streaming_service`). Roon's "Library" toggle shows with a streaming service; its count is `discographyFocusCounts.inLibrary`.
 The artist prop carries `discography: [{type, title, viewAllTitle, collaborator, total, more, albums}]` (`title`
-Roon's group header, plus " with <collaborator>"; `viewAllTitle` "All Main albums", "All singles and EPs", "All production",
+Roon's group header, "With <collaborator>" and "More from <artist>" included; `viewAllTitle` "All Main albums", "All singles and EPs", "All production",
 "All with <names>" or "All appearances"), albums as album rows plus `year`, `releaseDate`, `originalReleaseDate`, `version`,
 `mediaCount` ("Multi-disc set"), `isLive`, `isBootleg`, `isCompilation`, `favorite`, `banned`, `inLibrary`, `service`, `type`,
 `source`, `date` and `showType` (the "More from" group shows each album's type); `discographyCount`, `discographyLoading`,
@@ -1409,6 +1498,8 @@ runs loomd's code itself and calls `LiveSource2::setDiscographyWindow(n)`: it ge
 modes}}` stores `artist.recordingsView` and asks `Library::BrowsePerformerTracks(Profile, PerformerLite, TrackBrowserSpec)` (Grouping
 Performance; `sort` "Popularity" (default), "ReleaseDate" (Ordering OriginalReleaseDate), "Date" (recording date) or "Title";
 `complete` = RequireIsCompletePerformance, "Only complete performances", default the `onlyCompletePerformances` pref).
+A row's `complete` is false only where the Core knows of complete recordings (`IsCompletePerformanceCount`); it is true for a
+work or artist without any, on the work page too.
 `artistRecordingsMore` loads the next 24 groups (`PerformerTracksGroup::Load`). Prop: `recordings: [{index, oid, oids, trackKey,
 performanceOid, title (the work's), tracks, length, complete, image, album, albumKey, performedBy (the album's line),
 performedByPeople, composedBy, conductedBy, featuring, ensembles, mainPerformers ([{key, oid, name}]), performedLabel ("Performed

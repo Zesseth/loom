@@ -1,0 +1,132 @@
+Source: loom
+Section: sound
+Priority: optional
+Maintainer: Noa Himesaka <himesaka@noa.codes>
+Build-Depends: debhelper-compat (= 13),
+ cmake (>= 3.28),
+ desktop-file-utils,
+ libadwaita-1-dev (>= 1.9),
+ libasound2-dev,
+ libavcodec-dev,
+ libavformat-dev,
+ libavutil-dev,
+ libbs2b-dev,
+ libchafa-dev,
+ libcurl4-openssl-dev,
+ libgif-dev,
+ libgl-dev,
+ libglib2.0-dev,
+ libgtk-4-dev,
+ libjpeg-dev,
+ libjson-glib-dev,
+ libkf6colorscheme-dev,
+ libkf6config-dev,
+ libkf6configwidgets-dev,
+ libkf6i18n-dev,
+ libkf6iconthemes-dev,
+ libpipewire-0.3-dev,
+ libpng-dev,
+ libsodium-dev,
+ libsoup-3.0-dev,
+ libsoxr-dev,
+ libssl-dev,
+ libswresample-dev,
+ libsystemd-dev,
+ libtag-dev,
+ libtiff-dev,
+ libturbojpeg0-dev,
+ libwebp-dev,
+ ninja-build,
+ nlohmann-json3-dev (>= 3.11),
+ pkgconf,
+ qt6-base-dev (>= 6.8),
+ qt6-declarative-dev,
+ qt6-shadertools-dev,
+ zlib1g-dev
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/noas-slopware/loom
+Vcs-Git: https://github.com/noas-slopware/loom.git
+Vcs-Browser: https://github.com/noas-slopware/loom
+
+Package: loomd
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Suggests: loom-cli, poppler-utils
+Description: backend daemon of Loom, an unofficial Roon remote
+ loomd talks to your Roon Server for the Loom frontends, and is a Roon audio
+ output itself (PipeWire and ALSA). Install a frontend with it: loom-qt for KDE
+ Plasma, loom-gtk for GNOME, loom-dms for Dux Modular Shell, loom-tui or
+ loom-cli for the terminal.
+
+Package: loom-cli
+Architecture: any
+Depends: loomd (= ${binary:Version}), ${shlibs:Depends}, ${misc:Depends}
+Description: Loom Roon remote, command line
+ The loom command: control Roon from a shell or a script.
+
+Package: loom-tui
+Architecture: any
+Depends: loomd (= ${binary:Version}), ${shlibs:Depends}, ${misc:Depends}
+Description: Loom Roon remote, terminal frontend with cover art
+ Loom in a terminal, with cover art in Kitty, Sixel, iTerm2 or Unicode blocks.
+
+Package: loom-gtk
+Architecture: any
+Depends: loomd (= ${binary:Version}), ${shlibs:Depends}, ${misc:Depends}
+Description: Loom Roon remote, frontend for GNOME
+ Loom for GNOME, made with GTK 4 and libadwaita.
+
+Package: loom-qt
+Architecture: any
+Depends: loomd (= ${binary:Version}), ${shlibs:Depends}, ${misc:Depends},
+ qml6-module-org-kde-desktop,
+ qml6-module-org-kde-kirigami,
+ qml6-module-org-kde-kirigamiaddons-components,
+ qml6-module-org-kde-kirigamiaddons-formcard,
+ qml6-module-qtcore,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-dialogs,
+ qml6-module-qtquick-effects,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-shapes,
+ qml6-module-qtquick-templates,
+ qml6-module-qtquick-window,
+ qt6-svg-plugins
+Recommends: qml6-module-qtmultimedia, qt6-wayland
+Description: Loom Roon remote, frontend for KDE Plasma and Plasma Mobile
+ Loom for KDE Plasma and Plasma Mobile, made with Kirigami.
+
+Package: loom-dms
+Architecture: any
+Depends: loomd (= ${binary:Version}), ${shlibs:Depends}, ${misc:Depends},
+ qml6-module-qt-labs-platform,
+ qml6-module-qtcore,
+ qml6-module-qtmultimedia,
+ qml6-module-qtqml-models,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-dialogs,
+ qml6-module-qtquick-effects,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-shapes,
+ qml6-module-qtquick-templates,
+ qml6-module-qtquick-window,
+ qt6-svg-plugins
+Recommends: qt6-wayland
+Description: Loom Roon remote, frontend for Dux Modular Shell
+ Loom for Dux Modular Shell: Material 3 Expressive, in your shell's colours.
+
+Package: arcd
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, xdg-utils
+Suggests: loom-arc
+Description: backend daemon of Loom ARC, a Roon ARC client
+ arcd is a Roon ARC client: your Roon library on this device, at home or away.
+
+Package: loom-arc
+Architecture: all
+Depends: arcd (>= ${source:Version}), ${misc:Depends}
+Description: Loom ARC, the Loom frontends in ARC mode
+ Puts "Loom ARC" in the launcher for each Loom frontend that is installed.

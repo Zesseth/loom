@@ -2,6 +2,7 @@
 // LiveRows2.h), the constructor / shutdown, the profile and core lists, the browse prefs, the displays,
 // audio devices and extensions publishers. start() and everything after it are in the other files.
 #include "LiveSource2.h"
+#include "LiveNpEssentials2.h"
 #include "LiveRows2.h"
 #include "RowExtras2.h"
 
@@ -137,6 +138,7 @@ const std::vector<std::string> kArtistRoles = {"key", "oid", "name", "image", "s
 std::vector<std::string> g_nameLanguages = {std::string("en")};
 // Settings > General > Customize album display: what the line under a cover shows.
 bool g_albumShowFormat = true;     // "Show album format" (album_format)
+bool g_albumShowVersion = false;   // "Show album version" (album_version)
 bool g_albumShowLoudness = true;   // "Show album dynamic range" (album_loudness_range)
 // The profile whose ProfileData album rows read (ProfileRating): Session::profileId(), refreshed by restartLibrary().
 Bytes g_profileId;
@@ -178,6 +180,13 @@ Json albumArtistParts(const ObjectGraph *g, const RoonObject &a)
     if (at < raw.size())
         parts.push_back(Json::object({{"name", raw.substr(at)}}));
     return parts;
+}
+
+Json openedFrom(const std::string &artist, const std::string &group, Json row)
+{
+    if (group != "MainAlbums" && group != "OtherAlbums")   // their own albums and singles open whole
+        row["openFrom"] = artist;
+    return row;
 }
 
 std::string albumArtistText(const RoonObject &a)
@@ -259,7 +268,7 @@ Json albumRow(const ObjectGraph &g, const RoonObject &a)
                 names.push_back(performerName(*p));
         return join(names, " / ");
     }();
-    // Roon's album-display line, per Customize album display: "FLAC 44/16 | ∫4".
+    // Roon's album-display line, per Customize album display: "FLAC 44/16 | Deluxe | ∫4".
     const std::string format = [&] {
         std::vector<std::string> parts;
         if (g_albumShowFormat && fmt && !fmt->str("FormatString").empty()) {
@@ -267,6 +276,8 @@ Json albumRow(const ObjectGraph &g, const RoonObject &a)
             // ones, "FLAC 48/24" (44.1 kHz as 44).
             parts.push_back(shortFormat(fmt->str("FormatString")));
         }
+        if (g_albumShowVersion && !a.str("Version").empty())
+            parts.push_back(a.str("Version"));
         const Value lr = a.field("LoudnessRange");
         if (g_albumShowLoudness && lr.isValid() && lr.toDouble() > 0)
             parts.push_back("∫ " + std::to_string(qRound(lr.toDouble())));   // thin space: ∫ sat on the digit
@@ -543,7 +554,7 @@ Json peopleIn(const ObjectGraph &g, uint64_t list, bool *complete)
 // One recording of a work (WorkTracksGroup: its TrackBrowserItems, each with a Track once
 // WorkTracksGroup::Load has run). Roon's Recordings view row: cover, "Released 1984", title,
 // PERFORMED BY, APPEARS ON, PERFORMED (date + venue), length.
-Json recordingRow(const ObjectGraph &g, const RoonObject &group, const std::string &workTitle, bool *complete)
+Json recordingRow(const ObjectGraph &g, const RoonObject &browser, const RoonObject &group, const std::string &workTitle, bool *complete)
 {
     std::vector<const RoonObject *> tracks;
     for (const RoonObject *item : g.resolveItems(g.object(group.ref("Items")))) {
@@ -601,6 +612,10 @@ Json recordingRow(const ObjectGraph &g, const RoonObject &group, const std::stri
         length += t->field("LengthSeconds").toInt();
         oids.push_back(std::to_string(t->oid));
     }
+    // The Core says which recordings are complete only where it knows of any; its own filter lets all of them through
+    // otherwise (TrackBrowserLibraryFilter). A pop song's recordings aren't partial.
+    const RoonObject *info = g.object(browser.ref("FilterInfo"));
+    const bool known = info && info->field("IsCompletePerformanceCount").toInt() > 0;
     return Json::object({
         {"oid", std::to_string(t0->oid)},
         // loomd2: the recording's Performance (item menus kind "performance", itemExport); "" when the track has none.
@@ -617,7 +632,7 @@ Json recordingRow(const ObjectGraph &g, const RoonObject &group, const std::stri
         {"image", album ? imageKeyOf(g, *album) : imageKeyOf(g, *t0)},
         {"performed", join(performed, ", ")},
         {"length", length},
-        {"complete", group.field("IsCompletePerformance").toBool()},
+        {"complete", !known || group.field("IsCompletePerformance").toBool()},
     });
 }
 
@@ -650,6 +665,31 @@ Json workRow(const ObjectGraph &g, const RoonObject &w)
         {"instrumentation", w.str("Instrumentation")},
         {"date", date},
     });
+}
+
+TrackArtists trackArtists(const ObjectGraph &g, const RoonObject &t, bool *complete)
+{
+    TrackArtists out;
+    for (const uint64_t oid : NpEssentialsImpl::trackPerformersSummary(g, t, complete)) {
+        const RoonObject *p = g.object(oid);
+        if (!p || p->str("Name").empty()) {
+            if (complete)
+                *complete = false;
+            continue;
+        }
+        const std::string name = performerName(*p);
+        out.text += (out.text.empty() ? "" : ", ") + name;
+        if (p->field("PerformerId").isValid())
+            out.links.push_back(Json{{"key", std::to_string(p->field("PerformerId").toULongLong())}, {"name", name}});
+    }
+    if (!out.text.empty())
+        return out;
+    const RoonObject *album = g.object(t.ref("Album"));
+    const std::string raw = !t.str("PerformedBy").empty() ? t.str("PerformedBy") : album ? album->str("PerformedBy") : std::string();
+    out.text = plainCredits(raw);
+    for (const CreditLink &m : creditLinks(raw))
+        out.links.push_back(Json{{"key", m.id}, {"name", m.name}});
+    return out;
 }
 
 // A track's credits as clickable people: Credit{Role, Type, Performer}. CreditType order in
@@ -706,6 +746,31 @@ Json historyRow(const ObjectGraph &g, const RoonObject &play)
         return Json::object({{"_incomplete", true}});
     Json row = trackRow(g, *track);
     row["playOid"] = std::to_string(play.oid);   // historyDelete / historyMove take these
+    // historybrowser_row_artist: the track's own performers (track_performers_summary), not the album artist, so a
+    // compilation's play names its singer. The library's track list keeps the album artist.
+    bool people = true;
+    if (const TrackArtists who = trackArtists(g, *track, &people); !who.text.empty()) {
+        // Parts with the separators between them, as albumArtistParts writes them.
+        Json parts = Json::array();
+        std::string joined;
+        for (const Json &link : who.links) {
+            if (!parts.empty()) {
+                parts.push_back(Json{{"name", ", "}});
+                joined += ", ";
+            }
+            joined += jstr(link, "name");
+            parts.push_back(link);
+        }
+        if (joined != who.text)   // someone has no page of their own
+            parts = Json::array({Json{{"name", who.text}}});
+        row["subtitle"] = row["artist"] = who.text;
+        row["artists"] = std::move(parts);
+        row.erase("artistKey");
+        if (!who.links.empty())
+            row["artistKey"] = jstr(who.links.front(), "key");
+    }
+    if (!people)
+        row["_incomplete"] = true;
     // .NET ticks with the DateTimeKind bits on top.
     const int64_t ticks = play.field("Time").toLongLong() & ((int64_t(1) << 62) - 1);
     const DateTime at = DateTime::fromMSecsSinceEpoch((ticks - 621355968000000000LL) / 10000);
@@ -825,7 +890,16 @@ void LiveSource2::refreshAlbumFlags()
     a["isPick"] = al->field("IsPick").toBool();
     a["rating"] = al->field("Rating").isValid() ? al->field("Rating").toInt() : -1;
     a["profileRating"] = profileRatingFor(al->field("ProfileRating").toByteArray(), m_session->profileId());
+    const bool plainDiscs = al->field("HidesDiscMetadata").toBool();
+    const bool discsChange = jhas(m_roon.album(), "hidesDiscMetadata") && jbool(m_roon.album(), "hidesDiscMetadata") != plainDiscs;
+    if (discsChange)
+        a["hidesDiscMetadata"] = plainDiscs;
     m_roon.props().merge("album", std::move(a));
+    if (discsChange) {   // every disc's header is another one now: the page is made again
+        const auto page = m_openPages.find("openAlbum");
+        const std::string key = jstr(m_roon.album(), "key");
+        openAlbum(key, page != m_openPages.end() && jstr(page->second.second, "key") == key ? jstr(page->second.second, "performer") : std::string());
+    }
 }
 
 LiveSource2::LiveSource2(DaemonState &state, Controller &roon)
@@ -914,6 +988,8 @@ LiveSource2::LiveSource2(DaemonState &state, Controller &roon)
             m_followZoneTimer.start();
     }));
     m_conns.push_back(m_state.currentZoneChanged.scoped([this] {
+        if (m_continueOn && m_roon.currentZoneId() != m_continueZone && !m_continueTimer.isActive())
+            m_continueTimer.start();   // what there is to continue depends on the zone that asks
         if (m_session && m_session->state() == Session::State::Ready) {
             // Every change of the zones list says so too (a volume, a name): only another Queue is a reason to ask again,
             // what changes inside one comes as its own update (m_queueRefresh).
@@ -937,6 +1013,9 @@ LiveSource2::LiveSource2(DaemonState &state, Controller &roon)
         publishWaveform();
         publishZoneSetup();
     });
+    m_continueTimer.setSingleShot(true);
+    m_continueTimer.setInterval(100);
+    m_continueTimer.setCallback([this] { askContinueListening(); });
     m_storageTimer.setSingleShot(true);
     m_storageTimer.setInterval(150);
     m_storageTimer.setCallback([this] { publishStorage(); });
@@ -946,6 +1025,7 @@ LiveSource2::LiveSource2(DaemonState &state, Controller &roon)
     m_coreSettingsTimer.setCallback([this] {
         if (!m_session || m_session->state() != Session::State::Ready)
             return;
+        publishFeatures();
         publishServerSettings();
         publishServiceLogins();
         followSignIn();
@@ -985,7 +1065,7 @@ LiveSource2::LiveSource2(DaemonState &state, Controller &roon)
     m_queueFill.setSingleShot(true);
     m_queueFill.setCallback([this] {
         if (m_session && m_session->state() == Session::State::Ready)
-            fillQueue();
+            m_queuePass ? goOnWithQueue() : fillQueue();
     });
 }
 
@@ -1170,6 +1250,7 @@ void LiveSource2::applyPrefs()
     const Json p = m_roon.prefs();
     m_browse = BrowsePrefs::fromMap(p);
     g_albumShowFormat = loom::base::jboolOr(p, "albumFormat", true);
+    g_albumShowVersion = loom::base::jboolOr(p, "albumVersion", false);
     g_albumShowLoudness = loom::base::jboolOr(p, "albumLoudness", true);
 }
 
@@ -1228,6 +1309,7 @@ void LiveSource2::restartLibrary()
 // so Settings disables the rows instead of showing the last Core's values.
 void LiveSource2::publishCorePrefs()
 {
+    publishFeatures();
     const RoonObject *lib = m_session && m_session->state() == Session::State::Ready
         ? m_session->graph().object(m_session->serviceOid("Library")) : nullptr;
     if (!lib || !lib->loaded) {

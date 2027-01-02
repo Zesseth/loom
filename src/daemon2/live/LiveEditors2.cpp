@@ -4,6 +4,7 @@
 // and the pickers. docs/ipc-protocol.md "Editors".
 #include "LiveEditors2.h"
 #include "LiveRows2.h"
+#include "PageProps2.h"
 
 #include "daemon2/Ipc.h"
 
@@ -226,6 +227,7 @@ const std::vector<Field> &albumFields()
         {"mainImage", "MainImage", UK::OptRef, VK::Image, "Sooloos.Broker.Api.Image", "Album artwork", true},
         {"hidden", "IsUserHidden", UK::OptVal, VK::Bool, "bool", "Hidden"},
         {"rating", "Rating", UK::OptVal, VK::Int, "int", "Rating"},
+        {"displayDiscMetadata", "DisplayDiscMetadata", UK::OptVal, VK::Bool, "bool", "Disc metadata", true},
     };
     return f;
 }
@@ -315,7 +317,7 @@ std::vector<std::pair<std::string, std::string>> revertRows(const std::string &k
             {"recordingStartDate", "Recording start date"}, {"recordingEndDate", "Recording end date"}, {"type", "Album type"},
             {"country", "Country"}, {"productCode", "Product code"}, {"catalogNumber", "Catalog number"},
             {"performanceGrouping", "Multi-part grouping"}, {"pick", "Pick"}, {"live", "Live"}, {"compilation", "Compilation"},
-            {"bootleg", "Bootleg"}, {"explicit", "Explicit"}};
+            {"bootleg", "Bootleg"}, {"explicit", "Explicit"}, {"displayDiscMetadata", "Disc metadata"}};
 }
 
 std::string closedType(const Field &f)
@@ -620,6 +622,16 @@ Json discJson(const ObjectGraph &g, const ValueMap &d, std::set<uint64_t> &refs)
 
 // ---- state and dispatch -----------------------------------------------------------------------------------------
 
+// artistPicker {filter} -> prop artistPicker {filter, loading, total, rows}: that browser's first page, for the pickers that
+// don't show a paged model.
+struct ArtistMatches {
+    PagedQuery2 people;
+    std::string filter;
+    loom::base::Timer publish;   // once per turn of the loop: the rows come one by one
+    loom::base::ScopedConnection reset, rows, busy;
+    explicit ArtistMatches(loom::base::Loop &loop) : people("Performer", kArtistRoles, artistRow, loop), publish(loop) {}
+};
+
 EditorsState &EditorsImpl::state(LiveSource2 &s)
 {
     if (!s.m_editors)
@@ -649,6 +661,15 @@ bool EditorsImpl::handle(LiveSource2 &s, const std::string &command, const Json 
     }
     if (command == "editPicker") {
         picker(s, args);
+        return true;
+    }
+    if (command == "artistPicker") {
+        artistPicker(s, loom::base::trimmed(jstr(args, "filter")));
+        return true;
+    }
+    if (command == "artistPickerClear") {
+        state(s).artistMatches.reset();
+        pset(s.m_roon, "artistPicker", Json::object({{"filter", ""}, {"rows", Json::array()}}));
         return true;
     }
     if (command == "editPickerClear") {
@@ -736,6 +757,9 @@ void EditorsImpl::load(LiveSource2 &s, const std::string &kind, uint64_t oid)
         Json order = Json::array();
         for (const Field &f : fieldsOf(kind)) {
             if (!info.contains(f.member))
+                continue;
+            // Only an album with discs of its own has the choice: the Core sends the unit's edit layer then.
+            if (std::string(f.key) == "displayDiscMetadata" && !vat(vat(info, f.member).toMap(), "HasEditLayer").toBool())
                 continue;
             out[f.key] = unitJson(g, f, vat(info, f.member).toMap(), refs);
             order.push_back(f.key);
@@ -1327,6 +1351,9 @@ std::vector<Call> EditorsImpl::manyPrefCalls(LiveSource2 &s, bool tracks, const 
         albumMs.push_back({"MainImage", u});
     if (const Bytes u = prefUnit("EditOptionalRef<Sooloos.Broker.Api.PerformanceGrouping>", pref("performanceGrouping")); !u.empty() && pref("performanceGrouping") != "base")
         albumMs.push_back({"PerformanceGrouping", u});
+    // "Disc metadata" for all of them: Display / Hide, as an edit of each album.
+    if (const std::string v = pref("displayDiscMetadata"); (v == "display" || v == "hide") && jbool(jget(s.m_roon.props().get("coreFeatures"), "displayDiscMetadata")))
+        albumMs.push_back({"DisplayDiscMetadata", calls::editOptionalValUnit(rem, "bool", calls::quickEdit(v == "display"))});
     std::vector<C::Member> trackMs;
     static const std::vector<std::array<const char *, 3>> trackPrefs{
         {"trackTitle", "Title", "EditRequiredRef<string>"}, {"trackMediaNumber", "MediaNumber", "EditRequiredVal<int>"},
@@ -1435,6 +1462,57 @@ void EditorsImpl::clearPicker(LiveSource2 &s)
     s.m_roon.setEditPicker(Json::object());
 }
 
+// popup_artist_picker (edit.broo:5233-5248): app.new_virtual_people_browser() with a new focus, order 'Name', direction
+// 'Ascending'; typing sets focus.text_filter and refreshes. Library::VirtualPerformerQuery paged like the Artists browser
+// (rows {key, oid, name, image, subtitle}).
+void EditorsImpl::browsePeople(LiveSource2 &s, PagedQuery2 &q, const std::string &filter)
+{
+    Remoting &rem = s.m_session->remoting();
+    Fields order{{"Ordering", Value(0)}, {"Direction", Value(1)}};   // PerformerQueryOrdering Name, Ascending
+    const Fields prefs = performerOrderingFields(s.m_browse);
+    order.insert(order.end(), prefs.begin(), prefs.end());
+    Fields c{{"Ordering", Value(buildStruct(rem, "Sooloos.Broker.Api.PerformerQueryOrdering", order))}};
+    if (!filter.empty())
+        c.emplace_back("TextFilter", Value(filter));
+    if (s.showHidden())
+        c.emplace_back("IncludeHidden", Value(true));
+    q.start(s.m_session.get(), c);
+}
+
+void EditorsImpl::artistPicker(LiveSource2 &s, const std::string &filter)
+{
+    if (!s.m_session || s.m_session->state() != Session::State::Ready)
+        return;
+    std::unique_ptr<ArtistMatches> &m = state(s).artistMatches;
+    if (!m) {
+        m = std::make_unique<ArtistMatches>(s.m_loop);
+        ArtistMatches *a = m.get();
+        a->publish.setSingleShot(true);
+        a->publish.setCallback([a, &s] {
+            const int shown = std::min(a->people.count(), PagedQuery2::kPageSize);
+            Json rows = Json::array();
+            for (int i = 0; i < shown; ++i)
+                if (Json row = a->people.get(i); !jstr(row, "name").empty()) {
+                    row["title"] = row["name"];
+                    rows.push_back(std::move(row));
+                }
+            const bool loading = a->people.loading() || int(rows.size()) < shown;
+            pset(s.m_roon, "artistPicker", Json::object({{"filter", a->filter}, {"loading", loading}, {"total", a->people.total()}, {"rows", std::move(rows)}}));
+        });
+        a->reset = a->people.modelReset.scoped([a] {
+            a->people.ensureRange(0, PagedQuery2::kPageSize);
+            a->publish.start(0);
+        });
+        a->rows = a->people.dataChanged.scoped([a](int first, int) {
+            if (first < PagedQuery2::kPageSize)
+                a->publish.start(0);
+        });
+        a->busy = a->people.loadingChanged.scoped([a] { a->publish.start(0); });
+    }
+    m->filter = filter;
+    browsePeople(s, m->people, filter);
+}
+
 // editPicker {kind: "artists" | "roles" | "genres" | "places" | "countries" | "labels", filter} -> prop editPicker
 // {kind, filter, loading, items, total}. Artists: popup_artist_picker (PerformerQuery); roles: popup_role_picker
 // (CreditRoleBrowser); genres: the genre tree of dialog_edit_parent_genre / dialog_edit_genre_mapping
@@ -1449,24 +1527,13 @@ void EditorsImpl::picker(LiveSource2 &s, const Json &args)
     Remoting &rem = s.m_session->remoting();
     const Bytes profile = s.m_session->profileId();
     if (kind == "artists") {
-        // popup_artist_picker (edit.broo:5233-5248): app.new_virtual_people_browser() with a new focus, order 'Name',
-        // direction 'Ascending'; typing sets focus.text_filter and refreshes. Library::VirtualPerformerQuery paged like the
-        // Artists browser, as model library:editPickerArtists (rows {key, oid, name, image, subtitle}).
         if (!st.pickerArtists) {
             st.pickerArtists = std::make_unique<PagedQuery2>("Performer", kArtistRoles, artistRow, s.m_loop);
             s.m_roon.setLibraryModel("editPickerArtists", st.pickerArtists.get());
         }
         ++st.pickerSeq;
         st.pickerKind = kind;
-        Fields order{{"Ordering", Value(0)}, {"Direction", Value(1)}};   // PerformerQueryOrdering Name, Ascending
-        const Fields prefs = performerOrderingFields(s.m_browse);
-        order.insert(order.end(), prefs.begin(), prefs.end());
-        Fields c{{"Ordering", Value(buildStruct(rem, "Sooloos.Broker.Api.PerformerQueryOrdering", order))}};
-        if (!filter.empty())
-            c.emplace_back("TextFilter", Value(filter));
-        if (s.showHidden())
-            c.emplace_back("IncludeHidden", Value(true));
-        st.pickerArtists->start(s.m_session.get(), c);
+        browsePeople(s, *st.pickerArtists, filter);
         s.m_roon.setEditPicker(Json{{"kind", kind}, {"filter", filter}, {"loading", false}, {"model", "library:editPickerArtists"},
                                     {"items", Json::array()}});
         return;

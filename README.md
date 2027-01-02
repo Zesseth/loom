@@ -95,10 +95,59 @@ The `loomd` package builds and ships `libraat-endpoint.so`, so the built-in audi
 the box. CI builds x86_64 and aarch64 (Arch Linux Ports ARMv8.2) packages alongside Flatpak and
 AppImage bundles (`.github/workflows/ci.yml`).
 
+## Install (Fedora, openSUSE, Debian, Ubuntu)
+
+The same packages as on Arch, for x86_64 and aarch64, built by COPR, Launchpad and OBS. Every command installs Loom
+for KDE Plasma; put `loom-gtk` (GNOME), `loom-dms`, `loom-cli` or `loom-tui` there for the others, and add
+`loom-arc` for Loom ARC. Updates come with the rest of your system.
+
+Fedora 44 and newer ([COPR](https://copr.fedorainfracloud.org/coprs/noahimesaka1873/loom/)):
+
+```sh
+sudo dnf copr enable noahimesaka1873/loom
+sudo dnf install loom-qt
+```
+
+Ubuntu 26.04 LTS and 26.10 ([PPA](https://launchpad.net/~noahimesaka1873/+archive/ubuntu/loom)):
+
+```sh
+sudo add-apt-repository ppa:noahimesaka1873/loom
+sudo apt install loom-qt
+```
+
+openSUSE Tumbleweed ([OBS](https://build.opensuse.org/project/show/home:NoaHimesaka1873:loom)), and Leap with `16.1` or
+`16.0` instead of `openSUSE_Tumbleweed`:
+
+```sh
+sudo zypper addrepo --refresh https://download.opensuse.org/repositories/home:/NoaHimesaka1873:/loom/openSUSE_Tumbleweed/home:NoaHimesaka1873:loom.repo
+sudo zypper install loom-qt
+```
+
+Debian 13 ([OBS](https://build.opensuse.org/project/show/home:NoaHimesaka1873:loom)), and unstable with
+`Debian_Unstable` instead of `Debian_13`:
+
+```sh
+sudo apt install curl
+sudo curl -fsSL https://download.opensuse.org/repositories/home:/NoaHimesaka1873:/loom/Debian_13/Release.key -o /etc/apt/keyrings/loom.asc
+echo 'deb [signed-by=/etc/apt/keyrings/loom.asc] https://download.opensuse.org/repositories/home:/NoaHimesaka1873:/loom/Debian_13/ /' | sudo tee /etc/apt/sources.list.d/loom.list
+sudo apt update
+sudo apt install loom-qt
+```
+
+There is no `loom-gtk` for Leap and Debian 13: their libadwaita is too old. The Flatpak works there.
+
+In Loom ARC's tests, Debian 13's PipeWire (1.4.2) didn't switch to the rate Loom ARC asks for in exclusive mode, and the
+one in `trixie-backports` (1.6.9) did. It looks like
+[this PipeWire bug](https://gitlab.freedesktop.org/pipewire/pipewire/-/issues/4619). That was with a virtual output;
+nobody has tried it on a real DAC.
+
+The packaging lives in `packaging/rpm/` and `packaging/debian/`; `.github/workflows/distros.yml` sends each release to
+the three services.
+
 ## Flatpak and AppImage
 
-`loom-dms` stays native (Arch) because it reads DMS's host theme files and connects to DMS's runtime socket for Dux
-Lyrical Engine. The GNOME (`loom-gtk`) and KDE (`loom-kirigami`) frontends come as Flatpak and AppImage too.
+`loom-dms` only comes as a distro package because it reads DMS's host theme files and connects to DMS's runtime socket
+for Dux Lyrical Engine. The GNOME (`loom-gtk`) and KDE (`loom-kirigami`) frontends come as Flatpak and AppImage too.
 
 ### Flatpak
 
@@ -192,6 +241,7 @@ KColorScheme and KIconThemes for Plasma); GNOME needs GTK4, libadwaita, json-gli
 `arcd` needs libsystemd, nlohmann-json, libsodium, libcurl, FFmpeg, PipeWire, alsa-lib, libsoxr, libbs2b, OpenSSL and zlib.
 
 ```sh
+git submodule update --init     # the DMS frontend's widget library
 cmake -B build -G Ninja -DRAAT_ENDPOINT_DIR=/path/to/raat-endpoint/src
 cmake --build build
 ```
@@ -218,8 +268,12 @@ Want to write your own frontend? The backend's socket protocol is in
 ## License
 
 GPL-3.0-or-later. The app icon is Lucide's Spool (ISC, `assets/icons/LICENSE.lucide`). The Mastodon and Bluesky glyphs are from Simple Icons (CC0).
-`loom-gtk` carries symbolic icons from GNOME's Adwaita icon theme (LGPL 3 or CC BY-SA 3.0, `src/frontends/gtk/icons/adwaita/`). Bundled fonts:
-Material Symbols (Apache 2.0) and DM Serif Display (OFL), licenses next to them in `assets/fonts/`.
+`loom-gtk` carries symbolic icons from GNOME's Adwaita icon theme (LGPL 3 or CC BY-SA 3.0, `src/frontends/gtk/icons/adwaita/`). 
+`loom-dms` is built on Dux Modular Shell's widget library, dux-qml-common (MIT, `third_party/dux-qml-common`, a git submodule),
+with the Quickshell types it needs from dux-qt-runtime (LGPL 3, `src/frontends/dms/quickshell`). The library's fonts come with
+it: Material Symbols (Apache 2.0), Google Sans Flex, DM Serif Display, Notable and Gochi Hand (OFL) and FiraCode Nerd Font, licenses
+next to them in `third_party/dux-qml-common/DCommon/assets/fonts/`. The player, Now Playing, the karaoke view, the mini player
+and the pages' look come from [dux-music](https://github.com/Conava/dux-music) (MIT, `src/frontends/dms/LICENSE.dux-music`).
 
 Loom ARC includes Apple's ALAC decoder (Apache 2.0, `third_party/alac/`). The Android app also includes libFLAC (BSD),
 libusb (LGPL 2.1) and libsoxr (LGPL 2.1), with sources and licenses in `android/app/src/main/cpp/`, and libsodium (ISC)

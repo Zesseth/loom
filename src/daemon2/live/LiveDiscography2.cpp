@@ -173,6 +173,7 @@ struct LiveSource2::DiscographyState {
     std::vector<uint64_t> albumHeld;
     uint64_t discAlbum = 0;
     int discSeq = 0;
+    std::map<uint64_t, std::string> discAlbums;   // a disc's metadata album: the key of the album to open for it
     int folderSeq = 0;
 };
 
@@ -503,7 +504,10 @@ void LiveSource2::showDiscography()
             return discographyAlbum(g, *al, m_session->profileId(), groups->list[groups->of[at]].type);
         return item && item->field("LoadState").toInt() == 3 ? std::optional<Json>(Json()) : std::nullopt;   // Failed: the Core has some without an album
     };
-    fill.show = [merge, groups](std::vector<Json> rows, bool complete) {
+    fill.show = [this, wanted, merge, groups](std::vector<Json> rows, bool complete) {
+        if (!wanted())
+            return;
+        const std::string artist = jstr(m_roon.artist(), "name"), artistKey = jstr(m_roon.artist(), "key");
         Json out = Json::array();
         int total = 0;
         size_t at = 0;
@@ -511,17 +515,14 @@ void LiveSource2::showDiscography()
             Json albums = Json::array();
             for (const size_t end = at + group.rows; at < end; ++at)
                 if (!rows[at].is_null())
-                    albums.push_back(std::move(rows[at]));
+                    albums.push_back(openedFrom(artistKey, group.type, std::move(rows[at])));
             if (albums.empty())
                 continue;
             total += int(albums.size());
             const bool more = group.total > group.rows;
             if (more)
                 total += int(group.total - group.rows);
-            std::string title = discographyGroupText(group.type);
-            if (!group.with.empty())
-                title += " with " + group.with;
-            out.push_back(Json{{"type", group.type}, {"title", title}, {"viewAllTitle", discographyViewAllText(group.type, group.with)},
+            out.push_back(Json{{"type", group.type}, {"title", discographyGroupTitle(group.type, group.with, artist)}, {"viewAllTitle", discographyViewAllText(group.type, group.with)},
                                {"collaborator", group.with}, {"total", int(group.total - group.rows + albums.size())}, {"more", more}, {"albums", std::move(albums)}});
         }
         Json add{{"discographyCount", total}, {"discographyLoading", !complete}, {"discographyStatus", "Loaded"},
@@ -649,11 +650,11 @@ void LiveSource2::moreRecordings()
             ids.push_back(groups[size_t(i)]->oid);
         return b != nullptr;
     };
-    fill.row = [this, sort](size_t at, uint64_t id) -> std::optional<Json> {
+    fill.row = [this, sort, browser](size_t at, uint64_t id) -> std::optional<Json> {
         const ObjectGraph &g = m_session->graph();
-        const RoonObject *group = g.object(id);
-        bool complete = group != nullptr;
-        Json row = group ? artistRecordingRow(g, *group, sort, &complete) : Json();
+        const RoonObject *b = g.object(browser), *group = g.object(id);
+        bool complete = b && group;
+        Json row = complete ? artistRecordingRow(g, *b, *group, sort, &complete) : Json();
         if (!complete)
             return std::nullopt;
         row["index"] = int(at);
@@ -675,7 +676,7 @@ void LiveSource2::moreRecordings()
 // "Conducted by", "Featuring", "Performed at" / "Performed" (location and recording date; which of the two labels goes with
 // what is inferred: the outline only shows `.date`), "Appears on" + the album, the date the sort uses (release date for
 // "ReleaseDate", else the recording date) and the length. performertracksgroup selection: the group's tracks (`oids`).
-Json LiveSource2::artistRecordingRow(const ObjectGraph &g, const RoonObject &group, const std::string &sort, bool *complete) const
+Json LiveSource2::artistRecordingRow(const ObjectGraph &g, const RoonObject &browser, const RoonObject &group, const std::string &sort, bool *complete) const
 {
     const RoonObject *t0 = nullptr;
     for (const RoonObject *item : g.resolveItems(g.object(group.ref("Items")))) {
@@ -703,7 +704,7 @@ Json LiveSource2::artistRecordingRow(const ObjectGraph &g, const RoonObject &gro
                                              {"name", performerName(*c)}});
         }
     }
-    Json row = recordingRow(g, group, workTitle.empty() ? t0->str("Title") : workTitle, complete);
+    Json row = recordingRow(g, browser, group, workTitle.empty() ? t0->str("Title") : workTitle, complete);
     if (!*complete)
         return row;
     if (!workTitle.empty())
@@ -1083,7 +1084,55 @@ void LiveSource2::versionFacts(const ObjectGraph &g, const ValueMap &v, const Ro
     row["canAddToLibrary"] = !inLibrary(album) && (sources & (0x80 | 0x100 | 0x800)) != 0;
 }
 
-// dialog_disc_versions (albumdetails.broo:6226-6367): the disc's member album (resolve_openable_album(member_album_id) ->
+std::string LiveSource2::discAlbumKey(uint64_t metadataAlbum) const
+{
+    if (!m_discography || !metadataAlbum)
+        return {};
+    const auto it = m_discography->discAlbums.find(metadataAlbum);
+    return it == m_discography->discAlbums.end() ? std::string() : it->second;
+}
+
+// method_disc_openable_albums: Disc.MemberAlbumId is a metadata album. Library::GetAlbum doesn't know those, so the Core is
+// asked which album to open for each, and discs without one get no "Other versions".
+void LiveSource2::askDiscAlbums(const RoonObject &album, std::string &asked)
+{
+    const RoonObject *discs = album.field("HidesDiscMetadata").toBool() ? nullptr : m_session->graph().object(album.ref("Discs"));
+    std::vector<uint64_t> ids;
+    std::vector<std::string> titles;
+    std::string ask;
+    for (const Value &d : discs ? discs->items : ValueList{})
+        if (const uint64_t id = d.get("MemberAlbumId").toULongLong()) {
+            ids.push_back(id);
+            titles.push_back(d.get("Title").toString());
+            ask += std::to_string(id) + "=" + titles.back() + "\n";
+        }
+    if (ids.empty() || std::exchange(asked, ask) == ask)
+        return;
+    const Call c = calls::openableAlbums(ids, titles);
+    m_session->call(m_session->serviceOid("Library"), c.service, c.method, c.types, c.args,
+                    [this, life = m_life.guard(), oid = album.oid, ids](const CallResult &r) {
+        if (!life || !m_session || !r.success)
+            return;
+        const ObjectGraph &g = m_session->graph();
+        std::map<uint64_t, std::string> &open = discography().discAlbums;
+        for (uint64_t id : ids)
+            open.erase(id);
+        for (const Value &v : g.decodeListReturn(r.payload))
+            if (const RoonObject *a = g.object(v.get("Album").refOid()); a && a->field("AlbumId").toULongLong())
+                open[v.get("MetadataAlbumId").toULongLong()] = std::to_string(a->field("AlbumId").toULongLong());
+        const RoonObject *al = g.object(oid);
+        if (m_albumOid != oid || !al)
+            return;
+        Json headers = jget(m_roon.album(), "discHeaders");
+        const RoonObject *discs = g.object(al->ref("Discs"));
+        for (const Value &d : discs ? discs->items : ValueList{})
+            if (const std::string n = std::to_string(d.get("MediaNumber").toInt()); headers.is_object() && headers.contains(n))
+                headers[n]["memberAlbumKey"] = discAlbumKey(d.get("MemberAlbumId").toULongLong());
+        m_roon.props().merge("album", Json{{"discHeaders", headers}});
+    });
+}
+
+// dialog_disc_versions (albumdetails.broo:6226-6367): the disc's member album (askDiscAlbums() has found the one to open) ->
 // create_album_detail -> load), then its alternate_album_versions.by_quality: library albums first, non-duplicates first,
 // FLAC first, then by bit rate, MQA rate and explicit content (brooexposure_BROKERAlternateAlbumVersions). Rows: the version,
 // "N tracks", "Mixed track formats" or the format, the library / TIDAL / Qobuz / KKBOX marks; "notfound" when the album does
@@ -1147,7 +1196,7 @@ void LiveSource2::loadDiscVersions(int disc, const std::string &memberKey)
                 int mqa;
             };
             std::vector<V> vs;
-            bool complete = true;
+            bool complete = al->field("AlternateVersionsReady").toBool();   // the streaming ones are looked up by the Core after the rest
             for (const char *group : {"LibraryGroupVersions", "LibraryOtherVersions", "StreamingVersions"}) {
                 uint64_t listOid = avObj ? avObj->ref(group) : 0;
                 if (!avObj) {
@@ -1259,6 +1308,7 @@ void LiveSource2::dropDiscography()
     ++d.albumSeq;
     d.discAlbum = 0;
     ++d.discSeq;
+    d.discAlbums.clear();
     ++d.folderSeq;
 }
 

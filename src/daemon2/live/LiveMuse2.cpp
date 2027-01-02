@@ -362,6 +362,9 @@ Json stringOptions(const ValueList &keys, const std::string &labelTable)
 
 // One DspConfigItem: which kind it is (the one non-null typed member) and its editor.
 struct ItemKind { const char *field; const char *kind; const char *title; };
+// A Mix is 0..1 for Loom's clients. The Core keeps Radiance's like that, but Audeze's as 0..100.
+double mixScale(const RoonObject *o) { return shortType(o) == "AudezePresetsItem" ? 100 : 1; }
+
 const std::vector<ItemKind> &itemKinds()
 {
     static const std::vector<ItemKind> t{
@@ -733,10 +736,10 @@ void describeItem(const ObjectGraph &g, const std::string &kind, const RoonObjec
             }
             c.push_back(ctlChoice(o->oid, "Preset", "Headphones", Json(o->ref("Preset") ? oidStr(o->ref("Preset")) : std::string()), opts));
         }
-        // The "Customize" expander (when SupportsFilterType): Mix (a 0..1 slider shown as a percentage, "Dry" .. "Wet")
+        // The "Customize" expander (when SupportsFilterType): Mix (a slider shown as a percentage, "Dry" .. "Wet")
         // and Filter. Roon's filter values are "lowlatency" and "clear" (settings_dsp.broo:2079-2080).
         if (b(o, "SupportsMix") && b(o, "SupportsFilterType")) {
-            Json mix = ctlNumber(o->oid, "Mix", "Mix", d(o, "Mix"), Json(0), Json(1), 0.01, "%", "Controls the amount of preset applied");
+            Json mix = ctlNumber(o->oid, "Mix", "Mix", d(o, "Mix") / mixScale(o), Json(0), Json(1), 0.01, "%", "Controls the amount of preset applied");
             mix["percent"] = true;
             mix["minLabel"] = "Dry";
             mix["maxLabel"] = "Wet";
@@ -1295,6 +1298,12 @@ void LiveSource2::publishZoneDsp()
     out["activePreset"] = ap ? s(ap, "Name") : std::string();
     out["presets"] = presets;
     m_roon.setZoneDsp(out);
+    // The Core answers Load before it has sent the manufacturers: the list on show gets them when they are here.
+    const RoonObject *hp = m_headphoneOid && m_dspSubtree.contains(m_headphoneOid) ? g.object(m_headphoneOid) : nullptr;
+    const Json &db = m_roon.dspHeadphoneDb();
+    if (hp && loom::base::jstr(db, "query").empty() && !loom::base::juint64(db, "vendor")
+        && refList(g, hp->ref("Vendors")).size() != loom::base::jget(db, "vendors").size())
+        handleMuseCommand("dspHeadphoneBrowse", Json{{"oid", oidStr(m_headphoneOid)}});
 }
 
 void LiveSource2::loadZoneDsp()
@@ -1545,7 +1554,7 @@ bool LiveSource2::handleMuseCommand(const std::string &command, const Json &args
         }
         switch (mi.type) {
         case PropType::Bool: a.boolean(loom::base::jbool(v)); break;
-        case PropType::Double: a.f64(loom::base::jdouble(v)); break;
+        case PropType::Double: a.f64(loom::base::jdouble(v) * (prop == "Mix" ? mixScale(o) : 1)); break;
         case PropType::Int: a.integer(loom::base::jint(v)); break;
         case PropType::String: a.str(loom::base::jstr(v)); break;
         case PropType::NullableInt: a.raw(serializeValue(int(PropType::NullableInt), v.is_null() ? Value() : Value(loom::base::jint(v)))); break;
@@ -1774,13 +1783,15 @@ bool LiveSource2::handleMuseCommand(const std::string &command, const Json &args
         db["products"] = products;
         m_roon.setDspHeadphoneDb(db);
     } else if (command == "dspHeadphoneLoad") {
-        if (const RoonObject *o = target("oid"))
+        if (const RoonObject *o = target("oid")) {
+            m_headphoneOid = o->oid;
             m_session->call(o->oid, "HeadphoneEqItem", "Load", {cb}, {}, [this, life, oid = o->oid, done = done("load the headphone database")](const CallResult &r) {
                 done(r);
                 // The editor opens on the manufacturers, unless something was looked for in the meantime.
                 if (life && r.success && loom::base::jstr(m_roon.dspHeadphoneDb(), "query").empty() && !loom::base::juint64(m_roon.dspHeadphoneDb(), "vendor"))
                     handleMuseCommand("dspHeadphoneBrowse", Json{{"oid", oidStr(oid)}});
             }, 30000);
+        }
     } else if (command == "dspHeadphoneSetPreset") {
         // preset null / absent = "Clear" (SetPreset(null), the selected card's Clear link).
         const RoonObject *o = target("oid");

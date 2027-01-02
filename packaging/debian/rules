@@ -1,0 +1,48 @@
+#!/usr/bin/make -f
+# Link-time optimisation takes gigabytes for the Qt frontends' generated code, for nothing measurable.
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
+include /usr/share/dpkg/architecture.mk
+RAAT := raat-endpoint/src
+GTK := $(if $(wildcard debian/loom-gtk.install),ON,OFF)
+JOBS := $(or $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS))),1)
+
+%:
+	dh $@ --buildsystem=cmake+ninja --builddirectory=build
+
+# libraat-endpoint.so: ALSA and PipeWire outputs, RAATflector client
+override_dh_auto_configure:
+	LDFLAGS="$(shell dpkg-buildflags --get LDFLAGS)" $(MAKE) -C $(RAAT) -j$(JOBS) \
+	    OPT="$(shell dpkg-buildflags --get CFLAGS) $(shell dpkg-buildflags --get CPPFLAGS)" PIPEWIRE=1 RAATFLECTOR=1 lib
+	dh_auto_configure -- -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_SKIP_INSTALL_RPATH=ON \
+	    -DLOOM_BUILD_GTK_FRONTEND=$(GTK) -DLOOM_BUILD_TESTS=OFF -DRAAT_ENDPOINT_DIR=$(CURDIR)/$(RAAT)
+
+override_dh_auto_clean:
+	rm -rf build $(RAAT)/build
+
+override_dh_auto_install:
+	dh_auto_install --destdir=debian/tmp
+	install -Dm644 $(RAAT)/build/host/libraat-endpoint.so debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/libraat-endpoint.so
+# "Loom ARC" goes into the launcher only for installed frontends: loom-arc keeps the entries, its trigger places them.
+	install -d debian/tmp/usr/share/loom-arc/applications
+	mv debian/tmp/usr/share/applications/codes.noa.*.Arc.desktop debian/tmp/usr/share/loom-arc/applications/
+	install -m755 packaging/arch/arcd/loom-arc-entries debian/tmp/usr/share/loom-arc/
+	rm -r debian/tmp/usr/share/licenses
+
+override_dh_auto_test:
+	desktop-file-validate codes.noa.*.desktop packaging/*.desktop
+
+# the audio output is in, and the daemons stay free of Qt
+execute_after_dh_install:
+	readelf -d debian/loomd/usr/bin/loomd | grep -q 'NEEDED.*libraat-endpoint.so'
+	! readelf -d debian/loomd/usr/bin/loomd debian/arcd/usr/bin/arcd | grep 'NEEDED.*libQt6'
+
+# libraat-endpoint.so has no ABI version and only loomd uses it
+override_dh_makeshlibs:
+	dh_makeshlibs --no-scripts -Xlibraat-endpoint.so
+
+override_dh_shlibdeps:
+	dh_shlibdeps -l$(CURDIR)/debian/loomd/usr/lib/$(DEB_HOST_MULTIARCH) -- --ignore-missing-info
+
+# Off until somebody enables it, like on the other distros.
+override_dh_installsystemduser:
+	dh_installsystemduser --no-enable

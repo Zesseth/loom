@@ -103,10 +103,9 @@ void LiveSource2::albumDetailExtras(const RoonObject &al, const std::vector<cons
     album["productCode"] = al.str("ProductCode");
     album["country"] = al.str("Country");
     album["labels"] = Json::array();
-    if (const RoonObject *labels = g.object(al.ref("Labels")))
-        for (const Value &l : labels->items)
-            if (!l.toString().empty())
-                album["labels"].push_back(l.toString());
+    for (const Value &l : g.listItems(al.field("Labels")))
+        if (!l.toString().empty())
+            album["labels"].push_back(l.toString());
     album["explicit"] = al.field("ContainsExplicitContent").toBool();
     album["identified"] = al.field("IsIdentified").toBool();
     album["available"] = !al.field("IsAvailable").isValid() || al.field("IsAvailable").toBool();
@@ -174,6 +173,7 @@ void LiveSource2::albumDetailExtras(const RoonObject &al, const std::vector<cons
                 rows.push_back(Json::object({{"id", std::to_string(x->oid)}, {"auxFileId", std::to_string(id)},
                                              {"url", std::format("{}/auxfile/{}", m_roon.artBase(), id)},
                                              {"title", x->str("Title")}, {"subtitle", x->str("Subtitle")},
+                                             {"preview", imageOfRef(g, x->field("PreviewImage"))},
                                              {"fileName", slash == std::string::npos ? path : path.substr(slash + 1)},
                                              {"relativePath", path}}));
             }
@@ -186,7 +186,7 @@ void LiveSource2::albumDetailExtras(const RoonObject &al, const std::vector<cons
     }
     // Disc headers: the disc's own cover (Disc.Image), its date, and the album a disc of a box set is (MemberAlbumId: the
     // "Other versions" link of `album_details_disc_header`).
-    if (const RoonObject *discList = g.object(al.ref("Discs"))) {
+    if (const RoonObject *discList = al.field("HidesDiscMetadata").toBool() ? nullptr : g.object(al.ref("Discs"))) {
         Json headers = jget(album, "discHeaders");
         if (!headers.is_object())
             headers = Json::object();
@@ -200,7 +200,7 @@ void LiveSource2::albumDetailExtras(const RoonObject &al, const std::vector<cons
             h["date"] = dateWords(dm.get("ReleaseDate"));
             h["year"] = dm.get("Year").isValid() ? Json(dm.get("Year").toInt()) : Json(nullptr);
             const Value member = dm.get("MemberAlbumId");
-            h["memberAlbumKey"] = member.isValid() && member.toULongLong() ? std::to_string(member.toULongLong()) : std::string();
+            h["memberAlbumKey"] = discAlbumKey(member.isValid() ? member.toULongLong() : 0);   // the id is Roon's metadata album
             h["memberAlbumTitle"] = dm.get("MemberAlbumTitle").toString();
             h["memberAlbumArtist"] = plainCredits(dm.get("MemberAlbumArtist").toString());
             headers[k] = h;
@@ -407,8 +407,6 @@ struct LiveSource2::DetailState {
     uint64_t playlistFolder = 0;
     int playlistSeq = 0;
     int duplicateSeq = 0;
-    int pickerSeq = 0;
-    std::vector<uint64_t> pickerHeld;
 };
 
 LiveSource2::DetailState &LiveSource2::detail()
@@ -425,7 +423,7 @@ bool LiveSource2::handleDetailCommand(const std::string &command, const Json &ar
     static const std::set<std::string> mine = {
         "albumAction", "openStreamingAlbum", "openMix", "mixClear", "saveMix", "playlistExtras", "playlistCover",
         "clonePlaylistToLocal", "playlistImproverItems", "commitImprovements", "checkPlaylistDuplicates", "clearPlaylistDuplicates",
-        "artistPicker", "artistPickerClear", "dismissRecommendations", "nowPlayingFile",
+        "dismissRecommendations", "nowPlayingFile",
     };
     if (!mine.contains(command))
         return false;
@@ -1021,48 +1019,6 @@ bool LiveSource2::handleDetailCommand(const std::string &command, const Json &ar
         }, 15000);
         return true;
     }
-    // popup_artist_picker: Library::GetPerformersByKeyNameMatchRequest(filter) -> prop artistPicker {filter, rows}.
-    if (command == "artistPicker" || command == "artistPickerClear") {
-        const int seq = ++d.pickerSeq;
-        for (uint64_t o : std::exchange(d.pickerHeld, {}))
-            m_session->release(o);
-        const std::string filter = loom::base::trimmed(jstr(args, "filter"));
-        if (command == "artistPickerClear" || filter.empty()) {
-            pset(m_roon, "artistPicker", Json::object({{"filter", filter}, {"rows", Json::array()}}));
-            return true;
-        }
-        pset(m_roon, "artistPicker", Json::object({{"filter", filter}, {"loading", true}, {"rows", Json::array()}}));
-        const Call c = calls::performersByKeyName(filter);
-        m_session->call(library, c.service, c.method, c.types, c.args, [this, life, seq, filter](const CallResult &r) {
-            if (!life || seq != detail().pickerSeq)
-                return;
-            std::vector<uint64_t> oids;
-            if (r.success)
-                for (const Value &v : m_session->graph().decodeListReturn(r.payload))
-                    if (v.isRef()) {
-                        oids.push_back(v.refOid());
-                        m_session->retain(v.refOid());
-                    }
-            detail().pickerHeld = oids;
-            untilComplete([this, life, seq, filter, oids] {
-                if (!life || seq != detail().pickerSeq)
-                    return true;
-                Json rows = Json::array();
-                bool complete = true;
-                for (uint64_t o : oids) {
-                    const RoonObject *p = m_session->graph().object(o);
-                    if (!p || p->str("Name").empty()) {
-                        complete = false;
-                        continue;
-                    }
-                    rows.push_back(personRow(m_session->graph(), *p));
-                }
-                pset(m_roon, "artistPicker", Json::object({{"filter", filter}, {"loading", !complete}, {"rows", rows}}));
-                return complete;
-            }, 10);
-        }, 15000);
-        return true;
-    }
     // "Dismiss from this list" (item menu #31): Library::DismissRecommendations(list, albums). The Core drops the albums from
     // that list for 180 days (LibraryApi.DismissRecommendations: Database.DismissRecommendation(..., Now + 180 days)).
     if (command == "dismissRecommendations") {
@@ -1156,7 +1112,7 @@ void LiveSource2::loadNowPlayingFile()
 {
     DetailState &d = detail();
     const uint64_t track = m_npDetailsTrack;
-    if (!m_session || !track || track == d.npFileTrack)
+    if (!m_session || track == d.npFileTrack)
         return;
     d.npFileTrack = track;
     const int seq = ++d.npFileSeq;

@@ -108,6 +108,12 @@ public:
     // everything the daemon does from the first discovery on).
     bool soodAnswers = true;
 
+    // An album's other versions come after the album, as from a Core that has yet to look them up: with the answer to
+    // GetWorkCounts, or by themselves for a disc's album.
+    bool versionsLate = false;
+    // More fields of the album the scenario's GetAlbum answers with, for a test that needs them.
+    std::vector<std::pair<std::string, Value>> albumExtra;
+
     // ---- agent H (parity round 2): the connect answer, RemoteImport's uploads, SENDMSG bodies ------------------
     // Frames to answer the ConnectRequest with (rid given), instead of the empty answer; with answerGetSvc false the
     // root service never comes (a Core refusing our version).

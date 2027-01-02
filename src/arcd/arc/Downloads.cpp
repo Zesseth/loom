@@ -1071,6 +1071,8 @@ void Downloads::smartRequest(bool force, bool retried)
         if (!g)
             return;
         m_smartRunning = false;
+        if (!jbool(jget(m_store.data(), "smartDownloads"), "enabled"))
+            return publish();   // turned off while the Core was answering
         if (!r.ok()) {
             m_smartResult = "generalFailure";
             logWarning("arcd: smart downloads: {}", r.error.empty() ? "HTTP " + std::to_string(r.status) : r.error);
