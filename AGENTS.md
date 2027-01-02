@@ -54,7 +54,7 @@ API keys or other secrets in any repository.
 
 ## Packaging
 
-- The fork's Fedora RPM goal lives in `packaging/fedora/` (`build-in-mock.sh` and the spec files) and `packaging/repos/publish-fedora.sh`. Upstream COPR uses `packaging/rpm/`; treat these as alternative package sources and do not install both in the same test VM.
+- Fedora RPM packages come from upstream COPR and are built from `packaging/rpm/` by `.github/workflows/distros.yml`. Do not maintain a second Fedora package source in this fork or install both in the same test VM.
 - When changing Fedora specs or workflow files, build the affected RPMs on Fedora 45 and test upgrade, reboot, systemd user units, the RAAT library and desktop launchers before publishing.
 - Flatpak manifests and the AppImage build script use the local source tree.
 - Manual Arch `PKGBUILD` builds default to the upstream Git repository and are not the local Fedora workflow. The AppImage script is Debian-13-oriented; do not improvise a Fedora AppImage build.
@@ -75,7 +75,7 @@ API keys or other secrets in any repository.
 ## Fork workflow
 
 - Verify `git remote -v`: `origin` is the user's fork and `upstream` is the upstream project. Fetch both remotes before deciding what is current.
-- Preserve intentional changes on `dev`; never reset or clean them away. Use a separate topic branch or worktree for an upstream fix.
+- Preserve intentional changes on `senpai`; never reset or clean them away. Use a separate topic branch or worktree for an upstream fix or cleanup.
 - Base an upstream fix on a CI-green `upstream/senpai` commit rather than blindly taking the newest commit. Test the change before proposing it.
 - **Every pull request is created as a draft** (`gh pr create --draft ...`), in this fork and against upstream. Never open a PR as ready for review, and never mark a PR ready, without the owner's explicit per-PR approval — the owner personally gates the step that triggers automatic Copilot code review. Draft PRs are not reviewed automatically. This overrides any other workflow guidance in this file.
 - Before pushing a pull request, make sure the change is complete, necessary and tested. Do not publish incomplete work merely to trigger automated review; other incomplete work stays local.
