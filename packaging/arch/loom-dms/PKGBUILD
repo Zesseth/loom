@@ -1,6 +1,7 @@
 # Maintainer: Noa Himesaka <himesaka@noa.codes>
 pkgname=loom-dms
 pkgver=1.0.0beta12
+_base_pkgver=$pkgver
 pkgrel=1
 pkgdesc='Loom Roon remote, frontend for Dux Modular Shell (Material 3 Expressive, Qt Quick)'
 arch=('x86_64' 'aarch64')
@@ -22,7 +23,12 @@ prepare() {
 
 pkgver() {
     cd loom
-    git describe --long --tags --abbrev=7 | sed 's/^v//;s/-beta\./beta/;s/-alpha\./alpha/;s/-rc\./rc/;s/-0-g[0-9a-f]*$//;s/\([^-]*-g\)/r\1/;s/-/./g'
+    local raw
+    if raw=$(git describe --long --tags --abbrev=7 2>/dev/null); then
+        printf '%s\n' "$raw" | sed 's/^v//;s/-beta\./beta/;s/-alpha\./alpha/;s/-rc\./rc/;s/-0-g[0-9a-f]*$//;s/\([^-]*-g\)/r\1/;s/-/./g'
+    else
+        printf '%s.r%s.g%s\n' "$_base_pkgver" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+    fi
 }
 
 build() {
