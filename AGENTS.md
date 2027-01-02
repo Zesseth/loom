@@ -66,10 +66,10 @@ API keys or other secrets in any repository.
 - Project-local `.vibe/` configuration and state are ignored. Personal Mistral instructions belong in `~/.vibe/AGENTS.md`, outside the repository.
 - Never commit credentials, session journals, logs, tokens or real Core captures. `/tests/data/streams/` is intentionally ignored for local wire captures.
 
-## Local issue notes
+## Private issue notes
 
-- Keep personal bug reports and requested changes in `.vibe/issues/`, with one Markdown file per bug or requested change. Use `.vibe/issues/TEMPLATE.md` as the starting point and `.vibe/issues/README.md` for the local workflow.
-- The whole `.vibe/` directory is ignored. Do not commit these notes or add them with `git add -f`; they are working notes, not publishable project documentation.
+- Keep personal bug reports, requested changes, review findings and validation logs outside this repository in the owner's private issue archive. Do not store their contents or local archive paths in this repository.
+- Do not commit personal notes or logs, including through `.vibe/` or `git add -f`. Project-local `.vibe/` configuration and state remain ignored.
 - Record observations before the cause is known. Mark the upstream reproduction and suspected location as unknown until they have been investigated.
 
 ## Fork workflow
