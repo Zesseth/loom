@@ -25,7 +25,8 @@ TEST_CASE(loomd2Editors)
     auto extend = [api, objects, list](FakeCore &core) {
         core.simpleType(api + "EdAlbumLite", {{"AlbumId", PT::Long}, {"Title", PT::String}, {"Source", PT::Int}});
         core.simpleType(api + "EdPerformerLite", {{"PerformerId", PT::Long}, {"Name", PT::String}, {"Source", PT::Int}});
-        auto refStr = std::make_shared<InlineType>(), optEnum = std::make_shared<InlineType>(), strList = std::make_shared<InlineType>();
+        auto refStr = std::make_shared<InlineType>(), optEnum = std::make_shared<InlineType>(), strList = std::make_shared<InlineType>(),
+             optBool = std::make_shared<InlineType>();
         auto creditList = std::make_shared<InlineType>(), credit = std::make_shared<InlineType>(), album = std::make_shared<InlineType>();
         auto performer = std::make_shared<InlineType>(), mapping = std::make_shared<InlineType>(), mappings = std::make_shared<InlineType>();
         refStr->members = {{"MetadataValue", PT::String}, {"EditValue", PT::String}, {"Value", PT::String}, {"HasMetadataLayer", PT::Bool},
@@ -33,6 +34,8 @@ TEST_CASE(loomd2Editors)
         refStr->id = core.simpleType(api + "EditRequiredRefInfo<string>", refStr->members);
         optEnum->members = {{"Value", PT::NullableEnum}, {"MetadataValue", PT::NullableEnum}, {"HasMetadataLayer", PT::Bool}};
         optEnum->id = core.simpleType(api + "EditOptionalValInfo<Sooloos.Broker.Api.AlbumType>", optEnum->members);
+        optBool->members = {{"Value", PT::NullableBool}, {"EditValue", PT::NullableBool}, {"HasEditLayer", PT::Bool}};
+        optBool->id = core.simpleType(api + "EditOptionalValInfo<bool>", optBool->members);
         strList->members = {{"Values", PT::LengthPrefixed}, {"MetadataValues", PT::LengthPrefixed}, {"LocalValues", PT::LengthPrefixed},
                             {"HasMetadataLayer", PT::Bool}, {"HasLocalLayer", PT::Bool}};
         strList->id = core.simpleType(api + "EditListInfo<string>", strList->members);
@@ -40,7 +43,8 @@ TEST_CASE(loomd2Editors)
         credit->id = core.simpleType(api + "Credit", credit->members);
         creditList->members = {{"Values", PT::LengthPrefixed}, {"BaseValues", PT::LengthPrefixed}};
         creditList->id = core.simpleType(api + "EditListInfo<Sooloos.Broker.Api.Credit>", creditList->members);
-        album->members = {{"Album", PT::Object}, {"Title", PT::Object}, {"Type", PT::Object}, {"Labels", PT::Object}, {"Credits", PT::Object}};
+        album->members = {{"Album", PT::Object}, {"Title", PT::Object}, {"Type", PT::Object}, {"Labels", PT::Object}, {"Credits", PT::Object},
+                          {"DisplayDiscMetadata", PT::Object}};
         album->id = core.simpleType(api + "AlbumEditInfo", album->members);
         performer->members = {{"Performer", PT::Object}, {"Name", PT::Object}};
         performer->id = core.simpleType(api + "PerformerEditInfo", performer->members);
@@ -64,6 +68,7 @@ TEST_CASE(loomd2Editors)
                 {"Labels", Value(inlineValue(*strList, {{"Values", list({BinaryWriter().string("Blue Note").data()})},
                                                         {"MetadataValues", list({BinaryWriter().string("Blue Note").data()})},
                                                         {"HasMetadataLayer", true}}))},
+                {"DisplayDiscMetadata", Value(inlineValue(*optBool, {{"Value", false}, {"EditValue", false}, {"HasEditLayer", true}}))},
                 {"Credits", Value(inlineValue(*creditList, {{"Values", list({cr})}, {"BaseValues", list({cr})}}))}}));
         });
         // The multi editor's read: two AlbumEditInfo (credits only).
@@ -91,6 +96,9 @@ TEST_CASE(loomd2Editors)
     auto push = [objects](const std::string &label) {
         return Step{label, nullptr, [objects](FakeCore &core, const View &) { core.send(objects(core) + FakeCore::flush()); }};
     };
+    const auto discs = [](const char *how) {   // the multi editor with "Set preference for the discs of" alone
+        return Json{{"kind", "album"}, {"oids", Json::array({"9801", "9803"})}, {"fields", Json::object()}, {"prefs", Json{{"displayDiscMetadata", how}}}};
+    };
     const std::vector<Step> steps = {
         {"connected", nullptr},
         push("objects"),                                                                                                       // 1
@@ -112,7 +120,15 @@ TEST_CASE(loomd2Editors)
                                                  {"fields", Json{{"credits", Json{{"adds", Json::array({Json{{"performer", Json{{"name", "Mara Quill"}}},
                                                                                                         {"role", "Mixer"}}})},
                                                                                   {"removes", Json::array()}}}}},
-                                                 {"prefs", Json{{"mainImage", "base"}, {"trackImportDate", "creation"}}}})},  // 10
+                                                 {"prefs", Json{{"mainImage", "base"}, {"trackImportDate", "creation"}, {"displayDiscMetadata", "hide"}}}})},  // 10
+        {"artist picker", callArgs("artistPicker", Json{{"filter", "zzzz"}})},                                            // 11
+        push("objects again"),                                                                                                 // 12
+        {"multi editor 2", callArgs("editLoad", Json{{"kind", "album"}, {"oids", Json::array({"9801", "9803"})}})},            // 13
+        {"multi save, old Core", callArgs("editSave", discs("hide"))},                                                    // 14
+        {"disc metadata", nullptr, [api, objects](FakeCore &core, const View &) {
+             core.send(objects(core) + core.updateObject(10, api + "Library", {{"SupportsDisplayDiscMetadata", true}}) + FakeCore::flush()); }},   // 15
+        {"multi editor 3", callArgs("editLoad", Json{{"kind", "album"}, {"oids", Json::array({"9801", "9803"})}})},            // 16
+        {"multi save discs", callArgs("editSave", discs("hide"))},                                                        // 17
     };
     std::string log;
     const Json rec = record(LOOMD2_PATH, &log, steps, extend);
@@ -140,6 +156,18 @@ TEST_CASE(loomd2Editors)
     CHECK_EQ(jstr(jget(jget(jget(ei, "credits"), "base")[0], "performer"), "name"), std::string("Ines Varga"));
     CHECK_EQ(jstr(jget(jget(ei, "credits"), "base")[0], "role"), std::string("Producer"));
     CHECK_EQ(jstr(jget(ei, "revert")[0], "label"), std::string("Title"));
+    CHECK_EQ(jstr(jget(ei, "displayDiscMetadata"), "label"), std::string("Disc metadata"));
+    CHECK(jget(jget(ei, "displayDiscMetadata"), "value") == Json(false));
+    CHECK_EQ(jstr(jget(ei, "displayDiscMetadata"), "preference"), std::string("edit"));
+    // The multi editor's preference: one Library::Edit, and nothing for a Core without the member.
+    // (AlbumEdit{AlbumId 7801, DisplayDiscMetadata (24): EditOptionalVal{EditValue false}}).
+    CHECK(jbool(jget(props(17), "coreFeatures"), "displayDiscMetadata") && !jbool(jget(props(14), "coreFeatures"), "displayDiscMetadata"));
+    CHECK(!contains(calls(14), "Library::Edit("));
+    // A Core without the feature, a save that does go out (step 10): the rest is sent, the disc preference is left out.
+    CHECK(contains(calls(10), "Library::Edit(Sooloos.Broker.Api.LibraryEdit, Base.ResultCallback)"));
+    CHECK(!contains(calls(10), "01bc7918"));
+    CHECK(contains(calls(17), "Library::Edit(Sooloos.Broker.Api.LibraryEdit, Base.ResultCallback)"));
+    CHECK(contains(calls(17), "01bc7918"));
 
     // The save: one Library::Edit with the new artist's PerformerEdit (Name "Mara Quill") and the AlbumEdit (AlbumId 7801).
     const std::string c3 = calls(3);
@@ -187,6 +215,16 @@ TEST_CASE(loomd2Editors)
     CHECK(contains(c10, "0101bc79"));   // TracksFromAlbumId 7801 (long?), no TrackId
     CHECK(contains(c10, "1401"));       // SetImportDateToFileCreationTime
     CHECK(contains(c10, "040100"));     // MainImage: ClearPreferLocalValue, the end of the unit
+
+    // The artist picker: Roon's people browser with what was typed, as rows the editors can take as a performer {id, name}.
+    CHECK(contains(calls(11), "Library::VirtualPerformerQuery("));
+    CHECK(contains(calls(11), toHex(Bytes("zzzz"))));   // (the record has the bytes sorted)
+    const Json &matches = jget(props(11), "artistPicker"), &found = jget(matches, "rows");
+    CHECK_EQ(jstr(matches, "filter"), std::string("zzzz"));
+    CHECK(!jbool(matches, "loading"));
+    REQUIRE(found.is_array() && !found.empty());
+    CHECK_EQ(jint(matches, "total"), int(found.size()));
+    CHECK(!jstr(found[0], "name").empty() && !jstr(found[0], "key").empty());
 }
 
 // The track grouping editor and the metadata wizard's first step against the fake Core: two files of one album with the
@@ -341,11 +379,11 @@ TEST_CASE(loomd2Albumizer)
     CHECK_EQ(jstr(jget(jget(id6, "rows")[1], "track"), "trackId"), std::string("8814"));
     CHECK_EQ(jstr(id6, "mismatchText"), std::string());
     // Save (ConfirmationAlbum.method_commit): AlbumEdit{AlbumId 7801, MetadataAlbumId{ClearBaseValue false, EditValue 7802},
-    // ClearMetadataEdits (31)}, TrackEdit{TrackId, MetadataTrackId{EditValue 8813 / 8814}, ClearMetadataEdits (18)}.
+    // ClearMetadataEdits (32)}, TrackEdit{TrackId, MetadataTrackId{EditValue 8813 / 8814}, ClearMetadataEdits (18)}.
     const std::string c7 = calls(7);
     CHECK(contains(c7, "Library::Edit(Sooloos.Broker.Api.LibraryEdit, Base.ResultCallback)"));
     CHECK(contains(c7, "0100" "0501bc7a"));
-    CHECK(contains(c7, "1f01"));
+    CHECK(contains(c7, "2001"));
     CHECK(contains(c7, "0501c46d"));
     CHECK(contains(c7, "0501c46e"));
     CHECK(contains(c7, "1201"));

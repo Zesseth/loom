@@ -1135,6 +1135,8 @@ def test_downloads_network():
             c.call("removeAllDownloads")
             wait_model(c, "downloads", lambda rs: not rs)
             e.mock.wait_log(lambda log: log.count('"downloadRemoved"') >= 2)
+            c.drain(1)   # the Core's answer to the smart request comes after it was turned off: nothing is downloaded any more
+            assert downloads(c) == {}, downloads(c)
     finally:
         bus.stop()
 
@@ -1800,7 +1802,7 @@ def test_artist_r4():
         assert all(objs[a["artistId"]]["name"] for a in f["page.artist.member_of"]["artists"])
         assert {r["type"] for r in f["page.artist.around_the_web"]["refs"]} >= {"Twitter", "OfficialWebsite"}
         r = c.call("browse", {"list": "artist/albums", "artistId": aid, "ordering": "popularity"}, timeout=60)
-        assert [g["type"] for g in r["groups"]] == ["mainAlbums", "otherAlbums", "appearanceAlbums", "compilations"], r["groups"]
+        assert [g["type"] for g in r["groups"]] == ["mainAlbums", "otherAlbums", "appearanceAlbums", "compilations", "withCollaboratorAlbums"], r["groups"]
         assert all(r["objects"][i["albumId"]]["albumId"] == i["albumId"] for g in r["groups"] for i in g["items"])
         # The album page: Similar artists and Credited on, their artists read the same way.
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mock"))

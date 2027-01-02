@@ -96,7 +96,8 @@ void App::openFocus()
                         openPrompt(sanitize(jstr(val, "text")) + " minimum", std::to_string(jint(val, "rangeMin")), [this, page, cid, val](const std::string &a) {
                             openPrompt(sanitize(jstr(val, "text")) + " maximum", std::to_string(jint(val, "rangeMax")), [this, page, cid, a](const std::string &b) {
                                 Json f = Json::array();
-                                for (const auto &x : jget(focusView(page), "focus"))
+                                const Json applied = jget(focusView(page), "focus");
+                                for (const auto &x : applied)
                                     if (jstr(x, "column") != cid)
                                         f.push_back(x);
                                 f.push_back(Json{{"column", cid}, {"min", base::parseInt32(base::trimmed(a)).value_or(0)}, {"max", base::parseInt32(base::trimmed(b)).value_or(0)}});
@@ -114,7 +115,8 @@ void App::openFocus()
                     }
                 PRow r = pToggle(s(v, "text") + (ex ? "  (excluded)" : ""), on, [this, page, cid, vid, val, on, multi = jbool(c, "multi")] {
                     Json f = Json::array();
-                    for (const auto &x : jget(focusView(page), "focus"))
+                    const Json applied = jget(focusView(page), "focus");
+                    for (const auto &x : applied)
                         if (!(jstr(x, "column") == cid && (jstr(x, "id") == vid || !multi)))
                             f.push_back(x);
                     if (!on)
@@ -124,7 +126,8 @@ void App::openFocus()
                 r.right = jint(v, "count") ? std::to_string(jint(v, "count")) : std::string();
                 r.alt = [this, page, cid, vid, val] {
                     Json f = Json::array();
-                    for (const auto &x : jget(focusView(page), "focus"))
+                    const Json applied = jget(focusView(page), "focus");
+                    for (const auto &x : applied)
                         if (!(jstr(x, "column") == cid && jstr(x, "id") == vid))
                             f.push_back(x);
                     f.push_back(Json{{"column", cid}, {"id", vid}, {"text", jstr(val, "text")}, {"exclude", true}});

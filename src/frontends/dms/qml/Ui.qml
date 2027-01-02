@@ -1,9 +1,11 @@
 pragma Singleton
 import QtQuick
 import QtCore
+import Loom
+import qs.DCommon.Common
 
-// Design tokens, copied from Dux Modular Shell's DCommon/Common/Style.qml (MIT).
-// Colours, fonts and shape come from the live Theme singleton.
+// What the whole UI shares besides design tokens (those are the library's Style): client preferences, requests between
+// pages and the shell, and helpers for text, links and sharing.
 QtObject {
     // A row or cell asks for its ⋯ menu at the pointer (right-click, touch long-press):
     // Main.qml opens it (the item's own ⋯ button asks the same way).
@@ -29,11 +31,16 @@ QtObject {
     // Client prefs (Settings > Appearance): hover tooltips. Stored with the other client settings.
     readonly property bool tooltips: clientStore.tooltips
     function setTooltips(on) { clientStore.tooltips = on; }
-    property var _clientStore: Settings { id: clientStore; category: "client"; property bool tooltips: true; property string textSize: "default" }
+    property var _clientStore: Settings { id: clientStore; category: "client"; property bool tooltips: true; property string textSize: "default"; property string playerLook: "floating" }
     // Roon's "Text size" (Settings > General): "Default", "Large", "Very Large".
     readonly property string textSize: clientStore.textSize
     function setTextSize(v) { clientStore.textSize = v; }
     readonly property real textScale: textSize === "verylarge" ? 1.3 : textSize === "large" ? 1.15 : 1.0
+    // The player's look (Settings > Appearance): "floating", dux-music's pill over the page, or "card", a bar under it.
+    readonly property string playerLook: clientStore.playerLook
+    function setPlayerLook(v) { clientStore.playerLook = v; }
+    // What the floating player covers of a page: every page ends that much later, so its last row scrolls clear of it.
+    property real pageEndInset: 0
     // Created early so "Hide mouse pointer" applies from the start.
     readonly property bool pointerHidden: Tools.pointerHidden
     // Roon's web links (Learn more, store pages, help). Test runs (--screenshot, --mock, a mock socket) only log
@@ -47,84 +54,41 @@ QtObject {
     // Window size class (M3): compact is under 600 dp wide. The shell drops the permanent rail for a drawer,
     // stacks the player bar and shows the queue as a full-width sheet; pages read this to reflow.
     property bool compact: false
-    readonly property real spacingXXS: 2
-    readonly property real spacingXS: 4
-    readonly property real spacingS: 8
-    readonly property real spacingM: 12
-    readonly property real spacingL: 16
-    readonly property real spacingXL: 24
-    readonly property real spacingXXL: 32
-
-    readonly property real fontSizeSmall: 12 * Theme.fontScale * textScale
-    readonly property real fontSizeMedium: 14 * Theme.fontScale * textScale
-    readonly property real fontSizeLarge: 16 * Theme.fontScale * textScale
-    readonly property real fontSizeXLarge: 20 * Theme.fontScale * textScale
-    readonly property real fontSizeXXLarge: 28 * Theme.fontScale * textScale
-    readonly property real fontSizeDisplay: 36 * Theme.fontScale * textScale
-    readonly property real fontSizeDisplayMedium: 45 * Theme.fontScale * textScale   // M3 display-medium
-    readonly property real fontSizeDisplayLarge: 57 * Theme.fontScale * textScale
-    readonly property int fontWeightMedium: Math.min(1000, Theme.fontWeight + 100)
-    readonly property int fontWeightBold: Math.min(1000, Theme.fontWeight + 300)
-
-    readonly property real iconSizeSmall: 16
-    readonly property real iconSizeMedium: 20
-    readonly property real iconSize: 24
-    readonly property real iconSizeLarge: 32
-    readonly property real buttonHeightXS: 32
-    readonly property real buttonHeightS: 40
-    readonly property real buttonHeightM: 56
-
-    // Legacy durations (DMS Style.qml), for plain fades.
-    readonly property int shortDuration: 75
-    readonly property int mediumDuration: 150
-    readonly property int longDuration: 250
-    readonly property int extraLongDuration: 500
-    readonly property var curveStandard: [0.2, 0, 0, 1, 1, 1]
-    readonly property var curveEmphasizedDecel: [0.05, 0.7, 0.1, 1, 1, 1]
-
-    // M3 Expressive motion: the spring tokens as curves + durations
-    // (m3.material.io/styles/motion/overview/specs, "Web: Convert springs to curves";
-    // DMS uses the same values). Spatial = position/size/shape, effects = colour/opacity.
-    readonly property var curveFastSpatial: [0.42, 1.67, 0.21, 0.90, 1, 1]
-    readonly property int fastSpatial: 350
-    readonly property var curveDefaultSpatial: [0.38, 1.21, 0.22, 1.00, 1, 1]
-    readonly property int defaultSpatial: 500
-    readonly property var curveSlowSpatial: [0.39, 1.29, 0.35, 0.98, 1, 1]
-    readonly property int slowSpatial: 650
-    readonly property var curveFastEffects: [0.31, 0.94, 0.34, 1.00, 1, 1]
-    readonly property int fastEffects: 150
-    readonly property var curveDefaultEffects: [0.34, 0.80, 0.34, 1.00, 1, 1]
-    readonly property int defaultEffects: 200
-    readonly property var curveSlowEffects: [0.34, 0.88, 0.34, 1.00, 1, 1]
-    readonly property int slowEffects: 300
-    // Older names still used by a few widgets.
-    readonly property var curveExpressiveFastSpatial: curveFastSpatial
-    readonly property var curveExpressiveEffects: curveDefaultEffects
-
-    // State layers: DMS's values (Style.qml stateLayer*), which differ from M3's 0.10 press/focus.
-    readonly property real hoverOpacity: 0.08
-    readonly property real focusOpacity: 0.12
-    readonly property real pressOpacity: 0.12
-    readonly property real selectedOpacity: 0.12
-
+    // Motion dux-music has beyond the library's, for what moves across the window: panes, the player, the full view.
+    readonly property var curves: ({ emphasized: [0.05, 0, 2 / 15, 0.06, 1 / 6, 0.4, 5 / 24, 0.82, 0.25, 1, 1, 1], accel: [0.3, 0, 0.8, 0.15, 1, 1], decel: [0.05, 0.7, 0.1, 1, 1, 1], standard: [0.2, 0, 0, 1, 1, 1] })
+    readonly property int moveNormal: Style.expressiveDurations.expressiveDefaultSpatial * 0.8
+    readonly property int moveLarge: Style.expressiveDurations.expressiveDefaultSpatial * 1.2
+    // The window's surfaces, as DMS's Calendar and Files have them: the rail stands on the window, and the page and the side
+    // panel are panes on it in the card's colour, the brightest one in light. DuxBackends.qml has what stands on a pane.
+    readonly property color windowSurface: Style.hostSurface
+    readonly property color paneSurface: Style.cardSurface
+    // Behind a missing cover, on a pane as on a card.
+    readonly property color artSurface: Style.chipSurfaceNested
+    readonly property color windowText: Style.lightSurfaces ? Style.surfaceText : Style.surfaceVariantText
     // Layout.
     readonly property real sidebarWidth: 248
     readonly property real footerHeight: 88
+    // Page and detail titles (dux-music: the display size; a step down on a phone), and a detail page's cover.
+    readonly property int titleSize: compact ? Style.fontSizeXXLarge : Style.fontSizeDisplay
+    readonly property real heroCover: 232
     readonly property real coverCell: Roon.prefs.allowMoreCovers ? 140 : 184
 
     // Any CJK in a string (kana, kanji, hangul, CJK punctuation, fullwidth forms,
     // supplementary-plane ideographs) means the whole string gets the sans font,
     // like Roon does: the serif display face has no CJK and mixed fallbacks look wrong.
     readonly property var cjkPattern: /[\u1100-\u11FF\u2E80-\u2FDF\u3000-\u303F\u3040-\u30FF\u3100-\u312F\u3130-\u318F\u3190-\u31FF\u3200-\u32FF\u3300-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uA960-\uA97F\uAC00-\uD7FF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF]|[\uD840-\uD87F][\uDC00-\uDFFF]/
+    // A list as a JS Array: one that comes from loomd is a QVariantList, which is only like one (Array.isArray says false). Anything else is [].
+    function isList(v) { return !!v && typeof v === "object" && v.length !== undefined; }
+    function listOf(v) { return isList(v) ? Array.prototype.slice.call(v) : []; }
     function hasCjk(text) {
         return !!text && cjkPattern.test(text);
     }
     function displayFamily(text) {
-        return hasCjk(text) ? Theme.fontFamily : Theme.displayFontFamily;
+        return hasCjk(text) ? Style.fontFamily : Style.displayFontFamily;
     }
     // The serif face is regular; sans at display sizes needs more weight to hold up.
     function displayWeight(text) {
-        return hasCjk(text) ? fontWeightBold : Font.Normal;
+        return hasCjk(text) ? Style.fontWeightBold : Font.Normal;
     }
 
     // Roon's artist placeholder, ported from the client (brooexposure_BROKERPerformerLite.initials and its
@@ -331,6 +295,11 @@ QtObject {
     }
     // "<title> by <artist>", or the title alone when nobody is named.
     function titleBy(title, artist) { return title && artist ? title + " by " + artist : title || artist || ""; }
+    // An album's PDF. Telling loomd lets it give the Core a picture of the first page, where the Core takes one and has none.
+    function openDocument(url, id) {
+        openExternal(url);
+        if (url && id && Roon.coreFeatures.auxFilePreview === true) Roon.muse("documentOpened", { id: String(id) });
+    }
     function openExternal(url) {
         if (!url)
             return;

@@ -51,6 +51,12 @@ std::optional<std::string> dataListElement(const std::string &name)
     return std::nullopt;
 }
 
+// "System.Collections.Generic.IList<Sooloos.Broker.Api.ChannelStream> Sooloos.Broker.Api.Channel::Streams"
+bool isListOfObjects(const std::string &declaration)
+{
+    return declaration.starts_with("System.Collections.Generic.IList<Sooloos.");
+}
+
 // (^|\.)(Query|VirtualQuery)<|\.Query$
 bool isQueryType(const std::string &name)
 {
@@ -117,6 +123,8 @@ void ObjectGraph::defineType(BinaryReader &r)
         def.memberNames.push_back(shortMemberName(full));
         def.memberKeys.emplace_back(def.memberNames.back());
         def.memberTypes.push_back(PropType(r.integer()));
+        if (def.memberTypes.back() == PropType::LengthPrefixed && isListOfObjects(full))
+            def.packedLists.push_back(def.memberNames.back());
         switch (def.memberTypes.back()) {
         case PropType::Bool: def.defaults[def.memberNames.back()] = Value(false); break;
         case PropType::Int:
@@ -355,6 +363,18 @@ Value ObjectGraph::readValue(BinaryReader &r, PropType t) const
             return ValueMap{{"$inline", tid}};
         const TypeDef &def = defIt->second;
         BinaryReader sr(sub);
+        // An [Inline] list (AlbumLite.Genres, AlbumLite.Labels) has the body its proxy's Populate reads: count, then the values.
+        if (def.isDataList) {
+            const int32_t count = sr.integer();
+            ValueList items;
+            for (int32_t i = 0; i < count && !sr.atEnd(); ++i) {
+                Value v = readValue(sr, def.elementCodec);
+                if (!sr.ok())
+                    break;
+                items.push_back(std::move(v));
+            }
+            return items;
+        }
         ValueMap obj;
         obj.emplace("$type", def.name);
         for (;;) {
@@ -409,6 +429,15 @@ std::vector<std::pair<std::string, std::string>> ObjectGraph::decodeStringPairs(
         out.emplace_back(k.value_or(std::string()), v.value_or(std::string()));
     }
     return out;
+}
+
+const ValueList &ObjectGraph::listItems(const Value &v) const
+{
+    static const ValueList none;
+    if (v.isList())
+        return v.listRef();
+    const RoonObject *list = object(v.refOid());
+    return list ? list->items : none;
 }
 
 const RoonObject *ObjectGraph::object(uint64_t oid) const
@@ -520,6 +549,10 @@ std::unordered_set<uint64_t> ObjectGraph::reachableFrom(const std::vector<uint64
             continue;
         for (const auto &[k, v] : o->fields)
             visitValue(v);
+        if (o->type)
+            for (const std::string &name : o->type->packedLists)
+                for (const Value &v : decodeInlineList(o->field(name).toByteArray()))
+                    visitValue(v);
         for (const Value &v : o->items)
             visitValue(v);
     }
@@ -565,6 +598,10 @@ bool ObjectGraph::mark(uint64_t untilUsec)
         it->second.mark = m_mark;
         for (const auto &[k, v] : it->second.fields)
             visit(v);
+        if (it->second.type)
+            for (const std::string &name : it->second.type->packedLists)
+                for (const Value &v : decodeInlineList(it->second.field(name).toByteArray()))
+                    visit(v);
         for (const Value &v : it->second.items)
             visit(v);
     }
@@ -631,14 +668,14 @@ std::vector<uint64_t> ObjectGraph::allOids() const
     return out;
 }
 
-ValueList ObjectGraph::decodeListReturn(const Bytes &payload) const
+ValueList ObjectGraph::decodeListReturn(const Bytes &payload, PropType element) const
 {
     ValueList out;
     BinaryReader r(payload);
     r.flexInt();   // body length
     const uint32_t n = r.flexInt();
     for (uint32_t i = 0; i < n && r.ok() && !r.atEnd(); ++i) {
-        Value v = readValue(r, PropType::Object);
+        Value v = readValue(r, element);
         if (!r.ok())
             break;
         out.push_back(std::move(v));

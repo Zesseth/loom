@@ -577,7 +577,8 @@ def test_artist():
         assert a["name"] and [g["title"] for g in a["libraryGroups"]] == ["Main albums", "Singles & EPs", "Appearances"], a["libraryGroups"]
         assert [(g["type"], g["title"], g["viewAllTitle"], len(g["albums"])) for g in a["discography"]] == [
             ("MainAlbums", "Main albums", "All Main albums", 6), ("OtherAlbums", "Singles and EPs", "All singles and EPs", 4),
-            ("AppearanceAlbums", "Appearances", "All appearances", 2), ("Compilations", "Compilations", "All appearances", 2)], a["discography"]
+            ("AppearanceAlbums", "Appearances", "All appearances", 2), ("Compilations", "Compilations", "All appearances", 1),
+            ("WithCollaboratorAlbums", "With Cream", "All with Cream", 1)], a["discography"]
         assert a["discographyCount"] == 14 and a["discographyViews"] == ["albums", "recordings"]
         assert a["popularTracks"] and a["recommended"] and a["latest"] and a["newReleases"] and a["similar"][0]["subtitle"].startswith("If you like ")
         assert a["links"][-1] == "https://example.com/mock" and [r["heading"] for r in a["relatives"]] == ["Member of"] and a["isGroup"]
@@ -1003,6 +1004,13 @@ def test_home():
         c.call("homeStatsMore", {"kind": "albums"})   # the card's own period: already here
         c.wait_prop(lambda p: p["homeStatsMore"].get("rows"))
         assert homes() == asked and len(c.props["homeStatsMore"]["rows"]) == len(page["what_youve_been_listening_to"]["topAlbums"])
+        # The line under a cover: format, version, dynamic range, each behind its own switch (issue #30).
+        line = lambda: next(r["format"] for r in c.props["homeStatsMore"]["rows"] if r["version"] == "Copper Staircase 8493")
+        for name, want in (("albumVersion", "Copper Staircase 8493"), ("albumFormat", "FLAC 44/16 | Copper Staircase 8493"),
+                           ("albumLoudness", "FLAC 44/16 | Copper Staircase 8493 | \u222b\u20093")):
+            c.call("setPref", {"key": name, "value": True})
+            c.call("homeStatsMore", {"kind": "albums"})
+            c.wait_prop(lambda p: p["homeStatsMore"].get("rows") and line() == want)
         c.call("homeStatsMore", {"kind": "genres", "period": "year"})
         c.wait_prop(lambda p: p["homeStatsMore"].get("rows") and p["homeStatsMore"]["kind"] == "genres")
         assert homes() == asked + 1 and c.props["home"]["stats7"]["period"] == "week"

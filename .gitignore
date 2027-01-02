@@ -12,3 +12,5 @@
 # temporary files of the Android tests
 /.tmp-android/
 __pycache__/
+# Mistral Vibe project-local configuration and state; shared AGENTS.md stays tracked
+/.vibe/

@@ -1,6 +1,7 @@
 # Maintainer: Noa Himesaka <himesaka@noa.codes>
 pkgname=loomd
-pkgver=1.0.0beta9
+pkgver=1.0.0beta12
+_base_pkgver=$pkgver
 pkgrel=1
 pkgdesc='Loom Roon remote backend daemon (loomd) with built-in RAAT audio output'
 arch=('x86_64' 'aarch64')
@@ -14,6 +15,7 @@ optdepends=(
     'loom-gtk: frontend for GNOME'
     'loom-cli: command-line client (loom)'
     'loom-tui: terminal frontend (loom-tui)'
+    'poppler: previews of PDF booklets'
 )
 provides=('libraat-endpoint.so')
 _raatcommit=131afb7ce64c864bc219889aac403a2e477f6b06
@@ -23,7 +25,12 @@ sha256sums=('SKIP' 'SKIP')
 
 pkgver() {
     cd loom
-    git describe --long --tags --abbrev=7 | sed 's/^v//;s/-beta\./beta/;s/-alpha\./alpha/;s/-rc\./rc/;s/-0-g[0-9a-f]*$//;s/\([^-]*-g\)/r\1/;s/-/./g'
+    local raw
+    if raw=$(git describe --long --tags --abbrev=7 2>/dev/null); then
+        printf '%s\n' "$raw" | sed 's/^v//;s/-beta\./beta/;s/-alpha\./alpha/;s/-rc\./rc/;s/-0-g[0-9a-f]*$//;s/\([^-]*-g\)/r\1/;s/-/./g'
+    else
+        printf '%s.r%s.g%s\n' "$_base_pkgver" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+    fi
 }
 
 build() {

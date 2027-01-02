@@ -1,0 +1,5 @@
+# Project configuration on the openSUSE Build Service, set by publish-obs.sh.
+# Where Debian offers two packages for one dependency, OBS wants to be told which: the same ones apt takes.
+Prefer: libavcodec61 libavformat61
+Prefer: libavcodec63 libavformat63
+Prefer: libselinux-dev

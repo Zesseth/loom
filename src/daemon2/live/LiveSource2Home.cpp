@@ -669,7 +669,7 @@ uint64_t LiveSource2::homeKey() const
     for (const std::string &language : g_nameLanguages)
         add(language);
     add(g_profileId);
-    for (const bool on : {g_albumShowFormat, g_albumShowLoudness, g_librarySupportsListenLater, g_librarySupportsGlobalBans})
+    for (const bool on : {g_albumShowFormat, g_albumShowVersion, g_albumShowLoudness, g_librarySupportsListenLater, g_librarySupportsGlobalBans})
         key = key * 2 + on;
     return key;
 }
@@ -1235,8 +1235,9 @@ void LiveSource2::followZone()
             zone = z;
             break;
         }
+    // While a live radio channel or an audio input plays, the Zone still names the queue's track: it isn't what plays.
     uint64_t track = 0;
-    if (zone) {
+    if (zone && zone->field("Mode").toInt() == 0) {   // ZoneMode Track
         const RoonObject *np = g.object(zone->ref("NowPlaying"));
         for (const RoonObject *tt : g.resolveItems(np ? g.object(np->ref("Tracks")) : nullptr))
             if (tt->field("IsCurrent").toBool() || !track)
@@ -1296,6 +1297,8 @@ void LiveSource2::followZone()
         m_roon.setNowPlayingInfo(info);
         m_npIncomplete = !complete;
     } else {
+        if (m_npDetailsTrack)
+            loadNowPlayingDetails(0, NpEssentialsImpl::bioArtistKey(*this, 0, {}));
         m_roon.setNowPlayingInfo(Json::object());
         m_npIncomplete = false;
     }

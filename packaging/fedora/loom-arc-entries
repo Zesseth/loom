@@ -1,0 +1,30 @@
+#!/bin/sh
+# Loom ARC's launcher entries: one for each frontend that is installed.
+# Called from loom-arc's %post, %triggerin and %triggerpostun with "install"
+# to converge the entries with the current system state, and from %preun
+# with "remove" when loom-arc itself is erased.
+action=${1:-install}
+cd "$(dirname "$0")/applications" || exit 1
+
+if [ "$action" = remove ]; then
+    rm -f /usr/share/applications/codes.noa.Loom.Arc.desktop \
+          /usr/share/applications/codes.noa.LoomGtk.Arc.desktop \
+          /usr/share/applications/codes.noa.LoomKirigami.Arc.desktop \
+          /usr/share/applications/codes.noa.LoomTui.Arc.desktop
+    exit 0
+fi
+
+for pair in \
+    loom-dms:codes.noa.Loom.Arc.desktop \
+    loom-gtk:codes.noa.LoomGtk.Arc.desktop \
+    loom-kirigami:codes.noa.LoomKirigami.Arc.desktop \
+    loom-tui:codes.noa.LoomTui.Arc.desktop
+do
+    bin=${pair%%:*}
+    desktop=${pair#*:}
+    if [ -x "/usr/bin/$bin" ]; then
+        install -m644 "$desktop" "/usr/share/applications/$desktop"
+    else
+        rm -f "/usr/share/applications/$desktop"
+    fi
+done

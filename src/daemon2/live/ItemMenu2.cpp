@@ -179,6 +179,10 @@ Json buildItemMenu(const MenuFacts &f)
         add("viewTracks", "View tracks in library", {{"open", Json{{"page", "tracks"}, {"performer", f.oid}}}});
         add("viewAlbums", "View albums in library", {{"open", Json{{"page", "albums"}, {"performer", f.oid}}}});
     }
+    // Set play count (since 2.76): a library track; the frontend asks for the number (docs "Newer Core features") and sends
+    // trackPlayCount.
+    if (k == "track" && f.libraryObject && f.playCountSupported)
+        add("setPlayCount", "Set play count", {{"oid", subjectOid}, {"plays", f.plays}});
     // 19. Edit...: tracks, albums, artists, composers and works of the library, not on a phone layout (the artist and
     // composition editors: editLoad {kind: artist | composer | work}, LiveEditors2.cpp)
     bool edit = false;
@@ -307,9 +311,8 @@ Json buildSelectionMenu(const SelectionFacts &f)
 {
     const std::string &k = f.kind;
     const int n = int(f.oids.size());
-    Json oids = Json::array();
-    for (const std::string &o : f.oids)
-        oids.push_back(o);
+    // Most entries carry the whole list, thousands of ids after Select all: each gets its one copy, moved from there on.
+    const Json oids(f.oids);
     const Json target{{"kind", k}, {"oids", oids}};
     auto call = [](const std::string &method, Json args) { return Json{{"method", method}, {"args", std::move(args)}}; };
 
@@ -351,7 +354,7 @@ Json buildSelectionMenu(const SelectionFacts &f)
     auto add = [&](const std::string &id, const std::string &label, Json extra = Json::object()) {
         Json e{{"id", id}, {"label", label}};
         for (auto it = extra.begin(); it != extra.end(); ++it)
-            e[it.key()] = it.value();
+            e[it.key()] = std::move(it.value());
         entries.push_back(std::move(e));
     };
     // 1. Add to tag (Listen Later on, link sharing off): the picker is loadTagsFor {kind, oids}.
@@ -397,7 +400,7 @@ Json buildSelectionMenu(const SelectionFacts &f)
     if (f.listenLaterOn && f.linkSharing && showaddtotag)
         add("addTag", "Add to tag", {{"tagTarget", target}});
 
-    return Json{{"header", header}, {"quick", quick}, {"entries", entries},
+    return Json{{"header", std::move(header)}, {"quick", std::move(quick)}, {"entries", std::move(entries)},
                 {"play", selectionPlayActions(k, n, f.browserSelection, f.playLists, f.firstIsShow)}};
 }
 

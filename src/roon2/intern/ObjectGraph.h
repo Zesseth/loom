@@ -36,6 +36,7 @@ struct TypeDef {
     std::vector<FieldMap::Key> memberKeys;      // the same names, as objects keep them
     std::vector<std::string> memberFullNames;   // as declared ("string Sooloos.Broker.Api.X::Title")
     std::vector<PropType> memberTypes;
+    std::vector<std::string> packedLists;       // members declared IList<T> of objects, which arrive as bytes (Channel.Streams)
     bool isDataList = false;
     bool isQuery = false;
     // DataDictionary<string, string> (ClientData.Data, Message.UserData): the proxy's Populate reads integer(count) +
@@ -99,13 +100,15 @@ public:
     Value decodeReturnValue(const Bytes &payload) const;
     // Decode an IList<T> return: flexInt(bodyLen) + flexInt(count) + count Object values
     // (seen on the wire for Tidal::GetGenres).
-    ValueList decodeListReturn(const Bytes &payload) const;
+    ValueList decodeListReturn(const Bytes &payload, PropType element = PropType::Object) const;
     // A LengthPrefixed list body of inline value structs: flexInt(count) + count Object values.
     ValueList decodeInlineList(const Bytes &body, PropType element = PropType::Object) const;
     // A LengthPrefixed IList<Tuple<string, string>> body (ExtendedTrackInfo.FileTagsMulti, TrackExportInfo.FileTags):
     // flexInt(count), then per tuple an integer the client skips and the two strings in line (the generated adapters,
     // e.g. Roon_Broker_Api_TrackExportInfo_Adapter.cs case 7). No marker or type id: decodeInlineList does not apply.
     static std::vector<std::pair<std::string, std::string>> decodeStringPairs(const Bytes &body);
+    // The items of a DataList member, which arrives as an object of its own or, where the API says [Inline], in the field.
+    const ValueList &listItems(const Value &member) const;
 
     // While one of these lives, every object that is looked up is noted in `into`, with its revision (0: it isn't here).
     // What was made in that time is still right as long as current() says so.
@@ -140,7 +143,7 @@ public:
     // Drop objects the client released (GCOBJS bookkeeping lives in Session).
     void forget(const std::vector<uint64_t> &oids);
 
-    // Every object reachable from roots through refs in fields, items and inline values.
+    // Every object reachable from roots through refs in fields, items, inline values and packed lists.
     // The ones that are a `leaf` are among them, what only they refer to isn't.
     std::unordered_set<uint64_t> reachableFrom(const std::vector<uint64_t> &roots, const std::function<bool(const RoonObject &)> &leaf = {}) const;
     std::vector<uint64_t> allOids() const;

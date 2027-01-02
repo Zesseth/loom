@@ -532,9 +532,20 @@ bool Decoder::decodeFfmpeg(const TrackJob &job, const std::shared_ptr<HttpSource
             break;
         const AVCodec *codec = nullptr;
         si = av_find_best_stream(fmt, AVMEDIA_TYPE_AUDIO, -1, -1, &codec, 0);
-        if (si < 0 || !codec)
+        if (si == AVERROR_DECODER_NOT_FOUND)
+            si = av_find_best_stream(fmt, AVMEDIA_TYPE_AUDIO, -1, -1, nullptr, 0);
+        if (si < 0)
             break;
         AVStream *st = fmt->streams[si];
+        // DSD with a block per channel (DSF files): Fedora's and openSUSE's FFmpeg only have the decoders for bytes in turn.
+        // They do the same with the same bytes, so those get them, put in turn first.
+        const AVCodecID coded = st->codecpar->codec_id;
+        const bool inTurn = coded == AV_CODEC_ID_DSD_LSBF_PLANAR || coded == AV_CODEC_ID_DSD_MSBF_PLANAR;
+        if (inTurn)
+            codec = avcodec_find_decoder(coded == AV_CODEC_ID_DSD_LSBF_PLANAR ? AV_CODEC_ID_DSD_LSBF : AV_CODEC_ID_DSD_MSBF);
+        if (!codec)
+            break;
+        const char *codecName = inTurn ? avcodec_get_name(coded) : codec->name;
         int bits = 0;
         if (st->codecpar->codec_id == AV_CODEC_ID_ALAC) {
             alac = std::make_unique<AppleAlac>();
@@ -547,6 +558,7 @@ bool Decoder::decodeFfmpeg(const TrackJob &job, const std::shared_ptr<HttpSource
         } else {
             cc = avcodec_alloc_context3(codec);
             avcodec_parameters_to_context(cc, st->codecpar);
+            cc->codec_id = codec->id;
             cc->pkt_timebase = st->time_base;
             if (avcodec_open2(cc, codec, nullptr) < 0)
                 break;
@@ -591,9 +603,9 @@ bool Decoder::decodeFfmpeg(const TrackJob &job, const std::shared_ptr<HttpSource
                 dur = double(st->duration) * tb;
             else if (fmt->duration != AV_NOPTS_VALUE)
                 dur = double(fmt->duration) / AV_TIME_BASE;
-            m_codec = codec->name;
+            m_codec = codecName;
             m_bits = bits;
-            Json info = {{"duration", dur}, {"rate", pf.rate}, {"channels", pf.channels}, {"codec", codec->name},
+            Json info = {{"duration", dur}, {"rate", pf.rate}, {"channels", pf.channels}, {"codec", codecName},
                          {"container", fmt->iformat ? fmt->iformat->name : ""}, {"hls", false}};
             if (bits > 0)
                 info["bits"] = bits;
@@ -743,6 +755,13 @@ bool Decoder::decodeFfmpeg(const TrackJob &job, const std::shared_ptr<HttpSource
                     fail = true;
                     break;
                 } else {
+                    if (inTurn && pkt->stream_index == si && av_packet_make_writable(pkt) >= 0) {
+                        const std::vector<uint8_t> blocks(pkt->data, pkt->data + pkt->size);
+                        const size_t channels = size_t(pf.channels), each = blocks.size() / channels;
+                        for (size_t c = 0; c < channels; ++c)
+                            for (size_t i = 0; i < each; ++i)
+                                pkt->data[i * channels + c] = blocks[c * each + i];
+                    }
                     if (pkt->stream_index == si && avcodec_send_packet(cc, pkt) < 0 && !cancelled(job))
                         logWarning("arcd: a packet did not decode");
                     av_packet_unref(pkt);
